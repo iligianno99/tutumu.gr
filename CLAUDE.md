@@ -1,0 +1,17 @@
+# Tutumu
+
+Platform for car owners and car businesses in Greece: digital service book, reminders (KTEO, insurance, oil…), directory of businesses with verified reviews, online bookings, promotions.
+
+## Current state
+- `index.html` is a static, clickable prototype (no build). Data lives in localStorage under the key `tutumu-proto-1`; `seed()` holds the demo data. Email, push and the daily reminder job are simulated as rows in `S.mails`.
+- Deployed on Vercel straight from the repo root.
+- `docs/infrastructure.md` is the plan for the real app (Next.js + Supabase on Vercel). Read it before starting that work.
+
+## Prototype conventions
+- One file: CSS in `<style>`, all JS in one `{ }` block at the end of `<body>`.
+- Views are functions returning HTML strings; `render()` picks one from `view`. Modals use the `M` object and `modalV()`.
+- Events are delegated: click handlers read `data-*` attributes; forms are handled in the `submit` listener by form id.
+- Always pass user-entered text through `esc()` before putting it in HTML.
+- UI text is Greek. Brand colours: indigo `#170a96`, yellow `#ffcc0d`.
+- Dates are local `YYYY-MM-DD` strings (`ymd`, `pd`, `off`); never use `toISOString`.
+- After a change, click through the demo accounts on the login page (owner, business, admin) and check there are no console errors.
