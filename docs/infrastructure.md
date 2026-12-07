@@ -42,7 +42,7 @@ Domain: keep tutumu.gr on the FlutterFlow site until the new app is ready, then 
 - `services`: business, name, kind (activity type it records), duration, price from, at customer's address
 - `bookings`: car, owner, business, service, date, time, status (`requested` | `approved` | `completed` | `cancelled` | `no_show`), note, address
 - `activities` (service book): car, business (nullable), booking (nullable), type, title, date, km, cost, owner comment, business comment, important, reviewed
-- `reviews`: business, owner, activity (unique), speed, service, value (1–5), comment
+- `reviews`: business, owner, activity (unique), quality, service, value (1–5), comment
 - `promotions`: business, title, description, brands[], valid until
 - `notifications`: user, channel, subject, body, read, sent_at
 

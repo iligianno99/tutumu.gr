@@ -112,7 +112,7 @@ td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
 .bhead .sub{color:var(--mut);font-size:15px}
 .contact{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
 .contact .btn{min-height:46px}
-.sb{display:grid;grid-template-columns:150px minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.sb{display:grid;grid-template-columns:170px minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:14px;margin:6px 0}
 .sb div{height:8px;border-radius:9px;background:var(--line)}.sb div i{display:block;height:100%;border-radius:9px;background:var(--y)}
 .svc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .promo{background:var(--ys);border-radius:14px;padding:14px 16px;margin-bottom:10px;border-left:6px solid var(--y)}
@@ -154,7 +154,7 @@ footer .in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 2
 .slots button:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
 .dates{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
 .dates button{flex:none;width:64px;min-height:62px;padding:4px;font-size:13px;line-height:1.2;scroll-snap-align:start;flex-direction:column;gap:0}.dates button b{display:block;font-size:19px}
-.starin{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.starin button{min-height:42px;width:42px;padding:0;font-size:24px;background:transparent;color:var(--line)}.starin button.on{color:#e0a800}
+.starin{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.starin button{min-height:44px;width:44px;padding:0;font-size:28px;background:transparent;color:light-dark(#cfcce3,#4a4580)}.starin button.on{color:#e0a800}
 .viewer{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
 .viewer .stage{background:#000;border-radius:14px;height:min(60vh,520px);display:grid;place-items:center;overflow:hidden}
 .viewer .stage img{max-width:100%;max-height:100%;object-fit:contain}
@@ -177,7 +177,7 @@ footer .in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 2
 <div id="toast" class="toast" style="opacity:0;pointer-events:none"></div>
 <script>
 {
-const KEY='tutumu-proto-2';
+const KEY='tutumu-proto-3';
 const DN=['Κυρ','Δευ','Τρί','Τετ','Πέμ','Παρ','Σάβ'];
 const z=n=>String(n).padStart(2,'0');
 const ymd=d=>`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`;
@@ -267,7 +267,7 @@ const bookings=[
 {id:2,car:1,owner:1,biz:1,svc:1,date:off(3),time:'10:00',status:'approved',note:'',made:nowS()},
 {id:3,car:1,owner:1,biz:2,svc:5,date:off(-6),time:'10:00',status:'completed',note:'',made:nowS()},
 {id:4,car:4,owner:3,biz:1,svc:4,date:TODAY(),time:'12:00',status:'approved',note:'Λαμπάκι κινητήρα.',made:nowS()}];
-const R=(id,biz,owner,a,b,c,t,d)=>({id,biz,owner,speed:a,service:b,value:c,comment:t,date:off(d)});
+const R=(id,biz,owner,a,b,c,t,d)=>({id,biz,owner,quality:a,service:b,value:c,comment:t,date:off(d)});
 const reviews=[R(1,1,1,5,5,4,'Σωστοί και συνεπείς. Μου εξήγησαν τι άλλαξαν και έδειξαν τα παλιά ανταλλακτικά.',-361),R(2,1,3,4,5,5,'Ο συμπλέκτης έγινε σε μία μέρα, τίμια τιμή.',-140),R(3,1,2,5,4,4,'Γρήγορη αλλαγή λαδιών, ήμουν μέσα σε μία ώρα.',-332),R(4,4,1,5,4,4,'Είχαν τα ελαστικά διαθέσιμα αυθημερόν.',-300),R(5,5,1,4,5,4,'Ξέρουν πολύ καλά τα υβριδικά.',-305),R(6,2,3,5,5,5,'Το αυτοκίνητο έγινε καινούργιο.',-40),R(7,3,2,4,4,5,'Μπαταρία σε 15 λεπτά.',-90),R(8,6,1,5,4,5,'Γρήγοροι και φθηνοί.',-20)];
 const promos=[
 {id:1,biz:1,title:'Αλλαγή λαδιών VW Group με 20% έκπτωση',desc:'Για Volkswagen, Audi, Skoda και Seat. Λάδια με έγκριση κατασκευαστή.',brands:['Volkswagen','Audi','Skoda','Seat'],until:off(10)},
@@ -292,7 +292,7 @@ const ACT=id=>S.activities.find(a=>a.id===id);
 const myBiz=()=>{const u=me();return u&&u.biz?B(u.biz):null};
 const myCars=()=>S.cars.filter(c=>c.owner===S.me);
 const revs=b=>S.reviews.filter(r=>r.biz===b);
-const avg=b=>{const l=revs(b);if(!l.length)return {n:0,s:0,speed:0,service:0,value:0};const a=k=>l.reduce((x,r)=>x+r[k],0)/l.length;const speed=a('speed'),service=a('service'),value=a('value');return {n:l.length,s:(speed+service+value)/3,speed,service,value}};
+const avg=b=>{const l=revs(b);if(!l.length)return {n:0,s:0,quality:0,service:0,value:0};const a=k=>l.reduce((x,r)=>x+r[k],0)/l.length;const quality=a('quality'),service=a('service'),value=a('value');return {n:l.length,s:(quality+service+value)/3,quality,service,value}};
 const stars=s=>{const r=Math.round(s);return `<span class="stars" aria-label="${s.toFixed(1)} στα 5">${'★'.repeat(r)}${'☆'.repeat(5-r)}</span>`};
 const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.opacity=0,2800)};
 const mail=(to,subj,body,ch='Email')=>S.mails.push({id:nid(),to,ch,date:nowS(),subj,body,read:false});
@@ -376,10 +376,10 @@ ${pr.map(p=>`<div class="promo"><div class="row sp"><h3>${esc(p.title)}</h3><spa
 <h2 style="margin-top:26px">Σχετικά</h2><p>${b.desc?esc(b.desc):'<span class="meta">Δεν υπάρχει περιγραφή ακόμη.</span>'}</p>
 <p><span class="meta">Τύπος:</span> ${b.types.map(t=>`<span class="pill">${esc(t)}</span>`).join('')}</p><p><span class="meta">Εξειδίκευση:</span> ${b.brands.length?b.brands.map(t=>`<span class="pill">${esc(t)}</span>`).join(''):'<span class="pill">Όλες οι μάρκες</span>'}</p>
 <h2 style="margin-top:26px">Φωτογραφίες</h2>${b.photos.length?pgrid(b.photos,'biz:'+b.id,false):'<p class="empty">Δεν έχουν ανέβει φωτογραφίες ακόμη.</p>'}
-<h2 id="reviews" style="margin-top:26px">Κριτικές</h2>${revs(b.id).sort((x,y)=>y.date.localeCompare(x.date)).map(r=>`<div class="rev"><div class="row sp"><b>${esc(U(r.owner)?.name.split(' ')[0]||'Πελάτης')}</b><span class="meta">${fmtD(r.date)}</span></div>${stars((r.speed+r.service+r.value)/3)} <span class="tag t-ok">Επιβεβαιωμένη</span><p>${esc(r.comment)}</p></div>`).join('')||'<p class="empty">Οι κριτικές εμφανίζονται μετά από ολοκληρωμένες εργασίες μέσω Tutumu.</p>'}
+<h2 id="reviews" style="margin-top:26px">Κριτικές</h2>${revs(b.id).sort((x,y)=>y.date.localeCompare(x.date)).map(r=>`<div class="rev"><div class="row sp"><b>${esc(U(r.owner)?.name.split(' ')[0]||'Πελάτης')}</b><span class="meta">${fmtD(r.date)}</span></div>${stars((r.quality+r.service+r.value)/3)} <span class="tag t-ok">Επιβεβαιωμένη</span><p>${esc(r.comment)}</p></div>`).join('')||'<p class="empty">Οι κριτικές εμφανίζονται μετά από ολοκληρωμένες εργασίες μέσω Tutumu.</p>'}
 </div><aside>
 <div class="panel"><h3>Ωράριο</h3><div class="hrs" style="margin-top:8px">${[1,2,3,4,5,6,0].map(d=>`<span class="${d===dw?'today':''}"><span>${DN[d]}${d===dw?' (σήμερα)':''}</span><span class="num">${b.hours.days.includes(d)?esc(b.hours.open)+'–'+esc(b.hours.close):'Κλειστά'}</span></span>`).join('')}</div></div>
-${a.n?`<div class="panel"><h3>Βαθμολογία</h3>${[['Ταχύτητα','speed'],['Εξυπηρέτηση','service'],['Ποιότητα/τιμή','value']].map(([l,k])=>`<div class="sb"><span>${l}</span><div><i style="width:${a[k]/5*100}%"></i></div><b class="num">${a[k].toFixed(1)}</b></div>`).join('')}</div>`:''}
+${a.n?`<div class="panel"><h3>Βαθμολογία</h3>${[['Ποιότητα εργασίας','quality'],['Εξυπηρέτηση','service'],['Σχέση ποιότητας/τιμής','value']].map(([l,k])=>`<div class="sb"><span>${l}</span><div><i style="width:${a[k]/5*100}%"></i></div><b class="num">${a[k].toFixed(1)}</b></div>`).join('')}</div>`:''}
 <div class="panel"><h3>Στοιχεία επικοινωνίας</h3><p>${esc(b.address)}<br>${b.phone?'Τηλ. '+esc(b.phone)+'<br>':''}${b.mobile?'Κιν. '+esc(b.mobile)+'<br>':''}${b.email?esc(b.email)+'<br>':''}${b.website?esc(b.website):''}</p><p class="note">Διεύθυνση σελίδας:<br><span class="url">tutumu.gr/epixeiriseis/${esc(b.slug)}</span></p></div></aside></div></div>
 <div class="mbar">${b.phone||b.mobile?`<a class="btn ghost" href="tel:+${intl(b.phone||b.mobile)}" data-stat="${b.id}:call">${ic('phone')}Κλήση</a>`:''}<a class="btn pri" href="#services">${ic('cal')}Ραντεβού</a></div></div>`}
 
@@ -523,7 +523,7 @@ if(M.k==='photos'){const a=ACT(M.id),c=C(a.car);wide=true;if(M.i>=a.photos.lengt
 ${M.ro?(a.photos.length>1?pgrid(a.photos,'act:'+a.id,false):''):pgrid(a.photos,'act:'+a.id,true)}<div class="row end" style="margin-top:16px"><button class="pri" data-mclose="1">${M.ro?'Κλείσιμο':'Τέλος'}</button></div>`}
 if(M.k==='view'){wide=true;h=`${viewer(M.arr,M.i)}<div class="row end"><button class="pri" data-mclose="1">Κλείσιμο</button></div>`}
 if(M.k==='done'){const x=S.bookings.find(b=>b.id===M.id),c=C(x.car),s=SV(x.svc);h=`<h2>Ολοκλήρωση εργασίας</h2><p class="meta">${esc(s.name)} · ${esc(carName(c))} ${esc(c.plate)} · ${esc(U(x.owner).name)}</p><form id="donef"><div class="g2"><div><label for="d-k">Χιλιόμετρα</label><input id="d-k" type="number" min="0" required value="${c.km}"></div><div><label for="d-c">Κόστος (€)</label><input id="d-c" type="number" min="0" step="0.01" required value="${s.price}"></div></div><label for="d-n">Τι έγινε (το βλέπει ο πελάτης)</label><textarea id="d-n" placeholder="π.χ. αλλαγή λαδιών 5W-30, φίλτρο λαδιού και αέρα"></textarea><div class="checks" style="margin-top:10px"><label><input type="checkbox" id="d-i"> Σημαντική εργασία (τη βλέπουν και άλλες επιχειρήσεις)</label></div>${mPhotos()}<p class="note">Γράφεται στο βιβλίο service, η επόμενη ημερομηνία «${TY[s.kind]?.l}» ενημερώνεται και ο πελάτης λαμβάνει αίτημα για κριτική.</p>${btnsRow('<button class="pri">Ολοκλήρωση</button>')}</form>`}
-if(M.k==='rev'){const a=ACT(M.id);M.v??={speed:0,service:0,value:0};h=`<h2>Κριτική για ${esc(B(a.biz).name)}</h2><p class="meta">${esc(a.title)} · ${fmtD(a.date)}</p>${[['Ταχύτητα','speed'],['Εξυπηρέτηση','service'],['Σχέση ποιότητας/τιμής','value']].map(([l,k])=>`<label>${l}</label><div class="starin" role="group" aria-label="${l}">${[1,2,3,4,5].map(n=>`<button class="${M.v[k]>=n?'on':''}" data-star="${k}:${n}" aria-label="${n} αστέρια">★</button>`).join('')}</div>`).join('')}<label for="rv-c">Σχόλιο</label><textarea id="rv-c" placeholder="Τι σου άρεσε, τι θα μπορούσε να γίνει καλύτερα;">${esc(M.c||'')}</textarea>${btnsRow('<button class="pri" data-act="revok">Δημοσίευση</button>')}`}
+if(M.k==='rev'){const a=ACT(M.id);M.v??={quality:0,service:0,value:0};h=`<h2>Κριτική για ${esc(B(a.biz).name)}</h2><p class="meta">${esc(a.title)} · ${fmtD(a.date)}</p>${[['Ποιότητα εργασίας','quality'],['Εξυπηρέτηση','service'],['Σχέση ποιότητας/τιμής','value']].map(([l,k])=>`<label>${l}</label><div class="starin" role="group" aria-label="${l}">${[1,2,3,4,5].map(n=>`<button class="${M.v[k]>=n?'on':''}" data-star="${k}:${n}" aria-label="${n} αστέρια">★</button>`).join('')}</div>`).join('')}<label for="rv-c">Σχόλιο</label><textarea id="rv-c" placeholder="Τι σου άρεσε, τι θα μπορούσε να γίνει καλύτερα;">${esc(M.c||'')}</textarea>${btnsRow('<button class="pri" data-act="revok">Δημοσίευση</button>')}`}
 if(M.k==='mailto'){h=`<h2>${esc(M.title)}</h2><p class="meta">Παραλήπτες: ${M.to.length}</p><label for="m-s">Θέμα</label><input id="m-s" value="${esc(M.subj||'')}"><label for="m-b">Μήνυμα</label><textarea id="m-b" style="min-height:140px">${esc(M.body||'')}</textarea><p class="note">Στην εφαρμογή στέλνεται μέσω της υπηρεσίας email, με απάντηση στο email της επιχείρησης και σύνδεσμο διαγραφής.</p>${btnsRow('<button class="pri" data-act="mailok">Αποστολή</button>')}`}
 if(M.k==='login'){h=`<h2>Χρειάζεται λογαριασμός</h2><p>Για να κλείσεις ραντεβού, μπες ή κάνε δωρεάν εγγραφή.</p><div class="row end"><button class="ghost" data-mclose="1">Άκυρο</button><button class="ghost" data-v="login">Είσοδος</button><button class="pri" data-v="register">Εγγραφή</button></div>`}
 if(M.k==='confirm'){h=`<h2>${esc(M.title)}</h2><p>${esc(M.text)}</p>${btnsRow(`<button class="pri" style="background:var(--r);color:#fff" data-act="confirmok">${esc(M.ok)}</button>`)}`}
@@ -599,7 +599,7 @@ else if(A==='addact'){M={k:'act',photos:[]};renderModal()}
 else if(A==='rmlogo'){myBiz().logo=null;save();render()}
 else if(A==='rmcover'){myBiz().cover=null;save();render()}
 else if(A==='bookok'){if(!M.time){toast('Διάλεξε ώρα');return}const s=SV(M.svc);if(s.custom&&!val('bk-addr')){toast('Συμπλήρωσε διεύθυνση');return}const x={id:nid(),car:+val('bk-car'),owner:u.id,biz:s.biz,svc:s.id,date:M.date,time:M.time,status:'requested',note:val('bk-note'),addr:s.custom?val('bk-addr'):'',made:nowS()};S.bookings.push(x);const bu=S.users.find(y=>y.biz===s.biz);if(bu)mail(bu.id,`Νέο αίτημα ραντεβού: ${fmtDs(x.date)} ${x.time}`,`${u.name} ζητά «${s.name}» για ${carName(C(x.car))}.`);mail(u.id,'Λάβαμε το αίτημά σου',`${B(s.biz).name}: «${s.name}» ${fmtDs(x.date)} ${x.time}. Θα λάβεις ειδοποίηση μόλις επιβεβαιωθεί.`);save();go('mybook');toast('Το αίτημα στάλθηκε')}
-else if(A==='revok'){if(!M.v.speed||!M.v.service||!M.v.value){toast('Βάλε αστέρια και στα τρία κριτήρια');return}const a=ACT(M.id);S.reviews.push({id:nid(),biz:a.biz,owner:u.id,activity:a.id,...M.v,comment:val('rv-c'),date:TODAY()});a.reviewed=true;const bu=S.users.find(y=>y.biz===a.biz);if(bu)mail(bu.id,'Νέα κριτική',`${u.name.split(' ')[0]} βαθμολόγησε «${a.title}» με ${((M.v.speed+M.v.service+M.v.value)/3).toFixed(1)}/5.`);save();M=null;render();toast('Ευχαριστούμε για την κριτική!')}
+else if(A==='revok'){if(!M.v.quality||!M.v.service||!M.v.value){toast('Βάλε αστέρια και στα τρία κριτήρια');return}const a=ACT(M.id);S.reviews.push({id:nid(),biz:a.biz,owner:u.id,activity:a.id,...M.v,comment:val('rv-c'),date:TODAY()});a.reviewed=true;const bu=S.users.find(y=>y.biz===a.biz);if(bu)mail(bu.id,'Νέα κριτική',`${u.name.split(' ')[0]} βαθμολόγησε «${a.title}» με ${((M.v.quality+M.v.service+M.v.value)/3).toFixed(1)}/5.`);save();M=null;render();toast('Ευχαριστούμε για την κριτική!')}
 else if(A==='addsvc'){S.services.push({id:nid(),biz:u.biz,name:'Νέα υπηρεσία',kind:'custom',dur:60,price:0});save();render()}
 else if(A==='addblock'){const v=val('h-bd'),h=myBiz().hours;if(v&&!h.blocked.includes(v)){h.blocked.push(v);save();render()}}
 else if(A==='crmmail'){M={k:'mailto',title:'Email σε πελάτες',to:bcrmIds(),subj:'',body:''};renderModal()}
