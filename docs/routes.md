@@ -15,6 +15,9 @@ Only the public pages are indexed; everything behind login sends `noindex` and i
 | `/prosfores` | Promotions |
 | `/eisodos`, `/eggrafi`, `/eggrafi/epixeirisi`, `/ksexasa-kodiko` | Login, sign-up (driver / business), reset password (not indexed) |
 | `/oroi`, `/aporrito` | Terms, privacy |
+| `/gia-epixeiriseis` | For businesses: what they get, plans and prices |
+| `/plus` | Tutumu Plus for drivers |
+| `/epalithefsi/[code]` | Verify a vehicle history report from its QR (not indexed) |
 
 Type slugs: `synergeio`, `detailing`, `ilektrologeio`, `elastika`, `plyntirio`, `fanopoieio`. Business slugs must never equal a type slug.
 SEO on public pages: server-rendered, title + description per page, LocalBusiness JSON-LD on business pages, `sitemap.xml` built from active businesses and type/area pages, canonical URLs.
@@ -22,8 +25,14 @@ SEO on public pages: server-rendered, title + description per page, LocalBusines
 ## Driver
 `/garage`, `/garage/new`, `/garage/[car]`, `/garage/[car]/edit`, `/rantevou`, `/eidopoiiseis`, `/logariasmos`
 
+Later: `/garage/[car]/istoriko` (history report PDF for a sale), `/aitimata` (my quote requests and answers). `/logariasmos` also holds marketing consent and the Plus subscription.
+
 ## Business
 `/epixeirisi`, `/epixeirisi/rantevou` (`?katastasi=nea`), `/epixeirisi/stoixeia`, `/epixeirisi/fotografies`, `/epixeirisi/ypiresies`, `/epixeirisi/orario`, `/epixeirisi/prosfores`, `/epixeirisi/pelates`, `/epixeirisi/pelates/[customer]`, `/epixeirisi/oximata/[car]`, `/epixeirisi/odigos`; shared `/eidopoiiseis`, `/logariasmos`
 
+Later: `/epixeirisi/kampanies`, `/epixeirisi/kampanies/nea`, `/epixeirisi/kampanies/[id]` (targeted messages to drivers by brand; the business sees only counts), `/epixeirisi/monades` (credit balance, purchase, history), `/epixeirisi/syndromi` (plan and featured listing), `/epixeirisi/parastatika`, `/epixeirisi/parastatika/[id]`, `/epixeirisi/parastatika/syndesi` (receipts and invoices sent to myDATA), `/epixeirisi/aitimata` (quote requests from drivers)
+
 ## Admin
 `/diaxeirisi`, `/diaxeirisi/xristes` (`?rolos=odigos&q=`), `/diaxeirisi/xristes/[user]`, `/diaxeirisi/oximata` (`?lixi=nai&q=`), `/diaxeirisi/oximata/[car]`, `/diaxeirisi/epixeiriseis`
+
+Later: `/diaxeirisi/kampanies` (approve campaigns), `/diaxeirisi/pliromes` (payments, credits, subscriptions), `/diaxeirisi/provoles` (featured businesses)
