@@ -147,7 +147,7 @@ function StepBody({ step, car, reward, onSave, onSkip }: {
       <label htmlFor="model">Μοντέλο</label>
       <input id="model" name="model" defaultValue={car?.model} placeholder="π.χ. Golf 1.4 TSI" required />
       <div className="two">
-        <div><label htmlFor="year">Χρονολογία <span className="opt">+5</span></label>
+        <div><label htmlFor="year">Χρονολογία <span className="opt">προαιρετικό</span><span className="pts" title="Παίρνεις 5 πόντους στο προφίλ του αυτοκινήτου αν τη συμπληρώσεις">+5 πόντοι</span></label>
           <input id="year" name="year" type="number" inputMode="numeric" min={1950} max={y + 1} defaultValue={car?.year ?? ""} placeholder={String(y - 6)} /></div>
         <div><label htmlFor="plate">Πινακίδα</label>
           <PlateInput defaultValue={car?.plate} /></div>
@@ -193,7 +193,7 @@ function StepBody({ step, car, reward, onSave, onSkip }: {
       <form className="wz-f" onSubmit={(e) => { e.preventDefault(); onSave(step === "service" ? { month: val, oil } : val); }}>
         <DateInput month className="big-date" value={val} onChange={setVal} max={t.slice(0, 7)} min={`${y - 8}-01`} required aria-label="Μήνας" />
         {val && <p className="preview"><Icon n="cal" s={16} /> Επόμενο{step === "service" ? " service" : "ς έλεγχος/αλλαγή"}: {monthName(addMonths(val + "-01", months))}</p>}
-        {step === "service" && <label className="check"><input type="checkbox" checked={oil} onChange={(e) => setOil(e.target.checked)} /> Άλλαξα και λάδια τότε <span className="opt">+5</span></label>}
+        {step === "service" && <label className="check"><input type="checkbox" checked={oil} onChange={(e) => setOil(e.target.checked)} /> Άλλαξα και λάδια τότε <span className="pts" title="Παίρνεις 5 πόντους στο προφίλ του αυτοκινήτου">+5 πόντοι</span></label>}
         {save()}{skipBtn}
       </form>
     );
