@@ -144,9 +144,10 @@ export async function deleteJob(form: FormData) {
   await requireRole("owner");
   const carId = String(form.get("car")), id = String(form.get("id"));
   const supabase = await createClient();
+  // Files first: the storage rules only allow it while the job still exists.
   const { data: ph } = await supabase.from("photos").select("path").eq("activity_id", id);
-  const { error } = await supabase.from("activities").delete().eq("id", id);
-  if (!error && ph?.length) await supabase.storage.from("media").remove(ph.map((p) => p.path));
+  if (ph?.length) await supabase.storage.from("media").remove(ph.map((p) => p.path));
+  await supabase.from("activities").delete().eq("id", id);
   redirect(`/garage/${carId}#vivlio`);
 }
 
@@ -177,9 +178,10 @@ export async function deleteCar(form: FormData) {
   const { data: jobs } = await supabase.from("activities").select("id").eq("car_id", carId);
   const { data: jp } = jobs?.length ? await supabase.from("photos").select("path").in("activity_id", jobs.map((j) => j.id)) : { data: [] };
   const paths = [...(car ?? []), ...(jp ?? [])].map((p) => p.path);
+  // Files first: the storage rules only allow it while the car still exists.
+  if (paths.length) await supabase.storage.from("media").remove(paths);
   const { error } = await supabase.from("cars").delete().eq("id", carId);
   if (error) redirect(`/garage/${carId}/edit?error=${encodeURIComponent("Δεν διαγράφηκε.")}`);
-  if (paths.length) await supabase.storage.from("media").remove(paths);
   redirect("/garage?ok=deleted");
 }
 
