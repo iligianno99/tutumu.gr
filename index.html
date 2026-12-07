@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tutumu πρωτότυπο</title>
+<link rel="icon" type="image/png" href="assets/logo.png">
 <meta name="description" content="Tutumu: ψηφιακό βιβλίο service, υπενθυμίσεις, συνεργεία με επιβεβαιωμένες κριτικές και online ραντεβού.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;800&display=swap" rel="stylesheet">
@@ -35,6 +36,7 @@ input,select,textarea{border:1px solid var(--line);background:var(--bg);border-r
 textarea{min-height:90px}
 label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
 .top{display:flex;align-items:center;gap:8px 16px;padding:10px max(4vw,16px);background:var(--id);color:#fff;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.lgimg{display:block;border-radius:6px}
 .logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:21px;background:none;color:inherit;padding:0}
 .top nav{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none}.top nav::-webkit-scrollbar{display:none}
 .top nav button{background:transparent;color:inherit;opacity:.85;flex:none;white-space:nowrap;padding:0 12px}
@@ -308,7 +310,7 @@ const activePromos=()=>S.promos.filter(p=>daysTo(p.until)>=0&&B(p.biz)?.status==
 const unread=()=>S.mails.filter(m=>m.to===S.me&&!m.read).length;
 const isOpen=b=>{const n=new Date(),h=b.hours,t=n.getHours()*60+n.getMinutes();return h.days.includes(n.getDay())&&!h.blocked.includes(TODAY())&&t>=tm(h.open)&&t<tm(h.close)};
 
-const logo=(s=30)=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#ffcc0d"/><path d="M8 25c0-3 2-5 5-5.5l3-4.5c1-1.5 2.5-2 4-2h4c2 0 3.5 1 4.5 2.5l2.5 4c2.5.5 4 2.5 4 5v2c0 1-.8 1.5-1.5 1.5H9.5C8.7 28 8 27.4 8 26.5z" fill="#170a96"/><circle cx="14" cy="28" r="3.2" fill="#ffcc0d" stroke="#170a96" stroke-width="2"/><circle cx="27" cy="28" r="3.2" fill="#ffcc0d" stroke="#170a96" stroke-width="2"/><path d="M19 9v9M16 9h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+const logo=(s=32)=>`<img class="lgimg" src="assets/logo-mark.png" width="${Math.round(s*252/130)}" height="${s}" alt="">`;
 const carSvg=(col,id='')=>{const lt=['#f2f2f2','#ffcc0d'].includes(col);return `<svg viewBox="0 0 200 92" role="img" aria-label="Αυτοκίνητο"><defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient></defs><ellipse cx="100" cy="82" rx="86" ry="6" fill="#000" opacity=".16"/><path d="M14 62C14 50 22 46 34 44l24-4c12-14 26-20 46-20h24c16 0 28 10 38 22l14 4c8 2 10 8 10 16v4c0 3-2 4-5 4H17c-2 0-3-2-3-8z" fill="${esc(col)}" stroke="${lt?'#9aa0aa':'none'}"/><path d="M14 62C14 50 22 46 34 44l24-4c12-14 26-20 46-20h24c16 0 28 10 38 22l14 4c8 2 10 8 10 16v4c0 3-2 4-5 4H17c-2 0-3-2-3-8z" fill="url(#g${id})"/><path d="M66 41c10-12 20-16 36-16h6v16z M114 25h12c12 0 22 6 30 16h-42z" fill="#cfe0f2" opacity=".92"/><path d="M111 42v26" stroke="#000" opacity=".18"/><rect x="180" y="50" width="8" height="5" rx="2" fill="#ffd76a"/><rect x="14" y="51" width="5" height="7" rx="2" fill="#e0402a"/>${[54,152].map(x=>`<circle cx="${x}" cy="70" r="14" fill="#1b1d22"/><circle cx="${x}" cy="70" r="6.5" fill="#a5adb7"/><circle cx="${x}" cy="70" r="2" fill="#1b1d22"/>`).join('')}</svg>`};
 const coverSvg=b=>`<svg viewBox="0 0 600 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="cv${b.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient></defs><rect width="600" height="200" fill="${esc(b.col)}"/><rect width="600" height="200" fill="url(#cv${b.id})"/><path d="M380 200V70l70-40 70 40v130" fill="#fff" opacity=".1"/><rect x="408" y="110" width="84" height="90" fill="#000" opacity=".18"/><path d="M408 122h84M408 138h84M408 154h84" stroke="#fff" opacity=".12"/><path d="M0 186H600" stroke="#ffcc0d" stroke-width="5" stroke-dasharray="30 24" opacity=".7"/></svg>`;
 const carPic=(c,id)=>c.photos[0]?`<img src="${c.photos[0]}" alt="${esc(carName(c))}">`:carSvg(c.col,id);
