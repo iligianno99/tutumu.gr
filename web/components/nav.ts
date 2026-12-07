@@ -1,0 +1,40 @@
+import type { Role } from "@/lib/auth";
+import type { IconName } from "@/components/Icon";
+
+export type NavItem = { href: string; label: string; icon: IconName };
+
+// Main menu per role (desktop header, mobile drawer and bottom tab bar).
+export const NAV: Record<Role, NavItem[]> = {
+  owner: [
+    { href: "/garage", label: "Γκαράζ", icon: "car" },
+    { href: "/rantevou", label: "Ραντεβού", icon: "cal" },
+    { href: "/epixeiriseis", label: "Αναζήτηση", icon: "search" },
+    { href: "/logariasmos", label: "Λογαριασμός", icon: "user" },
+  ],
+  business: [
+    { href: "/epixeirisi", label: "Πίνακας", icon: "chart" },
+    { href: "/epixeirisi/rantevou", label: "Ραντεβού", icon: "cal" },
+    { href: "/epixeirisi/stoixeia", label: "Επιχείρηση", icon: "store" },
+    { href: "/logariasmos", label: "Λογαριασμός", icon: "user" },
+  ],
+  admin: [
+    { href: "/diaxeirisi", label: "Πίνακας", icon: "chart" },
+    { href: "/diaxeirisi/xristes", label: "Χρήστες", icon: "users" },
+    { href: "/diaxeirisi/epixeiriseis", label: "Επιχειρήσεις", icon: "store" },
+    { href: "/logariasmos", label: "Λογαριασμός", icon: "user" },
+  ],
+};
+
+// For visitors: sections of the landing page.
+export const PUBLIC_NAV: NavItem[] = [
+  { href: "/#ofeli", label: "Οφέλη", icon: "star" },
+  { href: "/#pos", label: "Πώς δουλεύει", icon: "info" },
+  { href: "/#epixeiriseis", label: "Για επιχειρήσεις", icon: "store" },
+];
+
+// The item a path belongs to: the longest href that matches.
+export function activeHref(items: NavItem[], path: string) {
+  return items
+    .filter((i) => path === i.href || path.startsWith(i.href + "/"))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+}

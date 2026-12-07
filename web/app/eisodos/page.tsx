@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { signIn } from "@/app/auth/actions";
 import Notice from "@/components/Notice";
+import Pending from "@/components/Pending";
 
 export const metadata: Metadata = { title: "Είσοδος", robots: { index: false } };
 type SP = Promise<{ error?: string; info?: string; next?: string }>;
@@ -12,7 +13,7 @@ export default async function Page({ searchParams }: { searchParams: SP }) {
     <main className="auth">
       <h1>Είσοδος</h1>
       <Notice error={error} info={info} />
-      <form action={signIn}>
+      <form action={signIn}><Pending />
         <input type="hidden" name="next" value={next ?? ""} />
         <label htmlFor="email">Email</label>
         <input id="email" name="email" type="email" autoComplete="email" required />

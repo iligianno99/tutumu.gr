@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { signUp } from "@/app/auth/actions";
 import { BUSINESS_TYPES } from "@/lib/auth";
+import Pending from "@/components/Pending";
 
 export default function SignUpForm({ business }: { business: boolean }) {
   return (
-    <form action={signUp}>
+    <form action={signUp}><Pending />
       <input type="hidden" name="role" value={business ? "business" : "owner"} />
       {business ? (
         <>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getProfile } from "@/lib/auth";
 import { signOut } from "@/app/auth/actions";
+import Pending from "@/components/Pending";
 
 export const metadata: Metadata = { title: "Λογαριασμός" };
 const ROLE = { owner: "Οδηγός", business: "Επιχείρηση", admin: "Διαχείριση" };
@@ -17,7 +18,7 @@ export default async function Page() {
         ))}
         <div className="row" style={{ marginTop: 12 }}>
           <Link className="btn ghost sm" href="/neos-kodikos">Αλλαγή κωδικού</Link>
-          <form action={signOut}><button className="btn sm">Έξοδος</button></form>
+          <form action={signOut}><Pending /><button className="btn sm">Έξοδος</button></form>
         </div>
       </div>
     </>

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
@@ -8,14 +9,14 @@ export const homeOf = (role: Role) => (role === "business" ? "/epixeirisi" : rol
 
 export const BUSINESS_TYPES = ["Γενικό συνεργείο", "Car detailing", "Ηλεκτρολογείο", "Ελαστικά", "Πλυντήριο", "Φανοποιείο"];
 
-// The signed-in user's profile, or null.
-export async function getProfile(): Promise<Profile | null> {
+// The signed-in user's profile, or null. Cached per request (header, menus and page share one lookup).
+export const getProfile = cache(async (): Promise<Profile | null> => {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;
   const { data } = await supabase.from("profiles").select("id, role, name, phone, email").eq("id", user.id).single();
   return (data as Profile) ?? null;
-}
+});
 
 // For pages of one role: anyone else goes to their own home page.
 export async function requireRole(role: Role): Promise<Profile> {

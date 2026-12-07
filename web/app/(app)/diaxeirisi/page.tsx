@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { setBusinessStatus } from "./actions";
+import Pending from "@/components/Pending";
 
 export const metadata: Metadata = { title: "Διαχείριση" };
 
@@ -27,7 +28,7 @@ export default async function Page() {
         {(pending.data ?? []).map((b) => (
           <div key={b.id} className="row" style={{ justifyContent: "space-between", borderTop: "1px solid var(--line)", padding: "10px 0" }}>
             <div><b>{b.name}</b><div className="meta">{b.types.join(", ")} · {b.address} · {b.mobile} · {b.email}</div></div>
-            <form action={setBusinessStatus} className="row">
+            <form action={setBusinessStatus} className="row"><Pending />
               <input type="hidden" name="id" value={b.id} />
               <button className="btn sm" name="status" value="active">Έγκριση</button>
               <button className="btn ghost sm" name="status" value="rejected">Απόρριψη</button>

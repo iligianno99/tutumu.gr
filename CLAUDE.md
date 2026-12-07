@@ -29,4 +29,6 @@ Platform for car owners and car businesses in Greece: digital service book, remi
 - Auth helpers in `lib/auth.ts`: `getProfile()`, `requireRole(role)` at the top of each private page, `homeOf(role)`, `greek()` for error messages.
 - Prefer server components and server actions; forms post to actions, and errors come back as `?error=` and are shown with `<Notice>`. Add client components only when interaction needs them.
 - A new user's profile (and a business's pending row) is created by the `handle_new_user` trigger from sign-up metadata, not by app code.
+- Menus per role live in `components/nav.ts` (desktop header, mobile drawer `MobileMenu`, bottom `TabBar`); icons in `components/Icon.tsx`.
+- Every `<form>` with a server action starts with `<Pending />` (shows the loader while it runs). Link navigations show the same loader through `NavLoader` in the layout. Don't add `loading.tsx` at the root: it turns server redirects into client ones.
 - UI text is Greek; URLs are Greek in Latin letters (`docs/routes.md`). Styles live in `app/globals.css`.
