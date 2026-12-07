@@ -10,6 +10,9 @@ Platform for car owners and car businesses in Greece: digital service book, remi
 - `docs/routes.md` is the agreed URL structure for the real app.
 - `docs/infrastructure.md` is the plan for the real app (Next.js + Supabase on Vercel). Read it before starting that work.
 
+## Workflow
+- Work on a `claude/...` branch, then fast-forward `main` to it and push as soon as the work is done and checked (the owner asked for every change to go to main). Pushing main deploys tutumugr.vercel.app.
+
 ## Prototype conventions
 - One file: CSS in `<style>`, all JS in one `{ }` block at the end of `<body>`.
 - Views are functions returning HTML strings; `render()` picks one from `view`. Modals use the `M` object and `modalV()`.
