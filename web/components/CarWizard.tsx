@@ -8,6 +8,7 @@ import ScoreRing from "@/components/ScoreRing";
 import Confetti from "@/components/Confetti";
 import BrandSelect from "@/components/BrandSelect";
 import DateInput from "@/components/DateInput";
+import ImageCropper from "@/components/ImageCropper";
 import CarArt from "@/components/CarArt";
 import { DUE_KINDS, addMonths, daysUntil, dueText, fmtDate, level, today } from "@/lib/cars";
 import { shrink } from "@/lib/resize";
@@ -132,6 +133,7 @@ function StepBody({ step, car, reward, onSave, onSkip }: {
   const [val, setVal] = useState("");
   const [oil, setOil] = useState(true);
   const [preview, setPreview] = useState("");
+  const [raw, setRaw] = useState("");
   const fileRef = useRef<File | null>(null);
   const t = today(), y = +t.slice(0, 4), m = +t.slice(5, 7);
   const save = (label = "Αποθήκευση") => (
@@ -198,15 +200,32 @@ function StepBody({ step, car, reward, onSave, onSkip }: {
     );
   }
 
-  // photo
+  // photo: pick, then frame the part to keep, then upload
+  const pickPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0]; e.target.value = ""; if (!f) return;
+    const s = await shrink(f, 2400, 0.9); setPreview(""); fileRef.current = null; setRaw(URL.createObjectURL(s));
+  };
+  const picker = (label: React.ReactNode, cls: string) => (
+    <label className={cls}>{label}<input type="file" accept="image/*" onChange={pickPhoto} hidden /></label>
+  );
+  if (raw && !preview) return (
+    <div className="wz-f">
+      <ImageCropper src={raw} onCancel={() => setRaw("")} onDone={(f) => { fileRef.current = f; setPreview(URL.createObjectURL(f)); }} />
+    </div>
+  );
   return (
     <form className="wz-f" onSubmit={(e) => { e.preventDefault(); if (!fileRef.current) return; const f = new FormData(); f.set("car", car!.id); f.set("photo", fileRef.current); onSave(f); }}>
-      <label className="drop">
-        {/* eslint-disable-next-line @next/next/no-img-element -- local preview of a picked file */}
-        {preview ? <img src={preview} alt="Προεπισκόπηση" /> : <><Icon n="camera" s={34} /><b>Τράβηξε ή διάλεξε φωτογραφία</b><span>JPG ή PNG</span></>}
-        <input type="file" accept="image/*" onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; const s = await shrink(f); fileRef.current = s; setPreview(URL.createObjectURL(s)); }} />
-      </label>
-      {preview && save("Ανέβασμα")}
+      {preview ? (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element -- local preview of the framed photo */}
+          <img className="crop-prev" src={preview} alt="Προεπισκόπηση" />
+          <div className="crop-a">
+            <button type="button" className="btn ghost sm" onClick={() => setPreview("")}><Icon n="edit" s={16} /> Αλλαγή περιοχής</button>
+            {picker(<><Icon n="camera" s={16} /> Άλλη φωτογραφία</>, "btn ghost sm")}
+          </div>
+          {save("Ανέβασμα")}
+        </>
+      ) : picker(<><Icon n="camera" s={34} /><b>Τράβηξε ή διάλεξε φωτογραφία</b><span>JPG ή PNG</span></>, "drop")}
       {skipBtn}
     </form>
   );
