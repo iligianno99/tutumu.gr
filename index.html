@@ -280,7 +280,7 @@ let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.users)S=seed();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
 const nid=()=>++S.nid;
-let view='home',sel=null,M=null,loginMsg='',regRole='owner',dir={q:'',type:'',brand:'',area:''},btab='requested',crmBrand='',ptab='info';
+let admQ='',admRole='',admCarQ='',admOver=false,view='home',sel=null,M=null,loginMsg='',regRole='owner',dir={q:'',type:'',brand:'',area:''},btab='requested',crmBrand='',ptab='info';
 const seen={};
 
 const me=()=>S.users.find(u=>u.id===S.me)||null;
@@ -321,8 +321,8 @@ const photoArr=key=>{const [k,id]=key.split(':');if(k==='car')return C(+id).phot
 
 const homeOf=u=>u.role==='owner'?'garage':u.role==='business'?'bdash':'adm';
 function pubTop(){const u=me();return `<header class="top"><button class="logo" data-v="home">${logo()}tutumu</button><nav>${[['dir','Βρες επιχείρηση'],['offers','Προσφορές']].map(([k,l])=>`<button data-v="${k}" class="${view===k?'on':''}">${l}</button>`).join('')}</nav><div class="who">${u?`<button class="yel sm" data-v="${homeOf(u)}">Ο λογαριασμός μου</button>`:`<button class="ghost sm" data-v="login">Είσοδος</button><button class="yel sm" data-v="register">Εγγραφή</button>`}</div></header>`}
-function top(){const u=me(),n=unread();const tabs=u.role==='owner'?[['garage','Γκαράζ'],['mybook','Ραντεβού'],['dir','Βρες επιχείρηση'],['offers','Προσφορές']]:u.role==='business'?[['bdash','Πίνακας'],['bbook','Ραντεβού'],['bprof','Η επιχείρησή μου'],['bpromo','Προσφορές'],['bcrm','Πελάτες']]:[['adm','Πίνακας'],['dir','Επιχειρήσεις']];
-return `<header class="top"><button class="logo" data-v="${homeOf(u)}">${logo()}tutumu</button><nav>${tabs.map(([k,l])=>`<button data-v="${k}" class="${view===k||(k==='garage'&&view==='car')?'on':''}">${l}</button>`).join('')}</nav><div class="who"><button class="bell" data-v="inbox" aria-label="Ειδοποιήσεις${n?`: ${n} νέες`:''}">${ic('bell')}${n?`<b>${n}</b>`:''}</button><button class="ghost sm" data-act="logout">Έξοδος</button></div></header>`}
+function top(){const u=me(),n=unread();const tabs=u.role==='owner'?[['garage','Γκαράζ'],['mybook','Ραντεβού'],['dir','Βρες επιχείρηση'],['offers','Προσφορές']]:u.role==='business'?[['bdash','Πίνακας'],['bbook','Ραντεβού'],['bprof','Η επιχείρησή μου'],['bpromo','Προσφορές'],['bcrm','Πελάτες']]:[['adm','Πίνακας'],['ausers','Χρήστες'],['acars','Οχήματα'],['dir','Επιχειρήσεις']];
+return `<header class="top"><button class="logo" data-v="${homeOf(u)}">${logo()}tutumu</button><nav>${tabs.map(([k,l])=>`<button data-v="${k}" class="${view===k||(k==='garage'&&view==='car')||(k==='ausers'&&view==='auser')||(k==='acars'&&view==='acar')?'on':''}">${l}</button>`).join('')}</nav><div class="who"><button class="bell" data-v="inbox" aria-label="Ειδοποιήσεις${n?`: ${n} νέες`:''}">${ic('bell')}${n?`<b>${n}</b>`:''}</button><button class="ghost sm" data-act="logout">Έξοδος</button></div></header>`}
 const foot=()=>`<footer><div class="in"><span>Πρωτότυπο με δοκιμαστικά δεδομένα. Email και ειδοποιήσεις προσομοιώνονται. Αλλαγές και φωτογραφίες μένουν μόνο σε αυτόν τον browser.</span><span class="row">${me()&&me().role!=='owner'?'<button class="link" data-v="help">Οδηγός</button>':''}<button class="link" data-act="reset">Επαναφορά δεδομένων</button></span></div></footer>`;
 
 /* ---------- public ---------- */
@@ -486,7 +486,42 @@ return `<div class="wrap"><h1>Πελάτες</h1><p class="meta">Όσοι έκλ
 function adm(){const pend=S.businesses.filter(b=>b.status==='pending');const n=k=>S.users.filter(u=>u.role===k).length;
 return `<div class="wrap"><h1>Διαχείριση</h1><div class="kpis"><div class="kpi"><b>${n('owner')}</b><span>οδηγοί</span></div><div class="kpi"><b>${S.cars.length}</b><span>αυτοκίνητα</span></div><div class="kpi"><b>${S.businesses.filter(b=>b.status==='active').length}</b><span>ενεργές επιχειρήσεις</span></div><div class="kpi ${pend.length?'hot':''}"><b>${pend.length}</b><span>προς έγκριση</span></div><div class="kpi"><b>${S.bookings.length}</b><span>ραντεβού</span></div><div class="kpi"><b>${S.reviews.length}</b><span>κριτικές</span></div></div>
 <div class="cols"><div class="panel"><h2>Προς έγκριση</h2>${pend.map(b=>`<div class="due" style="grid-template-columns:minmax(0,1fr) auto"><div><button class="link" data-biz="${b.id}">${esc(b.name)}</button><br><span class="note">${esc(b.types.join(', '))} · ${esc(b.address)} · ${esc(b.phone||b.mobile)}</span></div><div class="row"><button class="pri sm" data-appr="${b.id}">Έγκριση</button><button class="ghost sm danger" data-rej="${b.id}">Απόρριψη</button></div></div>`).join('')||'<p class="empty">Καμία εκκρεμότητα.</p>'}</div>
-<div class="panel"><h2>Χρήστες</h2><table class="stack"><thead><tr><th>Όνομα</th><th>Email</th><th>Ρόλος</th></tr></thead><tbody>${S.users.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${u.role==='owner'?'Οδηγός':u.role==='business'?'Επιχείρηση':'Διαχείριση'}</td></tr>`).join('')}</tbody></table></div></div></div>`}
+<div class="panel"><div class="row sp"><h2>Χρήστες</h2><button class="link" data-v="ausers">Όλοι →</button></div><table class="stack"><thead><tr><th>Όνομα</th><th>Email</th><th>Ρόλος</th></tr></thead><tbody>${S.users.map(u=>`<tr><td><button class="link" data-auser="${u.id}">${esc(u.name)}</button></td><td>${esc(u.email)}</td><td>${u.role==='owner'?'Οδηγός':u.role==='business'?'Επιχείρηση':'Διαχείριση'}</td></tr>`).join('')}</tbody></table></div></div></div>`}
+
+/* ---------- admin: users and vehicles ---------- */
+const roleL=r=>r==='owner'?'Οδηγός':r==='business'?'Επιχείρηση':'Διαχείριση';
+const roleT=r=>r==='owner'?'t-ok':r==='business'?'t-y':'t-done';
+const ownerCars=id=>S.cars.filter(c=>c.owner===id);
+const carActs=id=>S.activities.filter(a=>a.car===id);
+const nextDue=c=>dues(c)[0];
+const dueCell=n=>n?`${TY[n.k].l} <span class="dl ${dueCls(n.d)}">${dueTxt(n.d)}</span>`:'—';
+function admUsers(){const q=fold(admQ.trim());const l=S.users.filter(u=>(!admRole||u.role===admRole)&&(!q||fold([u.name,u.email,u.phone,u.role==='business'?B(u.biz)?.name:'',...ownerCars(u.id).map(c=>c.plate+' '+carName(c))].join(' ')).includes(q)));const cnt=r=>S.users.filter(u=>!r||u.role===r).length;
+return `<div class="wrap"><h1>Χρήστες</h1><input id="aq" style="margin-top:16px;max-width:520px" placeholder="Όνομα, email, τηλέφωνο ή πινακίδα" value="${esc(admQ)}" aria-label="Αναζήτηση χρηστών">
+<div class="chips">${[['','Όλοι'],['owner','Οδηγοί'],['business','Επιχειρήσεις'],['admin','Διαχείριση']].map(([k,t])=>`<button class="chip ${admRole===k?'on':''}" data-arole="${k}">${t} (${cnt(k)})</button>`).join('')}</div>
+<div class="panel">${l.length?`<table class="stack"><thead><tr><th>Όνομα</th><th>Email</th><th>Τηλέφωνο</th><th>Ρόλος</th><th class="num">Οχήματα</th><th class="num">Ραντεβού</th><th>Επόμενη υποχρέωση</th></tr></thead><tbody>${l.map(u=>{const cs=ownerCars(u.id),n=cs.map(nextDue).filter(Boolean).sort((a,b)=>a.d-b.d)[0],bk=S.bookings.filter(b=>b.owner===u.id||(u.biz&&b.biz===u.biz)).length;return `<tr><td><button class="link" data-auser="${u.id}">${esc(u.name)}</button>${u.role==='business'?`<br><span class="note">${esc(B(u.biz)?.name)}</span>`:''}</td><td>${esc(u.email)}</td><td>${esc(u.phone||B(u.biz)?.phone||'—')}</td><td><span class="tag ${roleT(u.role)}">${roleL(u.role)}</span></td><td class="num">${u.role==='owner'?cs.length:'—'}</td><td class="num">${u.role==='admin'?'—':bk}</td><td>${u.role==='owner'?dueCell(n):'—'}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">Κανένας χρήστης με αυτά τα κριτήρια.</p>'}</div></div>`}
+function admUser(){const u=U(sel);if(!u){view='ausers';return admUsers()}const cs=ownerCars(u.id),acts=S.activities.filter(a=>cs.some(c=>c.id===a.car)),bz=u.biz?B(u.biz):null;
+const bks=S.bookings.filter(b=>b.owner===u.id||(bz&&b.biz===bz.id)).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));const rv=S.reviews.filter(r=>r.owner===u.id||(bz&&r.biz===bz.id)).sort((a,b)=>b.date.localeCompare(a.date));const ml=S.mails.filter(m=>m.to===u.id).sort((a,b)=>b.id-a.id);
+return `<div class="wrap"><button class="link" data-v="ausers">← Χρήστες</button><div class="row sp" style="margin-top:8px"><h1>${esc(u.name)}</h1><span class="tag ${roleT(u.role)}">${roleL(u.role)}</span></div>
+<div class="panel" style="margin-top:16px"><div class="g2"><div><span class="meta">Email</span><br><a href="mailto:${esc(u.email)}">${esc(u.email)}</a></div><div><span class="meta">Τηλέφωνο</span><br>${u.phone?`<a href="tel:+${intl(u.phone)}">${esc(u.phone)}</a>`:'—'}</div><div><span class="meta">Κωδικός χρήστη</span><br>#${u.id}</div></div></div>
+${u.role==='owner'?`<div class="kpis"><div class="kpi"><b>${cs.length}</b><span>οχήματα</span></div><div class="kpi"><b>${acts.length}</b><span>εργασίες</span></div><div class="kpi"><b>${eur(acts.reduce((x,a)=>x+(+a.cost||0),0))}</b><span>συνολικά έξοδα</span></div><div class="kpi"><b>${bks.length}</b><span>ραντεβού</span></div><div class="kpi"><b>${rv.length}</b><span>κριτικές</span></div></div>
+<h2>Οχήματα</h2><div class="garage" style="margin-top:12px">${cs.map(c=>`<button class="carc" data-acar="${c.id}"><div class="pic">${carPic(c,'a'+c.id)}</div><div class="body"><div class="row sp"><h2>${esc(carName(c))}</h2>${plate(c.plate)}</div><span class="meta">${esc(c.year)} · ${kmS(c.km)} · ${carActs(c.id).length} εργασίες · ${c.photos.length} φωτογραφίες</span><div>${dues(c).slice(0,3).map(dueRow).join('')||'<p class="note">Χωρίς ημερομηνίες.</p>'}</div></div></button>`).join('')||'<p class="empty">Δεν έχει προσθέσει όχημα.</p>'}</div>`:''}
+${bz?`<div class="panel" style="margin-top:16px"><div class="row sp"><div class="row" style="flex-wrap:nowrap;gap:12px">${bizLogo(bz,56)}<div><h2>${esc(bz.name)}</h2><span class="meta">${esc(bz.types.join(' · '))} · ${esc(bz.address)}</span></div></div><div class="row"><span class="tag ${bz.status==='active'?'t-ok':bz.status==='pending'?'t-req':'t-no'}">${bz.status==='active'?'Ενεργή':bz.status==='pending'?'Προς έγκριση':'Απορρίφθηκε'}</span><button class="ghost sm" data-biz="${bz.id}">Σελίδα</button></div></div>
+<div class="kpis">${STATS.map(([k,l])=>`<div class="kpi"><b>${bz.stats[k]||0}</b><span>${l}</span></div>`).join('')}<div class="kpi"><b>${S.services.filter(x=>x.biz===bz.id).length}</b><span>υπηρεσίες</span></div><div class="kpi"><b>${bz.photos.length}</b><span>φωτογραφίες</span></div></div></div>`:''}
+${u.role!=='admin'?`<div class="cols" style="margin-top:18px"><div class="panel"><h2>Ραντεβού</h2>${bks.length?`<table class="stack"><thead><tr><th>Ημερομηνία</th><th>Υπηρεσία</th><th>${bz?'Πελάτης':'Επιχείρηση'}</th><th>Κατάσταση</th></tr></thead><tbody>${bks.map(b=>`<tr><td><b>${fmtDs(b.date)}</b> ${esc(b.time)}<br><span class="note">${fmtD(b.date)}</span></td><td>${esc(SV(b.svc)?.name)}<br><span class="note">${esc(carName(C(b.car)))}</span></td><td>${bz?`<button class="link" data-auser="${b.owner}">${esc(U(b.owner)?.name)}</button>`:esc(B(b.biz)?.name)}</td><td><span class="tag ${ST[b.status][1]}">${ST[b.status][0]}</span></td></tr>`).join('')}</tbody></table>`:'<p class="empty">Κανένα ραντεβού.</p>'}</div>
+<div class="panel"><h2>Κριτικές</h2>${rv.map(r=>`<div class="rev"><div class="row sp"><b>${bz?esc(U(r.owner)?.name):esc(B(r.biz)?.name)}</b><span class="meta">${fmtD(r.date)}</span></div>${stars((r.quality+r.service+r.value)/3)} <span class="note">Ποιότητα ${r.quality} · Εξυπηρέτηση ${r.service} · Τιμή ${r.value}</span>${r.comment?`<p>${esc(r.comment)}</p>`:''}</div>`).join('')||'<p class="empty">Καμία κριτική.</p>'}</div></div>`:''}
+<div class="panel"><h2>Ειδοποιήσεις που στάλθηκαν</h2>${ml.slice(0,10).map(m=>`<div class="mail"><div class="row sp"><h3>${esc(m.subj)}</h3><span class="meta">${esc(m.ch)} · ${esc(m.date)}${m.read?'':' · δεν διαβάστηκε'}</span></div><p class="meta">${esc(m.body)}</p></div>`).join('')||'<p class="empty">Καμία.</p>'}${ml.length>10?`<p class="note">και ${ml.length-10} ακόμη</p>`:''}</div></div>`}
+function admCars(){const q=fold(admCarQ.trim());const l=S.cars.filter(c=>(!q||fold([c.plate,c.brand,c.model,c.vin,U(c.owner)?.name].join(' ')).includes(q))&&(!admOver||dues(c).some(x=>x.d<0))).sort((a,b)=>a.brand.localeCompare(b.brand));const over=S.cars.filter(c=>dues(c).some(x=>x.d<0)).length;
+return `<div class="wrap"><h1>Οχήματα</h1><div class="kpis"><div class="kpi"><b>${S.cars.length}</b><span>οχήματα</span></div><div class="kpi ${over?'hot':''}"><b>${over}</b><span>με ληγμένη υποχρέωση</span></div><div class="kpi"><b>${S.activities.length}</b><span>εργασίες στα βιβλία</span></div><div class="kpi"><b>${S.cars.reduce((x,c)=>x+c.photos.length,0)+S.activities.reduce((x,a)=>x+a.photos.length,0)}</b><span>φωτογραφίες</span></div></div>
+<div class="row"><input id="acq" style="max-width:520px" placeholder="Πινακίδα, μάρκα, μοντέλο, VIN ή ιδιοκτήτης" value="${esc(admCarQ)}" aria-label="Αναζήτηση οχημάτων"><button class="chip ${admOver?'on':''}" data-aover="1">Μόνο με ληγμένα</button></div>
+<div class="panel" style="margin-top:14px">${l.length?`<table class="stack"><thead><tr><th>Όχημα</th><th>Πινακίδα</th><th>Ιδιοκτήτης</th><th class="num">Έτος</th><th class="num">Χιλιόμετρα</th><th class="num">Εργασίες</th><th>Επόμενη υποχρέωση</th></tr></thead><tbody>${l.map(c=>`<tr><td><button class="link" data-acar="${c.id}">${esc(carName(c))}</button><br><span class="note">${esc(c.fuel)}</span></td><td>${plate(c.plate)}</td><td><button class="link" data-auser="${c.owner}">${esc(U(c.owner)?.name)}</button></td><td class="num">${esc(c.year)}</td><td class="num">${kmS(c.km)}</td><td class="num">${carActs(c.id).length}</td><td>${dueCell(nextDue(c))}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Κανένα όχημα.</p>'}</div></div>`}
+function admCar(){const c=C(sel);if(!c){view='acars';return admCars()}const o=U(c.owner),acts=carActs(c.id).sort((a,b)=>b.date.localeCompare(a.date)),bks=S.bookings.filter(b=>b.car===c.id).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+return `<div class="wrap"><button class="link" data-v="acars">← Οχήματα</button><div class="c2" style="margin-top:8px"><div>
+<div class="hero-car">${carPic(c,'ad'+c.id)}</div><div class="row sp" style="margin:14px 0 4px"><h1>${esc(carName(c))}</h1>${plate(c.plate)}</div><p class="meta">Ιδιοκτήτης: <button class="link" data-auser="${c.owner}">${esc(o?.name)}</button> · ${esc(o?.phone||'')} · ${acts.length} εργασίες · ${eur(acts.reduce((x,a)=>x+(+a.cost||0),0))}</p>
+<h2 style="margin-top:22px">Βιβλίο service</h2><div style="margin-top:12px">${acts.map(a=>entry(a,'admin')).join('')||'<p class="empty">Καμία εργασία.</p>'}</div>
+<h2 style="margin-top:22px">Ραντεβού</h2><div class="panel" style="margin-top:12px">${bks.map(b=>`<div class="due"><span class="dot ${b.status==='requested'?'w':''}"></span><span><b>${fmtD(b.date)} ${esc(b.time)}</b> · ${esc(SV(b.svc)?.name)}<br><span class="note">${esc(B(b.biz)?.name)}</span></span><span class="tag ${ST[b.status][1]}">${ST[b.status][0]}</span></div>`).join('')||'<p class="empty">Κανένα ραντεβού.</p>'}</div></div>
+<aside><div class="panel"><h2>Στοιχεία</h2><table><tbody>${[['Μάρκα / μοντέλο',carName(c)],['Έτος',c.year],['Χιλιόμετρα',kmS(c.km)],['Καύσιμο',c.fuel],['Λάδι',c.oil],['Ελαστικά',c.tyres],['Πίεση εμπρός / πίσω',c.tpf||c.tpr?`${c.tpf||'—'} / ${c.tpr||'—'} bar`:''],['Αρ. ασφαλιστηρίου',c.insNo],['Αρ. πλαισίου (VIN)',c.vin]].map(([a,b])=>`<tr><td class="meta">${a}</td><td>${esc(b||'—')}</td></tr>`).join('')}</tbody></table></div>
+<div class="panel"><h2>Υποχρεώσεις</h2>${dues(c).map(dueRow).join('')||'<p class="empty">Χωρίς ημερομηνίες.</p>'}</div>
+<div class="panel"><div class="row sp"><h2>Φωτογραφίες</h2><span class="note">${c.photos.length}</span></div>${c.photos.length?pgrid(c.photos,'car:'+c.id,false):'<p class="empty">Καμία φωτογραφία.</p>'}</div></aside></div></div>`}
 
 function help(){const sec=(t,l)=>`<div class="panel"><h2>${t}</h2><ol class="hsteps">${l.map(x=>`<li>${x}</li>`).join('')}</ol></div>`;
 return `<div class="wrap"><h1>Οδηγός</h1><div class="cols" style="margin-top:16px">
@@ -534,12 +569,12 @@ function runReminders(){let n=0;for(const c of S.cars)for(const k of DUE){const 
 function applyDone(c,kind,date,km){const m=TY[kind]?.m;if(m){const n=addM(date,m);if(!c.due[kind]||n>c.due[kind])c.due[kind]=n}if(kind==='service'){const n=addM(date,12);if(!c.due.oil||n>c.due.oil)c.due.oil=n}if(km&&+km>+c.km)c.km=+km}
 
 /* ---------- render ---------- */
-const OWNER_V=['garage','car','mybook','inbox'],BIZ_V=['bdash','bbook','bprof','bpromo','bcrm','inbox','help'],ADM_V=['adm','help','inbox'],PUB=['home','dir','biz','offers'];
+const OWNER_V=['garage','car','mybook','inbox'],BIZ_V=['bdash','bbook','bprof','bpromo','bcrm','inbox','help'],ADM_V=['adm','ausers','auser','acars','acar','help','inbox'],PUB=['home','dir','biz','offers'];
 function render(){const a=document.getElementById('app'),u=me();
 if(view==='login'||view==='register'){a.innerHTML=authV()}
 else if(!u){if(!PUB.includes(view))view='home';a.innerHTML=view==='home'?home():pubTop()+({dir:dirV,biz:bizV,offers:offersV}[view])()+foot()}
 else{if(view==='home')view=homeOf(u);const ok=PUB.includes(view)||(u.role==='owner'?OWNER_V:u.role==='business'?BIZ_V:ADM_V).includes(view);if(!ok)view=homeOf(u);
-a.innerHTML=top()+({garage,car:carV,mybook,inbox,bdash,bbook,bprof,bpromo,bcrm,adm,help,dir:dirV,biz:bizV,offers:offersV}[view])()+foot()}
+a.innerHTML=top()+({garage,car:carV,mybook,inbox,bdash,bbook,bprof,bpromo,bcrm,adm,help,ausers:admUsers,auser:admUser,acars:admCars,acar:admCar,dir:dirV,biz:bizV,offers:offersV}[view])()+foot()}
 renderModal()}
 const renderModal=()=>{document.getElementById('modal').innerHTML=modalV()};
 const go=v=>{view=v;M=null;loginMsg='';if(v==='inbox')setTimeout(()=>{S.mails.filter(m=>m.to===S.me).forEach(m=>m.read=true);save()},0);render();scrollTo(0,0)};
@@ -556,6 +591,10 @@ if(d.v){go(d.v)}
 else if(d.mclose){M=null;render()}
 else if(d.biz){sel=+d.biz;go('biz')}
 else if(d.car){sel=+d.car;go('car')}
+else if(d.auser){sel=+d.auser;go('auser')}
+else if(d.acar){sel=+d.acar;go('acar')}
+else if(d.arole!==undefined){admRole=d.arole;render()}
+else if(d.aover){admOver=!admOver;render()}
 else if(d.login){login(U(+d.login))}
 else if(d.rr){regRole=d.rr;loginMsg='';render()}
 else if(d.cat){dir={q:'',type:d.cat,brand:'',area:''};go('dir')}
@@ -639,7 +678,7 @@ else if(d.due){const c=C(sel);if(t.value)c.due[d.due]=t.value;else delete c.due[
 else if(d.sf){const [id,k]=d.sf.split(':'),s=SV(+id);s[k]=k==='custom'?t.checked:['dur','price'].includes(k)?+t.value||0:t.value;save();toast('Αποθηκεύτηκε')}
 else if(d.hday!==undefined){const h=myBiz().hours,n=+d.hday;h.days=t.checked?[...new Set([...h.days,n])]:h.days.filter(x=>x!==n);save()}
 else if(d.hf){const h=myBiz().hours;h[d.hf]=d.hf==='cap'?Math.max(1,+t.value||1):t.value;save();toast('Αποθηκεύτηκε')}});
-document.addEventListener('input',e=>{if(e.target.id==='dq'){dir.q=e.target.value;const p=e.target.selectionStart;render();const i=document.getElementById('dq');i.focus();i.setSelectionRange(p,p)}});
+document.addEventListener('input',e=>{const SRCH={dq:v=>dir.q=v,aq:v=>admQ=v,acq:v=>admCarQ=v};if(SRCH[e.target.id]){SRCH[e.target.id](e.target.value);const id=e.target.id;const p=e.target.selectionStart;render();const i=document.getElementById(id);i.focus();i.setSelectionRange(p,p)}});
 document.addEventListener('keydown',e=>{if(!M)return;if(e.key==='Escape'){M=null;render()}else if((M.k==='view'||M.k==='photos')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){const arr=M.k==='photos'?ACT(M.id).photos:M.arr;if(arr.length){M.i=((M.i||0)+(e.key==='ArrowRight'?1:-1)+arr.length)%arr.length;renderModal()}}});
 
 if(S.me&&me())view=homeOf(me());
