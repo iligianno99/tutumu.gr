@@ -8,9 +8,12 @@ Platform for car owners and car businesses in Greece: digital service book, remi
 - `supabase/migrations/` holds the real database (applied to the dev project `euzqmjebbbltnyyouaux`, region eu-west-1). Never edit an applied migration: add a new one. `supabase/tests/access_rules_test.sql` checks who sees what; run it after changing access rules.
 - `web/` is the real app (Next.js 15 App Router + `@supabase/ssr`). See "Web app conventions" below.
 - `docs/routes.md` is the agreed URL structure for the real app.
+- `docs/design.md` is the design guide (mobile first, components, Greek formats, colours, landing page rule).
 - `docs/infrastructure.md` is the plan for the real app (Next.js + Supabase on Vercel). Read it before starting that work.
 
 ## Workflow
+- Tutumu is mobile first. Read `docs/design.md` (UI/UX rules) before building or changing any page.
+- When a feature or a screen changes, update the landing page (`web/app/page.tsx` texts and `web/public/screens/*.webp`) in the same change, so it always shows the real app. Mark what is not built yet as «Σύντομα».
 - Work on a `claude/...` branch, then fast-forward `main` to it and push as soon as the work is done and checked (the owner asked for every change to go to main). Pushing main deploys tutumugr.vercel.app.
 
 ## Prototype conventions
