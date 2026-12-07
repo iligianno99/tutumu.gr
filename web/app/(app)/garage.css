@@ -177,7 +177,7 @@ textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(
 .big-in{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:6px 16px}
 .big-in input{border:0;font-size:32px;font-weight:800;padding:8px 0;background:transparent}
 .big-in span{font-size:20px;font-weight:700;color:var(--mut)}
-.big-date{font-size:20px;font-weight:700;padding:14px}
+input.big-date{font-size:20px;font-weight:700;padding:14px}
 .preview{display:flex;gap:8px;align-items:flex-start;background:var(--bg);border-radius:12px;padding:10px 12px;margin:10px 0 0;font-size:15px}
 .preview svg{flex:none;margin-top:2px;color:light-dark(var(--i),var(--y))}
 .preview.warn{background:light-dark(#fde0db,#3a1510);color:light-dark(#8a2412,#ffb4a6)}
@@ -205,3 +205,48 @@ textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(
 .ms-done>summary::-webkit-details-marker{display:none}
 .ms-done>summary svg{color:#1a8f4c}
 .ms-done .missions{margin-top:8px}
+
+/* Brand dropdown with search */
+.bsel{position:relative}
+.bsel-req{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;bottom:0;left:20px}
+.bsel-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px 14px;font:inherit;text-align:left;cursor:pointer;min-height:48px}
+.bsel-btn span{color:var(--mut)}
+.bsel-btn svg{transform:rotate(90deg);transition:transform .15s;color:var(--mut);flex:none}
+.bsel.open .bsel-btn{border-color:light-dark(var(--i),var(--y))}.bsel.open .bsel-btn svg{transform:rotate(-90deg)}
+.bsel-pop{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 6px);background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.25);overflow:hidden}
+.bsel-s{display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--line);color:var(--mut)}
+.bsel-s input{border:0;background:none;padding:12px 0;flex:1;min-width:0;font:inherit;color:var(--ink);outline:none;box-shadow:none}
+.bsel ul{list-style:none;margin:0;padding:6px;max-height:min(300px,45vh);overflow-y:auto}
+.bsel li small{display:block;padding:8px 10px 4px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);cursor:default}
+.bsel li span{display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:10px;cursor:pointer;font-weight:600}
+.bsel li.hi span{background:var(--card)}
+.bsel li.on span{color:light-dark(var(--i),var(--y))}
+.bsel li.bsel-none{padding:10px;color:var(--mut)}
+
+/* Greek date field (ΗΗ/ΜΜ/ΕΕΕΕ) with calendar */
+.dsel{position:relative;flex:1;min-width:0}
+.dsel-in{padding-right:48px;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.dsel-cal{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:10px;background:none;color:var(--mut);cursor:pointer}
+.dsel-cal:hover{background:var(--card);color:var(--ink)}
+.big-date .dsel-in{font-size:20px;font-weight:700;padding:14px 52px 14px 14px}
+.dsel-pop{position:absolute;z-index:5;left:0;top:calc(100% + 6px);width:300px;max-width:calc(100vw - 32px);background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.3);padding:10px}
+.dsel-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.dsel-h b{font-size:15px}
+.dsel-h button,.dsel-f button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;border-radius:10px}
+.dsel-h button{display:grid;place-items:center;width:36px;height:36px}.dsel-h button:hover{background:var(--card)}
+.dsel-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.dsel-g span{font-size:12px;font-weight:700;color:var(--mut);padding:4px 0}
+.dsel-g button{border:0;background:none;color:var(--ink);font:inherit;font-size:14px;height:36px;border-radius:10px;cursor:pointer;font-variant-numeric:tabular-nums}
+.dsel-g button:hover:not(:disabled){background:var(--card)}
+.dsel-g button.now{box-shadow:inset 0 0 0 1px light-dark(var(--i),var(--y))}
+.dsel-g button.on{background:var(--i);color:#fff;font-weight:700}
+.dsel-g button:disabled{opacity:.3;cursor:default}
+.dsel-g.m{grid-template-columns:repeat(3,1fr);gap:6px}.dsel-g.m button{height:44px;font-weight:600}
+.dsel-f{display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.dsel-f button{padding:6px 10px;font-size:14px;font-weight:600;color:light-dark(var(--i),var(--y))}
+.dsel-f button:hover{background:var(--card)}
+.dsel-pop,.bsel-pop{scroll-margin-bottom:96px}
+/* Phones: the calendar opens as a sheet above the bottom tab bar */
+@media(max-width:720px){
+  .dsel-pop{position:fixed;left:12px;right:12px;top:auto;bottom:calc(84px + env(safe-area-inset-bottom));width:auto;max-width:none;z-index:80;box-shadow:0 -8px 40px rgba(0,0,0,.35)}
+}

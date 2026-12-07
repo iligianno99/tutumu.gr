@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { getCar } from "@/lib/garage";
-import { BRANDS, COLORS, FUELS } from "@/lib/cars";
+import { COLORS, FUELS } from "@/lib/cars";
+import BrandSelect from "@/components/BrandSelect";
 import Icon from "@/components/Icon";
 import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
@@ -26,8 +27,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       <form action={updateCar} className="panel"><Pending />
         <input type="hidden" name="car" value={car.id} />
         <div className="two">
-          <div><label htmlFor="brand">Μάρκα</label><input id="brand" name="brand" list="brands" defaultValue={car.brand} required />
-            <datalist id="brands">{BRANDS.map((b) => <option key={b} value={b} />)}</datalist></div>
+          <div><label htmlFor="brand">Μάρκα</label><BrandSelect name="brand" value={car.brand} /></div>
           <div><label htmlFor="model">Μοντέλο</label><input id="model" name="model" defaultValue={car.model} required /></div>
         </div>
         <div className="two">

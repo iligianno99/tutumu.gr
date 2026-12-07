@@ -46,10 +46,14 @@ export default async function Header() {
           <Image src="/logo-mark.png" alt="" width={62} height={32} priority />
           tutumu
         </Link>
-        <nav className="desk">{nav.map((i) => <Link key={i.href} href={i.href}>{i.label}</Link>)}</nav>
+        <nav className="desk">{nav.filter((i) => i.href !== "/logariasmos").map((i) => <Link key={i.href} href={i.href}>{i.label}</Link>)}</nav>
         <div className="who desk">
           {p ? (
-            <>{bell}<form action={signOut}><Pending /><button className="btn ghost sm">Έξοδος</button></form></>
+            <>
+              {bell}
+              <Link className="ibtn" href="/logariasmos" aria-label="Λογαριασμός" title="Λογαριασμός"><Icon n="user" /></Link>
+              <form action={signOut}><Pending /><button className="ibtn" aria-label="Έξοδος" title="Έξοδος"><Icon n="logout" /></button></form>
+            </>
           ) : (
             <>
               <Link className="btn ghost sm" href="/eisodos">Είσοδος</Link>

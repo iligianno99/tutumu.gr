@@ -11,7 +11,8 @@ export type Job = {
 };
 
 export const BRANDS = ["Toyota", "Volkswagen", "Peugeot", "Hyundai", "Fiat", "Opel", "Nissan", "Renault", "Kia", "Citroën", "Suzuki", "Skoda",
-  "Ford", "Seat", "BMW", "Mercedes-Benz", "Audi", "Dacia", "Mazda", "Honda", "Mini", "Volvo", "Mitsubishi", "Tesla", "Jeep", "Smart", "Alfa Romeo", "Lancia"];
+  "Ford", "Seat", "BMW", "Mercedes-Benz", "Audi", "Dacia", "Mazda", "Honda", "Mini", "Volvo", "Mitsubishi", "Tesla", "Jeep", "Smart", "Alfa Romeo", "Lancia",
+  "Lexus", "Porsche", "Land Rover", "Jaguar", "Subaru", "Chevrolet", "Cupra", "DS", "BYD", "MG", "Polestar", "Isuzu", "SsangYong", "Daihatsu", "Chrysler", "Dodge", "Saab", "Abarth", "Infiniti", "Lada"];
 export const FUELS = ["Βενζίνη", "Diesel", "Υβριδικό", "Plug-in υβριδικό", "Ηλεκτρικό", "Υγραέριο", "Φυσικό αέριο"];
 export const COLORS: [string, string][] = [["#c7322b", "Κόκκινο"], ["#f3f3f3", "Λευκό"], ["#1d1d1f", "Μαύρο"], ["#9aa0a6", "Ασημί"], ["#5f6368", "Γκρι"],
   ["#1f4fbf", "Μπλε"], ["#0d7a4f", "Πράσινο"], ["#f2c230", "Κίτρινο"], ["#e8772e", "Πορτοκαλί"], ["#7a4a2b", "Καφέ"], ["#d9c7a3", "Μπεζ"]];
@@ -46,7 +47,7 @@ export const JOB_MONTHS: Record<string, number> = { kteo: 24, insurance: 12, roa
 export const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Athens" }).format(new Date());
 const utc = (d: string) => { const [y, m, dd] = d.split("-").map(Number); return Date.UTC(y, m - 1, dd); };
 export const daysUntil = (d: string) => Math.round((utc(d) - utc(today())) / 86400000);
-export const fmtDate = (d: string) => { const [y, m, dd] = d.split("-"); return `${+dd}/${+m}/${y}`; };
+export const fmtDate = (d: string) => { const [y, m, dd] = d.split("-"); return `${dd}/${m}/${y}`; }; // ΗΗ/ΜΜ/ΕΕΕΕ
 export const addMonths = (d: string, n: number) => {
   const [y, m, dd] = d.split("-").map(Number); const t = new Date(Date.UTC(y, m - 1 + n, dd));
   return t.toISOString().slice(0, 10); // UTC date maths only, no time zone involved

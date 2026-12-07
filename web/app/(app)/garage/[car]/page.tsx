@@ -10,6 +10,7 @@ import Confetti from "@/components/Confetti";
 import Icon, { type IconName } from "@/components/Icon";
 import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
+import DateInput from "@/components/DateInput";
 import JobForm from "@/components/JobForm";
 import { saveDueForm, removeDue, deleteJob } from "../actions";
 import "../../garage.css";
@@ -50,7 +51,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <form action={saveDueForm} className="d-form"><Pending />
             <input type="hidden" name="car" value={car.id} /><input type="hidden" name="kind" value={k} />
             <p className="meta">{hint}</p>
-            <div className="row"><input type="date" name="due_on" defaultValue={d?.due_on} required aria-label={`Λήξη: ${label}`} /><button className="btn">Αποθήκευση</button></div>
+            <div className="row"><DateInput name="due_on" defaultValue={d?.due_on} required aria-label={`Λήξη: ${label}`} /><button className="btn">Αποθήκευση</button></div>
           </form>
           {d && <form action={removeDue} className="d-rm"><Pending /><input type="hidden" name="car" value={car.id} /><input type="hidden" name="kind" value={k} /><button className="link-btn">Αφαίρεση λήξης</button></form>}
         </details>

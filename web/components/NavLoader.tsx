@@ -19,18 +19,19 @@ export default function NavLoader() {
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = (e.target as HTMLElement).closest("a");
       if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
       const url = new URL(a.href, location.href);
       if (url.origin !== location.origin || url.pathname.startsWith("/prototype")) return;
       if (url.pathname === location.pathname && url.search === location.search) return; // same page or #section
       if (timer.current) clearTimeout(timer.current);
-      timer.current = setTimeout(() => setOn(true), 150);
+      timer.current = setTimeout(() => setOn(true), 100);
       setTimeout(() => setOn(false), 15000); // never stay stuck
     };
-    document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
+    // Capture phase: next/link calls preventDefault on its own click, so a normal listener never sees it.
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
   }, []);
 
   return on ? <Loader /> : null;

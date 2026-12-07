@@ -6,8 +6,10 @@ import Icon, { type IconName } from "@/components/Icon";
 import Loader from "@/components/Loader";
 import ScoreRing from "@/components/ScoreRing";
 import Confetti from "@/components/Confetti";
+import BrandSelect from "@/components/BrandSelect";
+import DateInput from "@/components/DateInput";
 import CarArt from "@/components/CarArt";
-import { BRANDS, DUE_KINDS, addMonths, daysUntil, dueText, fmtDate, level, today } from "@/lib/cars";
+import { DUE_KINDS, addMonths, daysUntil, dueText, fmtDate, level, today } from "@/lib/cars";
 import { shrink } from "@/lib/resize";
 import { createCar, updateBasics, saveKm, saveDue, saveLast, uploadCarPhoto } from "@/app/(app)/garage/actions";
 
@@ -139,10 +141,8 @@ function StepBody({ step, car, reward, onSave, onSkip }: {
 
   if (step === "basics") return (
     <form className="wz-f" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); onSave({ brand, model: String(f.get("model")), year: String(f.get("year") ?? ""), plate: String(f.get("plate")) }); }}>
-      <label>Μάρκα</label>
-      <div className="chips">{BRANDS.slice(0, 12).map((b) => <button type="button" key={b} className={"chip" + (brand === b ? " on" : "")} onClick={() => setBrand(b)}>{b}</button>)}</div>
-      <input list="brands" value={brand} onChange={(e) => setBrand(e.target.value)} placeholder="ή γράψε τη μάρκα" required aria-label="Μάρκα" />
-      <datalist id="brands">{BRANDS.map((b) => <option key={b} value={b} />)}</datalist>
+      <label htmlFor="brand">Μάρκα</label>
+      <BrandSelect value={brand} onChange={setBrand} />
       <label htmlFor="model">Μοντέλο</label>
       <input id="model" name="model" defaultValue={car?.model} placeholder="π.χ. Golf 1.4 TSI" required />
       <div className="two">
@@ -164,7 +164,7 @@ function StepBody({ step, car, reward, onSave, onSkip }: {
 
   if (step === "kteo" || step === "insurance") return (
     <form className="wz-f" onSubmit={(e) => { e.preventDefault(); onSave(val); }}>
-      <input type="date" className="big-date" value={val} onChange={(e) => setVal(e.target.value)} min={addMonths(t, -12)} max={addMonths(t, 60)} required aria-label="Ημερομηνία λήξης" />
+      <DateInput className="big-date" value={val} onChange={setVal} min={addMonths(t, -12)} max={addMonths(t, 60)} required aria-label="Ημερομηνία λήξης" />
       {val && <p className={"preview" + (daysUntil(val) < 0 ? " warn" : "")}><Icon n="bell" s={16} /> {daysUntil(val) > 30
         ? `Θα σου θυμίσουμε στις ${fmtDate(shift(val, -30))} και στις ${fmtDate(shift(val, -7))}.`
         : daysUntil(val) >= 0 ? `Λήγει ${dueText(val)}. Θα σου θυμίσουμε έγκαιρα.` : "Έχει λήξει! Κανόνισέ το το συντομότερο."}</p>}
@@ -190,7 +190,7 @@ function StepBody({ step, car, reward, onSave, onSkip }: {
     const months = step === "service" ? 12 : 36;
     return (
       <form className="wz-f" onSubmit={(e) => { e.preventDefault(); onSave(step === "service" ? { month: val, oil } : val); }}>
-        <input type="month" className="big-date" value={val} onChange={(e) => setVal(e.target.value)} max={t.slice(0, 7)} min={`${y - 8}-01`} required aria-label="Μήνας" />
+        <DateInput month className="big-date" value={val} onChange={setVal} max={t.slice(0, 7)} min={`${y - 8}-01`} required aria-label="Μήνας" />
         {val && <p className="preview"><Icon n="cal" s={16} /> Επόμενο{step === "service" ? " service" : "ς έλεγχος/αλλαγή"}: {monthName(addMonths(val + "-01", months))}</p>}
         {step === "service" && <label className="check"><input type="checkbox" checked={oil} onChange={(e) => setOil(e.target.checked)} /> Άλλαξα και λάδια τότε <span className="opt">+5</span></label>}
         {save()}{skipBtn}

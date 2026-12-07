@@ -1,5 +1,6 @@
 "use client";
 
+import DateInput from "@/components/DateInput";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Icon from "@/components/Icon";
@@ -42,7 +43,7 @@ export default function JobForm({ carId, km, first }: { carId: string; km: numbe
       <label htmlFor="title">Περιγραφή <span className="opt">προαιρετικό</span></label>
       <input id="title" name="title" placeholder="π.χ. Λάδια 5W-30, φίλτρο αέρα" />
       <div className="two">
-        <div><label htmlFor="done_on">Ημερομηνία</label><input id="done_on" name="done_on" type="date" defaultValue={today()} max={today()} required /></div>
+        <div><label htmlFor="done_on">Ημερομηνία</label><DateInput id="done_on" name="done_on" defaultValue={today()} max={today()} required /></div>
         <div><label htmlFor="km">Χιλιόμετρα</label><input id="km" name="km" type="number" inputMode="numeric" min={0} placeholder={km ? String(km) : "85000"} /></div>
       </div>
       <div className="two">

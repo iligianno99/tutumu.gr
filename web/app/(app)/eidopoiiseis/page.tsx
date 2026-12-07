@@ -9,7 +9,7 @@ import "../garage.css";
 
 export const metadata: Metadata = { title: "Ειδοποιήσεις" };
 
-const when = (iso: string) => new Intl.DateTimeFormat("el-GR", { timeZone: "Europe/Athens", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+const when = (iso: string) => new Intl.DateTimeFormat("el-GR", { timeZone: "Europe/Athens", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 
 export default async function Page() {
   const me = await getProfile();
