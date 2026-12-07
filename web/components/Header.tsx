@@ -11,7 +11,7 @@ const NAV = {
 
 export default async function Header() {
   const p = await getProfile();
-  const nav = p ? NAV[p.role] : [["/epixeiriseis", "Βρες επιχείρηση"], ["/prosfores", "Προσφορές"]];
+  const nav = p ? NAV[p.role] : [["/#ofeli", "Οφέλη"], ["/#pos", "Πώς δουλεύει"], ["/#epixeiriseis", "Για επιχειρήσεις"]];
   return (
     <header className="top">
       <Link className="logo" href={p ? homeOf(p.role) : "/"}>
