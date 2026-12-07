@@ -85,8 +85,8 @@ export function missions(car: Car, dues: Due[], hasPhoto: boolean, jobCount: num
     { key: "service", label: "Τελευταίο service", points: 10, done: has("service"), step: "service" },
     { key: "oil", label: "Αλλαγή λαδιών", points: 5, done: has("oil"), step: "service" },
     { key: "tyres", label: "Ελαστικά", points: 5, done: has("tyres"), step: "tyres" },
-    { key: "photo", label: "Φωτογραφία αυτοκινήτου", points: 10, done: hasPhoto, step: "photo" },
-    { key: "firstjob", label: "Πρώτη εργασία στο βιβλίο service", points: 10, done: jobCount > 0, step: "service" },
+    { key: "photo", label: "Φωτογραφία", points: 10, done: hasPhoto, step: "photo" },
+    { key: "firstjob", label: "Πρώτη εργασία στο βιβλίο", points: 10, done: jobCount > 0, step: "service" },
   ];
 }
 export const score = (ms: Mission[]) => ms.filter((m) => m.done).reduce((s, m) => s + m.points, 0);

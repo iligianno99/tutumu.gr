@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import Icon, { type IconName } from "@/components/Icon";
 import Loader from "@/components/Loader";
 import ScoreRing from "@/components/ScoreRing";
@@ -9,6 +9,7 @@ import Confetti from "@/components/Confetti";
 import BrandSelect from "@/components/BrandSelect";
 import DateInput from "@/components/DateInput";
 import ImageCropper from "@/components/ImageCropper";
+import PlateInput from "@/components/PlateInput";
 import CarArt from "@/components/CarArt";
 import { DUE_KINDS, addMonths, daysUntil, dueText, fmtDate, level, today } from "@/lib/cars";
 import { shrink } from "@/lib/resize";
@@ -36,7 +37,7 @@ const PRAISE: Record<string, string> = {
   photo: "Πολύ ωραίο αυτοκίνητο!",
 };
 
-export type WizardCar = { id: string; brand: string; model: string; year: number | null; plate: string; km: number; color: string };
+export type WizardCar = { id: string; brand: string; model: string; year: number | null; plate: string; km: number; color: string; photo?: string };
 
 export default function CarWizard({ car: initialCar, done: initialDone, start, only }: {
   car: WizardCar | null; done: string[]; start: string; only: boolean;
@@ -132,9 +133,7 @@ function StepBody({ step, car, reward, onSave, onSkip }: {
   const [brand, setBrand] = useState(car?.brand ?? "");
   const [val, setVal] = useState("");
   const [oil, setOil] = useState(true);
-  const [preview, setPreview] = useState("");
   const [raw, setRaw] = useState("");
-  const fileRef = useRef<File | null>(null);
   const t = today(), y = +t.slice(0, 4), m = +t.slice(5, 7);
   const save = (label = "Αποθήκευση") => (
     <button className="btn full lg" type="submit">{label}{reward > 0 && <span className="rw">+{reward}</span>}</button>
@@ -151,7 +150,7 @@ function StepBody({ step, car, reward, onSave, onSkip }: {
         <div><label htmlFor="year">Χρονολογία <span className="opt">+5</span></label>
           <input id="year" name="year" type="number" inputMode="numeric" min={1950} max={y + 1} defaultValue={car?.year ?? ""} placeholder={String(y - 6)} /></div>
         <div><label htmlFor="plate">Πινακίδα</label>
-          <div className="plate"><span>GR</span><input id="plate" name="plate" defaultValue={car?.plate} placeholder="ΙΚΧ 1234" required autoCapitalize="characters" /></div></div>
+          <PlateInput defaultValue={car?.plate} /></div>
       </div>
       {save(car ? "Συνέχεια" : "Ξεκινάμε")}
     </form>
@@ -200,34 +199,31 @@ function StepBody({ step, car, reward, onSave, onSkip }: {
     );
   }
 
-  // photo: pick, then frame the part to keep, then upload
+  // photo: pick, frame the part to keep, save
   const pickPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0]; e.target.value = ""; if (!f) return;
-    const s = await shrink(f, 2400, 0.9); setPreview(""); fileRef.current = null; setRaw(URL.createObjectURL(s));
+    setRaw(URL.createObjectURL(await shrink(f, 2400, 0.9)));
   };
-  const picker = (label: React.ReactNode, cls: string) => (
-    <label className={cls}>{label}<input type="file" accept="image/*" onChange={pickPhoto} hidden /></label>
-  );
-  if (raw && !preview) return (
-    <div className="wz-f">
-      <ImageCropper src={raw} onCancel={() => setRaw("")} onDone={(f) => { fileRef.current = f; setPreview(URL.createObjectURL(f)); }} />
-    </div>
-  );
   return (
-    <form className="wz-f" onSubmit={(e) => { e.preventDefault(); if (!fileRef.current) return; const f = new FormData(); f.set("car", car!.id); f.set("photo", fileRef.current); onSave(f); }}>
-      {preview ? (
+    <div className="wz-f">
+      {raw ? (
+        <ImageCropper src={raw} doneLabel={<>Αποθήκευση{reward > 0 && <span className="rw">+{reward}</span>}</>} onCancel={() => setRaw("")}
+          onDone={(f) => { const d = new FormData(); d.set("car", car!.id); d.set("photo", f); onSave(d); }} />
+      ) : car?.photo ? (
         <>
-          {/* eslint-disable-next-line @next/next/no-img-element -- local preview of the framed photo */}
-          <img className="crop-prev" src={preview} alt="Προεπισκόπηση" />
+          {/* eslint-disable-next-line @next/next/no-img-element -- signed URL from private storage */}
+          <img className="crop-prev" src={car.photo} alt={`${car.brand} ${car.model}`} />
           <div className="crop-a">
-            <button type="button" className="btn ghost sm" onClick={() => setPreview("")}><Icon n="edit" s={16} /> Αλλαγή περιοχής</button>
-            {picker(<><Icon n="camera" s={16} /> Άλλη φωτογραφία</>, "btn ghost sm")}
+            <button type="button" className="btn ghost" onClick={() => setRaw(car.photo!)}><Icon n="edit" s={18} /> Αλλαγή εστίασης</button>
+            <label className="btn ghost"><Icon n="camera" s={18} /> Άλλη φωτογραφία<input type="file" accept="image/*" onChange={pickPhoto} hidden /></label>
           </div>
-          {save("Ανέβασμα")}
         </>
-      ) : picker(<><Icon n="camera" s={34} /><b>Τράβηξε ή διάλεξε φωτογραφία</b><span>JPG ή PNG</span></>, "drop")}
+      ) : (
+        <label className="drop"><Icon n="camera" s={34} /><b>Τράβηξε ή διάλεξε φωτογραφία</b><span>JPG ή PNG</span>
+          <input type="file" accept="image/*" onChange={pickPhoto} /></label>
+      )}
       {skipBtn}
-    </form>
+    </div>
   );
 }
 

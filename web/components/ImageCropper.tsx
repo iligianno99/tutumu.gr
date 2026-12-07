@@ -4,8 +4,8 @@ import Icon from "@/components/Icon";
 
 // Pick which part of a photo to keep: drag to move, zoom with the slider, the wheel or two fingers.
 // Hands back a JPEG of the framed area (at most `outW` px wide) in the given aspect ratio.
-export default function ImageCropper({ src, aspect = 16 / 10, outW = 1600, onDone, onCancel }: {
-  src: string; aspect?: number; outW?: number; onDone: (f: File) => void; onCancel: () => void;
+export default function ImageCropper({ src, aspect = 16 / 10, outW = 1600, doneLabel = "Αποθήκευση", onDone, onCancel }: {
+  src: string; doneLabel?: React.ReactNode; aspect?: number; outW?: number; onDone: (f: File) => void; onCancel: () => void;
 }) {
   const frame = useRef<HTMLDivElement>(null);
   const img = useRef<HTMLImageElement | null>(null);
@@ -33,6 +33,7 @@ export default function ImageCropper({ src, aspect = 16 / 10, outW = 1600, onDon
   }, []);
   useEffect(() => {
     const i = new Image();
+    if (/^https?:/.test(src)) i.crossOrigin = "anonymous"; // stored photo: needed to export the canvas
     i.onload = () => { img.current = i; setNat({ w: i.naturalWidth, h: i.naturalHeight }); };
     i.src = src;
   }, [src]);
@@ -92,7 +93,7 @@ export default function ImageCropper({ src, aspect = 16 / 10, outW = 1600, onDon
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
         aria-label="Σύρε για να μετακινήσεις τη φωτογραφία. Βέλη για μετακίνηση, + και − για ζουμ.">
         {/* eslint-disable-next-line @next/next/no-img-element -- local photo being framed */}
-        {nat && <img src={src} alt="" draggable={false} style={{ width: dw, height: dh, transform: `translate(${pos.x}px, ${pos.y}px)` }} />}
+        {nat && <img src={src} crossOrigin={/^https?:/.test(src) ? "anonymous" : undefined} alt="" draggable={false} style={{ width: dw, height: dh, transform: `translate(${pos.x}px, ${pos.y}px)` }} />}
         <span className="crop-grid" aria-hidden="true" />
       </div>
       <p className="crop-hint"><Icon n="info" s={16} /> Σύρε τη φωτογραφία για να διαλέξεις τι θα φαίνεται.</p>
@@ -103,7 +104,7 @@ export default function ImageCropper({ src, aspect = 16 / 10, outW = 1600, onDon
       </div>
       <div className="crop-a">
         <button type="button" className="btn ghost" onClick={onCancel}>Άλλη φωτογραφία</button>
-        <button type="button" className="btn" onClick={done} disabled={!nat || busy}><Icon n="check" s={18} /> Αυτό είναι</button>
+        <button type="button" className="btn" onClick={done} disabled={!nat || busy}><Icon n="check" s={18} /> {doneLabel}</button>
       </div>
     </div>
   );

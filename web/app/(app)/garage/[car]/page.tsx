@@ -91,10 +91,10 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         {todo.length > 0 && (
           <div className="ms-wrap">
             <ul className="missions">
-              {todo.map((m) => <li key={m.key}><Link href={`/garage/new?car=${car.id}&step=${m.step}`}><Icon n="spark" s={16} /> {m.label}<em>+{m.points}</em><Icon n="chevron" s={16} /></Link></li>)}
+              {todo.map((m) => <li key={m.key}><Link href={`/garage/new?car=${car.id}&step=${m.step}`}><Icon n="spark" s={16} /><span className="m-t">{m.label}</span><em>+{m.points}</em><Icon n="chevron" s={16} /></Link></li>)}
             </ul>
             <details className="ms-done"><summary><Icon n="check" s={16} /> {missions.length - todo.length} ολοκληρωμένες αποστολές</summary>
-              <ul className="missions">{missions.filter((m) => m.done).map((m) => <li key={m.key} className="done"><Icon n="check" s={16} /> {m.label}<em>+{m.points}</em></li>)}</ul>
+              <ul className="missions">{missions.filter((m) => m.done).map((m) => <li key={m.key} className="done"><Icon n="check" s={16} /><span className="m-t">{m.label}</span><em>+{m.points}</em></li>)}</ul>
             </details>
           </div>
         )}

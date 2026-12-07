@@ -1,5 +1,6 @@
 "use server";
 
+import { isPlate, maskPlate, PLATE_ERROR } from "@/lib/plate";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
@@ -8,7 +9,7 @@ import { DUE_KINDS, JOB_KINDS, today } from "@/lib/cars";
 
 type Result = { ok: true; id?: string } | { ok: false; error: string };
 const fail = (error: string): Result => ({ ok: false, error });
-const plateOf = (v: unknown) => String(v ?? "").toUpperCase().replace(/\s+/g, " ").trim();
+const plateOf = (v: unknown) => maskPlate(String(v ?? ""));
 const isDate = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const isDueKind = (k: unknown) => DUE_KINDS.some((d) => d.kind === k);
 const isJobKind = (k: unknown) => JOB_KINDS.some(([j]) => j === k);
@@ -20,7 +21,7 @@ export async function createCar(input: { brand: string; model: string; year: str
   const brand = input.brand.trim(), model = input.model.trim(), plate = plateOf(input.plate);
   const year = input.year ? Number(input.year) : null;
   if (!brand || !model) return fail("Συμπλήρωσε μάρκα και μοντέλο.");
-  if (plate.length < 4) return fail("Συμπλήρωσε την πινακίδα.");
+  if (!isPlate(plate)) return fail(PLATE_ERROR);
   if (year !== null && (!Number.isInteger(year) || year < 1950 || year > new Date().getFullYear() + 1)) return fail("Η χρονολογία δεν είναι σωστή.");
   const supabase = await createClient();
   const { data, error } = await supabase.from("cars").insert({ owner_id: me.id, brand, model, year, plate }).select("id").single();
@@ -33,7 +34,8 @@ export async function updateBasics(carId: string, input: { brand: string; model:
   await requireRole("owner");
   const brand = input.brand.trim(), model = input.model.trim(), plate = plateOf(input.plate);
   const year = input.year ? Number(input.year) : null;
-  if (!brand || !model || plate.length < 4) return fail("Συμπλήρωσε μάρκα, μοντέλο και πινακίδα.");
+  if (!brand || !model) return fail("Συμπλήρωσε μάρκα και μοντέλο.");
+  if (!isPlate(plate)) return fail(PLATE_ERROR);
   const supabase = await createClient();
   const { error } = await supabase.from("cars").update({ brand, model, year, plate }).eq("id", carId);
   return error ? fail("Δεν αποθηκεύτηκε.") : { ok: true };
@@ -157,7 +159,8 @@ export async function updateCar(form: FormData) {
   const back = (e: string) => redirect(`/garage/${carId}/edit?error=${encodeURIComponent(e)}`);
   const brand = String(form.get("brand") ?? "").trim(), model = String(form.get("model") ?? "").trim(), plate = plateOf(form.get("plate"));
   const year = form.get("year") ? Number(form.get("year")) : null, km = Number(form.get("km") || 0);
-  if (!brand || !model || plate.length < 4) back("Συμπλήρωσε μάρκα, μοντέλο και πινακίδα.");
+  if (!brand || !model) back("Συμπλήρωσε μάρκα και μοντέλο.");
+  if (!isPlate(plate)) back(PLATE_ERROR);
   if (year !== null && (!Number.isInteger(year) || year < 1950 || year > new Date().getFullYear() + 1)) back("Η χρονολογία δεν είναι σωστή.");
   if (!Number.isInteger(km) || km < 0) back("Τα χιλιόμετρα δεν είναι σωστά.");
   const supabase = await createClient();

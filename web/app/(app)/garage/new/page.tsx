@@ -14,7 +14,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   return (
     <div className="wz-wrap">
       <CarWizard
-        car={c ? { id: c.car.id, brand: c.car.brand, model: c.car.model, year: c.car.year, plate: c.car.plate, km: c.car.km, color: c.car.color } : null}
+        car={c ? { id: c.car.id, brand: c.car.brand, model: c.car.model, year: c.car.year, plate: c.car.plate, km: c.car.km, color: c.car.color, photo: c.cover?.url } : null}
         done={c ? c.missions.filter((m) => m.done).map((m) => m.key) : []}
         start={c ? step ?? c.missions.find((m) => !m.done)?.step ?? "basics" : "basics"}
         only={!!c}

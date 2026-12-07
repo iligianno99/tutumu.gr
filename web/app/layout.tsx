@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Header from "@/components/Header";
 import NavLoader from "@/components/NavLoader";
+import FormHints from "@/components/FormHints";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -16,6 +17,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         {children}
         <Suspense fallback={null}><NavLoader /></Suspense>
+        <FormHints />
         <footer>© Tutumu · <a href="/oroi">Όροι χρήσης</a> · <a href="/aporrito">Απόρρητο</a></footer>
       </body>
     </html>

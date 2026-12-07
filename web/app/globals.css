@@ -77,3 +77,11 @@ footer{border-top:1px solid var(--line);padding:18px max(4vw,16px);color:var(--m
 @keyframes ld-spin{to{transform:rotate(360deg)}}
 @keyframes ld-in{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.tyre{animation-duration:2.5s}}
+
+/* Form errors (components/FormHints.tsx) */
+.f-err{display:flex;gap:6px;align-items:flex-start;margin:6px 0 0;padding:8px 10px;border-radius:10px;font-size:14px;font-weight:600;line-height:1.35;
+  background:light-dark(#fdecec,#3a1420);color:light-dark(#a3161c,#ffb4b8);animation:f-err .2s ease}
+.f-err svg{flex:none;margin-top:1px}
+.f-bad>input,input.f-bad,select.f-bad,textarea.f-bad,.f-bad .bsel-btn,.f-bad .dsel-in{border-color:light-dark(#c62828,#ff6b72)!important;box-shadow:0 0 0 3px light-dark(rgba(198,40,40,.12),rgba(255,107,114,.18))}
+.plate.f-bad{box-shadow:0 0 0 3px light-dark(rgba(198,40,40,.18),rgba(255,107,114,.25))}
+@keyframes f-err{from{opacity:0;transform:translateY(-4px)}}

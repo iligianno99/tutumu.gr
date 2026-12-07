@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { getCar } from "@/lib/garage";
 import { COLORS, FUELS } from "@/lib/cars";
+import PlateInput from "@/components/PlateInput";
 import BrandSelect from "@/components/BrandSelect";
 import Icon from "@/components/Icon";
 import Notice from "@/components/Notice";
@@ -31,7 +32,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <div><label htmlFor="model">Μοντέλο</label><input id="model" name="model" defaultValue={car.model} required /></div>
         </div>
         <div className="two">
-          <div><label htmlFor="plate">Πινακίδα</label><input id="plate" name="plate" defaultValue={car.plate} required /></div>
+          <div><label htmlFor="plate">Πινακίδα</label><PlateInput defaultValue={car.plate} /></div>
           <div><label htmlFor="year">Χρονολογία</label><input id="year" name="year" type="number" min={1950} defaultValue={car.year ?? ""} /></div>
         </div>
         <div className="two">

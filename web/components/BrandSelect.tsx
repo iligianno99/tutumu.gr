@@ -47,7 +47,7 @@ export default function BrandSelect({ value, onChange, name, id = "brand" }: { v
     <div className={"bsel" + (open ? " open" : "")} ref={box}>
       {name && <input type="hidden" name={name} value={v} />}
       {/* Keeps the browser's "required" check: the form will not submit without a brand. */}
-      <input className="bsel-req" tabIndex={-1} value={v} onChange={() => {}} required aria-hidden="true" onFocus={() => setOpen(true)} />
+      <input className="bsel-req" tabIndex={-1} data-err="Διάλεξε τη μάρκα του αυτοκινήτου." value={v} onChange={() => {}} required aria-hidden="true" onFocus={() => setOpen(true)} />
       <button type="button" id={id} className="bsel-btn" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         {v ? <b>{v}</b> : <span>Διάλεξε μάρκα</span>}<Icon n="chevron" s={18} />
       </button>
