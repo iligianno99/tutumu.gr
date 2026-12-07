@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { getProfile, homeOf } from "@/lib/auth";
+import KteoTry from "@/components/KteoTry";
 import "./landing.css";
 
 /* Small inline icons (stroke follows currentColor). */
@@ -17,7 +18,7 @@ const Ico = ({ n, s = 22 }: { n: keyof typeof I; s?: number }) => (
   <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{I[n]}</svg>
 );
 
-/* Real screens of the app (prototype with demo data), in a straight phone frame. */
+/* Real screens of the app (390×844 at 2x, demo data), in a straight phone frame. Retake them when those screens change. */
 function Phone({ src, alt, h = 1688, priority = false }: { src: string; alt: string; h?: number; priority?: boolean }) {
   return (
     <div className="phone">
@@ -27,10 +28,10 @@ function Phone({ src, alt, h = 1688, priority = false }: { src: string; alt: str
 }
 
 const BENEFITS = [
-  { pic: <Phone src="inbox" alt="Ειδοποιήσεις λήξης για ΚΤΕΟ, λάδια και ελαστικά" />, ic: "bell" as const, t: "Δεν ξεχνάς ποτέ ΚΤΕΟ, ασφάλεια ή service", d: "Σου στέλνουμε υπενθύμιση 30 και 7 μέρες πριν από κάθε λήξη. Χωρίς πρόστιμα, χωρίς ανασφάλιστο αυτοκίνητο.", pts: ["ΚΤΕΟ, ασφάλεια, τέλη, service, λάδια", "Email και ειδοποίηση στο κινητό", "Για όλα τα αυτοκίνητα του σπιτιού"] },
+  { pic: <Phone src="app-inbox" alt="Ειδοποιήσεις για ασφάλεια και ΚΤΕΟ που λήγουν σύντομα" />, ic: "bell" as const, t: "Δεν ξεχνάς ποτέ ΚΤΕΟ, ασφάλεια ή service", d: "Σου στέλνουμε υπενθύμιση 30 και 7 μέρες πριν από κάθε λήξη. Χωρίς πρόστιμα, χωρίς ανασφάλιστο αυτοκίνητο.", pts: ["ΚΤΕΟ, ασφάλεια, τέλη, service, λάδια", "Email και ειδοποίηση στο κινητό", "Για όλα τα αυτοκίνητα του σπιτιού"] },
   { pic: <Phone src="biz" alt="Σελίδα συνεργείου με βαθμολογία, διεύθυνση και τρόπους επικοινωνίας" />, ic: "pin" as const, t: "Βρίσκεις συνεργείο που εμπιστεύεσαι", d: "Κριτικές γράφουν μόνο όσοι έκαναν πραγματικά εργασία εκεί. Βλέπεις τιμές, υπηρεσίες και ωράριο πριν πας.", pts: ["Μόνο επιβεβαιωμένες κριτικές", "Συνεργεία, ελαστικά, ηλεκτρολόγοι, πλυντήρια", "Προσφορές από επιχειρήσεις της περιοχής σου"] },
   { pic: <Phone src="book" alt="Επιλογή ημέρας και ώρας για ραντεβού service" />, ic: "cal" as const, t: "Κλείνεις ραντεβού online, σε 30 δευτερόλεπτα", d: "Διαλέγεις ώρα που σε βολεύει, χωρίς τηλέφωνα και αναμονή. Η επιχείρηση επιβεβαιώνει και σου θυμίζουμε την ημέρα.", pts: ["Ελεύθερες ώρες σε πραγματικό χρόνο", "Επιβεβαίωση και υπενθύμιση ραντεβού", "Ακύρωση ή αλλαγή με ένα πάτημα"] },
-  { pic: <Phone src="history" alt="Βιβλίο service με εργασίες, χιλιόμετρα και κόστος" />, ic: "book" as const, t: "Το βιβλίο service σου, πάντα μαζί σου", d: "Κάθε εργασία με ημερομηνία, χιλιόμετρα, κόστος και φωτογραφίες. Όταν πουλάς, δείχνεις ιστορικό που ο αγοραστής μπορεί να επαληθεύσει.", pts: ["Μπαίνει αυτόματα από τα συνεργεία", "Ξέρεις πόσα ξοδεύεις τον χρόνο", "Καλύτερη τιμή στη μεταπώληση"] },
+  { pic: <Phone src="app-history" alt="Βιβλίο service με εργασίες, χιλιόμετρα και κόστος" />, ic: "book" as const, t: "Το βιβλίο service σου, πάντα μαζί σου", d: "Κάθε εργασία με ημερομηνία, χιλιόμετρα, κόστος και φωτογραφίες. Όταν πουλάς, δείχνεις ιστορικό που ο αγοραστής μπορεί να επαληθεύσει.", pts: ["Μπαίνει αυτόματα από τα συνεργεία", "Ξέρεις πόσα ξοδεύεις τον χρόνο", "Καλύτερη τιμή στη μεταπώληση"] },
 ];
 
 const FAQ = [
@@ -65,7 +66,7 @@ export default async function Home() {
               <li><Ico n="check" s={16} /> Έτοιμο σε 1 λεπτό</li>
             </ul>
           </div>
-          <Phone src="garage" h={1800} priority alt="Το γκαράζ στην εφαρμογή Tutumu: αυτοκίνητα, επόμενο ραντεβού και λήξεις" />
+          <Phone src="app-garage" priority alt="Το γκαράζ στην εφαρμογή Tutumu: λήξεις που πλησιάζουν και σκορ αυτοκινήτου" />
         </div>
       </section>
 
@@ -73,6 +74,10 @@ export default async function Home() {
         {[["bell", "Υπενθύμιση 30 και 7 μέρες πριν"], ["star", "Κριτικές μόνο από πελάτες"], ["cal", "Ραντεβού χωρίς τηλέφωνα"], ["shield", "Τα στοιχεία σου μένουν δικά σου"]].map(([n, t]) => (
           <div key={t}><Ico n={n as keyof typeof I} s={20} /> {t}</div>
         ))}
+      </section>
+
+      <section className="lp-sec narrow try-sec" aria-label="Δοκίμασέ το">
+        <KteoTry signedIn={!!p} />
       </section>
 
       <section className="lp-sec" id="ofeli">

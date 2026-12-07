@@ -78,3 +78,18 @@
 }
 @media(max-width:520px){.strip div{justify-content:flex-start;font-size:14px}.cta .btn{flex:1 1 100%}}
 html{scroll-behavior:smooth}section[id]{scroll-margin-top:8px}
+
+/* "Try it": KTEO date → when we would remind you */
+.try-sec{padding-bottom:0}
+.try{background:var(--card);border-radius:22px;padding:clamp(18px,4vw,32px);display:grid;gap:14px;border:2px solid light-dark(#e4e1ff,#2a2650)}
+.try-h{display:flex;gap:14px;align-items:flex-start}
+.try-h h2{margin:0;font-size:clamp(22px,4vw,28px);line-height:1.2}
+.try-h p{margin:4px 0 0;color:var(--mut)}
+.try-ic{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--i);color:var(--y);flex:none}
+.try .dsel-in{background:var(--bg)}
+.try-msg{display:flex;gap:10px;align-items:flex-start;margin:0;padding:12px 14px;border-radius:14px;background:light-dark(#e7f6ec,#12321f);color:light-dark(#145c2e,#9fe3b6);font-weight:600;animation:f-err .25s ease}
+.try-msg.soon{background:light-dark(#fff4d6,#3a2e0a);color:light-dark(#7a5800,#ffd866)}
+.try-msg.late{background:light-dark(#fdecec,#3a1420);color:light-dark(#a3161c,#ffb4b8)}
+.try-msg svg{flex:none;margin-top:2px}
+.try .btn.full{margin-top:0}
+.try-note{margin:-4px 0 0;font-size:13px;color:var(--mut);text-align:center}

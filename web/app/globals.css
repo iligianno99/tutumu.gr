@@ -85,3 +85,32 @@ footer{border-top:1px solid var(--line);padding:18px max(4vw,16px);color:var(--m
 .f-bad>input,input.f-bad,select.f-bad,textarea.f-bad,.f-bad .bsel-btn,.f-bad .dsel-in{border-color:light-dark(#c62828,#ff6b72)!important;box-shadow:0 0 0 3px light-dark(rgba(198,40,40,.12),rgba(255,107,114,.18))}
 .plate.f-bad{box-shadow:0 0 0 3px light-dark(rgba(198,40,40,.18),rgba(255,107,114,.25))}
 @keyframes f-err{from{opacity:0;transform:translateY(-4px)}}
+
+
+/* Greek date field (components/DateInput.tsx), used in the app and on the home page */
+.dsel{position:relative;flex:1;min-width:0}
+.dsel-in{padding-right:48px;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.dsel-cal{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:10px;background:none;color:var(--mut);cursor:pointer}
+.dsel-cal:hover{background:var(--card);color:var(--ink)}
+.big-date .dsel-in{font-size:20px;font-weight:700;padding:14px 52px 14px 14px}
+.dsel-pop{position:absolute;z-index:5;left:0;top:calc(100% + 6px);width:300px;max-width:calc(100vw - 32px);background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.3);padding:10px}
+.dsel-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.dsel-h b{font-size:15px}
+.dsel-h button,.dsel-f button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;border-radius:10px}
+.dsel-h button{display:grid;place-items:center;width:36px;height:36px}.dsel-h button:hover{background:var(--card)}
+.dsel-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.dsel-g span{font-size:12px;font-weight:700;color:var(--mut);padding:4px 0}
+.dsel-g button{border:0;background:none;color:var(--ink);font:inherit;font-size:14px;height:36px;border-radius:10px;cursor:pointer;font-variant-numeric:tabular-nums}
+.dsel-g button:hover:not(:disabled){background:var(--card)}
+.dsel-g button.now{box-shadow:inset 0 0 0 1px light-dark(var(--i),var(--y))}
+.dsel-g button.on{background:var(--i);color:#fff;font-weight:700}
+.dsel-g button:disabled{opacity:.3;cursor:default}
+.dsel-g.m{grid-template-columns:repeat(3,1fr);gap:6px}.dsel-g.m button{height:44px;font-weight:600}
+.dsel-f{display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.dsel-f button{padding:6px 10px;font-size:14px;font-weight:600;color:light-dark(var(--i),var(--y))}
+.dsel-f button:hover{background:var(--card)}
+.dsel-pop,.bsel-pop{scroll-margin-bottom:96px}
+@media(max-width:720px){
+  .dsel-pop{position:fixed;left:12px;right:12px;top:auto;bottom:calc(84px + env(safe-area-inset-bottom));width:auto;max-width:none;z-index:80;box-shadow:0 -8px 40px rgba(0,0,0,.35)}
+}
+@media(max-width:720px){body:not(:has(.tabbar)) .dsel-pop{bottom:calc(12px + env(safe-area-inset-bottom))}}

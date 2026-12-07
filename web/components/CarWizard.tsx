@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Icon, { type IconName } from "@/components/Icon";
 import Loader from "@/components/Loader";
 import ScoreRing from "@/components/ScoreRing";
@@ -10,6 +10,7 @@ import BrandSelect from "@/components/BrandSelect";
 import DateInput from "@/components/DateInput";
 import ImageCropper from "@/components/ImageCropper";
 import PlateInput from "@/components/PlateInput";
+import { KTEO_KEY } from "@/components/KteoTry";
 import CarArt from "@/components/CarArt";
 import { DUE_KINDS, addMonths, daysUntil, dueText, fmtDate, level, today } from "@/lib/cars";
 import { shrink } from "@/lib/resize";
@@ -134,6 +135,8 @@ function StepBody({ step, car, reward, onSave, onSkip }: {
   const [val, setVal] = useState("");
   const [oil, setOil] = useState(true);
   const [raw, setRaw] = useState("");
+  // A KTEO date picked on the home page before sign-up (components/KteoTry.tsx).
+  useEffect(() => { if (step === "kteo") { const d = localStorage.getItem(KTEO_KEY); if (d) setVal(d); } }, [step]);
   const t = today(), y = +t.slice(0, 4), m = +t.slice(5, 7);
   const save = (label = "Αποθήκευση") => (
     <button className="btn full lg" type="submit">{label}{reward > 0 && <span className="rw">+{reward}</span>}</button>
@@ -164,7 +167,7 @@ function StepBody({ step, car, reward, onSave, onSkip }: {
   );
 
   if (step === "kteo" || step === "insurance") return (
-    <form className="wz-f" onSubmit={(e) => { e.preventDefault(); onSave(val); }}>
+    <form className="wz-f" onSubmit={(e) => { e.preventDefault(); if (step === "kteo") localStorage.removeItem(KTEO_KEY); onSave(val); }}>
       <DateInput className="big-date" value={val} onChange={setVal} min={addMonths(t, -12)} max={addMonths(t, 60)} required aria-label="Ημερομηνία λήξης" />
       {val && <p className={"preview" + (daysUntil(val) < 0 ? " warn" : "")}><Icon n="bell" s={16} /> {daysUntil(val) > 30
         ? `Θα σου θυμίσουμε στις ${fmtDate(shift(val, -30))} και στις ${fmtDate(shift(val, -7))}.`

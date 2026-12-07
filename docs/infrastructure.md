@@ -89,3 +89,7 @@ Domain: keep tutumu.gr on the FlutterFlow site until the new app is ready, then 
 6. **Later:** Stripe subscriptions, paid SMS/Viber, AI mechanic (car manuals in pgvector + Claude API), myDATA, Expo app, GPS tracker.
 
 Costs at launch: Supabase Pro and Vercel Pro (Hobby is non-commercial). Check current pricing before committing.
+
+
+## Analytics
+Το site στέλνει επισκέψεις σελίδων στο **Vercel Web Analytics** (`@vercel/analytics`, χωρίς cookies). Για να εμφανιστούν, ο ιδιοκτήτης ενεργοποιεί μία φορά το Analytics στο Vercel project (καρτέλα Analytics → Enable). Βασικό μέτρο: επισκέπτες αρχικής → `/eggrafi` → `/garage`.

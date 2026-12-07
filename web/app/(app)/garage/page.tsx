@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { vocative } from "@/lib/greek";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { getGarage } from "@/lib/garage";
@@ -14,7 +15,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const me = await requireRole("owner");
   const { ok } = await searchParams;
   const garage = await getGarage(me.id);
-  const first = me.name.split(" ")[0] || "οδηγέ";
+  const first = vocative(me.name.split(" ")[0] ?? "") || "οδηγέ";
 
   if (!garage.length) return (
     <div className="g-empty">
