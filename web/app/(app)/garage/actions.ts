@@ -1,0 +1,191 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+import { requireRole } from "@/lib/auth";
+import { DUE_KINDS, JOB_KINDS, today } from "@/lib/cars";
+
+type Result = { ok: true; id?: string } | { ok: false; error: string };
+const fail = (error: string): Result => ({ ok: false, error });
+const plateOf = (v: unknown) => String(v ?? "").toUpperCase().replace(/\s+/g, " ").trim();
+const isDate = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const isDueKind = (k: unknown) => DUE_KINDS.some((d) => d.kind === k);
+const isJobKind = (k: unknown) => JOB_KINDS.some(([j]) => j === k);
+
+// ---------- add-car wizard (called from the browser; each step saves at once) ----------
+
+export async function createCar(input: { brand: string; model: string; year: string; plate: string }): Promise<Result> {
+  const me = await requireRole("owner");
+  const brand = input.brand.trim(), model = input.model.trim(), plate = plateOf(input.plate);
+  const year = input.year ? Number(input.year) : null;
+  if (!brand || !model) return fail("Συμπλήρωσε μάρκα και μοντέλο.");
+  if (plate.length < 4) return fail("Συμπλήρωσε την πινακίδα.");
+  if (year !== null && (!Number.isInteger(year) || year < 1950 || year > new Date().getFullYear() + 1)) return fail("Η χρονολογία δεν είναι σωστή.");
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("cars").insert({ owner_id: me.id, brand, model, year, plate }).select("id").single();
+  if (error) return fail("Δεν αποθηκεύτηκε. Δοκίμασε ξανά.");
+  revalidatePath("/garage");
+  return { ok: true, id: data.id };
+}
+
+export async function updateBasics(carId: string, input: { brand: string; model: string; year: string; plate: string }): Promise<Result> {
+  await requireRole("owner");
+  const brand = input.brand.trim(), model = input.model.trim(), plate = plateOf(input.plate);
+  const year = input.year ? Number(input.year) : null;
+  if (!brand || !model || plate.length < 4) return fail("Συμπλήρωσε μάρκα, μοντέλο και πινακίδα.");
+  const supabase = await createClient();
+  const { error } = await supabase.from("cars").update({ brand, model, year, plate }).eq("id", carId);
+  return error ? fail("Δεν αποθηκεύτηκε.") : { ok: true };
+}
+
+export async function saveKm(carId: string, km: number): Promise<Result> {
+  await requireRole("owner");
+  if (!Number.isInteger(km) || km < 0 || km > 2_000_000) return fail("Τα χιλιόμετρα δεν είναι σωστά.");
+  const supabase = await createClient();
+  const { error } = await supabase.from("cars").update({ km }).eq("id", carId);
+  return error ? fail("Δεν αποθηκεύτηκε.") : { ok: true };
+}
+
+export async function saveDue(carId: string, kind: string, dueOn: string): Promise<Result> {
+  await requireRole("owner");
+  if (!isDueKind(kind) || !isDate(dueOn)) return fail("Διάλεξε ημερομηνία.");
+  const supabase = await createClient();
+  const { error } = await supabase.from("car_due_dates").upsert({ car_id: carId, kind, due_on: dueOn });
+  revalidatePath(`/garage/${carId}`);
+  return error ? fail("Δεν αποθηκεύτηκε.") : { ok: true };
+}
+
+// "When did you last do X?": recorded as a job in the service book; the database then sets the next due date.
+export async function saveLast(carId: string, kind: "service" | "tyres", month: string, alsoOil: boolean): Promise<Result> {
+  await requireRole("owner");
+  if (!/^\d{4}-\d{2}$/.test(month)) return fail("Διάλεξε μήνα.");
+  let doneOn = month + "-01";
+  if (doneOn > today()) return fail("Ο μήνας δεν μπορεί να είναι στο μέλλον.");
+  if (month === today().slice(0, 7)) doneOn = today();
+  const supabase = await createClient();
+  const rows: { car_id: string; kind: string; title: string; done_on: string; km: number }[] = [{ car_id: carId, kind, title: kind === "service" ? "Τακτικό service" : "Αλλαγή ελαστικών", done_on: doneOn, km: 0 }];
+  if (kind === "service" && alsoOil) rows.push({ car_id: carId, kind: "oil", title: "Αλλαγή λαδιών και φίλτρων", done_on: doneOn, km: 0 });
+  const { error } = await supabase.from("activities").insert(rows);
+  revalidatePath(`/garage/${carId}`);
+  return error ? fail("Δεν αποθηκεύτηκε.") : { ok: true };
+}
+
+async function storePhotos(supabase: Awaited<ReturnType<typeof createClient>>, files: File[], folder: string, parent: { car_id?: string; activity_id?: string }) {
+  let pos = 0;
+  for (const f of files) {
+    if (!f.size) continue;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(f.type) || f.size > 5 * 1024 * 1024) continue;
+    const path = `${folder}/${crypto.randomUUID()}.${f.type === "image/png" ? "png" : f.type === "image/webp" ? "webp" : "jpg"}`;
+    const { error } = await supabase.storage.from("media").upload(path, await f.arrayBuffer(), { contentType: f.type });
+    if (error) continue;
+    await supabase.from("photos").insert({ ...parent, bucket: "media", path, position: pos++ });
+  }
+}
+
+// The car's photo (one per car: a new one replaces the old).
+export async function uploadCarPhoto(form: FormData): Promise<Result> {
+  await requireRole("owner");
+  const carId = String(form.get("car") ?? ""), file = form.get("photo");
+  if (!(file instanceof File) || !file.size) return fail("Διάλεξε φωτογραφία.");
+  const supabase = await createClient();
+  const { data: old } = await supabase.from("photos").select("id, path").eq("car_id", carId);
+  await storePhotos(supabase, [file], `cars/${carId}`, { car_id: carId });
+  const { count } = await supabase.from("photos").select("id", { count: "exact", head: true }).eq("car_id", carId);
+  if (!count || count <= (old?.length ?? 0)) return fail("Η φωτογραφία δεν ανέβηκε. Δοκίμασε άλλη.");
+  if (old?.length) {
+    await supabase.from("photos").delete().in("id", old.map((p) => p.id));
+    await supabase.storage.from("media").remove(old.map((p) => p.path));
+  }
+  revalidatePath(`/garage/${carId}`);
+  revalidatePath("/garage");
+  return { ok: true };
+}
+
+// ---------- car page ----------
+
+export async function saveDueForm(form: FormData) {
+  const carId = String(form.get("car")), kind = String(form.get("kind")), dueOn = String(form.get("due_on") ?? "");
+  const r = await saveDue(carId, kind, dueOn);
+  redirect(`/garage/${carId}?${r.ok ? `ok=due&kind=${kind}` : `error=${encodeURIComponent(r.error)}`}#lixeis`);
+}
+
+export async function removeDue(form: FormData) {
+  await requireRole("owner");
+  const carId = String(form.get("car")), kind = String(form.get("kind"));
+  const supabase = await createClient();
+  await supabase.from("car_due_dates").delete().eq("car_id", carId).eq("kind", kind);
+  redirect(`/garage/${carId}#lixeis`);
+}
+
+// Add a job (photos come already shrunk by the browser). Returns the next due date it set, if any.
+export async function addJob(form: FormData): Promise<Result & { next?: string | null }> {
+  await requireRole("owner");
+  const carId = String(form.get("car") ?? ""), kind = String(form.get("kind") ?? "");
+  const doneOn = String(form.get("done_on") ?? ""), title = String(form.get("title") ?? "").trim();
+  const km = Number(form.get("km") || 0), cost = Number(String(form.get("cost") || 0).replace(",", "."));
+  if (!isJobKind(kind)) return fail("Διάλεξε εργασία.");
+  if (!isDate(doneOn) || doneOn > today()) return fail("Η ημερομηνία δεν μπορεί να είναι στο μέλλον.");
+  if (!Number.isFinite(km) || km < 0 || !Number.isFinite(cost) || cost < 0) return fail("Έλεγξε χιλιόμετρα και κόστος.");
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("activities").insert({
+    car_id: carId, kind, done_on: doneOn, km: Math.round(km), cost,
+    title: title || JOB_KINDS.find(([k]) => k === kind)![1], owner_comment: String(form.get("comment") ?? "").trim(),
+  }).select("id").single();
+  if (error) return fail("Δεν αποθηκεύτηκε. Δοκίμασε ξανά.");
+  await storePhotos(supabase, form.getAll("photos").filter((f): f is File => f instanceof File), `activities/${data.id}`, { activity_id: data.id });
+  const { data: due } = await supabase.from("car_due_dates").select("due_on").eq("car_id", carId).eq("kind", kind).maybeSingle();
+  revalidatePath(`/garage/${carId}`);
+  revalidatePath("/garage");
+  return { ok: true, id: data.id, next: due?.due_on ?? null };
+}
+
+export async function deleteJob(form: FormData) {
+  await requireRole("owner");
+  const carId = String(form.get("car")), id = String(form.get("id"));
+  const supabase = await createClient();
+  const { data: ph } = await supabase.from("photos").select("path").eq("activity_id", id);
+  const { error } = await supabase.from("activities").delete().eq("id", id);
+  if (!error && ph?.length) await supabase.storage.from("media").remove(ph.map((p) => p.path));
+  redirect(`/garage/${carId}#vivlio`);
+}
+
+export async function updateCar(form: FormData) {
+  await requireRole("owner");
+  const carId = String(form.get("car"));
+  const back = (e: string) => redirect(`/garage/${carId}/edit?error=${encodeURIComponent(e)}`);
+  const brand = String(form.get("brand") ?? "").trim(), model = String(form.get("model") ?? "").trim(), plate = plateOf(form.get("plate"));
+  const year = form.get("year") ? Number(form.get("year")) : null, km = Number(form.get("km") || 0);
+  if (!brand || !model || plate.length < 4) back("Συμπλήρωσε μάρκα, μοντέλο και πινακίδα.");
+  if (year !== null && (!Number.isInteger(year) || year < 1950 || year > new Date().getFullYear() + 1)) back("Η χρονολογία δεν είναι σωστή.");
+  if (!Number.isInteger(km) || km < 0) back("Τα χιλιόμετρα δεν είναι σωστά.");
+  const supabase = await createClient();
+  const { error } = await supabase.from("cars").update({
+    brand, model, year, plate, km, color: String(form.get("color") || "#c7322b"), fuel: String(form.get("fuel") || "Βενζίνη"),
+    vin: String(form.get("vin") ?? "").toUpperCase().trim(),
+  }).eq("id", carId);
+  if (error) back("Δεν αποθηκεύτηκε.");
+  redirect(`/garage/${carId}?ok=car`);
+}
+
+export async function deleteCar(form: FormData) {
+  await requireRole("owner");
+  const carId = String(form.get("car"));
+  if (form.get("confirm") !== "on") redirect(`/garage/${carId}/edit?error=${encodeURIComponent("Τσέκαρε την επιβεβαίωση για να διαγραφεί.")}`);
+  const supabase = await createClient();
+  const { data: car } = await supabase.from("photos").select("path").eq("car_id", carId);
+  const { data: jobs } = await supabase.from("activities").select("id").eq("car_id", carId);
+  const { data: jp } = jobs?.length ? await supabase.from("photos").select("path").in("activity_id", jobs.map((j) => j.id)) : { data: [] };
+  const paths = [...(car ?? []), ...(jp ?? [])].map((p) => p.path);
+  const { error } = await supabase.from("cars").delete().eq("id", carId);
+  if (error) redirect(`/garage/${carId}/edit?error=${encodeURIComponent("Δεν διαγράφηκε.")}`);
+  if (paths.length) await supabase.storage.from("media").remove(paths);
+  redirect("/garage?ok=deleted");
+}
+
+export async function markAllRead() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (user) await supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("user_id", user.id).is("read_at", null);
+  redirect("/eidopoiiseis");
+}

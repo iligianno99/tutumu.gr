@@ -31,4 +31,5 @@ Platform for car owners and car businesses in Greece: digital service book, remi
 - A new user's profile (and a business's pending row) is created by the `handle_new_user` trigger from sign-up metadata, not by app code.
 - Menus per role live in `components/nav.ts` (desktop header, mobile drawer `MobileMenu`, bottom `TabBar`); icons in `components/Icon.tsx`.
 - Every `<form>` with a server action starts with `<Pending />` (shows the loader while it runs). Link navigations show the same loader through `NavLoader` in the layout. Don't add `loading.tsx` at the root: it turns server redirects into client ones.
+- Driver area: data loading in `lib/garage.ts` (photos are private: signed URLs), rules and the score in `lib/cars.ts` (missions and points; keep the wizard steps in `components/CarWizard.tsx` in step with them). Photos are shrunk in the browser (`lib/resize.ts`) before a server action uploads them.
 - UI text is Greek; URLs are Greek in Latin letters (`docs/routes.md`). Styles live in `app/globals.css`.

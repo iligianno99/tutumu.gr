@@ -27,6 +27,8 @@ SEO on public pages: server-rendered, title + description per page, LocalBusines
 ## Driver
 `/garage`, `/garage/new`, `/garage/[car]`, `/garage/[car]/edit`, `/rantevou`, `/eidopoiiseis`, `/logariasmos`
 
+Built: `/garage` (cars with score and next due dates), `/garage/new` (step-by-step wizard with points; `?car=…&step=…` fills in what an existing car is missing), `/garage/[car]` (score and missions, due dates, service book; `?nea=1` opens the add-job modal), `/garage/[car]/edit`, `/eidopoiiseis`.
+
 Later: `/garage/[car]/istoriko` (history report PDF for a sale), `/aitimata` (my quote requests and answers). `/logariasmos` also holds marketing consent and the Plus subscription.
 
 ## Business

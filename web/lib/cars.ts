@@ -1,0 +1,98 @@
+// Cars, due dates and the gamified "car profile" score.
+
+export type Car = {
+  id: string; brand: string; model: string; year: number | null; plate: string; color: string;
+  fuel: string; km: number; vin: string; created_at: string;
+};
+export type Due = { car_id: string; kind: string; due_on: string };
+export type Job = {
+  id: string; car_id: string; kind: string; title: string; done_on: string; km: number; cost: number;
+  owner_comment: string; business_comment: string; business_id: string | null; created_by: string | null;
+};
+
+export const BRANDS = ["Toyota", "Volkswagen", "Peugeot", "Hyundai", "Fiat", "Opel", "Nissan", "Renault", "Kia", "Citroën", "Suzuki", "Skoda",
+  "Ford", "Seat", "BMW", "Mercedes-Benz", "Audi", "Dacia", "Mazda", "Honda", "Mini", "Volvo", "Mitsubishi", "Tesla", "Jeep", "Smart", "Alfa Romeo", "Lancia"];
+export const FUELS = ["Βενζίνη", "Diesel", "Υβριδικό", "Plug-in υβριδικό", "Ηλεκτρικό", "Υγραέριο", "Φυσικό αέριο"];
+export const COLORS: [string, string][] = [["#c7322b", "Κόκκινο"], ["#f3f3f3", "Λευκό"], ["#1d1d1f", "Μαύρο"], ["#9aa0a6", "Ασημί"], ["#5f6368", "Γκρι"],
+  ["#1f4fbf", "Μπλε"], ["#0d7a4f", "Πράσινο"], ["#f2c230", "Κίτρινο"], ["#e8772e", "Πορτοκαλί"], ["#7a4a2b", "Καφέ"], ["#d9c7a3", "Μπεζ"]];
+
+// Due kinds the driver tracks, in display order, with a hint for where to find the date.
+export const DUE_KINDS: { kind: string; label: string; hint: string }[] = [
+  { kind: "kteo", label: "ΚΤΕΟ", hint: "Γράφεται στο δελτίο ΚΤΕΟ και στο αυτοκόλλητο στο τζάμι." },
+  { kind: "insurance", label: "Ασφάλεια", hint: "Γράφεται στο συμβόλαιο ή στην ειδοποίηση πληρωμής." },
+  { kind: "road_tax", label: "Τέλη κυκλοφορίας", hint: "Πληρώνονται κάθε χρόνο, έως τις 31 Δεκεμβρίου." },
+  { kind: "service", label: "Τακτικό service", hint: "Συνήθως κάθε 12 μήνες ή 15.000 km." },
+  { kind: "oil", label: "Αλλαγή λαδιών", hint: "Συνήθως κάθε 12 μήνες ή 10.000–15.000 km." },
+  { kind: "tyres", label: "Αλλαγή ελαστικών", hint: "Συνήθως κάθε 3–4 χρόνια ή 40.000 km." },
+  { kind: "battery", label: "Μπαταρία", hint: "Συνήθως κάθε 4–5 χρόνια." },
+  { kind: "wipers", label: "Υαλοκαθαριστήρες", hint: "Κάθε χρόνο, πριν τον χειμώνα." },
+  { kind: "emissions", label: "Κάρτα καυσαερίων", hint: "Ανανεώνεται κάθε χρόνο σε πιστοποιημένο συνεργείο." },
+];
+export const dueLabel = (kind: string) => DUE_KINDS.find((d) => d.kind === kind)?.label ?? kind;
+
+// Job kinds a driver can record in the service book.
+export const JOB_KINDS: [string, string][] = [
+  ["service", "Τακτικό service"], ["oil", "Αλλαγή λαδιών και φίλτρων"], ["kteo", "Έλεγχος ΚΤΕΟ"], ["insurance", "Ανανέωση ασφάλειας"],
+  ["road_tax", "Πληρωμή τελών κυκλοφορίας"], ["tyres", "Αλλαγή ελαστικών"], ["battery", "Αλλαγή μπαταρίας"], ["wipers", "Αλλαγή υαλοκαθαριστήρων"],
+  ["emissions", "Ανανέωση κάρτας καυσαερίων"], ["brakes", "Αλλαγή τακακιών / δισκόπλακων"], ["diag", "Διαγνωστικός έλεγχος"],
+  ["ac", "Service κλιματισμού"], ["align", "Ζυγοστάθμιση / ευθυγράμμιση"], ["body", "Φανοποιία / βαφή"], ["wash", "Πλύσιμο"],
+  ["detailing", "Detailing"], ["repair", "Επισκευή βλάβης"], ["custom", "Άλλη εργασία"],
+];
+export const jobLabel = (kind: string) => JOB_KINDS.find(([k]) => k === kind)?.[1] ?? kind;
+// Months after which a job's due date comes round again (mirrors job_kinds.months in the database).
+export const JOB_MONTHS: Record<string, number> = { kteo: 24, insurance: 12, road_tax: 12, service: 12, oil: 12, tyres: 36, battery: 48, wipers: 12, emissions: 12 };
+
+// ---------- dates (local Greek dates as YYYY-MM-DD) ----------
+export const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Athens" }).format(new Date());
+const utc = (d: string) => { const [y, m, dd] = d.split("-").map(Number); return Date.UTC(y, m - 1, dd); };
+export const daysUntil = (d: string) => Math.round((utc(d) - utc(today())) / 86400000);
+export const fmtDate = (d: string) => { const [y, m, dd] = d.split("-"); return `${+dd}/${+m}/${y}`; };
+export const addMonths = (d: string, n: number) => {
+  const [y, m, dd] = d.split("-").map(Number); const t = new Date(Date.UTC(y, m - 1 + n, dd));
+  return t.toISOString().slice(0, 10); // UTC date maths only, no time zone involved
+};
+export const eur = (n: number) => new Intl.NumberFormat("el-GR", { style: "currency", currency: "EUR" }).format(n);
+export const kmFmt = (n: number) => new Intl.NumberFormat("el-GR").format(n) + " km";
+
+export type DueState = "late" | "soon" | "month" | "ok";
+export function dueState(d: string): DueState {
+  const n = daysUntil(d);
+  return n < 0 ? "late" : n <= 7 ? "soon" : n <= 30 ? "month" : "ok";
+}
+export function dueText(d: string) {
+  const n = daysUntil(d);
+  if (n < 0) return n === -1 ? "έληξε χθες" : `έληξε πριν ${-n} μέρες`;
+  if (n === 0) return "λήγει σήμερα";
+  if (n === 1) return "αύριο";
+  if (n <= 60) return `σε ${n} μέρες`;
+  const months = Math.round(n / 30.4);
+  return months < 24 ? `σε ${months} μήνες` : `σε ${Math.round(months / 12)} χρόνια`;
+}
+
+// ---------- gamification ----------
+export type Mission = { key: string; label: string; points: number; done: boolean; step: string };
+
+export function missions(car: Car, dues: Due[], hasPhoto: boolean, jobCount: number): Mission[] {
+  const has = (k: string) => dues.some((d) => d.kind === k);
+  return [
+    { key: "basics", label: "Μάρκα, μοντέλο και πινακίδα", points: 10, done: true, step: "basics" },
+    { key: "year", label: "Χρονολογία", points: 5, done: !!car.year, step: "basics" },
+    { key: "km", label: "Χιλιόμετρα", points: 5, done: car.km > 0, step: "km" },
+    { key: "kteo", label: "Λήξη ΚΤΕΟ", points: 15, done: has("kteo"), step: "kteo" },
+    { key: "insurance", label: "Λήξη ασφάλειας", points: 15, done: has("insurance"), step: "insurance" },
+    { key: "road_tax", label: "Τέλη κυκλοφορίας", points: 10, done: has("road_tax"), step: "road_tax" },
+    { key: "service", label: "Τελευταίο service", points: 10, done: has("service"), step: "service" },
+    { key: "oil", label: "Αλλαγή λαδιών", points: 5, done: has("oil"), step: "service" },
+    { key: "tyres", label: "Ελαστικά", points: 5, done: has("tyres"), step: "tyres" },
+    { key: "photo", label: "Φωτογραφία αυτοκινήτου", points: 10, done: hasPhoto, step: "photo" },
+    { key: "firstjob", label: "Πρώτη εργασία στο βιβλίο service", points: 10, done: jobCount > 0, step: "service" },
+  ];
+}
+export const score = (ms: Mission[]) => ms.filter((m) => m.done).reduce((s, m) => s + m.points, 0);
+
+export function level(s: number) {
+  if (s >= 100) return { name: "Πλήρες προφίλ", tone: "champ", next: null };
+  if (s >= 70) return { name: "Σχεδόν έτοιμο", tone: "gold", next: 100 };
+  if (s >= 40) return { name: "Σε καλό δρόμο", tone: "silver", next: 70 };
+  return { name: "Ξεκίνημα", tone: "bronze", next: 40 };
+}

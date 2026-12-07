@@ -6,6 +6,7 @@ import Icon from "@/components/Icon";
 import MobileMenu from "@/components/MobileMenu";
 import TabBar from "@/components/TabBar";
 import { NAV, PUBLIC_NAV } from "@/components/nav";
+import { createClient } from "@/lib/supabase/server";
 import Pending from "@/components/Pending";
 
 const ROLE = { owner: "Οδηγός", business: "Επιχείρηση", admin: "Διαχειριστής" } as const;
@@ -13,6 +14,17 @@ const ROLE = { owner: "Οδηγός", business: "Επιχείρηση", admin: "
 export default async function Header() {
   const p = await getProfile();
   const nav = p ? NAV[p.role] : PUBLIC_NAV;
+  let unread = 0;
+  if (p) {
+    const supabase = await createClient();
+    const { count } = await supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", p.id).is("read_at", null);
+    unread = count ?? 0;
+  }
+  const bell = p && (
+    <Link className="ibtn" href="/eidopoiiseis" aria-label={unread ? `Ειδοποιήσεις, ${unread} νέες` : "Ειδοποιήσεις"}>
+      <Icon n="bell" />{unread > 0 && <span className="badge-n">{unread > 9 ? "9+" : unread}</span>}
+    </Link>
+  );
 
   const footer = p ? (
     <>
@@ -37,7 +49,7 @@ export default async function Header() {
         <nav className="desk">{nav.map((i) => <Link key={i.href} href={i.href}>{i.label}</Link>)}</nav>
         <div className="who desk">
           {p ? (
-            <form action={signOut}><Pending /><button className="btn ghost sm">Έξοδος</button></form>
+            <>{bell}<form action={signOut}><Pending /><button className="btn ghost sm">Έξοδος</button></form></>
           ) : (
             <>
               <Link className="btn ghost sm" href="/eisodos">Είσοδος</Link>
@@ -46,6 +58,7 @@ export default async function Header() {
           )}
         </div>
         <div className="mob">
+          {bell}
           {!p && <Link className="ibtn" href="/eisodos" aria-label="Είσοδος"><Icon n="user" /></Link>}
           <MobileMenu items={nav} title={p ? "Μενού" : "Tutumu"} footer={footer} />
         </div>

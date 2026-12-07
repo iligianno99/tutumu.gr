@@ -35,6 +35,15 @@ Until the domain moves, the existing Vercel project (tutumugr.vercel.app) serves
 
 Local: `cd web && cp .env.example .env.local` (fill in the two values), `npm install`, `npm run dev`.
 
+### Email (reminders and notifications)
+The database writes every notification to `notifications`; the daily job `send_reminders()` (06:00 UTC) adds reminders 30 and 7 days before each due date and on the day. Every 10 minutes `send_email_notifications()` sends new email notifications through Resend and sets `sent_at`. It does nothing until these Vault secrets exist (Supabase → Project Settings → Vault, or the SQL editor):
+```sql
+select vault.create_secret('re_…', 'resend_api_key');
+select vault.create_secret('Tutumu <noreply@tutumu.gr>', 'email_from');   -- a domain verified in Resend
+select vault.create_secret('https://tutumu.gr', 'site_url');               -- optional
+```
+Only notifications from the last 2 days are sent, so turning it on does not send old ones.
+
 Domain: keep tutumu.gr on the FlutterFlow site until the new app is ready, then point DNS to Vercel.
 
 ## Data model (from the prototype)
@@ -73,7 +82,7 @@ Domain: keep tutumu.gr on the FlutterFlow site until the new app is ready, then 
 
 ## Build order
 1. **Foundation:** Next.js scaffold, Supabase projects, auth, profiles, layout, i18n. *Done: `web/` with sign-up (driver and business in one step), login, logout, password reset, role-based home pages, admin approval of businesses. i18n still to do.*
-2. **Owner:** cars, due dates, service book, daily reminder job.
+2. **Owner:** cars, due dates, service book, daily reminder job. *Done: gamified add-car wizard and car profile score, due dates (incl. road tax), service book with photos, notifications page and bell. Email sending waits for a Resend key and a verified domain.*
 3. **Business:** registration and admin approval, profile, services, hours, public SEO pages, directory with filters.
 4. **Transaction loop:** booking with live slots, approve and complete, activity in the service book, reviews, promotions.
 5. **Business tools:** customer list and email campaigns, stats.

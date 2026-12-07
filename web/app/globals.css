@@ -15,6 +15,8 @@ h2{font-size:20px;margin:0 0 8px}
 .mob{display:none;gap:8px;margin-left:auto;align-items:center}
 .ibtn{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;text-decoration:none;flex:none}
 .ibtn:active{transform:scale(.94)}
+.ibtn{position:relative}
+.badge-n{position:absolute;top:4px;right:4px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:var(--y);color:#170a96;font-size:11px;font-weight:800;display:grid;place-items:center}
 .ibtn.dark{background:var(--card);color:var(--ink)}
 .scrim{position:fixed;inset:0;background:rgba(10,8,30,.55);opacity:0;pointer-events:none;transition:opacity .2s;z-index:1}
 .scrim.on{opacity:1;pointer-events:auto}
