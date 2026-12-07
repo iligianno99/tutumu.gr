@@ -54,6 +54,7 @@ Domain: keep tutumu.gr on the FlutterFlow site until the new app is ready, then 
 
 ### RLS in plain words
 - Owners read and write only their own cars, due dates, activities, bookings and reviews.
+- A business never sees a customer's due dates (KTEO, insurance, service…).
 - A business sees bookings for its own services, the cars and owners on those bookings, activities it performed, and activities marked `important` on cars it serves.
 - Active businesses, their services, hours, promotions and reviews are public.
 - Admins can see everything and change business status.
