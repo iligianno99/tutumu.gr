@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { getProfile, homeOf } from "@/lib/auth";
 import "./landing.css";
 
@@ -16,82 +17,20 @@ const Ico = ({ n, s = 22 }: { n: keyof typeof I; s?: number }) => (
   <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{I[n]}</svg>
 );
 
-/* Product pictures, drawn in HTML so they stay sharp and match the real app. */
-function PhoneGarage() {
+/* Real screens of the app (prototype with demo data), in a straight phone frame. */
+function Phone({ src, alt, h = 1688, priority = false }: { src: string; alt: string; h?: number; priority?: boolean }) {
   return (
-    <div className="phone" aria-hidden="true">
-      <div className="ph-top"><b>Γκαράζ</b><span className="ph-dot" /></div>
-      <div className="ph-car">
-        <div><b>VW Golf</b><span>2018 · ΙΚΧ 4821</span></div>
-        <span className="ph-km">84.300 km</span>
-      </div>
-      <div className="ph-due warn"><Ico n="bell" s={16} /><div><b>ΚΤΕΟ</b><span>σε 12 μέρες · 19 Δεκ</span></div></div>
-      <div className="ph-due"><Ico n="shield" s={16} /><div><b>Ασφάλεια</b><span>σε 2 μήνες</span></div></div>
-      <div className="ph-due"><Ico n="book" s={16} /><div><b>Service & λάδια</b><span>σε 5.700 km</span></div></div>
-      <div className="ph-btn">Κλείσε ραντεβού</div>
-    </div>
-  );
-}
-
-function PicReminder() {
-  return (
-    <div className="pic" aria-hidden="true">
-      <div className="note">
-        <span className="note-ic"><Ico n="bell" s={18} /></span>
-        <div><b>Το ΚΤΕΟ λήγει σε 7 μέρες</b><span>VW Golf · ΙΚΧ 4821. Κλείσε ραντεβού με ένα πάτημα.</span></div>
-      </div>
-      <div className="note dim">
-        <span className="note-ic"><Ico n="shield" s={18} /></span>
-        <div><b>Η ασφάλεια λήγει σε 30 μέρες</b><span>Toyota Yaris · ΚΗΝ 1290</span></div>
-      </div>
-    </div>
-  );
-}
-
-function PicBusiness() {
-  return (
-    <div className="pic" aria-hidden="true">
-      <div className="biz">
-        <div className="biz-h"><span className="biz-logo">ΜΛ</span><div><b>Μηχανική Λάμπρου</b><span>Γενικό συνεργείο · Χαλάνδρι</span></div></div>
-        <div className="stars">{[0, 1, 2, 3, 4].map((i) => <Ico key={i} n="star" s={16} />)}<b>4,9</b><span>(128 κριτικές)</span></div>
-        <div className="rev"><span className="tag ok-tag"><Ico n="check" s={12} /> Επιβεβαιωμένος πελάτης</span><p>«Σωστή τιμή, έτοιμο την ίδια μέρα και μου έστειλαν φωτογραφίες από τα ανταλλακτικά.»</p></div>
-      </div>
-    </div>
-  );
-}
-
-function PicBooking() {
-  const slots = ["09:00", "10:30", "12:00", "14:30", "16:00", "17:30"];
-  return (
-    <div className="pic" aria-hidden="true">
-      <div className="book">
-        <b>Service & λάδια · Πέμπτη 10 Δεκ</b>
-        <div className="slots">{slots.map((s, i) => <span key={s} className={i === 1 ? "on" : i === 3 ? "off" : ""}>{s}</span>)}</div>
-        <div className="ph-btn">Επιβεβαίωση ραντεβού</div>
-      </div>
-    </div>
-  );
-}
-
-function PicHistory() {
-  const rows = [["Νοε 2026", "Service 80.000 km", "185 €"], ["Ιούν 2026", "Ελαστικά εμπρός", "240 €"], ["Δεκ 2025", "ΚΤΕΟ · πέρασε", "55 €"]];
-  return (
-    <div className="pic" aria-hidden="true">
-      <div className="hist">
-        {rows.map(([d, t, c]) => (
-          <div className="hist-r" key={d}><span className="hist-dot" /><div><b>{t}</b><span>{d} · Μηχανική Λάμπρου</span></div><em>{c}</em></div>
-        ))}
-        <div className="hist-f"><Ico n="check" s={14} /> Ιστορικό για πώληση με κωδικό επαλήθευσης</div>
-      </div>
+    <div className="phone">
+      <Image src={`/screens/${src}.webp`} alt={alt} width={780} height={h} priority={priority} sizes="(max-width: 900px) 300px, 320px" />
     </div>
   );
 }
 
 const BENEFITS = [
-  { pic: <PicReminder />, ic: "bell" as const, t: "Δεν ξεχνάς ποτέ ΚΤΕΟ, ασφάλεια ή service", d: "Σου στέλνουμε υπενθύμιση 30 και 7 μέρες πριν από κάθε λήξη. Χωρίς πρόστιμα, χωρίς ανασφάλιστο αυτοκίνητο.", pts: ["ΚΤΕΟ, ασφάλεια, τέλη, service, λάδια", "Email και ειδοποίηση στο κινητό", "Για όλα τα αυτοκίνητα του σπιτιού"] },
-  { pic: <PicBusiness />, ic: "pin" as const, t: "Βρίσκεις συνεργείο που εμπιστεύεσαι", d: "Κριτικές γράφουν μόνο όσοι έκαναν πραγματικά εργασία εκεί. Βλέπεις τιμές, υπηρεσίες και ωράριο πριν πας.", pts: ["Μόνο επιβεβαιωμένες κριτικές", "Συνεργεία, ελαστικά, ηλεκτρολόγοι, πλυντήρια", "Προσφορές από επιχειρήσεις της περιοχής σου"] },
-  { pic: <PicBooking />, ic: "cal" as const, t: "Κλείνεις ραντεβού online, σε 30 δευτερόλεπτα", d: "Διαλέγεις ώρα που σε βολεύει, χωρίς τηλέφωνα και αναμονή. Η επιχείρηση επιβεβαιώνει και σου θυμίζουμε την ημέρα.", pts: ["Ελεύθερες ώρες σε πραγματικό χρόνο", "Επιβεβαίωση και υπενθύμιση ραντεβού", "Ακύρωση ή αλλαγή με ένα πάτημα"] },
-  { pic: <PicHistory />, ic: "book" as const, t: "Το βιβλίο service σου, πάντα μαζί σου", d: "Κάθε εργασία με ημερομηνία, χιλιόμετρα, κόστος και φωτογραφίες. Όταν πουλάς, δείχνεις ιστορικό που ο αγοραστής μπορεί να επαληθεύσει.", pts: ["Μπαίνει αυτόματα από τα συνεργεία", "Ξέρεις πόσα ξοδεύεις τον χρόνο", "Καλύτερη τιμή στη μεταπώληση"] },
+  { pic: <Phone src="inbox" alt="Ειδοποιήσεις λήξης για ΚΤΕΟ, λάδια και ελαστικά" />, ic: "bell" as const, t: "Δεν ξεχνάς ποτέ ΚΤΕΟ, ασφάλεια ή service", d: "Σου στέλνουμε υπενθύμιση 30 και 7 μέρες πριν από κάθε λήξη. Χωρίς πρόστιμα, χωρίς ανασφάλιστο αυτοκίνητο.", pts: ["ΚΤΕΟ, ασφάλεια, τέλη, service, λάδια", "Email και ειδοποίηση στο κινητό", "Για όλα τα αυτοκίνητα του σπιτιού"] },
+  { pic: <Phone src="biz" alt="Σελίδα συνεργείου με βαθμολογία, διεύθυνση και τρόπους επικοινωνίας" />, ic: "pin" as const, t: "Βρίσκεις συνεργείο που εμπιστεύεσαι", d: "Κριτικές γράφουν μόνο όσοι έκαναν πραγματικά εργασία εκεί. Βλέπεις τιμές, υπηρεσίες και ωράριο πριν πας.", pts: ["Μόνο επιβεβαιωμένες κριτικές", "Συνεργεία, ελαστικά, ηλεκτρολόγοι, πλυντήρια", "Προσφορές από επιχειρήσεις της περιοχής σου"] },
+  { pic: <Phone src="book" alt="Επιλογή ημέρας και ώρας για ραντεβού service" />, ic: "cal" as const, t: "Κλείνεις ραντεβού online, σε 30 δευτερόλεπτα", d: "Διαλέγεις ώρα που σε βολεύει, χωρίς τηλέφωνα και αναμονή. Η επιχείρηση επιβεβαιώνει και σου θυμίζουμε την ημέρα.", pts: ["Ελεύθερες ώρες σε πραγματικό χρόνο", "Επιβεβαίωση και υπενθύμιση ραντεβού", "Ακύρωση ή αλλαγή με ένα πάτημα"] },
+  { pic: <Phone src="history" alt="Βιβλίο service με εργασίες, χιλιόμετρα και κόστος" />, ic: "book" as const, t: "Το βιβλίο service σου, πάντα μαζί σου", d: "Κάθε εργασία με ημερομηνία, χιλιόμετρα, κόστος και φωτογραφίες. Όταν πουλάς, δείχνεις ιστορικό που ο αγοραστής μπορεί να επαληθεύσει.", pts: ["Μπαίνει αυτόματα από τα συνεργεία", "Ξέρεις πόσα ξοδεύεις τον χρόνο", "Καλύτερη τιμή στη μεταπώληση"] },
 ];
 
 const FAQ = [
@@ -126,7 +65,7 @@ export default async function Home() {
               <li><Ico n="check" s={16} /> Έτοιμο σε 1 λεπτό</li>
             </ul>
           </div>
-          <PhoneGarage />
+          <Phone src="garage" h={1800} priority alt="Το γκαράζ στην εφαρμογή Tutumu: αυτοκίνητα, επόμενο ραντεβού και λήξεις" />
         </div>
       </section>
 
@@ -140,7 +79,7 @@ export default async function Home() {
         <h2 className="sec-h">Γιατί οι οδηγοί χρησιμοποιούν το Tutumu</h2>
         {BENEFITS.map((b, i) => (
           <div className={"ben" + (i % 2 ? " rev-row" : "")} key={b.t}>
-            {b.pic}
+            <div className="pic">{b.pic}</div>
             <div className="ben-t">
               <span className="ben-ic"><Ico n={b.ic} /></span>
               <h3>{b.t}</h3>
