@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // The old clickable prototype is copied to public/prototype at build time.
+  async redirects() {
+    return [{ source: "/prototype", destination: "/prototype/index.html", permanent: false }];
+  },
 };
 
 export default nextConfig;

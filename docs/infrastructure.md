@@ -29,10 +29,9 @@ Server-rendered business pages at `/epixeiriseis/[slug]` (metadata, sitemap, Loc
 Vercel environment variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (both scoped per environment) and `SUPABASE_SERVICE_ROLE_KEY` (server only, never in client code).
 
 ### Deploying `web/` (the Next.js app)
-The prototype stays on the existing Vercel project (repo root). The real app is a second Vercel project on the same repo:
-1. Vercel → Add New → Project → import the repo, **Root Directory `web`** (framework Next.js is detected).
-2. Environment variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (from Supabase → Project Settings → API) and optionally `NEXT_PUBLIC_SITE_URL` (the public address, used in email links; without it the request host is used).
-3. Supabase → Authentication → URL Configuration: Site URL = the Vercel address; Redirect URLs must allow `https://*.vercel.app/**` and `http://localhost:3000/**`.
+Until the domain moves, the existing Vercel project (tutumugr.vercel.app) serves the real app: its **Root Directory is `web`** (Project Settings → Build and Deployment). The prototype is copied in at build time and served at `/prototype`.
+- `web/.env.production` holds the public Supabase URL and anon key of the dev project, so no Vercel variables are needed. Vercel environment variables override it (use them for the production project later). Optional: `NEXT_PUBLIC_SITE_URL`, the public address used in email links.
+- Supabase → Authentication → URL Configuration: Redirect URLs already allow `https://*.vercel.app/**` and `http://localhost:3000/**`. Set the Site URL when the domain moves.
 
 Local: `cd web && cp .env.example .env.local` (fill in the two values), `npm install`, `npm run dev`.
 
