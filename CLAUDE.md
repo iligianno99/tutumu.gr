@@ -6,6 +6,7 @@ Platform for car owners and car businesses in Greece: digital service book, remi
 - `index.html` is a static, clickable prototype (no build). Data lives in localStorage under the key `tutumu-proto-4` (bump the key when the seed shape changes); `seed()` holds the demo data. Email, push and the daily reminder job are simulated as rows in `S.mails`.
 - Deployed on Vercel straight from the repo root.
 - `supabase/migrations/` holds the real database (applied to the dev project `euzqmjebbbltnyyouaux`, region eu-west-1). Never edit an applied migration: add a new one. `supabase/tests/access_rules_test.sql` checks who sees what; run it after changing access rules.
+- `web/` is the real app (Next.js 15 App Router + `@supabase/ssr`). See "Web app conventions" below.
 - `docs/routes.md` is the agreed URL structure for the real app.
 - `docs/infrastructure.md` is the plan for the real app (Next.js + Supabase on Vercel). Read it before starting that work.
 
@@ -18,3 +19,11 @@ Platform for car owners and car businesses in Greece: digital service book, remi
 - UI text is Greek. Brand colours: indigo `#170a96`, yellow `#ffcc0d`.
 - Dates are local `YYYY-MM-DD` strings (`ymd`, `pd`, `off`); never use `toISOString`.
 - After a change, click through the demo accounts on the login page (owner, business, admin) and check there are no console errors.
+
+## Web app conventions (`web/`)
+- Commands: `npm run dev`, `npm run build` (run it before committing; it type-checks). Env vars in `web/.env.local` (see `.env.example`); never commit keys, never use the service_role key in the app.
+- Supabase clients: `lib/supabase/server.ts` (`createClient()` in server components, actions, routes). `middleware.ts` refreshes the session and guards private paths (list in `lib/supabase/middleware.ts`).
+- Auth helpers in `lib/auth.ts`: `getProfile()`, `requireRole(role)` at the top of each private page, `homeOf(role)`, `greek()` for error messages.
+- Prefer server components and server actions; forms post to actions, and errors come back as `?error=` and are shown with `<Notice>`. Add client components only when interaction needs them.
+- A new user's profile (and a business's pending row) is created by the `handle_new_user` trigger from sign-up metadata, not by app code.
+- UI text is Greek; URLs are Greek in Latin letters (`docs/routes.md`). Styles live in `app/globals.css`.

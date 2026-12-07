@@ -28,6 +28,14 @@ Server-rendered business pages at `/epixeiriseis/[slug]` (metadata, sitemap, Loc
 
 Vercel environment variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (both scoped per environment) and `SUPABASE_SERVICE_ROLE_KEY` (server only, never in client code).
 
+### Deploying `web/` (the Next.js app)
+The prototype stays on the existing Vercel project (repo root). The real app is a second Vercel project on the same repo:
+1. Vercel → Add New → Project → import the repo, **Root Directory `web`** (framework Next.js is detected).
+2. Environment variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (from Supabase → Project Settings → API) and optionally `NEXT_PUBLIC_SITE_URL` (the public address, used in email links; without it the request host is used).
+3. Supabase → Authentication → URL Configuration: Site URL = the Vercel address; Redirect URLs must allow `https://*.vercel.app/**` and `http://localhost:3000/**`.
+
+Local: `cd web && cp .env.example .env.local` (fill in the two values), `npm install`, `npm run dev`.
+
 Domain: keep tutumu.gr on the FlutterFlow site until the new app is ready, then point DNS to Vercel.
 
 ## Data model (from the prototype)
@@ -65,7 +73,7 @@ Domain: keep tutumu.gr on the FlutterFlow site until the new app is ready, then 
 3. One task per branch. Claude writes the migration, the RLS, the server actions, the UI and a Playwright test; you check the Vercel preview, then merge.
 
 ## Build order
-1. **Foundation:** Next.js scaffold, Supabase projects, auth, profiles, layout, i18n.
+1. **Foundation:** Next.js scaffold, Supabase projects, auth, profiles, layout, i18n. *Done: `web/` with sign-up (driver and business in one step), login, logout, password reset, role-based home pages, admin approval of businesses. i18n still to do.*
 2. **Owner:** cars, due dates, service book, daily reminder job.
 3. **Business:** registration and admin approval, profile, services, hours, public SEO pages, directory with filters.
 4. **Transaction loop:** booking with live slots, approve and complete, activity in the service book, reviews, promotions.

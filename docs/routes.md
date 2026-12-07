@@ -13,7 +13,9 @@ Only the public pages are indexed; everything behind login sends `noindex` and i
 | `/epixeiriseis/[type]/[area]` e.g. `/epixeiriseis/synergeio/marousi` | Type in an area; generated only where at least one active business exists |
 | `/epixeiriseis/[business]` e.g. `/epixeiriseis/michaniki-lamprou-chalandri` | Business page |
 | `/prosfores` | Promotions |
-| `/eisodos`, `/eggrafi`, `/eggrafi/epixeirisi`, `/ksexasa-kodiko` | Login, sign-up (driver / business), reset password (not indexed) |
+| `/eisodos`, `/eggrafi`, `/eggrafi/epixeirisi`, `/ksexasa-kodiko` | Login, sign-up (driver / business), reset password (not indexed). Signed-in users are sent to their home page |
+| `/neos-kodikos` | Set a new password after the reset link (signed in) |
+| `/auth/callback`, `/auth/confirm` | Technical: email links (confirmation, password reset) land here and redirect onward |
 | `/oroi`, `/aporrito` | Terms, privacy |
 | `/gia-epixeiriseis` | For businesses: what they get, plans and prices |
 | `/plus` | Tutumu Plus for drivers |

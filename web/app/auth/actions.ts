@@ -1,0 +1,76 @@
+"use server";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { BUSINESS_TYPES, greek, homeOf, safeNext, type Role } from "@/lib/auth";
+
+const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+const back = (path: string, error: string, extra = "") =>
+  redirect(`${path}?error=${encodeURIComponent(error)}${extra}`);
+
+async function siteUrl() {
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  const proto = h.get("x-forwarded-proto") ?? "https";
+  return process.env.NEXT_PUBLIC_SITE_URL ?? `${proto}://${host}`;
+}
+
+export async function signIn(form: FormData) {
+  const next = safeNext(str(form, "next"));
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithPassword({ email: str(form, "email"), password: String(form.get("password") ?? "") });
+  if (error) back("/eisodos", greek(error.message), next ? `&next=${encodeURIComponent(next)}` : "");
+  const { data: p } = await supabase.from("profiles").select("role").eq("id", data.user!.id).single();
+  redirect(next || homeOf((p?.role as Role) ?? "owner"));
+}
+
+export async function signUp(form: FormData) {
+  const business = str(form, "role") === "business";
+  const path = business ? "/eggrafi/epixeirisi" : "/eggrafi";
+  const password = String(form.get("password") ?? "");
+  if (password.length < 8) back(path, "Ο κωδικός θέλει τουλάχιστον 8 χαρακτήρες.");
+  if (!form.get("terms")) back(path, "Χρειάζεται να αποδεχτείς τους όρους χρήσης.");
+  const meta: Record<string, string | boolean> = { role: business ? "business" : "owner", name: str(form, "name"), phone: str(form, "phone") };
+  if (business) {
+    const type = str(form, "business_type");
+    Object.assign(meta, { business_name: str(form, "business_name"), business_type: BUSINESS_TYPES.includes(type) ? type : BUSINESS_TYPES[0], address: str(form, "address") });
+    if (!meta.business_name || !meta.address) back(path, "Συμπλήρωσε επωνυμία και διεύθυνση.");
+  } else {
+    meta.marketing = form.get("marketing") === "on";
+  }
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signUp({
+    email: str(form, "email"),
+    password,
+    options: { data: meta, emailRedirectTo: `${await siteUrl()}/auth/callback` },
+  });
+  if (error) back(path, greek(error.message));
+  if (!data.session) redirect(`/eisodos?info=${encodeURIComponent("Σου στείλαμε email. Πάτα τον σύνδεσμο για να ενεργοποιηθεί ο λογαριασμός.")}`);
+  redirect(business ? "/epixeirisi" : "/garage");
+}
+
+export async function forgotPassword(form: FormData) {
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(str(form, "email"), {
+    redirectTo: `${await siteUrl()}/auth/callback?next=/neos-kodikos`,
+  });
+  if (error) back("/ksexasa-kodiko", greek(error.message));
+  redirect(`/ksexasa-kodiko?sent=1`);
+}
+
+export async function newPassword(form: FormData) {
+  const password = String(form.get("password") ?? "");
+  if (password.length < 8) back("/neos-kodikos", "Ο κωδικός θέλει τουλάχιστον 8 χαρακτήρες.");
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) back("/neos-kodikos", greek(error.message));
+  const { data: { user } } = await supabase.auth.getUser();
+  const { data: p } = await supabase.from("profiles").select("role").eq("id", user!.id).single();
+  redirect(homeOf((p?.role as Role) ?? "owner"));
+}
+
+export async function signOut() {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  redirect("/");
+}
