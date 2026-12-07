@@ -5,6 +5,7 @@ Platform for car owners and car businesses in Greece: digital service book, remi
 ## Current state
 - `index.html` is a static, clickable prototype (no build). Data lives in localStorage under the key `tutumu-proto-4` (bump the key when the seed shape changes); `seed()` holds the demo data. Email, push and the daily reminder job are simulated as rows in `S.mails`.
 - Deployed on Vercel straight from the repo root.
+- `supabase/migrations/` holds the real database (applied to the dev project `euzqmjebbbltnyyouaux`, region eu-west-1). Never edit an applied migration: add a new one. `supabase/tests/access_rules_test.sql` checks who sees what; run it after changing access rules.
 - `docs/infrastructure.md` is the plan for the real app (Next.js + Supabase on Vercel). Read it before starting that work.
 
 ## Prototype conventions
