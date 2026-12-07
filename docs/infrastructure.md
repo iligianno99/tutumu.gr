@@ -33,9 +33,10 @@ Domain: keep tutumu.gr on the FlutterFlow site until the new app is ready, then 
 ## Data model (from the prototype)
 
 - `profiles`: id → `auth.users`, role (`owner` | `business` | `admin`), name, phone
-- `cars`: owner, brand, model, year, plate, colour, fuel, oil, tyres, km
+- `cars`: owner, brand, model, year, plate, colour, fuel, oil, tyres, tyre pressure front/back, insurance number, VIN, km
+- `photos`: owner (car, activity or business), storage path, position (first = main), created_at; files in Supabase Storage
 - `car_due_dates`: car, type (`kteo`, `insurance`, `service`, `oil`, `tyres`, `battery`, `wipers`, `emissions`), due date
-- `businesses`: owner, slug, name, description, area, address, lat/lng, phone, colour, status (`pending` | `active` | `rejected`), counters for views and calls
+- `businesses`: owner, slug, name, description, area, address, lat/lng, phone, mobile, viber/whatsapp flags, email, website, facebook, instagram, logo, cover, colour, status (`pending` | `active` | `rejected`), counters for views and contact clicks (call, viber, whatsapp, email, map, web)
 - `business_types`, `business_brands`: join tables
 - `business_hours`: days, open, close, capacity; `business_closed_dates`
 - `services`: business, name, kind (activity type it records), duration, price from, at customer's address
