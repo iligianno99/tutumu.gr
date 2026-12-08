@@ -114,3 +114,12 @@ footer{border-top:1px solid var(--line);padding:18px max(4vw,16px);color:var(--m
   .dsel-pop{position:fixed;left:12px;right:12px;top:auto;bottom:calc(84px + env(safe-area-inset-bottom));width:auto;max-width:none;z-index:80;box-shadow:0 -8px 40px rgba(0,0,0,.35)}
 }
 @media(max-width:720px){body:not(:has(.tabbar)) .dsel-pop{bottom:calc(12px + env(safe-area-inset-bottom))}}
+
+/* Danger zone (delete car / account) */
+.danger-zone h2{margin:0 0 4px}
+.danger-btn{background:var(--r);margin-top:10px}
+/* Account */
+.acc{max-width:560px}
+.acc .panel h2{font-size:18px;margin:0 0 8px}
+.acc-row{display:flex;justify-content:space-between;gap:12px;margin:6px 0;overflow-wrap:anywhere}
+.acc .check{margin:4px 0 8px}

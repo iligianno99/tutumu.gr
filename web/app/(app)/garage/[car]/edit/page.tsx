@@ -44,7 +44,20 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <label key={hex} title={name}><input type="radio" name="color" value={hex} defaultChecked={car.color === hex} /><span style={{ background: hex }} /><small>{name}</small></label>
         ))}</div>
         <label htmlFor="vin">Αριθμός πλαισίου (VIN) <span className="opt">προαιρετικό</span></label>
-        <input id="vin" name="vin" defaultValue={car.vin} maxLength={17} />
+        <input id="vin" name="vin" defaultValue={car.vin} maxLength={17} autoCapitalize="characters" />
+
+        <h2 id="stoixeia" className="f-sec">Στοιχεία για το συνεργείο <span className="opt">προαιρετικά</span></h2>
+        <p className="meta">Θα τα βρίσκεις στη σελίδα του αυτοκινήτου όταν σε ρωτήσουν στο συνεργείο ή στο βενζινάδικο. Τα γράφει και το βιβλιαράκι του αυτοκινήτου.</p>
+        <div className="two">
+          <div><label htmlFor="oil">Λάδι κινητήρα</label><input id="oil" name="oil" defaultValue={car.oil} maxLength={40} placeholder="π.χ. 5W-30" /></div>
+          <div><label htmlFor="tyres">Μέγεθος ελαστικών</label><input id="tyres" name="tyres" defaultValue={car.tyres} maxLength={40} placeholder="π.χ. 205/55 R16" /></div>
+        </div>
+        <div className="two">
+          <div><label htmlFor="tyre_front">Πίεση μπροστά (bar)</label><input id="tyre_front" name="tyre_front" defaultValue={car.tyre_front} inputMode="decimal" maxLength={10} placeholder="π.χ. 2,3" /></div>
+          <div><label htmlFor="tyre_rear">Πίεση πίσω (bar)</label><input id="tyre_rear" name="tyre_rear" defaultValue={car.tyre_rear} inputMode="decimal" maxLength={10} placeholder="π.χ. 2,1" /></div>
+        </div>
+        <label htmlFor="insurance_no">Αριθμός ασφαλιστηρίου και εταιρεία</label>
+        <input id="insurance_no" name="insurance_no" defaultValue={car.insurance_no} maxLength={60} placeholder="π.χ. 882104, Interamerican" />
         <button className="btn full lg" style={{ marginTop: 16 }}>Αποθήκευση</button>
       </form>
 

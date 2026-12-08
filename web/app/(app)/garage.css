@@ -140,8 +140,6 @@ textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(
 .swatches span{width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,0,0,.15);display:block}
 .swatches input:checked+span{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--i)}
 .swatches small{font-size:11px}
-.danger-zone h2{margin:0 0 4px}
-.danger-btn{background:var(--r);margin-top:10px}
 
 /* Notifications */
 .notes{list-style:none;padding:0;margin:0;display:grid;gap:8px}
@@ -248,3 +246,28 @@ label.btn{display:inline-flex;font-size:inherit;color:inherit;margin:0}
 .pts{display:inline-block;margin-left:6px;padding:0 7px;border-radius:99px;background:var(--y);color:#170a96;font-size:11px;font-weight:800;line-height:18px;vertical-align:1px;white-space:nowrap}
 .c-sec-h{flex-wrap:wrap}.c-sec-h .btn{white-space:nowrap}
 .j-b:has(.j-more:not([open])){padding-bottom:30px}
+
+/* Job: edit, important, photos in the edit form */
+.j-more[open]{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;margin-top:8px}
+.j-more[open] summary{flex-basis:100%;text-align:right}
+.j-more a.link-btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.jobs li.imp .j-dot{background:var(--y);box-shadow:0 0 0 4px var(--bg),0 0 0 6px light-dark(#e6b800,#ffcc0d)}
+.jobs li.imp .j-b{border:2px solid light-dark(#f2c200,#8a6d00);background:light-dark(#fffaf0,#211c3f)}
+.j-imp{display:inline-flex;align-items:center;gap:4px;margin:0 0 4px;font-size:12px;font-weight:800;color:light-dark(#7a5800,#ffd866);background:light-dark(#fff1c2,#3a2e0a);border-radius:99px;padding:2px 9px}
+.stats:has(.st-imp){grid-template-columns:repeat(2,1fr)}
+@media(min-width:720px){.stats:has(.st-imp){grid-template-columns:repeat(4,1fr)}}
+.st-imp{background:light-dark(#fff1c2,#3a2e0a)!important}
+.imp-check{background:var(--card);border-radius:12px;padding:10px 12px;margin-top:12px}
+.imp-check span{display:grid;gap:2px}.imp-check small{color:var(--mut);font-size:13px}
+.pick.off{opacity:.55;cursor:default}
+.ph-edit{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ph-edit div{position:relative}
+.ph-edit img{width:76px;height:76px;object-fit:cover;border-radius:10px;display:block}
+.ph-edit .off img{opacity:.3;filter:grayscale(1)}
+.ph-x{position:absolute;top:-6px;right:-6px;width:30px;height:30px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--r);color:#fff;cursor:pointer;padding:0}
+.ph-edit .off .ph-x{background:var(--i)}
+/* Car details */
+.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0}
+.specs div{background:var(--card);border-radius:14px;padding:10px 12px}
+.specs dt{font-size:13px;color:var(--mut)}.specs dd{margin:2px 0 0;font-weight:700;overflow-wrap:anywhere}
+.f-sec{font-size:18px;margin:22px 0 2px;scroll-margin-top:80px}

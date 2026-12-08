@@ -1,0 +1,42 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { getProfile } from "@/lib/auth";
+
+// Turn promotional messages from businesses on or off (GDPR consent; the database keeps the time).
+export async function saveMarketing(form: FormData) {
+  const me = await getProfile();
+  if (!me) redirect("/eisodos");
+  const on = form.get("marketing") === "on";
+  const supabase = await createClient();
+  const { error } = await supabase.from("profiles").update({ marketing_opt_in: on }).eq("id", me.id);
+  redirect(error ? `/logariasmos?error=${encodeURIComponent("Δεν αποθηκεύτηκε. Δοκίμασε ξανά.")}` : `/logariasmos?ok=${on ? "mk-on" : "mk-off"}`);
+}
+
+// Delete the account and everything in it. Photo files go first: the storage rules
+// only allow it while their car or job still exists.
+export async function deleteAccount(form: FormData) {
+  const me = await getProfile();
+  if (!me) redirect("/eisodos");
+  const back = (e: string) => redirect(`/logariasmos?error=${encodeURIComponent(e)}#diagrafi`);
+  if (me.role === "admin") back("Ο λογαριασμός διαχείρισης δεν διαγράφεται από εδώ.");
+  if (String(form.get("confirm") ?? "").normalize("NFD").replace(/\p{M}/gu, "").trim().toUpperCase() !== "ΔΙΑΓΡΑΦΗ") back("Γράψε ΔΙΑΓΡΑΦΗ για να επιβεβαιώσεις.");
+  const supabase = await createClient();
+  const { data: cars } = await supabase.from("cars").select("id").eq("owner_id", me.id);
+  const carIds = (cars ?? []).map((c) => c.id);
+  if (carIds.length) {
+    const { data: jobs } = await supabase.from("activities").select("id").in("car_id", carIds);
+    const jobIds = (jobs ?? []).map((j) => j.id);
+    const [{ data: cp }, { data: jp }] = await Promise.all([
+      supabase.from("photos").select("path").in("car_id", carIds),
+      jobIds.length ? supabase.from("photos").select("path").in("activity_id", jobIds) : Promise.resolve({ data: [] as { path: string }[] }),
+    ]);
+    const paths = [...(cp ?? []), ...(jp ?? [])].map((p) => p.path);
+    for (let i = 0; i < paths.length; i += 100) await supabase.storage.from("media").remove(paths.slice(i, i + 100));
+  }
+  const { error } = await supabase.rpc("delete_my_account");
+  if (error) back("Δεν διαγράφηκε. Δοκίμασε ξανά ή γράψε μας.");
+  await supabase.auth.signOut();
+  redirect(`/eisodos?info=${encodeURIComponent("Ο λογαριασμός σου διαγράφηκε μαζί με όλα τα δεδομένα του.")}`);
+}

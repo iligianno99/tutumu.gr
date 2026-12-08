@@ -4,7 +4,7 @@ import { missions, score, type Car, type Due, type Job } from "@/lib/cars";
 
 export type Photo = { id: string; car_id: string | null; activity_id: string | null; path: string; url: string };
 
-const CAR_COLS = "id, brand, model, year, plate, color, fuel, km, vin, created_at";
+const CAR_COLS = "id, brand, model, year, plate, color, fuel, km, vin, created_at, oil, tyres, tyre_front, tyre_rear, insurance_no";
 
 // Signed URLs for files in the private media bucket (valid for an hour).
 async function sign(rows: Omit<Photo, "url">[]): Promise<Photo[]> {
@@ -41,7 +41,7 @@ export async function getCar(carId: string, ownerId: string) {
   if (!car) return null;
   const [{ data: dues }, { data: jobs }, { data: carPhotos }] = await Promise.all([
     supabase.from("car_due_dates").select("car_id, kind, due_on").eq("car_id", carId),
-    supabase.from("activities").select("id, car_id, kind, title, done_on, km, cost, owner_comment, business_comment, business_id, created_by")
+    supabase.from("activities").select("id, car_id, kind, title, done_on, km, cost, owner_comment, business_comment, business_id, created_by, important")
       .eq("car_id", carId).order("done_on", { ascending: false }).order("created_at", { ascending: false }),
     supabase.from("photos").select("id, car_id, activity_id, path").eq("car_id", carId).order("position"),
   ]);

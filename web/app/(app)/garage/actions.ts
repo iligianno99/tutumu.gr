@@ -11,6 +11,7 @@ type Result = { ok: true; id?: string } | { ok: false; error: string };
 const fail = (error: string): Result => ({ ok: false, error });
 const plateOf = (v: unknown) => maskPlate(String(v ?? ""));
 const isDate = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const txt = (form: FormData, k: string, max: number) => String(form.get(k) ?? "").trim().slice(0, max);
 const isDueKind = (k: unknown) => DUE_KINDS.some((d) => d.kind === k);
 const isJobKind = (k: unknown) => JOB_KINDS.some(([j]) => j === k);
 
@@ -73,8 +74,8 @@ export async function saveLast(carId: string, kind: "service" | "tyres", month: 
   return error ? fail("Δεν αποθηκεύτηκε.") : { ok: true };
 }
 
-async function storePhotos(supabase: Awaited<ReturnType<typeof createClient>>, files: File[], folder: string, parent: { car_id?: string; activity_id?: string }) {
-  let pos = 0;
+async function storePhotos(supabase: Awaited<ReturnType<typeof createClient>>, files: File[], folder: string, parent: { car_id?: string; activity_id?: string }, start = 0) {
+  let pos = start;
   for (const f of files) {
     if (!f.size) continue;
     if (!["image/jpeg", "image/png", "image/webp"].includes(f.type) || f.size > 5 * 1024 * 1024) continue;
@@ -120,26 +121,58 @@ export async function removeDue(form: FormData) {
   redirect(`/garage/${carId}#lixeis`);
 }
 
+// The job fields from the add/edit form, checked.
+function jobFields(form: FormData) {
+  const kind = String(form.get("kind") ?? ""), doneOn = String(form.get("done_on") ?? ""), title = String(form.get("title") ?? "").trim();
+  const km = Number(form.get("km") || 0), cost = Number(String(form.get("cost") || 0).replace(",", "."));
+  if (!isJobKind(kind)) return "Διάλεξε εργασία.";
+  if (!isDate(doneOn) || doneOn > today()) return "Η ημερομηνία δεν μπορεί να είναι στο μέλλον.";
+  if (!Number.isFinite(km) || km < 0 || !Number.isFinite(cost) || cost < 0) return "Έλεγξε χιλιόμετρα και κόστος.";
+  return {
+    kind, done_on: doneOn, km: Math.round(km), cost, title: title || JOB_KINDS.find(([k]) => k === kind)![1],
+    owner_comment: String(form.get("comment") ?? "").trim(), important: form.get("important") === "on",
+  };
+}
+const newPhotos = (form: FormData) => form.getAll("photos").filter((f): f is File => f instanceof File);
+
 // Add a job (photos come already shrunk by the browser). Returns the next due date it set, if any.
 export async function addJob(form: FormData): Promise<Result & { next?: string | null }> {
   await requireRole("owner");
-  const carId = String(form.get("car") ?? ""), kind = String(form.get("kind") ?? "");
-  const doneOn = String(form.get("done_on") ?? ""), title = String(form.get("title") ?? "").trim();
-  const km = Number(form.get("km") || 0), cost = Number(String(form.get("cost") || 0).replace(",", "."));
-  if (!isJobKind(kind)) return fail("Διάλεξε εργασία.");
-  if (!isDate(doneOn) || doneOn > today()) return fail("Η ημερομηνία δεν μπορεί να είναι στο μέλλον.");
-  if (!Number.isFinite(km) || km < 0 || !Number.isFinite(cost) || cost < 0) return fail("Έλεγξε χιλιόμετρα και κόστος.");
+  const carId = String(form.get("car") ?? ""), job = jobFields(form);
+  if (typeof job === "string") return fail(job);
+  const kind = job.kind;
   const supabase = await createClient();
-  const { data, error } = await supabase.from("activities").insert({
-    car_id: carId, kind, done_on: doneOn, km: Math.round(km), cost,
-    title: title || JOB_KINDS.find(([k]) => k === kind)![1], owner_comment: String(form.get("comment") ?? "").trim(),
-  }).select("id").single();
+  const { data, error } = await supabase.from("activities").insert({ car_id: carId, ...job }).select("id").single();
   if (error) return fail("Δεν αποθηκεύτηκε. Δοκίμασε ξανά.");
-  await storePhotos(supabase, form.getAll("photos").filter((f): f is File => f instanceof File), `activities/${data.id}`, { activity_id: data.id });
+  await storePhotos(supabase, newPhotos(form), `activities/${data.id}`, { activity_id: data.id });
   const { data: due } = await supabase.from("car_due_dates").select("due_on").eq("car_id", carId).eq("kind", kind).maybeSingle();
   revalidatePath(`/garage/${carId}`);
   revalidatePath("/garage");
   return { ok: true, id: data.id, next: due?.due_on ?? null };
+}
+
+// Edit a job: its fields, photos to remove and new photos to add (at most 6 in all).
+export async function updateJob(form: FormData): Promise<Result> {
+  await requireRole("owner");
+  const carId = String(form.get("car") ?? ""), id = String(form.get("id") ?? ""), job = jobFields(form);
+  if (typeof job === "string") return fail(job);
+  const supabase = await createClient();
+  const { data: row, error } = await supabase.from("activities").update(job).eq("id", id).eq("car_id", carId).select("id").maybeSingle();
+  if (error || !row) return fail("Δεν αποθηκεύτηκε. Δοκίμασε ξανά.");
+  const drop = form.getAll("remove").map(String);
+  if (drop.length) {
+    const { data: ph } = await supabase.from("photos").select("id, path").eq("activity_id", id).in("id", drop);
+    if (ph?.length) {
+      await supabase.storage.from("media").remove(ph.map((p) => p.path));
+      await supabase.from("photos").delete().in("id", ph.map((p) => p.id));
+    }
+  }
+  const { count } = await supabase.from("photos").select("id", { count: "exact", head: true }).eq("activity_id", id);
+  const room = Math.max(0, 6 - (count ?? 0));
+  const { data: last } = await supabase.from("photos").select("position").eq("activity_id", id).order("position", { ascending: false }).limit(1).maybeSingle();
+  await storePhotos(supabase, newPhotos(form).slice(0, room), `activities/${id}`, { activity_id: id }, (last?.position ?? -1) + 1);
+  revalidatePath(`/garage/${carId}`);
+  return { ok: true, id };
 }
 
 export async function deleteJob(form: FormData) {
@@ -167,6 +200,8 @@ export async function updateCar(form: FormData) {
   const { error } = await supabase.from("cars").update({
     brand, model, year, plate, km, color: String(form.get("color") || "#c7322b"), fuel: String(form.get("fuel") || "Βενζίνη"),
     vin: String(form.get("vin") ?? "").toUpperCase().trim(),
+    oil: txt(form, "oil", 40), tyres: txt(form, "tyres", 40), tyre_front: txt(form, "tyre_front", 10), tyre_rear: txt(form, "tyre_rear", 10),
+    insurance_no: txt(form, "insurance_no", 60),
   }).eq("id", carId);
   if (error) back("Δεν αποθηκεύτηκε.");
   redirect(`/garage/${carId}?ok=car`);

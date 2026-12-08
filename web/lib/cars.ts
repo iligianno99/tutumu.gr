@@ -3,11 +3,12 @@
 export type Car = {
   id: string; brand: string; model: string; year: number | null; plate: string; color: string;
   fuel: string; km: number; vin: string; created_at: string;
+  oil: string; tyres: string; tyre_front: string; tyre_rear: string; insurance_no: string;
 };
 export type Due = { car_id: string; kind: string; due_on: string };
 export type Job = {
   id: string; car_id: string; kind: string; title: string; done_on: string; km: number; cost: number;
-  owner_comment: string; business_comment: string; business_id: string | null; created_by: string | null;
+  owner_comment: string; business_comment: string; business_id: string | null; created_by: string | null; important: boolean;
 };
 
 export const BRANDS = ["Toyota", "Volkswagen", "Peugeot", "Hyundai", "Fiat", "Opel", "Nissan", "Renault", "Kia", "Citroën", "Suzuki", "Skoda",

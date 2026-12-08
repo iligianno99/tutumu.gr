@@ -5,24 +5,39 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Icon from "@/components/Icon";
 import Loader from "@/components/Loader";
-import { JOB_KINDS, today } from "@/lib/cars";
+import { JOB_KINDS, today, type Job } from "@/lib/cars";
 import { shrink } from "@/lib/resize";
-import { addJob } from "@/app/(app)/garage/actions";
+import { addJob, updateJob } from "@/app/(app)/garage/actions";
 
-// Add a job to the service book. Photos are shrunk here before they are sent.
-export default function JobForm({ carId, km, first }: { carId: string; km: number; first: boolean }) {
+const MAX_PHOTOS = 6;
+
+// Add a job to the service book, or edit one (`job` given). Photos are shrunk here before they are sent.
+export default function JobForm({ carId, km, first, job, photos = [] }: {
+  carId: string; km: number; first: boolean; job?: Job; photos?: { id: string; url: string }[];
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [files, setFiles] = useState<File[]>([]);
+  const [drop, setDrop] = useState<string[]>([]);
+  const kept = photos.filter((p) => !drop.includes(p.id));
+  const room = MAX_PHOTOS - kept.length;
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setBusy(true); setErr("");
     const f = new FormData(e.currentTarget);
     f.delete("pick");
-    for (const file of files) f.append("photos", file);
+    for (const file of files.slice(0, room)) f.append("photos", file);
+    for (const id of drop) f.append("remove", id);
     try {
+      if (job) {
+        const r = await updateJob(f);
+        if (!r.ok) { setErr(r.error); setBusy(false); return; }
+        router.push(`/garage/${carId}?ok=jobedit#job-${job.id}`);
+        router.refresh();
+        return;
+      }
       const r = await addJob(f);
       if (!r.ok) { setErr(r.error); setBusy(false); return; }
       const q = new URLSearchParams({ ok: "job", kind: String(f.get("kind")) });
@@ -37,25 +52,43 @@ export default function JobForm({ carId, km, first }: { carId: string; km: numbe
     <form onSubmit={submit} className="job-f">
       {busy && <Loader />}
       <input type="hidden" name="car" value={carId} />
+      {job && <input type="hidden" name="id" value={job.id} />}
       {err && <p className="err">{err}</p>}
       <label htmlFor="kind">Εργασία</label>
-      <select id="kind" name="kind" defaultValue="service">{JOB_KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+      <select id="kind" name="kind" defaultValue={job?.kind ?? "service"}>{JOB_KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
       <label htmlFor="title">Περιγραφή <span className="opt">προαιρετικό</span></label>
-      <input id="title" name="title" placeholder="π.χ. Λάδια 5W-30, φίλτρο αέρα" />
+      <input id="title" name="title" defaultValue={job?.title} placeholder="π.χ. Λάδια 5W-30, φίλτρο αέρα" />
       <div className="two">
-        <div><label htmlFor="done_on">Ημερομηνία</label><DateInput id="done_on" name="done_on" defaultValue={today()} max={today()} required /></div>
-        <div><label htmlFor="km">Χιλιόμετρα</label><input id="km" name="km" type="number" inputMode="numeric" min={0} placeholder={km ? String(km) : "85000"} /></div>
+        <div><label htmlFor="done_on">Ημερομηνία</label><DateInput id="done_on" name="done_on" defaultValue={job?.done_on ?? today()} max={today()} required /></div>
+        <div><label htmlFor="km">Χιλιόμετρα</label><input id="km" name="km" type="number" inputMode="numeric" min={0} defaultValue={job?.km || ""} placeholder={km ? String(km) : "85000"} /></div>
       </div>
       <div className="two">
-        <div><label htmlFor="cost">Κόστος (€)</label><input id="cost" name="cost" inputMode="decimal" placeholder="0,00" /></div>
+        <div><label htmlFor="cost">Κόστος (€)</label><input id="cost" name="cost" inputMode="decimal" defaultValue={job && Number(job.cost) ? String(job.cost).replace(".", ",") : ""} placeholder="0,00" /></div>
         <div><label>Φωτογραφίες</label>
-          <label className="pick"><Icon n="camera" s={18} /> {files.length ? `${files.length} επιλεγμένες` : "Πρόσθεσε"}
-            <input type="file" name="pick" accept="image/*" multiple onChange={async (e) => setFiles(await Promise.all([...(e.target.files ?? [])].slice(0, 6).map((x) => shrink(x))))} />
+          <label className={`pick${room <= 0 ? " off" : ""}`}><Icon n="camera" s={18} /> {files.length ? `${Math.min(files.length, room)} νέες` : room <= 0 ? "Έως 6 φωτογραφίες" : "Πρόσθεσε"}
+            <input type="file" name="pick" accept="image/*" multiple disabled={room <= 0} onChange={async (e) => setFiles(await Promise.all([...(e.target.files ?? [])].slice(0, room).map((x) => shrink(x))))} />
           </label></div>
       </div>
+      {photos.length > 0 && (
+        <div className="ph-edit" aria-label="Φωτογραφίες της εργασίας">
+          {photos.map((p) => {
+            const off = drop.includes(p.id);
+            return (
+              <div key={p.id} className={off ? "off" : ""}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- signed URL from private storage */}
+                <img src={p.url} alt="" />
+                <button type="button" className="ph-x" onClick={() => setDrop(off ? drop.filter((x) => x !== p.id) : [...drop, p.id])}
+                  aria-label={off ? "Κράτα τη φωτογραφία" : "Αφαίρεση φωτογραφίας"}><Icon n={off ? "back" : "trash"} s={16} /></button>
+              </div>
+            );
+          })}
+        </div>
+      )}
       <label htmlFor="comment">Σημειώσεις <span className="opt">προαιρετικό</span></label>
-      <textarea id="comment" name="comment" rows={2} placeholder="π.χ. Συνεργείο, εγγύηση, τι να προσέξω" />
-      <button className="btn full lg">Αποθήκευση{first && <span className="rw">+10</span>}</button>
+      <textarea id="comment" name="comment" rows={2} defaultValue={job?.owner_comment} placeholder="π.χ. Συνεργείο, εγγύηση, τι να προσέξω" />
+      <label className="check imp-check"><input type="checkbox" name="important" defaultChecked={job?.important} />
+        <span><b>Σημαντική εργασία</b><small>π.χ. ιμάντας χρονισμού, συμπλέκτης, φρένα, μηχανή. Ξεχωρίζει στο βιβλίο και μετράει όταν πουλήσεις το αυτοκίνητο.</small></span></label>
+      <button className="btn full lg">Αποθήκευση{first && !job && <span className="rw">+10</span>}</button>
     </form>
   );
 }

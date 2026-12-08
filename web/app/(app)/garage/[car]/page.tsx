@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: "Αυτοκίνητο" };
 const DUE_ICON: Record<string, IconName> = { kteo: "badge", insurance: "shield", road_tax: "receipt", service: "wrench", oil: "drop", tyres: "tyre", battery: "spark", wipers: "drop", emissions: "spark" };
 const POINTS: Record<string, number> = { kteo: 15, insurance: 15, road_tax: 10, service: 10, oil: 5, tyres: 5 };
 
-type SP = { ok?: string; kind?: string; next?: string; first?: string; nea?: string; error?: string };
+type SP = { ok?: string; kind?: string; next?: string; first?: string; nea?: string; job?: string; error?: string };
 
 export default async function Page({ params, searchParams }: { params: Promise<{ car: string }>; searchParams: Promise<SP> }) {
   const me = await requireRole("owner");
@@ -34,9 +34,17 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const spent = jobs.reduce((s, j) => s + Number(j.cost), 0), spentYear = jobs.filter((j) => j.done_on.startsWith(year)).reduce((s, j) => s + Number(j.cost), 0);
   const core = DUE_KINDS.slice(0, 6), extra = DUE_KINDS.slice(6);
   const dueOf = (k: string) => dues.find((d) => d.kind === k);
+  const isMine = (j: (typeof jobs)[number]) => !j.business_id || j.created_by === me.id;
+  const editJob = sp.job ? jobs.find((j) => j.id === sp.job && isMine(j)) : undefined;
+  const important = jobs.filter((j) => j.important).length;
+  const specs = ([
+    ["Λάδι κινητήρα", car.oil], ["Ελαστικά", car.tyres],
+    ["Πίεση ελαστικών", car.tyre_front || car.tyre_rear ? `μπροστά ${car.tyre_front || "—"} · πίσω ${car.tyre_rear || "—"} bar` : ""],
+    ["Ασφαλιστήριο", car.insurance_no], ["Αριθμός πλαισίου", car.vin],
+  ] as [string, string][]).filter(([, v]) => v);
 
   const toast = sp.ok === "job" ? `Μπήκε στο βιβλίο service!${sp.next && sp.kind ? ` Επόμενη ${dueLabel(sp.kind).toLowerCase()}: ${fmtDate(sp.next)}.` : ""}`
-    : sp.ok === "due" ? `${dueLabel(sp.kind ?? "")}: αποθηκεύτηκε. Θα σου θυμίσουμε έγκαιρα.` : sp.ok === "car" ? "Τα στοιχεία αποθηκεύτηκαν." : "";
+    : sp.ok === "due" ? `${dueLabel(sp.kind ?? "")}: αποθηκεύτηκε. Θα σου θυμίσουμε έγκαιρα.` : sp.ok === "car" ? "Τα στοιχεία αποθηκεύτηκαν." : sp.ok === "jobedit" ? "Η εργασία αποθηκεύτηκε." : "";
 
   const dueRow = (k: string, label: string, hint: string) => {
     const d = dueOf(k), pts = POINTS[k];
@@ -100,6 +108,15 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         )}
       </section>
 
+      <section className="c-sec">
+        <div className="c-sec-h"><h2>Στοιχεία</h2><Link className="btn ghost sm" href={`/garage/${car.id}/edit#stoixeia`}><Icon n="edit" s={16} /> {specs.length ? "Αλλαγή" : "Πρόσθεσε"}</Link></div>
+        {specs.length ? (
+          <dl className="specs">{specs.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        ) : (
+          <p className="meta">Γράψε λάδι, ελαστικά και ασφαλιστήριο, για να τα έχεις πρόχειρα στο συνεργείο ή στο βενζινάδικο.</p>
+        )}
+      </section>
+
       <section id="lixeis" className="c-sec">
         <h2>Λήξεις</h2>
         <ul className="dues">{core.map((d) => dueRow(d.kind, d.label, d.hint))}</ul>
@@ -118,17 +135,19 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             <div><b>{jobs.length}</b><span>εργασίες</span></div>
             <div><b>{eur(spentYear)}</b><span>φέτος</span></div>
             <div><b>{eur(spent)}</b><span>συνολικά</span></div>
+            {important > 0 && <div className="st-imp"><b>{important}</b><span>σημαντικές</span></div>}
           </div>
         )}
         {jobs.length ? (
           <ol className="jobs">
             {jobs.map((j) => {
               const ph = photos.filter((p) => p.activity_id === j.id);
-              const mine = !j.business_id || j.created_by === me.id;
+              const mine = isMine(j);
               return (
-                <li key={j.id}>
+                <li key={j.id} id={`job-${j.id}`} className={j.important ? "imp" : undefined}>
                   <span className="j-dot" />
                   <div className="j-b">
+                    {j.important && <p className="j-imp"><Icon n="star" s={14} /> Σημαντική εργασία</p>}
                     <div className="j-h"><b>{j.title || jobLabel(j.kind)}</b>{Number(j.cost) > 0 && <em>{eur(Number(j.cost))}</em>}</div>
                     <p className="meta"><Icon n="cal" s={14} /> {fmtDate(j.done_on)}{j.km ? ` · ${kmFmt(j.km)}` : ""}{j.title && j.title !== jobLabel(j.kind) ? ` · ${jobLabel(j.kind)}` : ""}</p>
                     {j.business_comment && <p className="j-c"><b>Από την επιχείρηση:</b> {j.business_comment}</p>}
@@ -139,6 +158,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
                     ))}</div>}
                     {mine && (
                       <details className="j-more"><summary aria-label="Περισσότερα">⋯</summary>
+                        <Link className="link-btn" href={`/garage/${car.id}?job=${j.id}#job-${j.id}`} scroll={false}><Icon n="edit" s={16} /> Επεξεργασία</Link>
                         <form action={deleteJob}><Pending /><input type="hidden" name="car" value={car.id} /><input type="hidden" name="id" value={j.id} />
                           <button className="link-btn danger"><Icon n="trash" s={16} /> Διαγραφή εργασίας</button></form>
                       </details>
@@ -162,6 +182,16 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <div className="modal-c">
             <div className="modal-h"><h2 id="nea-h">Νέα εργασία</h2><Link className="ibtn dark" href={`/garage/${car.id}#vivlio`} aria-label="Κλείσιμο" scroll={false}><Icon n="x" /></Link></div>
             <JobForm carId={car.id} km={car.km} first={jobs.length === 0} />
+          </div>
+        </div>
+      )}
+
+      {editJob && (
+        <div className="modal" role="dialog" aria-modal="true" aria-labelledby="edit-h">
+          <Link href={`/garage/${car.id}#job-${editJob.id}`} className="modal-bg" aria-label="Κλείσιμο" scroll={false} />
+          <div className="modal-c">
+            <div className="modal-h"><h2 id="edit-h">Επεξεργασία εργασίας</h2><Link className="ibtn dark" href={`/garage/${car.id}#job-${editJob.id}`} aria-label="Κλείσιμο" scroll={false}><Icon n="x" /></Link></div>
+            <JobForm carId={car.id} km={car.km} first={false} job={editJob} photos={photos.filter((p) => p.activity_id === editJob.id)} />
           </div>
         </div>
       )}
