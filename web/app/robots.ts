@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next";
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://tutumugr.vercel.app";
+import { SITE } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/garage", "/epixeirisi", "/diaxeirisi", "/logariasmos", "/eidopoiiseis", "/neos-kodikos", "/auth", "/prototype"] },
+    // "/epixeirisi" alone would also block the public "/epixeiriseis" (robots rules are prefixes).
+    rules: { userAgent: "*", allow: "/", disallow: ["/garage", "/epixeirisi$", "/epixeirisi/", "/diaxeirisi", "/logariasmos", "/eidopoiiseis", "/neos-kodikos", "/ksexasa-kodiko", "/rantevou", "/prosklisi", "/auth", "/api", "/prototype"] },
     sitemap: `${SITE}/sitemap.xml`,
   };
 }

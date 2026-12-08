@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { SITE } from "@/lib/site";
 import { Suspense } from "react";
 import Header from "@/components/Header";
 import NavLoader from "@/components/NavLoader";
@@ -9,11 +10,16 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "Tutumu: Η πιο σύγχρονη εφαρμογή για το αυτοκίνητό σου", template: "%s · Tutumu" },
-  description: "Βρες αξιόπιστο συνεργείο, κλείσε ραντεβού online και κράτα όλο το ιστορικό του αυτοκινήτου σου σε ένα σημείο.",
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://tutumugr.vercel.app"),
+  description: "Υπενθυμίσεις για ΚΤΕΟ, ασφάλεια και service, συνεργεία κοντά σου με τιμές και πραγματικές κριτικές, ραντεβού online και ψηφιακό βιβλίο service. Δωρεάν για οδηγούς.",
+  applicationName: "Tutumu",
+  keywords: ["συνεργείο", "ραντεβού συνεργείο", "βιβλίο service", "υπενθύμιση ΚΤΕΟ", "λήξη ασφάλειας αυτοκινήτου", "ελαστικά", "ηλεκτρολογείο αυτοκινήτου", "πλυντήριο αυτοκινήτων"],
+  verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
+  metadataBase: new URL(SITE),
   openGraph: { type: "website", siteName: "Tutumu", locale: "el_GR" },
   twitter: { card: "summary_large_image" },
 };
+
+export const viewport: Viewport = { themeColor: "#170a96" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

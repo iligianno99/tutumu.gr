@@ -12,14 +12,15 @@ import Notice from "@/components/Notice";
 import Stars from "@/components/Stars";
 import { CRITERIA, avg, stars1 } from "@/lib/bookings";
 import { listAreas, listBusinesses } from "@/lib/directory";
-import { DAYS, WEEK, bizImg, durText, hm, hoursText, intl, mapsUrl, openNow, typeBySlug, withHttp } from "@/lib/biz";
+import { BIZ_TYPES, DAYS, WEEK, bizImg, durText, hm, hoursText, intl, mapsUrl, openNow, typeBySlug, withHttp } from "@/lib/biz";
 import { eur, fmtDate, jobLabel, today } from "@/lib/cars";
+import { SITE, crumbs, ldJson } from "@/lib/site";
 import "../../(app)/garage.css";
 import "../dir.css";
 
 type P = { params: Promise<{ slug: string }> };
 type SP = { searchParams: Promise<{ rantevou?: string; y?: string; error?: string }> };
-const SITE = "https://tutumugr.vercel.app";
+
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { slug } = await params;
@@ -45,6 +46,7 @@ export default async function Page({ params, searchParams }: P & SP) {
     const [list, areas] = await Promise.all([listBusinesses({ type: slug }), listAreas(slug)]);
     return (
       <main className="wrap">
+        <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(crumbs([["Αρχική", "/"], ["Επιχειρήσεις", "/epixeiriseis"], [t.plural, `/epixeiriseis/${slug}`]]))} />
         <Directory list={list} areas={areas} f={{ type: slug }} title={t.plural} intro={`${t.plural} με τιμές, ωράριο και φωτογραφίες.`} />
         {areas.length > 0 && (
           <section className="dir-areas"><h2>{t.plural} ανά περιοχή</h2>
@@ -76,6 +78,7 @@ export default async function Page({ params, searchParams }: P & SP) {
     ...(b.website ? [{ what: "web", href: withHttp(b.website), icon: "globe" as IconName, label: "Ιστοσελίδα", ext: true }] : []),
   ];
   const ig = b.instagram ? (b.instagram.startsWith("@") ? `https://instagram.com/${b.instagram.slice(1)}` : withHttp(b.instagram)) : "";
+  const typeOf = BIZ_TYPES.find((x) => b.types.includes(x.name));
   const ld = {
     "@context": "https://schema.org", "@type": b.types.includes("Γενικό συνεργείο") || b.types.includes("Ηλεκτρολογείο") ? "AutoRepair" : b.types.includes("Πλυντήριο") || b.types.includes("Car detailing") ? "AutoWash" : "AutomotiveBusiness",
     name: b.name, url: `${SITE}/epixeiriseis/${b.slug}`, description: b.description || undefined,
@@ -94,7 +97,8 @@ export default async function Page({ params, searchParams }: P & SP) {
       {b.status === "active" ? <TrackView id={b.id} /> : (
         <p className="biz-preview"><Icon n="info" s={18} /> Προεπισκόπηση: η σελίδα {b.status === "pending" ? "περιμένει έγκριση και" : ""} δεν φαίνεται ακόμα στους οδηγούς.</p>
       )}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(ld)} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(crumbs([["Αρχική", "/"], ["Επιχειρήσεις", "/epixeiriseis"], ...(typeOf ? [[typeOf.plural, `/epixeiriseis/${typeOf.slug}`] as [string, string]] : []), [b.name, `/epixeiriseis/${b.slug}`]]))} />
       <Link href="/epixeiriseis" className="back"><Icon n="back" s={18} /> Κατάλογος</Link>
 
       <section className="bp-hero">

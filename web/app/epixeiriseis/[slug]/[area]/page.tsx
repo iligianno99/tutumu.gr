@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import Directory from "@/components/Directory";
 import { listAreas, listBusinesses } from "@/lib/directory";
 import { typeBySlug } from "@/lib/biz";
+import { crumbs, ldJson } from "@/lib/site";
 import "../../../(app)/garage.css";
 import "../../dir.css";
 
@@ -36,6 +37,7 @@ export default async function Page({ params }: P) {
   if (!d) notFound();
   return (
     <main className="wrap">
+      <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(crumbs([["Αρχική", "/"], ["Επιχειρήσεις", "/epixeiriseis"], [d.t.plural, `/epixeiriseis/${slug}`], [`${d.t.plural} ${d.a.name}`, `/epixeiriseis/${slug}/${area}`]]))} />
       <Directory list={d.list} areas={d.areas} f={{ type: slug, area }} title={`${d.t.plural} ${d.a.name}`} />
       <p className="meta"><Link href={`/epixeiriseis/${slug}`}>Όλα: {d.t.plural}</Link></p>
     </main>

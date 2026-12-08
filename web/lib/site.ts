@@ -1,0 +1,11 @@
+// Public site address for canonical URLs, sitemap and structured data. Set NEXT_PUBLIC_SITE_URL when the domain changes.
+export const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://tutumugr.vercel.app").replace(/\/$/, "");
+
+/** JSON-LD script body, safe to inline. */
+export const ldJson = (data: unknown) => ({ __html: JSON.stringify(data).replace(/</g, "\\u003c") });
+
+/** BreadcrumbList for a path of [name, path] pairs (path relative to the site root). */
+export const crumbs = (items: [string, string][]) => ({
+  "@context": "https://schema.org", "@type": "BreadcrumbList",
+  itemListElement: items.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: `${SITE}${path}` })),
+});

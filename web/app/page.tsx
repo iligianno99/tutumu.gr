@@ -1,5 +1,7 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import Image from "next/image";
+import { SITE, ldJson } from "@/lib/site";
 import { getProfile, homeOf } from "@/lib/auth";
 import KteoTry from "@/components/KteoTry";
 import "./landing.css";
@@ -42,6 +44,21 @@ const FAQ = [
   ["Έχω επιχείρηση. Τι κερδίζω;", "Δωρεάν σελίδα στον κατάλογο που βρίσκουν οι οδηγοί της περιοχής σου, με υπηρεσίες, τιμές, ωράριο και φωτογραφίες. Διαλέγεις πώς κλείνουν ραντεβού: σε συγκεκριμένη ώρα, σε χρονικά παράθυρα που ορίζεις εσύ (π.χ. πρωί, μεσημέρι, απόγευμα) ή καθόλου online, και κάθε ολοκληρωμένη εργασία μπαίνει στο βιβλίο service του πελάτη. Κριτικές γράφουν μόνο πελάτες σου, και μπορείς να απαντάς. Η σελίδα δημοσιεύεται μόλις την ελέγξουμε. Περνάς κι εσύ ραντεβού ή εργασίες για πελάτες που σε πήραν τηλέφωνο: τους βρίσκεις με κινητό ή email, κι αν δεν έχουν λογαριασμό τους στέλνεις πρόσκληση με Viber, WhatsApp, SMS ή email. Στους Πελάτες έχεις ένα μικρό CRM: λίστα με φίλτρα και αναζήτηση, ραντεβού, εργασίες και τζίρο ανά πελάτη, και το ιστορικό κάθε αυτοκινήτου."],
 ];
 
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+const LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": `${SITE}/#org`, name: "Tutumu", url: SITE, logo: `${SITE}/icon.png`, areaServed: "GR" },
+    { "@type": "WebSite", "@id": `${SITE}/#site`, name: "Tutumu", url: SITE, inLanguage: "el", publisher: { "@id": `${SITE}/#org` },
+      potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${SITE}/epixeiriseis?q={q}` }, "query-input": "required name=q" } },
+    { "@type": "WebApplication", name: "Tutumu", url: SITE, applicationCategory: "LifestyleApplication", operatingSystem: "Web, iOS, Android",
+      description: "Υπενθυμίσεις για ΚΤΕΟ, ασφάλεια και service, συνεργεία με τιμές και κριτικές, ραντεβού online και ψηφιακό βιβλίο service.",
+      offers: { "@type": "Offer", price: 0, priceCurrency: "EUR" }, inLanguage: "el" },
+    { "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+  ],
+};
+
 export default async function Home() {
   const p = await getProfile();
   const cta = p ? (
@@ -51,6 +68,7 @@ export default async function Home() {
   );
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(LD)} />
       <section className="lp-hero">
         <div className="lp-in">
           <div>

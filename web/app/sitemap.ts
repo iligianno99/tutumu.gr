@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { BIZ_TYPES, slugify } from "@/lib/biz";
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://tutumugr.vercel.app";
+import { SITE } from "@/lib/site";
 export const revalidate = 3600;
 
 // Public pages only: home, directory, types, type/area pages that have businesses, business pages.
