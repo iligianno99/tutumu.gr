@@ -5,7 +5,8 @@ import { requireRole } from "@/lib/auth";
 import { allowedKinds, getBusy, getMyBusiness } from "@/lib/business";
 import { createClient } from "@/lib/supabase/server";
 import { STATUS, whenText, athens, minText, type BookingStatus } from "@/lib/bookings";
-import { JOB_KINDS, kmFmt } from "@/lib/cars";
+import { JOB_KINDS, kmFmt, today } from "@/lib/cars";
+import DateInput from "@/components/DateInput";
 import Icon from "@/components/Icon";
 import NewEntry from "@/components/NewEntry";
 import Notice from "@/components/Notice";
@@ -26,7 +27,7 @@ const TABS: [string, string][] = [["nea", "Νέα αιτήματα"], ["epomena"
 
 type Row = {
   id: string; starts_at: string; ends_at: string; status: BookingStatus; note: string;
-  services: { name: string } | null; cars: { brand: string; model: string; plate: string; year: number | null; km: number } | null;
+  services: { name: string; kind: string | null; price: number } | null; cars: { brand: string; model: string; plate: string; year: number | null; km: number } | null;
   profiles: { name: string; phone: string } | null;
   invites: { id: string; name: string; phone: string; email: string; brand: string; model: string; plate: string } | null;
 };
@@ -37,7 +38,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
   if (!data) redirect("/epixeirisi");
   const supabase = await createClient();
   const { data: rows } = await supabase.from("bookings")
-    .select("id, starts_at, ends_at, status, note, services(name), cars(brand, model, plate, year, km), profiles!bookings_owner_id_fkey(name, phone), invites(id, name, phone, email, brand, model, plate)")
+    .select("id, starts_at, ends_at, status, note, services(name, kind, price), cars(brand, model, plate, year, km), profiles!bookings_owner_id_fkey(name, phone), invites(id, name, phone, email, brand, model, plate)")
     .eq("business_id", data.biz.id).order("starts_at").limit(300);
   const all = (rows ?? []) as unknown as Row[];
   const now = new Date().toISOString();
@@ -49,7 +50,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
   const finish = sp.oloklirosi ? epomena.find((b) => b.id === sp.oloklirosi) : undefined;
   const count: Record<string, number> = { nea: nea.length, epomena: epomena.length, istoriko: istoriko.length };
   const adding = sp.nea === "1" && data.biz.status === "active";
-  const [busy, allowed] = adding ? await Promise.all([getBusy(data.biz.id), allowedKinds(data.biz.types)]) : [null, []];
+  const [busy, allowed] = adding || finish ? await Promise.all([adding ? getBusy(data.biz.id) : null, allowedKinds(data.biz.types)]) : [null, []];
+  const finKinds = JOB_KINDS.filter(([k]) => allowed.includes(k) || k === finish?.services?.kind);
+  const finDay = finish ? athens(finish.starts_at).ymd : "";
   const back = `/epixeirisi/rantevou?katastasi=${tab}`;
 
   const act = (b: Row, status: string, label: string, cls = "btn ghost sm") => (
@@ -124,14 +127,23 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
             <form action={completeBooking} className="job-f"><Pending />
               <input type="hidden" name="id" value={finish.id} />
               <div className="two">
-                <div><label htmlFor="km">Χιλιόμετρα</label><input id="km" name="km" inputMode="numeric" maxLength={9} placeholder={finish.cars?.km ? String(finish.cars.km) : "85000"} /></div>
-                <div><label htmlFor="cost">Κόστος (€)</label><input id="cost" name="cost" inputMode="decimal" maxLength={12} placeholder="0,00" /></div>
+                <div><label htmlFor="kind">Είδος εργασίας</label>
+                  <select id="kind" name="kind" defaultValue={finish.services?.kind ?? finKinds[0]?.[0]}>{finKinds.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
+                <div><label htmlFor="done_on">Ημερομηνία</label><DateInput id="done_on" name="done_on" defaultValue={finDay > today() ? today() : finDay} max={today()} required /></div>
               </div>
-              <label htmlFor="comment">Τι έγινε <span className="opt">το βλέπει ο πελάτης στο βιβλίο service</span></label>
-              <textarea id="comment" name="comment" rows={3} maxLength={1000} placeholder="π.χ. Λάδια 5W-30, φίλτρο λαδιού και αέρα. Τα τακάκια μπροστά θέλουν αλλαγή σε ~5.000 km." />
+              <label htmlFor="title">Περιγραφή εργασίας</label>
+              <input id="title" name="title" maxLength={120} defaultValue={finish.services?.name ?? ""} placeholder="π.χ. Service 60.000 km" required />
+              <div className="two">
+                <div><label htmlFor="km">Χιλιόμετρα</label><input id="km" name="km" inputMode="numeric" maxLength={9} placeholder={finish.cars?.km ? String(finish.cars.km) : "85000"} /></div>
+                <div><label htmlFor="cost">Κόστος (€)</label><input id="cost" name="cost" inputMode="decimal" maxLength={12} placeholder={Number(finish.services?.price) > 0 ? String(finish.services!.price).replace(".", ",") : "0,00"} /></div>
+              </div>
+              {finish.note && <p className="meta">Σημείωση πελάτη: «{finish.note}»</p>}
+              <label htmlFor="comment">Τι έγινε <span className="opt">ανταλλακτικά, υλικά, παρατηρήσεις· το βλέπει ο πελάτης στο βιβλίο service</span></label>
+              <textarea id="comment" name="comment" rows={4} maxLength={1000} placeholder="π.χ. Λάδια 5W-30, φίλτρο λαδιού και αέρα. Τα τακάκια μπροστά θέλουν αλλαγή σε ~5.000 km." />
               <label className="check imp-check"><input type="checkbox" name="important" />
                 <span><b>Σημαντική εργασία</b><small>π.χ. ιμάντας χρονισμού, συμπλέκτης, φρένα, μηχανή. Τη βλέπουν και άλλα συνεργεία που θα εξυπηρετήσουν το αυτοκίνητο.</small></span></label>
-              <button className="btn full lg">Ολοκλήρωση και καταγραφή</button>
+              <button className="btn full lg">Ολοκλήρωση και καταγραφή εργασίας</button>
+              <p className="meta center">Έγιναν κι άλλες εργασίες; Μετά πρόσθεσέ τες από «Νέα καταχώριση» → Εργασία.</p>
             </form>
           </div>
         </div>

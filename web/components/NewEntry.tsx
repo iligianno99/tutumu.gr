@@ -24,7 +24,7 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset }: 
   const [busy2, setBusy2] = useState(false);
   const [err, setErr] = useState("");
   const [found, setFound] = useState<FoundDriver | null | undefined>(preset); // undefined = not searched yet, null = no account
-  const [car, setCar] = useState(preset?.cars[0]?.id ?? "new");
+  const [car, setCar] = useState(preset ? preset.cars[0]?.id ?? "" : "new");
   const [type, setType] = useState<"booking" | "job">("booking");
   const [svc, setSvc] = useState(services[0]?.id ?? "");
   const dur = services.find((s) => s.id === svc)?.duration_min ?? 60;
@@ -40,7 +40,7 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset }: 
     try {
       const r = await findDriver(q);
       if (!r.ok) setErr(r.error);
-      else { setFound(r.driver); setCar(r.driver?.cars[0]?.id ?? "new"); }
+      else { setFound(r.driver); setCar(r.driver ? r.driver.cars[0]?.id ?? "" : "new"); }
     } catch { setErr("Δεν υπάρχει σύνδεση. Δοκίμασε ξανά."); }
     setBusy2(false);
   }
@@ -77,7 +77,9 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset }: 
         </form>
       )}
 
-      {found !== undefined && (
+      {found && !found.cars.length ? (
+        <div className="ne-none"><Icon n="info" s={18} /><p><b>Δεν υπάρχει ακόμα αυτοκίνητο στο γκαράζ{found.name ? ` του λογαριασμού «${found.name}»` : ""}.</b> Ζήτα από τον πελάτη να το προσθέσει στο Tutumu και ξαναψάξε. Αυτοκίνητο περνάς μόνο σε πελάτη που καταχωρείς εσύ, χωρίς λογαριασμό.</p></div>
+      ) : found !== undefined && (
         <form onSubmit={submit} className="job-f ne-f">
           {found ? (
             <>
@@ -89,9 +91,8 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset }: 
                   <label key={c.id} className={`ne-car${car === c.id ? " on" : ""}`}><input type="radio" name="car" value={c.id} checked={car === c.id} onChange={() => setCar(c.id)} />
                     <b>{c.brand} {c.model}</b><span className="meta">{c.plate}{c.year ? ` · ${c.year}` : ""}</span></label>
                 ))}
-                <label className={`ne-car${car === "new" ? " on" : ""}`}><input type="radio" name="car" value="new" checked={car === "new"} onChange={() => setCar("new")} />
-                  <b><Icon n="plus" s={16} /> Άλλο αυτοκίνητο</b><span className="meta">μπαίνει στο γκαράζ του</span></label>
               </div>
+              <p className="meta">Δεν είναι εδώ το αυτοκίνητο; Το προσθέτει ο ίδιος ο οδηγός στο γκαράζ του.</p>
             </>
           ) : (
             <>
@@ -106,7 +107,7 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset }: 
             </>
           )}
 
-          {(!found || car === "new") && (
+          {!found && (
             <div className="ne-newcar">
               <div className="two">
                 <div><label htmlFor="brand">Μάρκα</label><BrandSelect value="" name="brand" /></div>

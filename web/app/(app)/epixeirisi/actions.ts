@@ -187,8 +187,10 @@ export async function completeBooking(form: FormData) {
   const id = txt(form, "id", 40);
   const km = Math.max(0, Math.round(Number(txt(form, "km", 9).replace(/\D/g, "")) || 0));
   const cost = Math.max(0, Number(txt(form, "cost", 12).replace(/\./g, "").replace(",", ".")) || 0);
+  const doneOn = txt(form, "done_on", 10);
   const { error } = await supabase.rpc("complete_booking", {
-    p_booking: id, p_km: km, p_cost: Math.round(cost * 100) / 100, p_comment: txt(form, "comment", 1000), p_important: form.get("important") === "on",
+    p_booking: id, p_kind: txt(form, "kind", 30), p_title: txt(form, "title", 120), p_done_on: /^\d{4}-\d\d-\d\d$/.test(doneOn) ? doneOn : null,
+    p_km: km, p_cost: Math.round(cost * 100) / 100, p_comment: txt(form, "comment", 1000), p_important: form.get("important") === "on",
   });
   if (error) redirect(`/epixeirisi/rantevou?katastasi=epomena&oloklirosi=${id}&error=${encodeURIComponent(dbErr(error.message))}`);
   revalidatePath("/epixeirisi", "layout");
