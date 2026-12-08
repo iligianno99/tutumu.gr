@@ -8,7 +8,7 @@ import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Tutumu: συνεργεία, ραντεβού και βιβλίο service", template: "%s · Tutumu" },
+  title: { default: "Tutumu: Η πιο σύγχρονη εφαρμογή για το αυτοκίνητό σου", template: "%s · Tutumu" },
   description: "Βρες αξιόπιστο συνεργείο, κλείσε ραντεβού online και κράτα όλο το ιστορικό του αυτοκινήτου σου σε ένα σημείο.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://tutumugr.vercel.app"),
   openGraph: { type: "website", siteName: "Tutumu", locale: "el_GR" },

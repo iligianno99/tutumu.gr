@@ -55,7 +55,7 @@ export default async function Home() {
         <div className="lp-in">
           <div>
             <p className="eyebrow">Για κάθε οδηγό στην Ελλάδα</p>
-            <h1>Όλα για το αυτοκίνητό σου, σε ένα μέρος.</h1>
+            <h1>Η πιο σύγχρονη εφαρμογή για το αυτοκίνητό σου</h1>
             <p className="lead">Υπενθυμίσεις για ΚΤΕΟ, ασφάλεια και service, συνεργεία με πραγματικές κριτικές και ραντεβού online.</p>
             <div className="row cta">
               {cta}
