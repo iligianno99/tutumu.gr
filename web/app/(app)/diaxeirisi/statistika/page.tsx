@@ -26,21 +26,30 @@ type Step = [string, number, number?];
 type Phase = { name: string; icon: IconName; tone: "a" | "b" | "c"; steps: Step[] };
 
 function Funnel({ phases }: { phases: Phase[] }) {
-  const max = Math.max(1, ...phases.flatMap((p) => p.steps.map((r) => r[1])));
+  let n = 0;
   return (
-    <div className="fn">
+    <div className="st">
       {phases.map((ph, pi) => (
-        <section key={ph.name} className={`fn-ph t-${ph.tone}`} aria-label={`Φάση ${pi + 1}: ${ph.name}`}>
-          <header className="fn-h"><span className="fn-ic"><Icon n={ph.icon} s={18} /></span><span className="fn-n">{pi + 1}</span><b>{ph.name}</b></header>
+        <section key={ph.name} className={`st-ph t-${ph.tone}`} aria-label={`Φάση ${pi + 1}: ${ph.name}`}>
+          <header className="st-h"><span className="st-ic"><Icon n={ph.icon} s={18} /></span><div><small>Φάση {pi + 1}</small><b>{ph.name}</b></div></header>
           <ol>
-            {ph.steps.map(([label, n, of]) => {
-              const w = Math.max(14, (n / max) * 100);
-              const conv = of !== undefined ? pct(n, of) : null;
+            {ph.steps.map(([label, v, of]) => {
+              n += 1;
+              const base = of !== undefined;
+              const p = base ? pct(v, of!) : 100;
+              const done = base ? v > 0 && v >= of! : v > 0;
               return (
-                <li key={label} className="fn-s">
-                  {conv !== null ? <span className={`fn-c${conv < 30 ? " low" : ""}`}>↓ {conv}%<span className="sr-only"> από το προηγούμενο</span>{conv < 30 ? <small> χαμηλό</small> : null}</span> : null}
-                  <span className="fn-l">{label}</span>
-                  <span className="fn-bw"><span className={`fn-b${n ? "" : " z"}`} style={{ width: `${w}%` }}><b>{n}</b></span></span>
+                <li key={label} className={`st-s${done ? " done" : ""}${base && p < 30 ? " low" : ""}`}>
+                  <span className="st-dot" style={{ ["--p" as string]: `${p}%` }} aria-hidden><span>{done ? "✓" : n}</span></span>
+                  <div className="st-b">
+                    <div className="st-t"><span className="st-l">{label}</span>{base ? <strong>{p}%</strong> : <strong>{v}</strong>}</div>
+                    {base ? (
+                      <>
+                        <div className="st-bar" aria-hidden><i style={{ width: `${Math.min(100, p)}%` }} /></div>
+                        <small className="st-m">{v} από {of}{p < 30 ? " · χαμηλό" : ""}</small>
+                      </>
+                    ) : <small className="st-m">σημείο εκκίνησης</small>}
+                  </div>
                 </li>
               );
             })}
@@ -142,7 +151,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
       </section>
 
       <section className="panel">
-        <h2>Χωνί οδηγών</h2>
+        <h2>Πορεία οδηγών</h2>
         <p className="meta">Οι οδηγοί που γράφτηκαν στην περίοδο· η πρόοδός τους μετριέται μέχρι σήμερα.</p>
         <Funnel phases={[
           { name: "Απόκτηση", icon: "globe", tone: "a", steps: [["Επισκέπτες", s.sessions30], ["Εγγράφηκαν από επίσκεψη", s.converted30, s.sessions30]] },
@@ -152,7 +161,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
       </section>
 
       <section className="panel">
-        <h2>Χωνί επιχειρήσεων</h2>
+        <h2>Πορεία επιχειρήσεων</h2>
         <p className="meta">Προφίλ: όσες γράφτηκαν στην περίοδο. Ζήτηση και αποτέλεσμα: όλες οι επιχειρήσεις, ό,τι έγινε στην περίοδο{from ? ` (προβολές και επαφές ανά ημέρα μετρώνται ${s.events_since ? `από ${s.events_since}` : "από σήμερα"})` : ""}.</p>
         <Funnel phases={[
           { name: "Προφίλ", icon: "store", tone: "a", steps: [["Εγγράφηκαν", b.signed], ["Ενεργές", b.active, b.signed], ["Με υπηρεσίες", b.services, b.active], ["Με λογότυπο", b.logo, b.active]] },
