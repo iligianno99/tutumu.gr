@@ -12,7 +12,7 @@ import ImageCropper from "@/components/ImageCropper";
 import PlateInput from "@/components/PlateInput";
 import { KTEO_KEY } from "@/components/KteoTry";
 import CarArt from "@/components/CarArt";
-import { DUE_KINDS, addMonths, daysUntil, dueText, fmtDate, level, today } from "@/lib/cars";
+import { DUE_KINDS, dueHint, addMonths, daysUntil, dueText, fmtDate, level, today } from "@/lib/cars";
 import { shrink } from "@/lib/resize";
 import { createCar, updateBasics, saveKm, saveDue, saveLast, uploadCarPhoto } from "@/app/(app)/garage/actions";
 
@@ -20,8 +20,8 @@ type Step = { key: string; icon: IconName; title: string; sub: string; missions:
 const STEPS: Step[] = [
   { key: "basics", icon: "car", title: "Ποιο είναι το αυτοκίνητό σου;", sub: "Ξεκίνα με τα βασικά. Τα υπόλοιπα παίρνουν από ένα λεπτό το καθένα.", missions: [["basics", 10], ["year", 5]] },
   { key: "km", icon: "gauge", title: "Πόσα χιλιόμετρα έχει;", sub: "Τα βλέπεις στο καντράν. Μια στρογγυλή τιμή αρκεί.", missions: [["km", 5]] },
-  { key: "kteo", icon: "badge", title: "Πότε λήγει το ΚΤΕΟ;", sub: DUE_KINDS[0].hint, missions: [["kteo", 15]] },
-  { key: "insurance", icon: "shield", title: "Πότε λήγει η ασφάλεια;", sub: DUE_KINDS[1].hint, missions: [["insurance", 15]] },
+  { key: "kteo", icon: "badge", title: "Πότε λήγει το ΚΤΕΟ;", sub: dueHint("kteo"), missions: [["kteo", 15]] },
+  { key: "insurance", icon: "shield", title: "Πότε λήγει η ασφάλεια;", sub: dueHint("insurance"), missions: [["insurance", 15]] },
   { key: "road_tax", icon: "receipt", title: "Τέλη κυκλοφορίας", sub: "Πληρώνονται κάθε χρόνο, έως τις 31 Δεκεμβρίου.", missions: [["road_tax", 10]] },
   { key: "service", icon: "wrench", title: "Πότε έκανες το τελευταίο service;", sub: "Από αυτό υπολογίζουμε πότε έρχεται το επόμενο.", missions: [["service", 10], ["oil", 5], ["firstjob", 10]] },
   { key: "tyres", icon: "tyre", title: "Πότε άλλαξες ελαστικά;", sub: "Η τελευταία φορά που μπήκαν καινούργια.", missions: [["tyres", 5]] },

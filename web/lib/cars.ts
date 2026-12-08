@@ -21,6 +21,7 @@ export const COLORS: [string, string][] = [["#c7322b", "Κόκκινο"], ["#f3f
 // Due kinds the driver tracks, in display order, with a hint for where to find the date.
 export const DUE_KINDS: { kind: string; label: string; hint: string }[] = [
   { kind: "kteo", label: "ΚΤΕΟ", hint: "Γράφεται στο δελτίο ΚΤΕΟ και στο αυτοκόλλητο στο τζάμι." },
+  { kind: "emissions", label: "Κάρτα καυσαερίων", hint: "Ανανεώνεται κάθε χρόνο σε πιστοποιημένο συνεργείο." },
   { kind: "insurance", label: "Ασφάλεια", hint: "Γράφεται στο συμβόλαιο ή στην ειδοποίηση πληρωμής." },
   { kind: "road_tax", label: "Τέλη κυκλοφορίας", hint: "Πληρώνονται κάθε χρόνο, έως τις 31 Δεκεμβρίου." },
   { kind: "service", label: "Τακτικό service", hint: "Συνήθως κάθε 12 μήνες ή 15.000 km." },
@@ -28,8 +29,8 @@ export const DUE_KINDS: { kind: string; label: string; hint: string }[] = [
   { kind: "tyres", label: "Αλλαγή ελαστικών", hint: "Συνήθως κάθε 3–4 χρόνια ή 40.000 km." },
   { kind: "battery", label: "Μπαταρία", hint: "Συνήθως κάθε 4–5 χρόνια." },
   { kind: "wipers", label: "Υαλοκαθαριστήρες", hint: "Κάθε χρόνο, πριν τον χειμώνα." },
-  { kind: "emissions", label: "Κάρτα καυσαερίων", hint: "Ανανεώνεται κάθε χρόνο σε πιστοποιημένο συνεργείο." },
 ];
+export const dueHint = (kind: string) => DUE_KINDS.find((d) => d.kind === kind)?.hint ?? "";
 export const dueLabel = (kind: string) => DUE_KINDS.find((d) => d.kind === kind)?.label ?? kind;
 
 // Job kinds a driver can record in the service book.
