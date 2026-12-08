@@ -39,7 +39,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const specs = ([
     ["Λάδι κινητήρα", car.oil], ["Ελαστικά", car.tyres],
     ["Πίεση ελαστικών", car.tyre_front || car.tyre_rear ? `μπροστά ${car.tyre_front || "—"} · πίσω ${car.tyre_rear || "—"} PSI` : ""],
-    ["Ασφαλιστήριο", car.insurance_no], ["Αριθμός πλαισίου", car.vin],
+["Αριθμός πλαισίου", car.vin],
   ] as [string, string][]).filter(([, v]) => v);
 
   const toast = sp.ok === "job" ? `Μπήκε στο βιβλίο service!${sp.next && sp.kind ? ` Επόμενη ${dueLabel(sp.kind).toLowerCase()}: ${fmtDate(sp.next)}.` : ""}`
@@ -52,12 +52,17 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <details>
           <summary>
             <span className="d-ic"><Icon n={DUE_ICON[k]} s={20} /></span>
-            <span className="d-t"><b>{label}</b>{d ? <small>{fmtDate(d.due_on)}</small> : <small>Δεν έχει μπει</small>}</span>
+            <span className="d-t"><b>{label}</b>{d ? <small>{fmtDate(d.due_on)}{k === "insurance" && car.insurance_no ? ` · ${car.insurance_no}` : ""}</small> : <small>Δεν έχει μπει</small>}</span>
             {d ? <em className="d-chip">{dueText(d.due_on)}</em> : <em className="d-add">Πρόσθεσε{pts ? ` +${pts}` : ""}</em>}
           </summary>
           <form action={saveDueForm} className="d-form"><Pending />
             <input type="hidden" name="car" value={car.id} /><input type="hidden" name="kind" value={k} />
             <p className="meta">{hint}</p>
+            {k === "insurance" && <>
+              <label htmlFor="insurance_no">Αριθμός ασφαλιστηρίου και εταιρεία <span className="opt">προαιρετικό</span></label>
+              <input id="insurance_no" name="insurance_no" defaultValue={car.insurance_no} maxLength={60} placeholder="π.χ. 882104, Interamerican" className="ins-no" />
+              <label>Ημερομηνία λήξης</label>
+            </>}
             <div className="row"><DateInput name="due_on" defaultValue={d?.due_on} required aria-label={`Λήξη: ${label}`} /><button className="btn">Αποθήκευση</button></div>
           </form>
           {d && <form action={removeDue} className="d-rm"><Pending /><input type="hidden" name="car" value={car.id} /><input type="hidden" name="kind" value={k} /><button className="link-btn">Αφαίρεση λήξης</button></form>}
@@ -112,7 +117,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         {specs.length ? (
           <dl className="specs">{specs.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         ) : (
-          <p className="meta">Γράψε λάδι, ελαστικά και ασφαλιστήριο, για να τα έχεις πρόχειρα στο συνεργείο ή στο βενζινάδικο.</p>
+          <p className="meta">Γράψε λάδι και ελαστικά, για να τα έχεις πρόχειρα στο συνεργείο ή στο βενζινάδικο.</p>
         )}
       </section>
 

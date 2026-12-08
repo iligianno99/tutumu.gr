@@ -56,8 +56,6 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <div><label htmlFor="tyre_front">Πίεση μπροστά (PSI)</label><input id="tyre_front" name="tyre_front" defaultValue={car.tyre_front} inputMode="numeric" maxLength={10} placeholder="π.χ. 30" /></div>
           <div><label htmlFor="tyre_rear">Πίεση πίσω (PSI)</label><input id="tyre_rear" name="tyre_rear" defaultValue={car.tyre_rear} inputMode="numeric" maxLength={10} placeholder="π.χ. 32" /></div>
         </div>
-        <label htmlFor="insurance_no">Αριθμός ασφαλιστηρίου και εταιρεία</label>
-        <input id="insurance_no" name="insurance_no" defaultValue={car.insurance_no} maxLength={60} placeholder="π.χ. 882104, Interamerican" />
         <button className="btn full lg" style={{ marginTop: 16 }}>Αποθήκευση</button>
       </form>
 

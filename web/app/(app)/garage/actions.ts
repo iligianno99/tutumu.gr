@@ -110,6 +110,10 @@ export async function uploadCarPhoto(form: FormData): Promise<Result> {
 export async function saveDueForm(form: FormData) {
   const carId = String(form.get("car")), kind = String(form.get("kind")), dueOn = String(form.get("due_on") ?? "");
   const r = await saveDue(carId, kind, dueOn);
+  if (r.ok && kind === "insurance" && form.has("insurance_no")) {
+    const supabase = await createClient();
+    await supabase.from("cars").update({ insurance_no: txt(form, "insurance_no", 60) }).eq("id", carId);
+  }
   redirect(`/garage/${carId}?${r.ok ? `ok=due&kind=${kind}` : `error=${encodeURIComponent(r.error)}`}#lixeis`);
 }
 
@@ -201,7 +205,6 @@ export async function updateCar(form: FormData) {
     brand, model, year, plate, km, color: String(form.get("color") || "#c7322b"), fuel: String(form.get("fuel") || "Βενζίνη"),
     vin: String(form.get("vin") ?? "").toUpperCase().trim(),
     oil: txt(form, "oil", 40), tyres: txt(form, "tyres", 40), tyre_front: txt(form, "tyre_front", 10), tyre_rear: txt(form, "tyre_rear", 10),
-    insurance_no: txt(form, "insurance_no", 60),
   }).eq("id", carId);
   if (error) back("Δεν αποθηκεύτηκε.");
   redirect(`/garage/${carId}?ok=car`);
