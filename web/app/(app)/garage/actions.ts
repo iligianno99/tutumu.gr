@@ -232,3 +232,15 @@ export async function markAllRead() {
   if (user) await supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("user_id", user.id).is("read_at", null);
   redirect("/eidopoiiseis");
 }
+
+// The driver doesn't recognise a job a business recorded on their car: remove it and tell the business.
+export async function rejectBusinessJob(form: FormData) {
+  await requireRole("owner");
+  const carId = String(form.get("car")), id = String(form.get("id"));
+  const supabase = await createClient();
+  const { data: ph } = await supabase.from("photos").select("path").eq("activity_id", id);
+  if (ph?.length) await supabase.storage.from("media").remove(ph.map((p) => p.path));
+  const { error } = await supabase.rpc("reject_business_job", { p_activity: id });
+  if (error) redirect(`/garage/${carId}?error=${encodeURIComponent("Η εργασία δεν βρέθηκε.")}#vivlio`);
+  redirect(`/garage/${carId}?ok=rejected#vivlio`);
+}

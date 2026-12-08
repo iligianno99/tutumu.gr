@@ -44,17 +44,31 @@ export async function getReviews(bizId: string, limit = 30) {
   return (data ?? []) as Review[];
 }
 
-// What the booking form needs: the driver's cars and the business's busy times for the next 31 days (no names).
-export async function getBookingData(bizId: string, ownerId: string) {
+// Busy times of a business for the next 31 days (no names), as local Greek dates and minutes.
+export async function getBusy(bizId: string) {
   const supabase = await createClient();
   const from = new Date(), to = new Date(Date.now() + 31 * 86400000);
-  const [{ data: cars }, { data: busy }] = await Promise.all([
-    supabase.from("cars").select("id, brand, model, plate").eq("owner_id", ownerId).order("created_at"),
-    supabase.rpc("busy_slots", { p_business: bizId, p_from: from.toISOString(), p_to: to.toISOString() }),
-  ]);
+  const { data: busy } = await supabase.rpc("busy_slots", { p_business: bizId, p_from: from.toISOString(), p_to: to.toISOString() });
   const slots: Busy[] = ((busy ?? []) as { starts_at: string; ends_at: string }[]).map((x) => {
     const s = athens(x.starts_at), e = athens(x.ends_at);
     return { d: s.ymd, s: s.min, e: e.ymd === s.ymd ? e.min : 24 * 60 };
   });
-  return { cars: (cars ?? []).map((c) => ({ id: c.id, label: `${c.brand} ${c.model} · ${c.plate}` })), busy: slots, now: athens(from) };
+  return { busy: slots, now: athens(from) };
+}
+
+// What the booking form needs: the driver's cars and the business's busy times.
+export async function getBookingData(bizId: string, ownerId: string) {
+  const supabase = await createClient();
+  const [{ data: cars }, b] = await Promise.all([
+    supabase.from("cars").select("id, brand, model, plate").eq("owner_id", ownerId).order("created_at"),
+    getBusy(bizId),
+  ]);
+  return { cars: (cars ?? []).map((c) => ({ id: c.id, label: `${c.brand} ${c.model} · ${c.plate}` })), ...b };
+}
+
+// Job kinds this business may record (from its types).
+export async function allowedKinds(types: string[]) {
+  const supabase = await createClient();
+  const { data } = await supabase.from("business_type_kinds").select("kind").in("business_type", types.length ? types : ["Γενικό συνεργείο"]);
+  return (data ?? []).map((x) => x.kind as string);
 }

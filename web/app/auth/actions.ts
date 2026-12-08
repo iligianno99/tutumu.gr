@@ -6,7 +6,7 @@ import { BUSINESS_TYPES, greek, homeOf, safeNext, type Role } from "@/lib/auth";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const back = (path: string, error: string, extra = "") =>
-  redirect(`${path}?error=${encodeURIComponent(error)}${extra}`);
+  redirect(`${path}${path.includes("?") ? "&" : "?"}error=${encodeURIComponent(error)}${extra}`);
 
 async function siteUrl() {
   const h = await headers();
@@ -26,7 +26,8 @@ export async function signIn(form: FormData) {
 
 export async function signUp(form: FormData) {
   const business = str(form, "role") === "business";
-  const path = business ? "/eggrafi/epixeirisi" : "/eggrafi";
+  const invite = business ? "" : str(form, "prosklisi").replace(/[^0-9a-f]/g, "");
+  const path = business ? "/eggrafi/epixeirisi" : invite ? `/eggrafi?prosklisi=${invite}` : "/eggrafi";
   const password = String(form.get("password") ?? "");
   if (password.length < 8) back(path, "Ο κωδικός θέλει τουλάχιστον 8 χαρακτήρες.");
   if (!form.get("terms")) back(path, "Χρειάζεται να αποδεχτείς τους όρους χρήσης.");
@@ -45,7 +46,11 @@ export async function signUp(form: FormData) {
     options: { data: meta, emailRedirectTo: `${await siteUrl()}/auth/callback` },
   });
   if (error) back(path, greek(error.message));
-  if (!data.session) redirect(`/eisodos?info=${encodeURIComponent("Σου στείλαμε email. Πάτα τον σύνδεσμο για να ενεργοποιηθεί ο λογαριασμός.")}`);
+  if (!data.session) redirect(`/eisodos?info=${encodeURIComponent("Σου στείλαμε email. Πάτα τον σύνδεσμο για να ενεργοποιηθεί ο λογαριασμός.")}${invite ? `&next=/prosklisi/${invite}` : ""}`);
+  if (invite) {
+    const { data: car } = await supabase.rpc("claim_invite", { p_token: invite });
+    redirect(car ? `/garage/${car}?ok=invite` : `/prosklisi/${invite}`);
+  }
   redirect(business ? "/epixeirisi" : safeNext(str(form, "next")) || "/garage");
 }
 

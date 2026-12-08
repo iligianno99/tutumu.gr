@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
-import { getMyBusiness } from "@/lib/business";
+import { allowedKinds, getBusy, getMyBusiness } from "@/lib/business";
 import { createClient } from "@/lib/supabase/server";
 import { STATUS, whenText, athens, minText, type BookingStatus } from "@/lib/bookings";
-import { kmFmt } from "@/lib/cars";
+import { JOB_KINDS, kmFmt } from "@/lib/cars";
 import Icon from "@/components/Icon";
+import NewEntry from "@/components/NewEntry";
 import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
 import { completeBooking, setBookingStatus } from "../actions";
@@ -19,6 +20,7 @@ const OK: Record<string, string> = {
   declined: "Το ραντεβού ακυρώθηκε. Ο πελάτης πήρε ειδοποίηση.",
   noshow: "Σημειώθηκε ότι δεν ήρθε.",
   done: "Ολοκληρώθηκε. Η εργασία μπήκε στο βιβλίο service του πελάτη.",
+  added: "Το ραντεβού καταχωρήθηκε και επιβεβαιώθηκε. Ο πελάτης πήρε ειδοποίηση.",
 };
 const TABS: [string, string][] = [["nea", "Νέα αιτήματα"], ["epomena", "Επόμενα"], ["istoriko", "Ιστορικό"]];
 
@@ -26,15 +28,16 @@ type Row = {
   id: string; starts_at: string; ends_at: string; status: BookingStatus; note: string;
   services: { name: string } | null; cars: { brand: string; model: string; plate: string; year: number | null; km: number } | null;
   profiles: { name: string; phone: string } | null;
+  invites: { id: string; name: string; phone: string; email: string; brand: string; model: string; plate: string } | null;
 };
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ katastasi?: string; ok?: string; error?: string; oloklirosi?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ katastasi?: string; ok?: string; error?: string; oloklirosi?: string; nea?: string }> }) {
   const me = await requireRole("business");
   const [data, sp] = await Promise.all([getMyBusiness(me.id), searchParams]);
   if (!data) redirect("/epixeirisi");
   const supabase = await createClient();
   const { data: rows } = await supabase.from("bookings")
-    .select("id, starts_at, ends_at, status, note, services(name), cars(brand, model, plate, year, km), profiles!bookings_owner_id_fkey(name, phone)")
+    .select("id, starts_at, ends_at, status, note, services(name), cars(brand, model, plate, year, km), profiles!bookings_owner_id_fkey(name, phone), invites(id, name, phone, email, brand, model, plate)")
     .eq("business_id", data.biz.id).order("starts_at").limit(300);
   const all = (rows ?? []) as unknown as Row[];
   const now = new Date().toISOString();
@@ -45,6 +48,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
   const list = tab === "nea" ? nea : tab === "epomena" ? epomena : istoriko;
   const finish = sp.oloklirosi ? epomena.find((b) => b.id === sp.oloklirosi) : undefined;
   const count: Record<string, number> = { nea: nea.length, epomena: epomena.length, istoriko: istoriko.length };
+  const adding = sp.nea === "1" && data.biz.status === "active";
+  const [busy, allowed] = adding ? await Promise.all([getBusy(data.biz.id), allowedKinds(data.biz.types)]) : [null, []];
+  const back = `/epixeirisi/rantevou?katastasi=${tab}`;
 
   const act = (b: Row, status: string, label: string, cls = "btn ghost sm") => (
     <form action={setBookingStatus}><Pending />
@@ -54,7 +60,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
 
   return (
     <>
-      <h1>Ραντεβού</h1>
+      <div className="head-row"><h1>Ραντεβού</h1>
+        {data.biz.status === "active" && <Link className="btn sm" href={`${back}&nea=1`} scroll={false}><Icon n="plus" s={18} /> Νέα καταχώριση</Link>}</div>
       {sp.ok && OK[sp.ok] && <p className="toast-msg">{OK[sp.ok]}</p>}
       {!finish && <Notice error={sp.error} />}
       {data.biz.status !== "active" && <p className="biz-status pending"><Icon n="info" s={20} /><span>Οι οδηγοί κλείνουν ραντεβού μόλις εγκριθεί η σελίδα σου.</span></p>}
@@ -70,8 +77,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
               <div className="bk-b">
                 <p className="bk-when">{whenText(b.starts_at)} – {minText(athens(b.ends_at).min)}</p>
                 <p><b>{b.services?.name ?? "Ραντεβού"}</b></p>
-                <p>{b.cars ? `${b.cars.brand} ${b.cars.model}${b.cars.year ? ` (${b.cars.year})` : ""} · ${b.cars.plate}${b.cars.km ? ` · ${kmFmt(b.cars.km)}` : ""}` : ""}</p>
-                <p className="meta">{b.profiles?.name}{b.profiles?.phone ? ` · ${b.profiles.phone}` : ""}</p>
+                <p>{b.cars ? `${b.cars.brand} ${b.cars.model}${b.cars.year ? ` (${b.cars.year})` : ""} · ${b.cars.plate}${b.cars.km ? ` · ${kmFmt(b.cars.km)}` : ""}`
+                  : b.invites ? `${b.invites.brand} ${b.invites.model} · ${b.invites.plate}` : ""}</p>
+                {b.invites ? (
+                  <p className="meta"><Link href={`/epixeirisi/pelates/i-${b.invites.id}`}>{b.invites.name}</Link>{b.invites.phone ? ` · ${b.invites.phone}` : ""} · <span className="tag-inv">χωρίς λογαριασμό</span></p>
+                ) : <p className="meta">{b.profiles?.name}{b.profiles?.phone ? ` · ${b.profiles.phone}` : ""}</p>}
                 {b.note && <p className="j-c">«{b.note}»</p>}
                 {tab === "istoriko" && <span className={`bk-st ${STATUS[b.status].tone}`}>{STATUS[b.status].label}</span>}
                 <div className="row bk-act">
@@ -82,7 +92,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
                       {past ? act(b, "no_show", "Δεν ήρθε") : act(b, "cancelled", "Ακύρωση")}
                     </>
                   )}
-                  {b.profiles?.phone && b.status !== "completed" && <a className="btn ghost sm" href={`tel:${b.profiles.phone}`}><Icon n="phone" s={16} /> Κλήση</a>}
+                  {(b.profiles?.phone || b.invites?.phone) && b.status !== "completed" && <a className="btn ghost sm" href={`tel:${b.profiles?.phone || b.invites?.phone}`}><Icon n="phone" s={16} /> Κλήση</a>}
                 </div>
               </div>
             </li>
@@ -92,6 +102,17 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
         <div className="empty-b"><Icon n="cal" s={30} /><p>{tab === "nea" ? <><b>Κανένα νέο αίτημα.</b> Όταν ένας οδηγός κλείσει ραντεβού, θα το δεις εδώ και θα λάβεις ειδοποίηση.</> : tab === "epomena" ? <><b>Δεν υπάρχουν επιβεβαιωμένα ραντεβού.</b></> : <><b>Δεν υπάρχει ιστορικό ακόμα.</b></>}</p></div>
       )}
       <p className="meta">Οι ελεύθερες ώρες βγαίνουν από το <Link href="/epixeirisi/orario">ωράριο</Link> και πόσα αυτοκίνητα εξυπηρετείς ταυτόχρονα.</p>
+
+      {adding && busy && (
+        <div className="modal" role="dialog" aria-modal="true" aria-labelledby="ne-h">
+          <Link href={back} className="modal-bg" aria-label="Κλείσιμο" scroll={false} />
+          <div className="modal-c">
+            <div className="modal-h"><h2 id="ne-h">Νέα καταχώριση</h2><Link className="ibtn dark" href={back} aria-label="Κλείσιμο" scroll={false}><Icon n="x" /></Link></div>
+            <p className="meta">Ραντεβού ή εργασία που έγινε, στο αυτοκίνητο ενός πελάτη.</p>
+            <NewEntry hours={data.biz} services={data.services} kinds={JOB_KINDS.filter(([k]) => allowed.includes(k))} busy={busy.busy} now={busy.now} />
+          </div>
+        </div>
+      )}
 
       {finish && (
         <div className="modal" role="dialog" aria-modal="true" aria-labelledby="fin-h">

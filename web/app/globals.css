@@ -42,6 +42,7 @@ h2{font-size:20px;margin:0 0 8px}
   .tabbar a{display:grid;justify-items:center;gap:3px;padding:4px 2px;text-decoration:none;color:var(--mut);font-size:12px;font-weight:600}
   .tb-ic{display:grid;place-items:center;width:56px;height:30px;border-radius:99px;transition:background .15s}
   .tabbar a.on{color:light-dark(var(--i),var(--y))}
+  .tabbar:has(a:nth-child(5)) a{font-size:11px;letter-spacing:-.01em;min-width:0}.tabbar:has(a:nth-child(5)) .tb-ic{width:48px}
   .tabbar a.on .tb-ic{background:light-dark(#ece9ff,#2a2650)}
   body:has(.tabbar){padding-bottom:80px}
 }
@@ -174,3 +175,7 @@ footer{border-top:1px solid var(--line);padding:18px max(4vw,16px);color:var(--m
 .rv-reply{background:var(--card);border-radius:12px;padding:10px 12px;font-size:15px}.rv-reply b{display:block;font-size:13px;color:var(--mut)}
 .rv-note{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mut)}.rv-note svg{color:#1a8f4c;flex:none}
 @media(max-width:520px){.rv-sum{grid-template-columns:1fr}.rv-crit li{grid-template-columns:minmax(0,1fr) 70px 28px}}
+/* Invitation page */
+.inv-from{display:flex;align-items:center;gap:6px;color:var(--mut);font-weight:600;margin:0 0 6px}
+.inv-card{background:var(--card);border-radius:14px;padding:12px 14px;margin:14px 0}.inv-card p{margin:2px 0}
+.inv-why{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:10px}.inv-why li{display:flex;gap:10px;align-items:flex-start}.inv-why svg{flex:none;color:light-dark(var(--i),var(--y));margin-top:2px}

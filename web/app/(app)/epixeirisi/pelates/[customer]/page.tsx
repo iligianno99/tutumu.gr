@@ -1,0 +1,126 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { headers } from "next/headers";
+import { notFound, redirect } from "next/navigation";
+import { requireRole } from "@/lib/auth";
+import { allowedKinds, getBusy, getMyBusiness } from "@/lib/business";
+import { getCustomer } from "@/lib/customers";
+import { STATUS, whenText, type BookingStatus } from "@/lib/bookings";
+import { JOB_KINDS, eur, fmtDate, jobLabel, kmFmt } from "@/lib/cars";
+import CopyLink from "@/components/CopyLink";
+import Icon from "@/components/Icon";
+import NewEntry from "@/components/NewEntry";
+import "../../../garage.css";
+import "../../biz.css";
+
+export const metadata: Metadata = { title: "Πελάτης" };
+const OK: Record<string, string> = {
+  invite: "Καταχωρήθηκε. Στείλε του τώρα την πρόσκληση για να το δει στο Tutumu.",
+  job: "Η εργασία μπήκε στο βιβλίο service του πελάτη. Πήρε ειδοποίηση.",
+};
+
+async function siteUrl() {
+  const h = await headers();
+  return process.env.NEXT_PUBLIC_SITE_URL ?? `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
+}
+
+export default async function Page({ params, searchParams }: { params: Promise<{ customer: string }>; searchParams: Promise<{ ok?: string; nea?: string }> }) {
+  const me = await requireRole("business");
+  const [data, { customer: key }, sp] = await Promise.all([getMyBusiness(me.id), params, searchParams]);
+  if (!data) redirect("/epixeirisi");
+  const c = await getCustomer(data.biz.id, key);
+  if (!c) notFound();
+  const here = `/epixeirisi/pelates/${key}`;
+  const name = c.profile?.name || c.invite?.name || "Οδηγός";
+  const phone = c.profile?.phone || c.invite?.phone || "";
+  const email = c.invite?.email || ""; // a registered driver's email is never shown to businesses
+  const adding = sp.nea === "1" && c.kind === "driver" && data.biz.status === "active";
+  const [busy, allowed] = adding ? await Promise.all([getBusy(data.biz.id), allowedKinds(data.biz.types)]) : [null, []];
+  const carName = (id: string | null) => { const x = c.cars.find((y) => y.id === id); return x ? `${x.brand} ${x.model}` : c.invite ? `${c.invite.brand} ${c.invite.model}` : ""; };
+
+  let share: { link: string; text: string } | null = null;
+  if (c.invite && !c.invite.claimed_at) {
+    const link = `${await siteUrl()}/prosklisi/${c.invite.token}`;
+    share = { link, text: `Γεια σου ${c.invite.name.split(" ")[0]}! Η ${data.biz.name} κατέγραψε ${c.invite.summary || "μια εργασία"} για το ${c.invite.brand} ${c.invite.model} (${c.invite.plate}). Δες το και κράτα το βιβλίο service του αυτοκινήτου σου στο Tutumu: ${link}` };
+  }
+  const t = share ? encodeURIComponent(share.text) : "";
+  const wa = phone.replace(/\D/g, "").slice(-10);
+
+  return (
+    <>
+      <p><Link href="/epixeirisi/pelates" className="meta">← Πελάτες</Link></p>
+      {sp.ok && OK[sp.ok] && <p className="toast-msg">{OK[sp.ok]}</p>}
+      <div className="cust-head">
+        <span className="dr-av"><Icon n="user" s={22} /></span>
+        <div><h1>{name}</h1>{c.invite && <span className="tag-inv">{c.invite.claimed_at ? "αποδέχτηκε την πρόσκληση" : "χωρίς λογαριασμό"}</span>}</div>
+      </div>
+      <div className="row cust-act">
+        {phone && <a className="btn ghost sm" href={`tel:${phone}`}><Icon n="phone" s={16} /> {phone}</a>}
+        {email && <a className="btn ghost sm" href={`mailto:${email}`}><Icon n="mail" s={16} /> Email</a>}
+        {c.kind === "driver" && data.biz.status === "active" && <Link className="btn sm" href={`${here}?nea=1`} scroll={false}><Icon n="plus" s={16} /> Νέα καταχώριση</Link>}
+      </div>
+
+      {share && (
+        <section className="inv-box">
+          <h2>Πρόσκληση στο Tutumu</h2>
+          <p className="meta">{c.invite!.email
+            ? c.invite!.email_sent_at ? `Στάλθηκε email στο ${c.invite!.email} στις ${fmtDate(c.invite!.email_sent_at.slice(0, 10))}.` : `Θα σταλεί email στο ${c.invite!.email}.`
+            : "Δεν υπάρχει email. Στείλ' του τον σύνδεσμο από το κινητό σου."} Μόλις την αποδεχτεί, το αυτοκίνητο και οι εργασίες μπαίνουν στο γκαράζ του.</p>
+          <div className="share">
+            <a className="btn sm" href={`viber://forward?text=${t}`}><Icon n="chat" s={16} /> Viber</a>
+            <a className="btn sm" href={`https://wa.me/${wa.length === 10 ? `30${wa}` : ""}?text=${t}`} target="_blank" rel="noreferrer"><Icon n="chat" s={16} /> WhatsApp</a>
+            <a className="btn sm" href={`sms:${phone}?&body=${t}`}><Icon n="chat" s={16} /> SMS</a>
+            {email && <a className="btn sm" href={`mailto:${email}?subject=${encodeURIComponent(`${data.biz.name}: το βιβλίο service του αυτοκινήτου σου`)}&body=${t}`}><Icon n="mail" s={16} /> Email</a>}
+          </div>
+          <CopyLink url={share.link} />
+        </section>
+      )}
+
+      <h2>Αυτοκίνητα</h2>
+      <ul className="cust-cars">
+        {c.kind === "driver" ? c.cars.map((x) => <li key={x.id}><b>{x.brand} {x.model}</b> <span className="meta">· {x.plate}{x.year ? ` · ${x.year}` : ""}{x.km ? ` · ${kmFmt(x.km)}` : ""}</span></li>)
+          : <li><b>{c.invite!.brand} {c.invite!.model}</b> <span className="meta">· {c.invite!.plate}{c.invite!.year ? ` · ${c.invite!.year}` : ""}</span></li>}
+      </ul>
+
+      {c.bookings.length > 0 && (
+        <>
+          <h2>Ραντεβού</h2>
+          <ul className="bk-list">{c.bookings.map((b) => (
+            <li key={b.id} className={`bk bk-${STATUS[b.status as BookingStatus].tone}`}><div className="bk-b">
+              <p className="bk-when">{whenText(b.starts_at)}</p>
+              <p><b>{b.services?.name ?? "Ραντεβού"}</b> <span className="meta">· {carName(b.car_id)}</span></p>
+              <span className={`bk-st ${STATUS[b.status as BookingStatus].tone}`}>{STATUS[b.status as BookingStatus].label}</span>
+            </div></li>
+          ))}</ul>
+        </>
+      )}
+
+      <h2>Ιστορικό εργασιών</h2>
+      {c.jobs.length ? (
+        <ol className="jobs">{c.jobs.map((j) => {
+          const other = j.business_id !== data.biz.id;
+          return (
+            <li key={j.id} className={j.important ? "imp" : undefined}><span className="j-dot" /><div className="j-b">
+              {j.important && <p className="j-imp"><Icon n="star" s={14} /> Σημαντική εργασία</p>}
+              <div className="j-h"><b>{j.title || jobLabel(j.kind)}</b>{!other && Number(j.cost) > 0 && <em>{eur(Number(j.cost))}</em>}</div>
+              <p className="meta"><Icon n="cal" s={14} /> {fmtDate(j.done_on)}{j.km ? ` · ${kmFmt(j.km)}` : ""} · {carName(j.car_id)}</p>
+              {other ? <p className="j-biz"><Icon n="store" s={14} /> {j.businesses?.name ?? "Καταχώριση του οδηγού"}</p> : j.business_comment && <p className="j-c">{j.business_comment}</p>}
+            </div></li>
+          );
+        })}</ol>
+      ) : <p className="meta">Δεν υπάρχουν εργασίες ακόμα.</p>}
+      <p className="meta">Βλέπεις τις εργασίες που έκανες εσύ και τις σημαντικές εργασίες άλλων επιχειρήσεων (π.χ. ιμάντας, φρένα).</p>
+
+      {adding && busy && (
+        <div className="modal" role="dialog" aria-modal="true" aria-labelledby="ne-h">
+          <Link href={here} className="modal-bg" aria-label="Κλείσιμο" scroll={false} />
+          <div className="modal-c">
+            <div className="modal-h"><h2 id="ne-h">Νέα καταχώριση</h2><Link className="ibtn dark" href={here} aria-label="Κλείσιμο" scroll={false}><Icon n="x" /></Link></div>
+            <NewEntry hours={data.biz} services={data.services} kinds={JOB_KINDS.filter(([k]) => allowed.includes(k))} busy={busy.busy} now={busy.now}
+              preset={{ id: c.profile!.id, name: c.profile!.name.split(" ")[0], cars: c.cars.map(({ id, brand, model, plate, year, km }) => ({ id, brand, model, plate, year, km })) }} />
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

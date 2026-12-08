@@ -3,11 +3,13 @@ import { signUp } from "@/app/auth/actions";
 import { BUSINESS_TYPES } from "@/lib/auth";
 import Pending from "@/components/Pending";
 
-export default function SignUpForm({ business, next }: { business: boolean; next?: string }) {
+// `invite`: sign-up from a business's invitation; the form is prefilled and the invitation is accepted after sign-up.
+export default function SignUpForm({ business, next, invite, pre }: { business: boolean; next?: string; invite?: string; pre?: { name: string; email: string; phone: string } }) {
   return (
     <form action={signUp}><Pending />
       <input type="hidden" name="role" value={business ? "business" : "owner"} />
       {next && <input type="hidden" name="next" value={next} />}
+      {invite && <input type="hidden" name="prosklisi" value={invite} />}
       {business ? (
         <>
           <label htmlFor="business_name">Επωνυμία επιχείρησης</label>
@@ -19,11 +21,11 @@ export default function SignUpForm({ business, next }: { business: boolean; next
         </>
       ) : null}
       <label htmlFor="name">{business ? "Όνομα υπεύθυνου" : "Ονοματεπώνυμο"}</label>
-      <input id="name" name="name" autoComplete="name" required />
+      <input id="name" name="name" autoComplete="name" required defaultValue={pre?.name} />
       <label htmlFor="phone">Κινητό</label>
-      <input id="phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" required />
+      <input id="phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" required defaultValue={pre?.phone} />
       <label htmlFor="email">Email</label>
-      <input id="email" name="email" type="email" autoComplete="email" required />
+      <input id="email" name="email" type="email" autoComplete="email" required defaultValue={pre?.email} />
       <label htmlFor="password">Κωδικός (τουλάχιστον 8 χαρακτήρες)</label>
       <input id="password" name="password" type="password" autoComplete="new-password" minLength={8} required />
       <div style={{ marginTop: 14, display: "grid", gap: 8 }}>

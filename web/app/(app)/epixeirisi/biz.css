@@ -57,3 +57,37 @@
 .rv-rep summary{cursor:pointer;font-weight:600;color:light-dark(var(--i),var(--y));margin-top:8px}
 .rv-rep .job-f{margin-top:8px}
 @media(max-width:620px){.biz-kpis{grid-template-columns:1fr 1fr}.biz-kpis a:last-child{grid-column:1/-1}}
+/* New entry (booking or job on a customer's car) */
+.head-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.head-row h1{margin-bottom:0}
+.tag-inv{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--ys);color:light-dark(#7a5b00,var(--y))}
+.ne{display:grid;gap:4px}
+.ne-n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--i);color:#fff;font-size:12px;font-weight:800;margin-right:6px}
+.ne label:has(.ne-n){color:var(--ink);font-weight:700;font-size:15px;margin-top:18px}
+.ne-row{display:flex;gap:8px}.ne-row input{flex:1;min-width:0}.ne-row .btn{flex:none}
+.ne-who{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card);border-radius:12px;padding:10px 12px;margin-top:12px}
+.ne-cars{display:grid;gap:8px}
+.ne-car{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;color:var(--ink);font-size:15px;cursor:pointer}
+.ne-car input{width:18px;height:18px;grid-row:span 2;accent-color:var(--i)}
+.ne-car b{display:flex;align-items:center;gap:4px}
+.ne-car.on{border-color:light-dark(var(--i),var(--y));box-shadow:inset 0 0 0 1px light-dark(var(--i),var(--y))}
+.ne-none{display:flex;gap:10px;align-items:flex-start;background:var(--ys);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:15px}.ne-none p{margin:0}.ne-none svg{flex:none;margin-top:2px}
+.ne-newcar{border-left:3px solid var(--line);padding-left:12px;margin-top:4px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border-radius:12px;padding:4px}
+.seg button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border:0;border-radius:9px;background:none;font:inherit;font-weight:700;font-size:14px;color:var(--mut);cursor:pointer}
+.seg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+/* Customers */
+.cust-q{margin:12px 0}
+.cust-list{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
+.cust-list a{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--card);text-decoration:none;color:var(--ink)}
+.cust-list a>svg{margin-left:auto;color:var(--mut);flex:none}
+.cust-b{display:grid;gap:2px;min-width:0}.cust-b .meta{overflow:hidden;text-overflow:ellipsis}
+.cust-head{display:flex;gap:12px;align-items:center;margin-bottom:6px}.cust-head h1{margin:0}
+.cust-cars{display:grid;gap:8px;margin:10px 0;padding:0}
+.cust-act{margin:10px 0 18px}
+.cust-cars li{list-style:none;background:var(--card);border-radius:12px;padding:10px 12px}
+.inv-box{background:var(--ys);border-radius:16px;padding:14px;margin:14px 0}
+.inv-box h2{margin:0 0 6px;font-size:17px}
+.share{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.share .btn{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.inv-link{display:flex;gap:8px;margin-top:10px}.inv-link input{flex:1;min-width:0;font-size:14px}
+@media (min-width:640px){.share{grid-template-columns:repeat(4,1fr)}}

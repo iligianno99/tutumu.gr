@@ -203,3 +203,44 @@ export async function replyReview(form: FormData) {
   refresh(biz.slug);
   redirect("/epixeirisi/kritikes?ok=1");
 }
+
+// ---------- bookings and jobs for customers ----------
+export type FoundDriver = { id: string; name: string; cars: { id: string; brand: string; model: string; plate: string; year: number | null; km: number }[] };
+
+// Exact email or mobile; limited per day in the database.
+export async function findDriver(q: string): Promise<{ ok: true; driver: FoundDriver | null } | { ok: false; error: string }> {
+  await requireRole("business");
+  const supabase = await createClient();
+  const query = String(q ?? "").trim().slice(0, 120);
+  if (!query) return { ok: false, error: "Γράψε email ή κινητό." };
+  const { data, error } = await supabase.rpc("find_driver", { p_query: query });
+  if (error) return { ok: false, error: dbErr(error.message) };
+  return { ok: true, driver: (data as FoundDriver | null) ?? null };
+}
+
+// Records a booking or a finished job; for someone without an account it also creates the invitation.
+export async function addEntry(form: FormData): Promise<{ ok: true; href: string } | { ok: false; error: string }> {
+  await requireRole("business");
+  const supabase = await createClient();
+  const type = txt(form, "type", 10) === "job" ? "job" : "booking";
+  const day = txt(form, "day", 10), time = txt(form, "time", 5);
+  if (type === "booking" && (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !/^\d{2}:\d{2}$/.test(time))) return { ok: false, error: "Διάλεξε μέρα και ώρα." };
+  const num = (k: string) => txt(form, k, 14).replace(/\./g, "").replace(",", ".").replace(/[^\d.]/g, "");
+  const p = {
+    owner: txt(form, "owner", 40), car: txt(form, "car", 40),
+    brand: txt(form, "brand", 40), model: txt(form, "model", 60), plate: txt(form, "plate", 12), year: txt(form, "year", 4).replace(/\D/g, ""),
+    name: txt(form, "name", 80), email: txt(form, "email", 120), phone: txt(form, "phone", 20),
+    type, service: txt(form, "service", 40), note: txt(form, "note", 500),
+    starts_at: type === "booking" ? `${day} ${time}:00 Europe/Athens` : "",
+    job_kind: txt(form, "job_kind", 20), title: txt(form, "title", 120), done_on: txt(form, "done_on", 10),
+    km: num("km").split(".")[0], cost: num("cost"), comment: txt(form, "comment", 1000), important: form.get("important") === "on",
+    summary: txt(form, "summary", 300),
+  };
+  if (p.car === "new") p.car = "";
+  const { data, error } = await supabase.rpc("business_add_entry", { p });
+  if (error) return { ok: false, error: dbErr(error.message) };
+  const r = data as { id: string; owner: string | null; invite: string | null };
+  revalidatePath("/epixeirisi", "layout");
+  if (r.invite) return { ok: true, href: `/epixeirisi/pelates/i-${r.invite}?ok=invite` };
+  return { ok: true, href: type === "booking" ? "/epixeirisi/rantevou?katastasi=epomena&ok=added" : `/epixeirisi/pelates/${r.owner}?ok=job` };
+}

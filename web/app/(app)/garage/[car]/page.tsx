@@ -12,7 +12,7 @@ import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
 import DateInput from "@/components/DateInput";
 import JobForm from "@/components/JobForm";
-import { saveDueForm, removeDue, deleteJob } from "../actions";
+import { saveDueForm, removeDue, deleteJob, rejectBusinessJob } from "../actions";
 import "../../garage.css";
 
 export const metadata: Metadata = { title: "Αυτοκίνητο" };
@@ -43,7 +43,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   ] as [string, string][]).filter(([, v]) => v);
 
   const toast = sp.ok === "job" ? `Μπήκε στο βιβλίο service!${sp.next && sp.kind ? ` Επόμενη ${dueLabel(sp.kind).toLowerCase()}: ${fmtDate(sp.next)}.` : ""}`
-    : sp.ok === "due" ? `${dueLabel(sp.kind ?? "")}: αποθηκεύτηκε. Θα σου θυμίσουμε έγκαιρα.` : sp.ok === "car" ? "Τα στοιχεία αποθηκεύτηκαν." : sp.ok === "jobedit" ? "Η εργασία αποθηκεύτηκε." : "";
+    : sp.ok === "due" ? `${dueLabel(sp.kind ?? "")}: αποθηκεύτηκε. Θα σου θυμίσουμε έγκαιρα.` : sp.ok === "car" ? "Τα στοιχεία αποθηκεύτηκαν." : sp.ok === "jobedit" ? "Η εργασία αποθηκεύτηκε." : sp.ok === "invite" ? "Το αυτοκίνητο μπήκε στο γκαράζ σου μαζί με ό,τι κατέγραψε η επιχείρηση." : sp.ok === "rejected" ? "Η εργασία αφαιρέθηκε και η επιχείρηση ενημερώθηκε." : "";
 
   const dueRow = (k: string, label: string, hint: string) => {
     const d = dueOf(k), pts = POINTS[k];
@@ -164,6 +164,12 @@ export default async function Page({ params, searchParams }: { params: Promise<{
                         <Link className="link-btn" href={`/garage/${car.id}?job=${j.id}#job-${j.id}`} scroll={false}><Icon n="edit" s={16} /> Επεξεργασία</Link>
                         <form action={deleteJob}><Pending /><input type="hidden" name="car" value={car.id} /><input type="hidden" name="id" value={j.id} />
                           <button className="link-btn danger"><Icon n="trash" s={16} /> Διαγραφή εργασίας</button></form>
+                      </details>
+                    )}
+                    {!mine && !j.reviewed && (
+                      <details className="j-more"><summary aria-label="Περισσότερα">⋯</summary>
+                        <form action={rejectBusinessJob}><Pending /><input type="hidden" name="car" value={car.id} /><input type="hidden" name="id" value={j.id} />
+                          <button className="link-btn danger"><Icon n="x" s={16} /> Δεν την αναγνωρίζω</button></form>
                       </details>
                     )}
                   </div>

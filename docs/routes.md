@@ -14,6 +14,7 @@ Only the public pages are indexed; everything behind login sends `noindex` and i
 | `/epixeiriseis/[business]` e.g. `/epixeiriseis/michaniki-lamprou-chalandri` | Business page |
 | `/prosfores` | Promotions |
 | `/eisodos`, `/eggrafi`, `/eggrafi/epixeirisi`, `/ksexasa-kodiko` | Login, sign-up (driver / business), reset password (not indexed). Signed-in users are sent to their home page |
+| `/prosklisi/[token]` | Invitation from a business: accept with a driver account (`/eggrafi?prosklisi=<token>` prefills sign-up and accepts after it). The car, bookings and jobs move into the garage (matched by plate if the car is there already) |
 | `/neos-kodikos` | Set a new password after the reset link (signed in) |
 | `/auth/callback`, `/auth/confirm` | Technical: email links (confirmation, password reset) land here and redirect onward |
 | `/oroi`, `/aporrito` | Terms, privacy |
@@ -35,7 +36,7 @@ Later: `/garage/[car]/istoriko` (history report PDF for a sale), `/aitimata` (my
 ## Business
 `/epixeirisi`, `/epixeirisi/rantevou` (`?katastasi=nea`), `/epixeirisi/stoixeia`, `/epixeirisi/fotografies`, `/epixeirisi/ypiresies`, `/epixeirisi/orario`, `/epixeirisi/kritikes`, `/epixeirisi/prosfores`, `/epixeirisi/pelates`, `/epixeirisi/pelates/[customer]`, `/epixeirisi/oximata/[car]`, `/epixeirisi/odigos`; shared `/eidopoiiseis`, `/logariasmos`
 
-Built: `/epixeirisi` (status, completeness checklist, views and clicks), `/epixeirisi/stoixeia`, `/epixeirisi/fotografies` (cover, logo, up to 12 photos), `/epixeirisi/ypiresies` (`?nea=1`, `?edit=…` modal), `/epixeirisi/orario` (hours, capacity, closed dates), `/epixeirisi/rantevou` (`?katastasi=nea|epomena|istoriko`; approve, decline, no-show; `?oloklirosi=<booking>` completes it and writes the job to the driver's service book), `/epixeirisi/kritikes` (reviews with replies).
+Built: `/epixeirisi` (status, completeness checklist, views and clicks), `/epixeirisi/stoixeia`, `/epixeirisi/fotografies` (cover, logo, up to 12 photos), `/epixeirisi/ypiresies` (`?nea=1`, `?edit=…` modal), `/epixeirisi/orario` (hours, capacity, closed dates), `/epixeirisi/rantevou` (`?katastasi=nea|epomena|istoriko`; approve, decline, no-show; `?oloklirosi=<booking>` completes it and writes the job to the driver's service book), `/epixeirisi/kritikes` (reviews with replies). `?nea=1` on `/epixeirisi/rantevou` opens «Νέα καταχώριση»: find a driver by exact email or mobile (60 searches a day, first name and cars only), pick or add the car, record a booking (approved at once) or a finished job; someone without an account gets an invitation. `/epixeirisi/pelates` (customers: drivers served and open invitations), `/epixeirisi/pelates/[customer]` (a driver's uuid or `i-<invite id>`: cars, bookings, history incl. important jobs by others, invitation share buttons).
 
 Later: `/epixeirisi/kampanies`, `/epixeirisi/kampanies/nea`, `/epixeirisi/kampanies/[id]` (targeted messages to drivers by brand; the business sees only counts), `/epixeirisi/monades` (credit balance, purchase, history), `/epixeirisi/syndromi` (plan and featured listing), `/epixeirisi/parastatika`, `/epixeirisi/parastatika/[id]`, `/epixeirisi/parastatika/syndesi` (receipts and invoices sent to myDATA), `/epixeirisi/aitimata` (quote requests from drivers)
 

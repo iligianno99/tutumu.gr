@@ -1,0 +1,184 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import BrandSelect from "@/components/BrandSelect";
+import DateInput from "@/components/DateInput";
+import Icon from "@/components/Icon";
+import Loader from "@/components/Loader";
+import PlateInput from "@/components/PlateInput";
+import { addEntry, findDriver, type FoundDriver } from "@/app/(app)/epixeirisi/actions";
+import { bookDays, dayNum, dayShort, daySlots, minText, type Busy } from "@/lib/bookings";
+import { durText, type Business, type Service } from "@/lib/biz";
+import { eur, fmtDate, today } from "@/lib/cars";
+
+type Hours = Pick<Business, "open_days" | "open_time" | "close_time" | "closed_dates" | "capacity">;
+
+// A business records a booking or a finished job: find the driver (exact email or mobile), pick the car, fill in the rest.
+// Someone without an account gets an invitation.
+export default function NewEntry({ hours, services, kinds, busy, now, preset }: {
+  hours: Hours; services: Service[]; kinds: [string, string][]; busy: Busy[]; now: { ymd: string; min: number }; preset?: FoundDriver;
+}) {
+  const router = useRouter();
+  const [q, setQ] = useState("");
+  const [busy2, setBusy2] = useState(false);
+  const [err, setErr] = useState("");
+  const [found, setFound] = useState<FoundDriver | null | undefined>(preset); // undefined = not searched yet, null = no account
+  const [car, setCar] = useState(preset?.cars[0]?.id ?? "new");
+  const [type, setType] = useState<"booking" | "job">("booking");
+  const [svc, setSvc] = useState(services[0]?.id ?? "");
+  const dur = services.find((s) => s.id === svc)?.duration_min ?? 60;
+  const days = bookDays(hours);
+  const [day, setDay] = useState(days[0] ?? "");
+  const [time, setTime] = useState("");
+  const slots = day ? daySlots(hours, day, dur, busy, now) : [];
+  const isEmail = q.includes("@");
+
+  async function search(e?: React.FormEvent) {
+    e?.preventDefault();
+    setBusy2(true); setErr("");
+    try {
+      const r = await findDriver(q);
+      if (!r.ok) setErr(r.error);
+      else { setFound(r.driver); setCar(r.driver?.cars[0]?.id ?? "new"); }
+    } catch { setErr("Δεν υπάρχει σύνδεση. Δοκίμασε ξανά."); }
+    setBusy2(false);
+  }
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const sname = services.find((s) => s.id === f.get("service"))?.name;
+    f.set("summary", type === "booking"
+      ? `ραντεβού${sname ? ` για «${sname}»` : ""} στις ${fmtDate(day).slice(0, 5)}, ${time}`
+      : `${f.get("title") || sname || kinds.find(([k]) => k === f.get("job_kind"))?.[1] || "εργασία"} στις ${fmtDate(String(f.get("done_on") || today()))}`);
+    setBusy2(true); setErr("");
+    try {
+      const r = await addEntry(f);
+      if (!r.ok) { setErr(r.error); setBusy2(false); return; }
+      router.push(r.href);
+      router.refresh();
+    } catch { setErr("Δεν υπάρχει σύνδεση. Δοκίμασε ξανά."); setBusy2(false); }
+  }
+
+  return (
+    <div className="ne">
+      {busy2 && <Loader />}
+      {err && <p className="err" role="alert">{err}</p>}
+
+      {!preset && (
+        <form onSubmit={search} className="ne-find">
+          <label htmlFor="ne-q"><span className="ne-n">1</span> Πελάτης</label>
+          <div className="ne-row">
+            <input id="ne-q" value={q} onChange={(e) => { setQ(e.target.value); setFound(undefined); }} placeholder="Email ή κινητό" inputMode={isEmail ? "email" : "text"} autoComplete="off" required />
+            <button className="btn"><Icon n="search" s={18} /> Αναζήτηση</button>
+          </div>
+          <p className="meta">Βρίσκουμε τον οδηγό μόνο με ολόκληρο το email ή το κινητό του.</p>
+        </form>
+      )}
+
+      {found !== undefined && (
+        <form onSubmit={submit} className="job-f ne-f">
+          {found ? (
+            <>
+              <input type="hidden" name="owner" value={found.id} />
+              <p className="ne-who"><Icon n="user" s={18} /> <b>{found.name || "Οδηγός"}</b> <span className="meta">έχει λογαριασμό στο Tutumu</span></p>
+              <label><span className="ne-n">2</span> Αυτοκίνητο</label>
+              <div className="ne-cars">
+                {found.cars.map((c) => (
+                  <label key={c.id} className={`ne-car${car === c.id ? " on" : ""}`}><input type="radio" name="car" value={c.id} checked={car === c.id} onChange={() => setCar(c.id)} />
+                    <b>{c.brand} {c.model}</b><span className="meta">{c.plate}{c.year ? ` · ${c.year}` : ""}</span></label>
+                ))}
+                <label className={`ne-car${car === "new" ? " on" : ""}`}><input type="radio" name="car" value="new" checked={car === "new"} onChange={() => setCar("new")} />
+                  <b><Icon n="plus" s={16} /> Άλλο αυτοκίνητο</b><span className="meta">μπαίνει στο γκαράζ του</span></label>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="ne-none"><Icon n="info" s={18} /><p><b>Δεν βρέθηκε λογαριασμός.</b> Πέρασε τα στοιχεία του και θα του στείλουμε πρόσκληση να δει το ραντεβού και το βιβλίο service.</p></div>
+              <label htmlFor="ne-name">Όνομα πελάτη</label>
+              <input id="ne-name" name="name" required maxLength={80} placeholder="π.χ. Γιώργος Παπαδόπουλος" />
+              <div className="two">
+                <div><label htmlFor="ne-email">Email</label><input id="ne-email" name="email" type="email" maxLength={120} defaultValue={isEmail ? q.trim() : ""} placeholder="προαιρετικό αν δώσεις κινητό" /></div>
+                <div><label htmlFor="ne-phone">Κινητό</label><input id="ne-phone" name="phone" inputMode="tel" maxLength={20} defaultValue={isEmail ? "" : q.trim()} placeholder="69…" /></div>
+              </div>
+              <label><span className="ne-n">2</span> Αυτοκίνητο</label>
+            </>
+          )}
+
+          {(!found || car === "new") && (
+            <div className="ne-newcar">
+              <div className="two">
+                <div><label htmlFor="brand">Μάρκα</label><BrandSelect value="" name="brand" /></div>
+                <div><label htmlFor="model">Μοντέλο</label><input id="model" name="model" required maxLength={60} placeholder="π.χ. Yaris" /></div>
+              </div>
+              <div className="two">
+                <div><label htmlFor="plate">Πινακίδα</label><PlateInput /></div>
+                <div><label htmlFor="year">Χρονολογία <span className="opt">προαιρετικό</span></label><input id="year" name="year" inputMode="numeric" maxLength={4} placeholder="2018" /></div>
+              </div>
+            </div>
+          )}
+
+          <label><span className="ne-n">3</span> Τι καταχωρείς</label>
+          <div className="seg" role="radiogroup">
+            <button type="button" role="radio" aria-checked={type === "booking"} className={type === "booking" ? "on" : undefined} onClick={() => { setType("booking"); if (!svc) setSvc(services[0]?.id ?? ""); }}><Icon n="cal" s={16} /> Ραντεβού</button>
+            <button type="button" role="radio" aria-checked={type === "job"} className={type === "job" ? "on" : undefined} onClick={() => setType("job")}><Icon n="check" s={16} /> Εργασία</button>
+          </div>
+          <input type="hidden" name="type" value={type} />
+
+          {services.length > 0 && (
+            <>
+              <label htmlFor="service">Υπηρεσία</label>
+              <select id="service" name="service" value={svc} onChange={(e) => { setSvc(e.target.value); setTime(""); }}>
+                {services.map((s) => <option key={s.id} value={s.id}>{s.name} · {durText(s.duration_min)}{Number(s.price) > 0 ? ` · από ${eur(Number(s.price))}` : ""}</option>)}
+                {type === "job" && <option value="">Άλλη εργασία</option>}
+              </select>
+            </>
+          )}
+
+          {type === "booking" ? (
+            <>
+              <input type="hidden" name="day" value={day} /><input type="hidden" name="time" value={time} />
+              <label>Μέρα</label>
+              <div className="days">{days.map((d) => (
+                <button type="button" key={d} className={d === day ? "on" : undefined} onClick={() => { setDay(d); setTime(""); }}><small>{dayShort(d)}</small><b>{dayNum(d)}</b></button>
+              ))}</div>
+              <label>Ώρα <span className="opt">διάρκεια {durText(dur)}</span></label>
+              {slots.some((s) => s.free) ? (
+                <div className="slots">{slots.map((s) => (
+                  <button type="button" key={s.t} disabled={!s.free} className={time === minText(s.t) ? "on" : undefined} onClick={() => setTime(minText(s.t))}>{minText(s.t)}</button>
+                ))}</div>
+              ) : <p className="meta">Δεν υπάρχει ελεύθερη ώρα αυτή τη μέρα.</p>}
+              <label htmlFor="note">Σημείωση <span className="opt">προαιρετικό</span></label>
+              <textarea id="note" name="note" rows={2} maxLength={500} placeholder="π.χ. θόρυβος στα φρένα" />
+              <button className="btn full lg" disabled={!time}>{time ? `Καταχώριση ραντεβού ${dayNum(day)} ${time}` : "Διάλεξε ώρα"}</button>
+            </>
+          ) : (
+            <>
+              {(!services.length || !svc) && (
+                <>
+                  <label htmlFor="job_kind">Είδος εργασίας</label>
+                  <select id="job_kind" name="job_kind">{kinds.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+                  <label htmlFor="title">Περιγραφή <span className="opt">προαιρετικό</span></label>
+                  <input id="title" name="title" maxLength={120} placeholder="π.χ. Αλλαγή τακακιών μπροστά" />
+                </>
+              )}
+              <div className="two">
+                <div><label htmlFor="done_on">Ημερομηνία</label><DateInput id="done_on" name="done_on" defaultValue={today()} max={today()} required /></div>
+                <div><label htmlFor="km">Χιλιόμετρα</label><input id="km" name="km" inputMode="numeric" maxLength={9} placeholder="85000" /></div>
+              </div>
+              <label htmlFor="cost">Κόστος (€)</label>
+              <input id="cost" name="cost" inputMode="decimal" maxLength={12} placeholder="0,00" />
+              <label htmlFor="comment">Τι έγινε <span className="opt">το βλέπει ο πελάτης στο βιβλίο service</span></label>
+              <textarea id="comment" name="comment" rows={2} maxLength={1000} placeholder="π.χ. Λάδια 5W-30 και φίλτρα" />
+              <label className="check imp-check"><input type="checkbox" name="important" />
+                <span><b>Σημαντική εργασία</b><small>π.χ. ιμάντας, συμπλέκτης, φρένα, μηχανή.</small></span></label>
+              <button className="btn full lg">Καταχώριση εργασίας</button>
+            </>
+          )}
+          {!found && <p className="meta center">Μετά θα μπορείς να του στείλεις την πρόσκληση και με Viber, WhatsApp ή SMS.</p>}
+        </form>
+      )}
+    </div>
+  );
+}
