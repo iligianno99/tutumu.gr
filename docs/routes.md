@@ -22,20 +22,20 @@ Only the public pages are indexed; everything behind login sends `noindex` and i
 | `/epalithefsi/[code]` | Verify a vehicle history report from its QR (not indexed) |
 
 Type slugs: `synergeio`, `detailing`, `ilektrologeio`, `elastika`, `plyntirio`, `fanopoieio`. Business slugs must never equal a type slug.
-Built: `/epixeiriseis` (search, type, area, brand), `/epixeiriseis/[type]`, `/epixeiriseis/[type]/[area]`, `/epixeiriseis/[business]` (only active businesses; the owner sees a preview while pending), `sitemap.xml`, `robots.txt`.
+Built: `/epixeiriseis` (search, type, area, brand), `/epixeiriseis/[type]`, `/epixeiriseis/[type]/[area]`, `/epixeiriseis/[business]` (only active businesses; the owner sees a preview while pending; reviews; `?rantevou=1` opens the booking modal, `&y=<service>` picks a service), `sitemap.xml`, `robots.txt`.
 SEO on public pages: server-rendered, title + description per page, LocalBusiness JSON-LD on business pages, `sitemap.xml` built from active businesses and type/area pages, canonical URLs.
 
 ## Driver
 `/garage`, `/garage/new`, `/garage/[car]`, `/garage/[car]/edit`, `/rantevou`, `/eidopoiiseis`, `/logariasmos`
 
-Built: `/garage` (cars with score and next due dates), `/garage/new` (step-by-step wizard with points; `?car=…&step=…` fills in what an existing car is missing), `/garage/[car]` (score and missions, due dates, service book; `?nea=1` opens the add-job modal), `/garage/[car]/edit`, `/eidopoiiseis`.
+Built: `/garage` (cars with score and next due dates), `/garage/new` (step-by-step wizard with points; `?car=…&step=…` fills in what an existing car is missing), `/garage/[car]` (score and missions, due dates, service book; `?nea=1` opens the add-job modal), `/garage/[car]/edit`, `/eidopoiiseis`, `/rantevou` (upcoming and past bookings, cancel; jobs to review; `?kritiki=<job>` opens the review modal).
 
 Later: `/garage/[car]/istoriko` (history report PDF for a sale), `/aitimata` (my quote requests and answers). `/logariasmos` also holds marketing consent and the Plus subscription.
 
 ## Business
-`/epixeirisi`, `/epixeirisi/rantevou` (`?katastasi=nea`), `/epixeirisi/stoixeia`, `/epixeirisi/fotografies`, `/epixeirisi/ypiresies`, `/epixeirisi/orario`, `/epixeirisi/prosfores`, `/epixeirisi/pelates`, `/epixeirisi/pelates/[customer]`, `/epixeirisi/oximata/[car]`, `/epixeirisi/odigos`; shared `/eidopoiiseis`, `/logariasmos`
+`/epixeirisi`, `/epixeirisi/rantevou` (`?katastasi=nea`), `/epixeirisi/stoixeia`, `/epixeirisi/fotografies`, `/epixeirisi/ypiresies`, `/epixeirisi/orario`, `/epixeirisi/kritikes`, `/epixeirisi/prosfores`, `/epixeirisi/pelates`, `/epixeirisi/pelates/[customer]`, `/epixeirisi/oximata/[car]`, `/epixeirisi/odigos`; shared `/eidopoiiseis`, `/logariasmos`
 
-Built: `/epixeirisi` (status, completeness checklist, views and clicks), `/epixeirisi/stoixeia`, `/epixeirisi/fotografies` (cover, logo, up to 12 photos), `/epixeirisi/ypiresies` (`?nea=1`, `?edit=…` modal), `/epixeirisi/orario` (hours, capacity, closed dates).
+Built: `/epixeirisi` (status, completeness checklist, views and clicks), `/epixeirisi/stoixeia`, `/epixeirisi/fotografies` (cover, logo, up to 12 photos), `/epixeirisi/ypiresies` (`?nea=1`, `?edit=…` modal), `/epixeirisi/orario` (hours, capacity, closed dates), `/epixeirisi/rantevou` (`?katastasi=nea|epomena|istoriko`; approve, decline, no-show; `?oloklirosi=<booking>` completes it and writes the job to the driver's service book), `/epixeirisi/kritikes` (reviews with replies).
 
 Later: `/epixeirisi/kampanies`, `/epixeirisi/kampanies/nea`, `/epixeirisi/kampanies/[id]` (targeted messages to drivers by brand; the business sees only counts), `/epixeirisi/monades` (credit balance, purchase, history), `/epixeirisi/syndromi` (plan and featured listing), `/epixeirisi/parastatika`, `/epixeirisi/parastatika/[id]`, `/epixeirisi/parastatika/syndesi` (receipts and invoices sent to myDATA), `/epixeirisi/aitimata` (quote requests from drivers)
 

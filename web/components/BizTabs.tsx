@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 
 const TABS = [
   ["/epixeirisi", "Πίνακας"], ["/epixeirisi/stoixeia", "Στοιχεία"], ["/epixeirisi/fotografies", "Φωτογραφίες"],
-  ["/epixeirisi/ypiresies", "Υπηρεσίες"], ["/epixeirisi/orario", "Ωράριο"],
+  ["/epixeirisi/ypiresies", "Υπηρεσίες"], ["/epixeirisi/orario", "Ωράριο"], ["/epixeirisi/kritikes", "Κριτικές"],
 ] as const;
 
 // Sub-pages of the business area. Scrolls sideways on small screens.

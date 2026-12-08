@@ -165,3 +165,41 @@ export async function saveHours(form: FormData) {
   refresh(biz.slug);
   redirect("/epixeirisi/orario?ok=1");
 }
+
+// ---------- bookings ----------
+const dbErr = (m?: string) => (m && /[α-ωΑ-Ω]/.test(m) ? m : "Κάτι πήγε στραβά. Δοκίμασε ξανά.");
+const BOOK_TO: Record<string, string> = { approved: "ok=approved", cancelled: "ok=declined", no_show: "ok=noshow" };
+
+// Approve, decline/cancel or mark a no-show. The database allows only valid changes.
+export async function setBookingStatus(form: FormData) {
+  const { supabase } = await myBiz();
+  const status = txt(form, "status", 20), tab = txt(form, "tab", 20) || "nea";
+  if (!BOOK_TO[status]) redirect(`/epixeirisi/rantevou?katastasi=${tab}`);
+  const { error } = await supabase.from("bookings").update({ status }).eq("id", txt(form, "id", 40));
+  if (error) redirect(`/epixeirisi/rantevou?katastasi=${tab}&error=${encodeURIComponent(dbErr(error.message))}`);
+  revalidatePath("/epixeirisi", "layout");
+  redirect(`/epixeirisi/rantevou?katastasi=${tab}&${BOOK_TO[status]}`);
+}
+
+// Complete an approved booking: the job goes into the driver's service book and they are asked for a review.
+export async function completeBooking(form: FormData) {
+  const { supabase } = await myBiz();
+  const id = txt(form, "id", 40);
+  const km = Math.max(0, Math.round(Number(txt(form, "km", 9).replace(/\D/g, "")) || 0));
+  const cost = Math.max(0, Number(txt(form, "cost", 12).replace(/\./g, "").replace(",", ".")) || 0);
+  const { error } = await supabase.rpc("complete_booking", {
+    p_booking: id, p_km: km, p_cost: Math.round(cost * 100) / 100, p_comment: txt(form, "comment", 1000), p_important: form.get("important") === "on",
+  });
+  if (error) redirect(`/epixeirisi/rantevou?katastasi=epomena&oloklirosi=${id}&error=${encodeURIComponent(dbErr(error.message))}`);
+  revalidatePath("/epixeirisi", "layout");
+  redirect("/epixeirisi/rantevou?katastasi=istoriko&ok=done");
+}
+
+// ---------- reviews ----------
+export async function replyReview(form: FormData) {
+  const { supabase, biz } = await myBiz();
+  const { error } = await supabase.from("reviews").update({ reply: txt(form, "reply", 1000) }).eq("id", txt(form, "id", 40)).eq("business_id", biz.id);
+  if (error) redirect(`/epixeirisi/kritikes?error=${encodeURIComponent(dbErr(error.message))}`);
+  refresh(biz.slug);
+  redirect("/epixeirisi/kritikes?ok=1");
+}

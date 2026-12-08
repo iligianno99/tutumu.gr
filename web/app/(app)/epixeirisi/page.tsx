@@ -6,6 +6,9 @@ import { bizChecklist, bizImg } from "@/lib/biz";
 import BizTabs from "@/components/BizTabs";
 import Icon from "@/components/Icon";
 import ScoreRing from "@/components/ScoreRing";
+import Stars from "@/components/Stars";
+import { createClient } from "@/lib/supabase/server";
+import { stars1 } from "@/lib/bookings";
 import "../garage.css";
 import "./biz.css";
 
@@ -21,6 +24,12 @@ export default async function Page() {
   const list = bizChecklist(biz, photos.length, services.length);
   const done = list.filter((x) => x.done).length, pct = Math.round((done / list.length) * 100);
   const todo = list.filter((x) => !x.done);
+  const supabase = await createClient();
+  const nowIso = new Date().toISOString();
+  const [{ count: requests }, { count: upcoming }] = await Promise.all([
+    supabase.from("bookings").select("id", { count: "exact", head: true }).eq("business_id", biz.id).eq("status", "requested").gte("ends_at", nowIso),
+    supabase.from("bookings").select("id", { count: "exact", head: true }).eq("business_id", biz.id).eq("status", "approved").gte("ends_at", nowIso),
+  ]);
   return (
     <>
       <div className="biz-head">
@@ -44,6 +53,13 @@ export default async function Page() {
         <div className="biz-status active"><Icon n="check" s={20} />
           <p><b>Η σελίδα σου είναι δημόσια.</b> Οι οδηγοί σε βρίσκουν στον κατάλογο.</p></div>
       )}
+
+      <div className="biz-kpis">
+        <Link href="/epixeirisi/rantevou?katastasi=nea" className={requests ? "hot" : undefined}><Icon n="bell" s={22} /><b>{requests ?? 0}</b><span>{requests === 1 ? "νέο αίτημα ραντεβού" : "νέα αιτήματα ραντεβού"}</span></Link>
+        <Link href="/epixeirisi/rantevou?katastasi=epomena"><Icon n="cal" s={22} /><b>{upcoming ?? 0}</b><span>επόμενα ραντεβού</span></Link>
+        <Link href="/epixeirisi/kritikes"><Icon n="star" s={22} /><b>{biz.review_count ? stars1(Number(biz.rating)) : "–"}</b>
+          <span>{biz.review_count ? <Stars value={Number(biz.rating)} count={biz.review_count} s={13} /> : "χωρίς κριτικές ακόμα"}</span></Link>
+      </div>
 
       <section className="biz-done">
         <ScoreRing value={pct} size={86} />

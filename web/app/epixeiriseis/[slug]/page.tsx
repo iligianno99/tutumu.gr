@@ -4,7 +4,12 @@ import { notFound } from "next/navigation";
 import Directory from "@/components/Directory";
 import Icon, { type IconName } from "@/components/Icon";
 import { TrackLink, TrackView } from "@/components/BizTrack";
-import { getBusinessBySlug } from "@/lib/business";
+import { getBookingData, getBusinessBySlug, getReviews } from "@/lib/business";
+import { getProfile } from "@/lib/auth";
+import BookingForm from "@/components/BookingForm";
+import Notice from "@/components/Notice";
+import Stars from "@/components/Stars";
+import { CRITERIA, avg, stars1 } from "@/lib/bookings";
 import { listAreas, listBusinesses } from "@/lib/directory";
 import { DAYS, WEEK, bizImg, durText, hm, hoursText, intl, mapsUrl, openNow, typeBySlug, withHttp } from "@/lib/biz";
 import { eur, fmtDate, jobLabel, today } from "@/lib/cars";
@@ -12,6 +17,7 @@ import "../../(app)/garage.css";
 import "../dir.css";
 
 type P = { params: Promise<{ slug: string }> };
+type SP = { searchParams: Promise<{ rantevou?: string; y?: string; error?: string }> };
 const SITE = "https://tutumugr.vercel.app";
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
@@ -31,8 +37,8 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   };
 }
 
-export default async function Page({ params }: P) {
-  const { slug } = await params;
+export default async function Page({ params, searchParams }: P & SP) {
+  const [{ slug }, sp] = await Promise.all([params, searchParams]);
   const t = typeBySlug(slug);
   if (t) {
     const [list, areas] = await Promise.all([listBusinesses({ type: slug }), listAreas(slug)]);
@@ -51,6 +57,11 @@ export default async function Page({ params }: P) {
   const d = await getBusinessBySlug(slug);
   if (!d) notFound();
   const { biz: b, photos, services } = d;
+  const [reviews, me] = await Promise.all([getReviews(b.id), getProfile()]);
+  const canBook = b.status === "active";
+  const booking = canBook && !!sp.rantevou && me?.role === "owner" ? await getBookingData(b.id, me.id) : null;
+  const here = `/epixeiriseis/${b.slug}`;
+  const crit = CRITERIA.map(([k, l]) => [l, reviews.length ? reviews.reduce((x, r) => x + r[k], 0) / reviews.length : 0] as const);
   const open = openNow(b);
   const mob = b.mobile || b.phone;
   const closedSoon = (b.closed_dates ?? []).filter((x) => x >= today()).slice(0, 6);
@@ -71,6 +82,8 @@ export default async function Page({ params }: P) {
     address: { "@type": "PostalAddress", streetAddress: b.address, addressLocality: b.area, addressCountry: "GR" },
     openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: b.open_days.map((x) => ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][x]), opens: hm(b.open_time), closes: hm(b.close_time) }],
     sameAs: [b.facebook && withHttp(b.facebook), ig].filter(Boolean),
+    aggregateRating: b.review_count ? { "@type": "AggregateRating", ratingValue: Number(b.rating), reviewCount: b.review_count, bestRating: 5, worstRating: 1 } : undefined,
+    review: reviews.slice(0, 5).map((r) => ({ "@type": "Review", author: { "@type": "Person", name: r.author_name || "Πελάτης" }, datePublished: r.created_at.slice(0, 10), reviewBody: r.comment || undefined, reviewRating: { "@type": "Rating", ratingValue: avg(r), bestRating: 5, worstRating: 1 } })),
     makesOffer: services.filter((s) => Number(s.price) > 0).map((s) => ({ "@type": "Offer", name: s.name, price: Number(s.price), priceCurrency: "EUR" })),
   };
 
@@ -95,13 +108,15 @@ export default async function Page({ params }: P) {
           <div>
             <h1>{b.name}</h1>
             <p className="meta">{b.types.join(" · ")}</p>
+            {b.review_count > 0 ? <a href="#kritikes" className="bp-rate"><Stars value={Number(b.rating)} count={b.review_count} /></a> : <p className="bcard-m meta">Χωρίς κριτικές ακόμα</p>}
             <p className="bcard-m"><Icon n="pin" s={14} /><span>{b.address}</span></p>
             <p className="bcard-m"><span className={open ? "dot-open" : "dot-closed"} /><span><b>{open ? "Ανοιχτά τώρα" : "Κλειστά τώρα"}</b> · {hoursText(b)}</span></p>
           </div>
         </div>
+        {canBook && <Link className="btn yel lg full bp-book" href={`${here}?rantevou=1#rantevou`} scroll={false}><Icon n="cal" s={20} /> Κλείσε ραντεβού</Link>}
         {actions.length > 0 && (
           <div className="bp-act">{actions.map((a) => (
-            <TrackLink key={a.what} id={b.id} what={a.what} href={a.href} className={a.what === "call" ? "btn" : "btn ghost"} {...(a.ext ? { target: "_blank", rel: "noopener" } : {})}>
+            <TrackLink key={a.what} id={b.id} what={a.what} href={a.href} className={a.what === "call" && !canBook ? "btn" : "btn ghost"} {...(a.ext ? { target: "_blank", rel: "noopener" } : {})}>
               <Icon n={a.icon} s={18} /> {a.label}
             </TrackLink>
           ))}</div>
@@ -117,10 +132,30 @@ export default async function Page({ params }: P) {
             {services.length ? (
               <ul className="svc-list pub">{services.map((s) => (
                 <li key={s.id}><div className="svc-t"><b>{s.name}</b><span className="meta">{jobLabel(s.kind)} · περίπου {durText(s.duration_min)}{s.at_customer ? " · στον χώρο σου" : ""}</span></div>
-                  <em>{Number(s.price) > 0 ? `από ${eur(Number(s.price))}` : "Κατόπιν εκτίμησης"}</em></li>
+                  <em>{Number(s.price) > 0 ? `από ${eur(Number(s.price))}` : "Κατόπιν εκτίμησης"}</em>
+                  {canBook && <Link className="btn ghost sm" href={`${here}?rantevou=1&y=${s.id}#rantevou`} scroll={false}>Κλείσε</Link>}</li>
               ))}</ul>
             ) : <p className="meta">Η επιχείρηση δεν έχει βάλει ακόμα υπηρεσίες. Πάρε τηλέφωνο για τιμή.</p>}
-            <p className="soon-note"><span className="tag">Σύντομα</span> Ραντεβού online και κριτικές από πελάτες.</p>
+          </section>
+
+          <section className="c-sec" id="kritikes">
+            <h2>Κριτικές</h2>
+            {reviews.length ? (
+              <>
+                <div className="rv-sum">
+                  <div className="rv-big"><b>{stars1(Number(b.rating))}</b><Stars value={Number(b.rating)} s={18} /><span className="meta">{b.review_count} {b.review_count === 1 ? "κριτική" : "κριτικές"}</span></div>
+                  <ul className="rv-crit">{crit.map(([l, v]) => <li key={l}><span>{l}</span><span className="bar"><i style={{ width: `${(v / 5) * 100}%` }} /></span><b>{stars1(v)}</b></li>)}</ul>
+                </div>
+                <ul className="rv-list">{reviews.map((r) => (
+                  <li key={r.id}>
+                    <div className="rv-h"><b>{r.author_name || "Πελάτης"}</b><Stars value={avg(r)} s={14} /><span className="meta">{fmtDate(r.created_at.slice(0, 10))}</span></div>
+                    {r.comment && <p>{r.comment}</p>}
+                    {r.reply && <p className="rv-reply"><b>Απάντηση της επιχείρησης</b>{r.reply}</p>}
+                  </li>
+                ))}</ul>
+              </>
+            ) : <p className="meta">Δεν υπάρχουν κριτικές ακόμα.</p>}
+            <p className="rv-note"><Icon n="check" s={16} /> Κριτική γράφουν μόνο οδηγοί που έκαναν εργασία εδώ μέσω του Tutumu.</p>
           </section>
 
           {photos.length > 0 && (
@@ -155,6 +190,32 @@ export default async function Page({ params }: P) {
           )}
         </aside>
       </div>
+
+      {canBook && sp.rantevou && (
+        <div className="modal" role="dialog" aria-modal="true" aria-labelledby="bk-h" id="rantevou">
+          <Link href={here} className="modal-bg" aria-label="Κλείσιμο" scroll={false} />
+          <div className="modal-c">
+            <div className="modal-h"><h2 id="bk-h">Ραντεβού: {b.name}</h2><Link className="ibtn dark" href={here} aria-label="Κλείσιμο" scroll={false}><Icon n="x" /></Link></div>
+            <Notice error={sp.error} />
+            {!me ? (
+              <div className="bk-login">
+                <p>Για να κλείσεις ραντεβού χρειάζεσαι λογαριασμό. Είναι δωρεάν και παίρνει ένα λεπτό.</p>
+                <Link className="btn full lg" href={`/eggrafi?next=${encodeURIComponent(`${here}?rantevou=1`)}`}>Δημιούργησε λογαριασμό</Link>
+                <Link className="btn ghost full" href={`/eisodos?next=${encodeURIComponent(`${here}?rantevou=1`)}`}>Έχω ήδη λογαριασμό</Link>
+              </div>
+            ) : me.role !== "owner" ? (
+              <p className="meta">Ραντεβού κλείνουν οι λογαριασμοί οδηγών.</p>
+            ) : !booking?.cars.length ? (
+              <div className="bk-login">
+                <p>Πρόσθεσε πρώτα το αυτοκίνητό σου, για να ξέρει η επιχείρηση τι θα δει.</p>
+                <Link className="btn full lg" href="/garage/new"><Icon n="plus" s={18} /> Πρόσθεσε αυτοκίνητο</Link>
+              </div>
+            ) : (
+              <BookingForm biz={b} services={services} cars={booking.cars} busy={booking.busy} now={booking.now} pre={sp.y} />
+            )}
+          </div>
+        </div>
+      )}
     </main>
   );
 }

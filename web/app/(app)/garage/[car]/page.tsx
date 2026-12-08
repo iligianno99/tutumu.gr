@@ -151,6 +151,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
                     {j.important && <p className="j-imp"><Icon n="star" s={14} /> Σημαντική εργασία</p>}
                     <div className="j-h"><b>{j.title || jobLabel(j.kind)}</b>{Number(j.cost) > 0 && <em>{eur(Number(j.cost))}</em>}</div>
                     <p className="meta"><Icon n="cal" s={14} /> {fmtDate(j.done_on)}{j.km ? ` · ${kmFmt(j.km)}` : ""}{j.title && j.title !== jobLabel(j.kind) ? ` · ${jobLabel(j.kind)}` : ""}</p>
+                    {j.businesses && <p className="j-biz"><Icon n="store" s={14} /> <Link href={`/epixeiriseis/${j.businesses.slug}`}>{j.businesses.name}</Link>
+                      {j.reviewed === false && <Link className="btn sm" href={`/rantevou?kritiki=${j.id}`}><Icon n="star" s={15} /> Αξιολόγησε</Link>}</p>}
                     {j.business_comment && <p className="j-c"><b>Από την επιχείρηση:</b> {j.business_comment}</p>}
                     {j.owner_comment && <p className="j-c">{j.owner_comment}</p>}
                     {ph.length > 0 && <div className="thumbs">{ph.map((p) => (

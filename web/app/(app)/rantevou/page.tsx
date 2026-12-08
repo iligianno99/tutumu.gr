@@ -1,0 +1,126 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { requireRole } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import { STATUS, whenText, type BookingStatus } from "@/lib/bookings";
+import { fmtDate } from "@/lib/cars";
+import { bizImg } from "@/lib/biz";
+import Icon from "@/components/Icon";
+import Notice from "@/components/Notice";
+import Pending from "@/components/Pending";
+import { StarInput } from "@/components/Stars";
+import { addReview, cancelBooking } from "./actions";
+import "../garage.css";
+import "./rantevou.css";
+
+export const metadata: Metadata = { title: "Ραντεβού" };
+const OK: Record<string, string> = {
+  new: "Το αίτημα στάλθηκε. Θα λάβεις ειδοποίηση μόλις το επιβεβαιώσει η επιχείρηση.",
+  cancel: "Το ραντεβού ακυρώθηκε.",
+  review: "Ευχαριστούμε για την κριτική!",
+};
+
+type Row = {
+  id: string; starts_at: string; ends_at: string; status: BookingStatus; note: string;
+  businesses: { name: string; slug: string; address: string; logo_path: string | null; mobile: string; phone: string } | null;
+  services: { name: string } | null; cars: { brand: string; model: string; plate: string } | null;
+};
+type ToReview = { id: string; title: string; done_on: string; businesses: { name: string; slug: string; logo_path: string | null } | null };
+
+export default async function Page({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string; kritiki?: string }> }) {
+  await requireRole("owner");
+  const sp = await searchParams;
+  const supabase = await createClient();
+  const [{ data: rows }, { data: todo }] = await Promise.all([
+    supabase.from("bookings").select("id, starts_at, ends_at, status, note, businesses(name, slug, address, logo_path, mobile, phone), services(name), cars(brand, model, plate)")
+      .order("starts_at", { ascending: false }).limit(100),
+    supabase.from("activities").select("id, title, done_on, businesses(name, slug, logo_path)").not("business_id", "is", null).eq("reviewed", false)
+      .order("done_on", { ascending: false }),
+  ]);
+  const list = (rows ?? []) as unknown as Row[];
+  const toReview = (todo ?? []) as unknown as ToReview[];
+  const now = new Date().toISOString();
+  const upcoming = list.filter((b) => (b.status === "requested" || b.status === "approved") && b.ends_at >= now).reverse();
+  const past = list.filter((b) => !upcoming.includes(b));
+  const rev = sp.kritiki ? toReview.find((a) => a.id === sp.kritiki) : undefined;
+
+  const card = (b: Row, open: boolean) => (
+    <li key={b.id} className={`bk bk-${STATUS[b.status].tone}`}>
+      <Logo path={b.businesses?.logo_path} />
+      <div className="bk-b">
+        <p className="bk-when">{whenText(b.starts_at)}</p>
+        <p><Link href={`/epixeiriseis/${b.businesses?.slug}`}><b>{b.businesses?.name}</b></Link>{b.services ? ` · ${b.services.name}` : ""}</p>
+        <p className="meta">{b.cars ? `${b.cars.brand} ${b.cars.model} · ${b.cars.plate}` : ""}{b.businesses?.address ? ` · ${b.businesses.address}` : ""}</p>
+        <span className={`bk-st ${STATUS[b.status].tone}`}>{STATUS[b.status].label}</span>
+        {open && (
+          <div className="row bk-act">
+            {(b.businesses?.mobile || b.businesses?.phone) && <a className="btn ghost sm" href={`tel:${b.businesses.mobile || b.businesses.phone}`}><Icon n="phone" s={16} /> Κλήση</a>}
+            <form action={cancelBooking}><Pending /><input type="hidden" name="id" value={b.id} />
+              <button className="btn ghost sm danger-txt">Ακύρωση</button></form>
+          </div>
+        )}
+      </div>
+    </li>
+  );
+
+  return (
+    <>
+      <h1>Ραντεβού</h1>
+      {sp.ok && OK[sp.ok] && <p className="toast-msg">{OK[sp.ok]}</p>}
+      {!rev && <Notice error={sp.error} />}
+
+      {toReview.length > 0 && (
+        <section className="c-sec">
+          <h2>Πες μας πώς σου φάνηκε</h2>
+          <ul className="rv-todo">{toReview.map((a) => (
+            <li key={a.id}>
+              <Logo path={a.businesses?.logo_path} />
+              <div><b>{a.businesses?.name}</b><span className="meta">{a.title} · {fmtDate(a.done_on)}</span></div>
+              <Link className="btn sm" href={`/rantevou?kritiki=${a.id}`} scroll={false}><Icon n="star" s={16} /> Αξιολόγησε</Link>
+            </li>
+          ))}</ul>
+        </section>
+      )}
+
+      <section className="c-sec">
+        <div className="c-sec-h"><h2>Επόμενα</h2><Link className="btn" href="/epixeiriseis"><Icon n="search" s={18} /> Κλείσε ραντεβού</Link></div>
+        {upcoming.length ? <ul className="bk-list">{upcoming.map((b) => card(b, true))}</ul> : (
+          <div className="empty-b"><Icon n="cal" s={30} /><p><b>Δεν έχεις κλείσει ραντεβού.</b> Βρες συνεργείο στον κατάλογο, διάλεξε υπηρεσία και ώρα που σε βολεύει. Η επιχείρηση επιβεβαιώνει και σου θυμίζουμε την προηγούμενη μέρα.</p></div>
+        )}
+      </section>
+
+      {past.length > 0 && (
+        <section className="c-sec">
+          <h2>Ιστορικό</h2>
+          <ul className="bk-list">{past.map((b) => card(b, false))}</ul>
+        </section>
+      )}
+
+      {rev && (
+        <div className="modal" role="dialog" aria-modal="true" aria-labelledby="rv-h">
+          <Link href="/rantevou" className="modal-bg" aria-label="Κλείσιμο" scroll={false} />
+          <div className="modal-c">
+            <div className="modal-h"><h2 id="rv-h">Κριτική για {rev.businesses?.name}</h2><Link className="ibtn dark" href="/rantevou" aria-label="Κλείσιμο" scroll={false}><Icon n="x" /></Link></div>
+            <p className="meta">{rev.title} · {fmtDate(rev.done_on)}</p>
+            <Notice error={sp.error} />
+            <form action={addReview} className="job-f"><Pending />
+              <input type="hidden" name="activity" value={rev.id} />
+              <StarInput name="quality" label="Ποιότητα εργασίας" />
+              <StarInput name="service" label="Εξυπηρέτηση" />
+              <StarInput name="value" label="Σχέση ποιότητας/τιμής" />
+              <label htmlFor="comment">Σχόλιο <span className="opt">προαιρετικό</span></label>
+              <textarea id="comment" name="comment" rows={3} maxLength={1000} placeholder="Τι σου άρεσε, τι θα μπορούσε να γίνει καλύτερα;" />
+              <p className="meta">Η κριτική φαίνεται στη σελίδα της επιχείρησης με το μικρό σου όνομα.</p>
+              <button className="btn full lg">Δημοσίευση</button>
+            </form>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+function Logo({ path }: { path?: string | null }) {
+  // eslint-disable-next-line @next/next/no-img-element -- public storage URL
+  return path ? <img className="biz-logo sm" src={bizImg(path)} alt="" /> : <span className="biz-logo sm empty"><Icon n="store" s={18} /></span>;
+}

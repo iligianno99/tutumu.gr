@@ -26,12 +26,12 @@ export type Business = {
   address: string; area: string; phone: string; mobile: string; viber: boolean; whatsapp: boolean; email: string;
   website: string; facebook: string; instagram: string; logo_path: string | null; cover_path: string | null; color: string;
   status: "pending" | "active" | "rejected"; open_days: number[]; open_time: string; close_time: string; capacity: number;
-  closed_dates: string[]; stats: Record<string, number>; created_at: string;
+  closed_dates: string[]; stats: Record<string, number>; created_at: string; rating: number; review_count: number;
 };
 export type Service = { id: string; business_id: string; name: string; kind: string; duration_min: number; price: number; at_customer: boolean; position: number };
 
-export const BIZ_COLS = "id, owner_id, slug, name, types, brands, description, address, area, phone, mobile, viber, whatsapp, email, website, facebook, instagram, logo_path, cover_path, color, status, open_days, open_time, close_time, capacity, closed_dates, stats, created_at";
-export const CARD_COLS = "id, slug, name, types, brands, description, area, address, logo_path, cover_path, color, open_days, open_time, close_time";
+export const BIZ_COLS = "id, owner_id, slug, name, types, brands, description, address, area, phone, mobile, viber, whatsapp, email, website, facebook, instagram, logo_path, cover_path, color, status, open_days, open_time, close_time, capacity, closed_dates, stats, created_at, rating, review_count";
+export const CARD_COLS = "id, slug, name, types, brands, description, area, address, logo_path, cover_path, color, open_days, open_time, close_time, rating, review_count";
 
 const BASE = process.env.NEXT_PUBLIC_SUPABASE_URL;
 // Business photos live in the public bucket, so a plain URL works (no signing).

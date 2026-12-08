@@ -48,3 +48,12 @@
 .closed-l button{border:0;background:var(--card);border-radius:50%;width:30px;height:30px;display:grid;place-items:center;cursor:pointer;color:inherit}
 .adm-biz{list-style:none;padding:0;margin:0}
 @media(max-width:520px){.biz-done{grid-template-columns:1fr;justify-items:start}.svc-list li{flex-wrap:wrap}.svc-t{flex-basis:calc(100% - 60px)}}
+.biz-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.biz-kpis a{display:grid;gap:2px;background:var(--card);border-radius:16px;padding:14px;text-decoration:none;color:inherit;border:1.5px solid transparent}
+.biz-kpis a:hover{border-color:var(--i)}
+.biz-kpis a>svg{color:light-dark(var(--i),var(--y))}
+.biz-kpis b{font-size:28px;line-height:1.1}.biz-kpis span{font-size:14px;color:var(--mut)}
+.biz-kpis a.hot{background:light-dark(#fff4d6,#3a2e0a);border-color:#f5c518}
+.rv-rep summary{cursor:pointer;font-weight:600;color:light-dark(var(--i),var(--y));margin-top:8px}
+.rv-rep .job-f{margin-top:8px}
+@media(max-width:620px){.biz-kpis{grid-template-columns:1fr 1fr}.biz-kpis a:last-child{grid-column:1/-1}}

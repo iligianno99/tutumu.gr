@@ -41,7 +41,7 @@ export async function getCar(carId: string, ownerId: string) {
   if (!car) return null;
   const [{ data: dues }, { data: jobs }, { data: carPhotos }] = await Promise.all([
     supabase.from("car_due_dates").select("car_id, kind, due_on").eq("car_id", carId),
-    supabase.from("activities").select("id, car_id, kind, title, done_on, km, cost, owner_comment, business_comment, business_id, created_by, important")
+    supabase.from("activities").select("id, car_id, kind, title, done_on, km, cost, owner_comment, business_comment, business_id, created_by, important, reviewed, businesses(name, slug)")
       .eq("car_id", carId).order("done_on", { ascending: false }).order("created_at", { ascending: false }),
     supabase.from("photos").select("id, car_id, activity_id, path").eq("car_id", carId).order("position"),
   ]);
@@ -53,5 +53,5 @@ export async function getCar(carId: string, ownerId: string) {
   const d = (dues ?? []) as Due[];
   const cover = photos.find((p) => p.car_id === carId) ?? null;
   const ms = missions(car as Car, d, !!cover, jobIds.length);
-  return { car: car as Car, dues: d, jobs: (jobs ?? []) as Job[], photos, cover, missions: ms, score: score(ms) };
+  return { car: car as Car, dues: d, jobs: (jobs ?? []) as unknown as Job[], photos, cover, missions: ms, score: score(ms) };
 }

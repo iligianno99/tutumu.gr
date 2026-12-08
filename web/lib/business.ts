@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { BIZ_COLS, bizImg, type Business, type Service } from "@/lib/biz";
+import { REVIEW_COLS, athens, type Busy, type Review } from "@/lib/bookings";
 
 export type BizPhoto = { id: string; path: string; url: string; position: number };
 
@@ -34,4 +35,26 @@ export async function getBusinessBySlug(slug: string) {
     photos: (photos ?? []).map((p) => ({ ...p, url: bizImg(p.path) })) as BizPhoto[],
     services: (services ?? []) as Service[],
   };
+}
+
+// Latest reviews of a business (public).
+export async function getReviews(bizId: string, limit = 30) {
+  const supabase = await createClient();
+  const { data } = await supabase.from("reviews").select(REVIEW_COLS).eq("business_id", bizId).order("created_at", { ascending: false }).limit(limit);
+  return (data ?? []) as Review[];
+}
+
+// What the booking form needs: the driver's cars and the business's busy times for the next 31 days (no names).
+export async function getBookingData(bizId: string, ownerId: string) {
+  const supabase = await createClient();
+  const from = new Date(), to = new Date(Date.now() + 31 * 86400000);
+  const [{ data: cars }, { data: busy }] = await Promise.all([
+    supabase.from("cars").select("id, brand, model, plate").eq("owner_id", ownerId).order("created_at"),
+    supabase.rpc("busy_slots", { p_business: bizId, p_from: from.toISOString(), p_to: to.toISOString() }),
+  ]);
+  const slots: Busy[] = ((busy ?? []) as { starts_at: string; ends_at: string }[]).map((x) => {
+    const s = athens(x.starts_at), e = athens(x.ends_at);
+    return { d: s.ymd, s: s.min, e: e.ymd === s.ymd ? e.min : 24 * 60 };
+  });
+  return { cars: (cars ?? []).map((c) => ({ id: c.id, label: `${c.brand} ${c.model} · ${c.plate}` })), busy: slots, now: athens(from) };
 }

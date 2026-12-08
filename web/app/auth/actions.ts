@@ -46,7 +46,7 @@ export async function signUp(form: FormData) {
   });
   if (error) back(path, greek(error.message));
   if (!data.session) redirect(`/eisodos?info=${encodeURIComponent("Σου στείλαμε email. Πάτα τον σύνδεσμο για να ενεργοποιηθεί ο λογαριασμός.")}`);
-  redirect(business ? "/epixeirisi" : "/garage");
+  redirect(business ? "/epixeirisi" : safeNext(str(form, "next")) || "/garage");
 }
 
 export async function forgotPassword(form: FormData) {

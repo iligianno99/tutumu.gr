@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { slugify, typeBySlug, type Business } from "@/lib/biz";
 import type { CardBiz } from "@/components/BizCard";
 
-const COLS = "id, slug, name, types, brands, description, area, address, logo_path, cover_path, color, open_days, open_time, close_time, closed_dates";
+const COLS = "id, slug, name, types, brands, description, area, address, logo_path, cover_path, color, open_days, open_time, close_time, closed_dates, rating, review_count";
 
 // Active businesses for the directory, filtered. Fuller pages come first.
 export async function listBusinesses(f: { type?: string; area?: string; brand?: string; q?: string } = {}) {
@@ -19,7 +19,9 @@ export async function listBusinesses(f: { type?: string; area?: string; brand?: 
     const q = norm(f.q);
     list = list.filter((b) => norm(`${b.name} ${b.description} ${b.area} ${b.address} ${b.types.join(" ")} ${b.brands.join(" ")}`).includes(q));
   }
-  const rank = (b: CardBiz) => (b.cover_path ? 2 : 0) + (b.logo_path ? 1 : 0) + (b.description.length > 40 ? 1 : 0);
+  // Complete pages first, then well-rated ones with several reviews.
+  const rank = (b: CardBiz) => (b.cover_path ? 2 : 0) + (b.logo_path ? 1 : 0) + (b.description.length > 40 ? 1 : 0)
+    + (b.review_count ? Number(b.rating) * Math.min(b.review_count, 10) / 10 : 0);
   return list.sort((a, b) => rank(b) - rank(a) || a.name.localeCompare(b.name, "el"));
 }
 

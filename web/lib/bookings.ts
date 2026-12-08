@@ -1,0 +1,75 @@
+// Bookings and reviews: statuses, free time slots, Athens local times, stars. Client-safe.
+import type { Business } from "@/lib/biz";
+import { today } from "@/lib/cars";
+
+export type BookingStatus = "requested" | "approved" | "completed" | "cancelled" | "no_show";
+export const STATUS: Record<BookingStatus, { label: string; tone: string }> = {
+  requested: { label: "Περιμένει επιβεβαίωση", tone: "wait" },
+  approved: { label: "Επιβεβαιώθηκε", tone: "ok" },
+  completed: { label: "Ολοκληρώθηκε", tone: "done" },
+  cancelled: { label: "Ακυρώθηκε", tone: "off" },
+  no_show: { label: "Δεν προσήλθε", tone: "off" },
+};
+
+export type Review = {
+  id: string; business_id: string; activity_id: string; author_name: string; quality: number; service: number; value: number;
+  comment: string; reply: string; replied_at: string | null; created_at: string;
+};
+export const REVIEW_COLS = "id, business_id, activity_id, author_name, quality, service, value, comment, reply, replied_at, created_at";
+export const CRITERIA: [keyof Pick<Review, "quality" | "service" | "value">, string][] = [["quality", "Ποιότητα εργασίας"], ["service", "Εξυπηρέτηση"], ["value", "Σχέση ποιότητας/τιμής"]];
+export const avg = (r: Pick<Review, "quality" | "service" | "value">) => Math.round(((r.quality + r.service + r.value) / 3) * 10) / 10;
+export const stars1 = (n: number) => n.toLocaleString("el-GR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+// ---------- Athens local time ----------
+const FMT = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Athens", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+// A timestamp as the local Greek date (YYYY-MM-DD) and minutes after midnight.
+export function athens(ts: string | Date) {
+  const p = Object.fromEntries(FMT.formatToParts(new Date(ts)).map((x) => [x.type, x.value]));
+  return { ymd: `${p.year}-${p.month}-${p.day}`, min: Number(p.hour) * 60 + Number(p.minute) };
+}
+export const toMin = (t: string) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+export const minText = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+const WD = ["Κυριακή", "Δευτέρα", "Τρίτη", "Τετάρτη", "Πέμπτη", "Παρασκευή", "Σάββατο"];
+const WD_SHORT = ["Κυρ", "Δευ", "Τρί", "Τετ", "Πέμ", "Παρ", "Σάβ"];
+const MON = ["Ιαν", "Φεβ", "Μαρ", "Απρ", "Μαΐ", "Ιουν", "Ιουλ", "Αυγ", "Σεπ", "Οκτ", "Νοε", "Δεκ"];
+export const dow = (ymd: string) => { const [y, m, d] = ymd.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)).getUTCDay(); };
+export const dayShort = (ymd: string) => WD_SHORT[dow(ymd)];
+export const dayNum = (ymd: string) => `${Number(ymd.slice(8))} ${MON[Number(ymd.slice(5, 7)) - 1]}`;
+// "Τρίτη 10/12 στις 09:30"
+export function whenText(ts: string) {
+  const a = athens(ts);
+  const t = today();
+  const rel = a.ymd === t ? "Σήμερα" : a.ymd === addDays(t, 1) ? "Αύριο" : WD[dow(a.ymd)];
+  return `${rel} ${a.ymd.slice(8)}/${a.ymd.slice(5, 7)} στις ${minText(a.min)}`;
+}
+export function addDays(ymd: string, n: number) {
+  const [y, m, d] = ymd.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); // UTC date maths only
+}
+
+// ---------- free slots ----------
+export type Busy = { d: string; s: number; e: number }; // local date, start and end in minutes
+type Hours = Pick<Business, "open_days" | "open_time" | "close_time" | "closed_dates" | "capacity">;
+
+// The next `n` days the business is open.
+export function bookDays(b: Hours, n = 14) {
+  const out: string[] = [];
+  const t = today();
+  for (let i = 0; i < 60 && out.length < n; i++) {
+    const d = addDays(t, i);
+    if (b.open_days.includes(dow(d)) && !(b.closed_dates ?? []).includes(d)) out.push(d);
+  }
+  return out;
+}
+
+// Start times on a day, every 30 minutes, for a job of `dur` minutes. Today starts at least an hour from now.
+export function daySlots(b: Hours, ymd: string, dur: number, busy: Busy[], now: { ymd: string; min: number }) {
+  const open = toMin(b.open_time), close = toMin(b.close_time);
+  const out: { t: number; free: boolean }[] = [];
+  for (let t = open; t + dur <= close; t += 30) {
+    if (ymd < now.ymd || (ymd === now.ymd && t < now.min + 60)) continue;
+    const n = busy.filter((x) => x.d === ymd && x.s < t + dur && x.e > t).length;
+    out.push({ t, free: n < b.capacity });
+  }
+  return out;
+}

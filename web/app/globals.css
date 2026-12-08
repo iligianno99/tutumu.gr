@@ -123,3 +123,54 @@ footer{border-top:1px solid var(--line);padding:18px max(4vw,16px);color:var(--m
 .acc .panel h2{font-size:18px;margin:0 0 8px}
 .acc-row{display:flex;justify-content:space-between;gap:12px;margin:6px 0;overflow-wrap:anywhere}
 .acc .check{margin:4px 0 8px}
+
+/* ---------- stars, bookings, reviews (public pages and app) ---------- */
+.stars{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
+.stars-row{position:relative;display:inline-block;line-height:0}
+.stars-bg,.stars-fg{display:flex;gap:1px;white-space:nowrap}
+.stars-bg svg{fill:var(--line)}
+.stars-fg{position:absolute;inset:0 auto 0 0;overflow:hidden}.stars-fg svg{fill:#f5a700;flex:none}
+.stars-n{font-size:14px;color:var(--mut)}.stars-n b{color:var(--ink)}
+.star-in{border:0;padding:0;margin:4px 0 6px}.star-in legend{font-weight:600;padding:0;margin-bottom:2px}
+.star-in>div{display:inline-flex;flex-direction:row-reverse;gap:2px}
+.star-in label{cursor:pointer;line-height:0;padding:2px}
+.star-in input{position:absolute;opacity:0;width:1px;height:1px}
+.star-in svg{fill:var(--line);transition:fill .12s}
+.star-in label:hover svg,.star-in label:hover~label svg,.star-in input:checked+svg,.star-in label:has(input:checked)~label svg{fill:#f5a700}
+.star-in input:focus-visible+svg{outline:2px solid var(--i);outline-offset:2px;border-radius:6px}
+.days{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity}
+.days button,.slots button{font:inherit;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;cursor:pointer}
+.days button{flex:none;min-width:66px;padding:8px 6px;display:grid;gap:1px;justify-items:center;scroll-snap-align:start}
+.days button small{font-size:12px;color:var(--mut)}.days button b{font-size:15px;white-space:nowrap}
+.days button.full{opacity:.55}
+.days button.on,.slots button.on{background:var(--i);border-color:var(--i);color:var(--bg)}.days button.on small{color:inherit}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.slots button{padding:10px 4px;font-weight:700}
+.slots button:disabled{opacity:.4;text-decoration:line-through;cursor:not-allowed}
+.book-f .center{text-align:center}
+.bk-login{display:grid;gap:10px}.bk-login p{margin:0 0 4px}
+.bk-st{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;background:var(--card);color:var(--mut)}
+.bk-st.wait{background:light-dark(#fff4d6,#3a2e0a);color:light-dark(#7a5800,#ffd866)}
+.bk-st.ok{background:light-dark(#d9f2dc,#123a1d);color:light-dark(#1d5a2c,#7fe09a)}
+.bk-st.done{background:light-dark(#e4e1ff,#221c5c);color:light-dark(#170a96,#c9c4ff)}
+.bk-list,.rv-todo,.rv-list{list-style:none;padding:0;margin:10px 0;display:grid;gap:10px}
+.bk{display:flex;gap:12px;background:var(--card);border-radius:16px;padding:14px}
+.bk.bk-off{opacity:.7}
+.bk-b{flex:1;min-width:0}.bk-b p{margin:0 0 3px}
+.bk-when{font-weight:800;font-size:17px}
+.bk-act{margin-top:10px;gap:8px}.bk-act form{margin:0}
+.danger-txt{color:#c0262d}
+.rv-todo li{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:12px 14px}
+.rv-todo li>div{flex:1;display:grid;min-width:0}
+.biz-logo.sm{width:44px;height:44px;border-radius:12px}
+.rv-sum{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px}
+.rv-big{display:grid;justify-items:center;gap:4px}.rv-big>b{font-size:40px;line-height:1}
+.rv-crit{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.rv-crit li{display:grid;grid-template-columns:minmax(0,1fr) 90px 28px;gap:8px;align-items:center;font-size:14px}
+.rv-crit .bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.rv-crit .bar i{display:block;height:100%;background:#f5a700}
+.rv-list li{border-bottom:1px solid var(--line);padding-bottom:12px}
+.rv-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rv-list p{margin:6px 0 0}
+.rv-reply{background:var(--card);border-radius:12px;padding:10px 12px;font-size:15px}.rv-reply b{display:block;font-size:13px;color:var(--mut)}
+.rv-note{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mut)}.rv-note svg{color:#1a8f4c;flex:none}
+@media(max-width:520px){.rv-sum{grid-template-columns:1fr}.rv-crit li{grid-template-columns:minmax(0,1fr) 70px 28px}}

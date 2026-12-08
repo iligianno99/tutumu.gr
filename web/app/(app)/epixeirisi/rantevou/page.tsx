@@ -1,0 +1,120 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { requireRole } from "@/lib/auth";
+import { getMyBusiness } from "@/lib/business";
+import { createClient } from "@/lib/supabase/server";
+import { STATUS, whenText, athens, minText, type BookingStatus } from "@/lib/bookings";
+import { kmFmt } from "@/lib/cars";
+import Icon from "@/components/Icon";
+import Notice from "@/components/Notice";
+import Pending from "@/components/Pending";
+import { completeBooking, setBookingStatus } from "../actions";
+import "../../garage.css";
+import "../biz.css";
+
+export const metadata: Metadata = { title: "Ραντεβού επιχείρησης" };
+const OK: Record<string, string> = {
+  approved: "Το ραντεβού επιβεβαιώθηκε. Ο πελάτης πήρε ειδοποίηση.",
+  declined: "Το ραντεβού ακυρώθηκε. Ο πελάτης πήρε ειδοποίηση.",
+  noshow: "Σημειώθηκε ότι δεν ήρθε.",
+  done: "Ολοκληρώθηκε. Η εργασία μπήκε στο βιβλίο service του πελάτη.",
+};
+const TABS: [string, string][] = [["nea", "Νέα αιτήματα"], ["epomena", "Επόμενα"], ["istoriko", "Ιστορικό"]];
+
+type Row = {
+  id: string; starts_at: string; ends_at: string; status: BookingStatus; note: string;
+  services: { name: string } | null; cars: { brand: string; model: string; plate: string; year: number | null; km: number } | null;
+  profiles: { name: string; phone: string } | null;
+};
+
+export default async function Page({ searchParams }: { searchParams: Promise<{ katastasi?: string; ok?: string; error?: string; oloklirosi?: string }> }) {
+  const me = await requireRole("business");
+  const [data, sp] = await Promise.all([getMyBusiness(me.id), searchParams]);
+  if (!data) redirect("/epixeirisi");
+  const supabase = await createClient();
+  const { data: rows } = await supabase.from("bookings")
+    .select("id, starts_at, ends_at, status, note, services(name), cars(brand, model, plate, year, km), profiles!bookings_owner_id_fkey(name, phone)")
+    .eq("business_id", data.biz.id).order("starts_at").limit(300);
+  const all = (rows ?? []) as unknown as Row[];
+  const now = new Date().toISOString();
+  const nea = all.filter((b) => b.status === "requested" && b.ends_at >= now);
+  const epomena = all.filter((b) => b.status === "approved");
+  const istoriko = all.filter((b) => !nea.includes(b) && !epomena.includes(b)).reverse();
+  const tab = TABS.some(([k]) => k === sp.katastasi) ? sp.katastasi! : nea.length ? "nea" : "epomena";
+  const list = tab === "nea" ? nea : tab === "epomena" ? epomena : istoriko;
+  const finish = sp.oloklirosi ? epomena.find((b) => b.id === sp.oloklirosi) : undefined;
+  const count: Record<string, number> = { nea: nea.length, epomena: epomena.length, istoriko: istoriko.length };
+
+  const act = (b: Row, status: string, label: string, cls = "btn ghost sm") => (
+    <form action={setBookingStatus}><Pending />
+      <input type="hidden" name="id" value={b.id} /><input type="hidden" name="status" value={status} /><input type="hidden" name="tab" value={tab} />
+      <button className={cls}>{label}</button></form>
+  );
+
+  return (
+    <>
+      <h1>Ραντεβού</h1>
+      {sp.ok && OK[sp.ok] && <p className="toast-msg">{OK[sp.ok]}</p>}
+      {!finish && <Notice error={sp.error} />}
+      {data.biz.status !== "active" && <p className="biz-status pending"><Icon n="info" s={20} /><span>Οι οδηγοί κλείνουν ραντεβού μόλις εγκριθεί η σελίδα σου.</span></p>}
+      <nav className="biz-tabs" aria-label="Ραντεβού">
+        {TABS.map(([k, l]) => <Link key={k} href={`/epixeirisi/rantevou?katastasi=${k}`} className={k === tab ? "on" : undefined}>{l}{count[k] ? ` (${count[k]})` : ""}</Link>)}
+      </nav>
+
+      {list.length ? (
+        <ul className="bk-list">{list.map((b) => {
+          const past = b.ends_at < now;
+          return (
+            <li key={b.id} className={`bk bk-${STATUS[b.status].tone}`}>
+              <div className="bk-b">
+                <p className="bk-when">{whenText(b.starts_at)} – {minText(athens(b.ends_at).min)}</p>
+                <p><b>{b.services?.name ?? "Ραντεβού"}</b></p>
+                <p>{b.cars ? `${b.cars.brand} ${b.cars.model}${b.cars.year ? ` (${b.cars.year})` : ""} · ${b.cars.plate}${b.cars.km ? ` · ${kmFmt(b.cars.km)}` : ""}` : ""}</p>
+                <p className="meta">{b.profiles?.name}{b.profiles?.phone ? ` · ${b.profiles.phone}` : ""}</p>
+                {b.note && <p className="j-c">«{b.note}»</p>}
+                {tab === "istoriko" && <span className={`bk-st ${STATUS[b.status].tone}`}>{STATUS[b.status].label}</span>}
+                <div className="row bk-act">
+                  {b.status === "requested" && <>{act(b, "approved", "Επιβεβαίωση", "btn sm")}{act(b, "cancelled", "Απόρριψη")}</>}
+                  {b.status === "approved" && (
+                    <>
+                      <Link className="btn sm" href={`/epixeirisi/rantevou?katastasi=epomena&oloklirosi=${b.id}`} scroll={false}><Icon n="check" s={16} /> Ολοκλήρωση</Link>
+                      {past ? act(b, "no_show", "Δεν ήρθε") : act(b, "cancelled", "Ακύρωση")}
+                    </>
+                  )}
+                  {b.profiles?.phone && b.status !== "completed" && <a className="btn ghost sm" href={`tel:${b.profiles.phone}`}><Icon n="phone" s={16} /> Κλήση</a>}
+                </div>
+              </div>
+            </li>
+          );
+        })}</ul>
+      ) : (
+        <div className="empty-b"><Icon n="cal" s={30} /><p>{tab === "nea" ? <><b>Κανένα νέο αίτημα.</b> Όταν ένας οδηγός κλείσει ραντεβού, θα το δεις εδώ και θα λάβεις ειδοποίηση.</> : tab === "epomena" ? <><b>Δεν υπάρχουν επιβεβαιωμένα ραντεβού.</b></> : <><b>Δεν υπάρχει ιστορικό ακόμα.</b></>}</p></div>
+      )}
+      <p className="meta">Οι ελεύθερες ώρες βγαίνουν από το <Link href="/epixeirisi/orario">ωράριο</Link> και πόσα αυτοκίνητα εξυπηρετείς ταυτόχρονα.</p>
+
+      {finish && (
+        <div className="modal" role="dialog" aria-modal="true" aria-labelledby="fin-h">
+          <Link href="/epixeirisi/rantevou?katastasi=epomena" className="modal-bg" aria-label="Κλείσιμο" scroll={false} />
+          <div className="modal-c">
+            <div className="modal-h"><h2 id="fin-h">Ολοκλήρωση εργασίας</h2><Link className="ibtn dark" href="/epixeirisi/rantevou?katastasi=epomena" aria-label="Κλείσιμο" scroll={false}><Icon n="x" /></Link></div>
+            <p className="meta">{finish.services?.name ?? "Ραντεβού"} · {finish.cars ? `${finish.cars.brand} ${finish.cars.model} · ${finish.cars.plate}` : ""}</p>
+            <Notice error={sp.error} />
+            <form action={completeBooking} className="job-f"><Pending />
+              <input type="hidden" name="id" value={finish.id} />
+              <div className="two">
+                <div><label htmlFor="km">Χιλιόμετρα</label><input id="km" name="km" inputMode="numeric" maxLength={9} placeholder={finish.cars?.km ? String(finish.cars.km) : "85000"} /></div>
+                <div><label htmlFor="cost">Κόστος (€)</label><input id="cost" name="cost" inputMode="decimal" maxLength={12} placeholder="0,00" /></div>
+              </div>
+              <label htmlFor="comment">Τι έγινε <span className="opt">το βλέπει ο πελάτης στο βιβλίο service</span></label>
+              <textarea id="comment" name="comment" rows={3} maxLength={1000} placeholder="π.χ. Λάδια 5W-30, φίλτρο λαδιού και αέρα. Τα τακάκια μπροστά θέλουν αλλαγή σε ~5.000 km." />
+              <label className="check imp-check"><input type="checkbox" name="important" />
+                <span><b>Σημαντική εργασία</b><small>π.χ. ιμάντας χρονισμού, συμπλέκτης, φρένα, μηχανή. Τη βλέπουν και άλλα συνεργεία που θα εξυπηρετήσουν το αυτοκίνητο.</small></span></label>
+              <button className="btn full lg">Ολοκλήρωση και καταγραφή</button>
+            </form>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

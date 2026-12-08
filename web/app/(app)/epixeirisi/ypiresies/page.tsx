@@ -36,7 +36,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
       {sp.ok && OK[sp.ok] && <p className="toast-msg">{OK[sp.ok]}</p>}
       {!open && <Notice error={sp.error} />}
       <div className="c-sec-h">
-        <p className="meta" style={{ margin: 0 }}>Οι οδηγοί βλέπουν τις υπηρεσίες και τις τιμές στη σελίδα σου. Αργότερα θα κλείνουν και ραντεβού σε αυτές.</p>
+        <p className="meta" style={{ margin: 0 }}>Οι οδηγοί βλέπουν τις υπηρεσίες και τις τιμές στη σελίδα σου και κλείνουν ραντεβού σε αυτές. Η διάρκεια ορίζει πόση ώρα κρατάει το ραντεβού.</p>
         <Link className="btn" href="/epixeirisi/ypiresies?nea=1" scroll={false}><Icon n="plus" s={18} /> Υπηρεσία</Link>
       </div>
       {services.length ? (
