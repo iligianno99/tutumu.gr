@@ -4,6 +4,8 @@ import Icon from "@/components/Icon";
 import { BIZ_TYPES, slugify } from "@/lib/biz";
 import { BRANDS } from "@/lib/cars";
 
+const BRANDS_AZ = [...BRANDS].sort((a, b) => a.localeCompare(b, "el"));
+
 // The directory: filters (a plain GET form, so it works without JavaScript) and the results.
 export default function Directory({ list, areas, f, title, intro }: {
   list: CardBiz[]; areas: { slug: string; name: string; n: number }[];
@@ -18,7 +20,7 @@ export default function Directory({ list, areas, f, title, intro }: {
         <div className="dir-q"><Icon n="search" s={18} /><input name="q" defaultValue={f.q} placeholder="π.χ. λάδια, κλιματισμός, όνομα" aria-label="Αναζήτηση" /></div>
         <select name="typos" defaultValue={f.type ?? ""} aria-label="Τύπος"><option value="">Όλοι οι τύποι</option>{BIZ_TYPES.map((t) => <option key={t.slug} value={t.slug}>{t.plural}</option>)}</select>
         <select name="perioxi" defaultValue={f.area ?? ""} aria-label="Περιοχή"><option value="">Όλες οι περιοχές</option>{areas.map((a) => <option key={a.slug} value={a.slug}>{a.name}</option>)}</select>
-        <select name="marka" defaultValue={f.brand ?? ""} aria-label="Μάρκα"><option value="">Όλες οι μάρκες</option>{BRANDS.map((b) => <option key={b} value={slugify(b)}>{b}</option>)}</select>
+        <select name="marka" defaultValue={f.brand ?? ""} aria-label="Μάρκα"><option value="">Όλες οι μάρκες</option>{BRANDS_AZ.map((b) => <option key={b} value={slugify(b)}>{b}</option>)}</select>
         <button className="btn">Αναζήτηση</button>
       </form>
       <nav className="dir-types" aria-label="Τύποι επιχειρήσεων">
