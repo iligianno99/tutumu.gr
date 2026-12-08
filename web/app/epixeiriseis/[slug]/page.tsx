@@ -7,6 +7,7 @@ import { TrackLink, TrackView } from "@/components/BizTrack";
 import { getBookingData, getBusinessBySlug, getReviews } from "@/lib/business";
 import { getProfile } from "@/lib/auth";
 import BookingForm from "@/components/BookingForm";
+import StickyBook from "@/components/StickyBook";
 import Notice from "@/components/Notice";
 import Stars from "@/components/Stars";
 import { CRITERIA, avg, stars1 } from "@/lib/bookings";
@@ -202,6 +203,8 @@ export default async function Page({ params, searchParams }: P & SP) {
           )}
         </aside>
       </div>
+
+      {canBook && !sp.rantevou && <StickyBook href={`${here}?rantevou=1#rantevou`} name={b.name} note={b.review_count > 0 ? `★ ${String(Number(b.rating).toFixed(1)).replace(".", ",")} · ${b.review_count} κριτικές` : undefined} />}
 
       {canBook && sp.rantevou && (
         <div className="modal" role="dialog" aria-modal="true" aria-labelledby="bk-h" id="rantevou">
