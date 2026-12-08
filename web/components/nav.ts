@@ -1,7 +1,13 @@
 import type { Role } from "@/lib/auth";
 import type { IconName } from "@/components/Icon";
 
-export type NavItem = { href: string; label: string; icon: IconName };
+export type NavItem = { href: string; label: string; icon: IconName; also?: string[] }; // also: other paths that belong to this item
+
+// "Η σελίδα μου": what drivers see about the business, edited in these sub-pages (tabs in components/BizTabs.tsx).
+export const BIZ_PAGE: [string, string][] = [
+  ["/epixeirisi/stoixeia", "Στοιχεία"], ["/epixeirisi/fotografies", "Φωτογραφίες"], ["/epixeirisi/ypiresies", "Υπηρεσίες"],
+  ["/epixeirisi/orario", "Ωράριο"], ["/epixeirisi/kritikes", "Κριτικές"],
+];
 
 // Main menu per role (desktop header, mobile drawer and bottom tab bar).
 export const NAV: Record<Role, NavItem[]> = {
@@ -15,7 +21,7 @@ export const NAV: Record<Role, NavItem[]> = {
     { href: "/epixeirisi", label: "Πίνακας", icon: "chart" },
     { href: "/epixeirisi/rantevou", label: "Ραντεβού", icon: "cal" },
     { href: "/epixeirisi/pelates", label: "Πελάτες", icon: "users" },
-    { href: "/epixeirisi/stoixeia", label: "Επιχείρηση", icon: "store" },
+    { href: "/epixeirisi/stoixeia", label: "Η σελίδα μου", icon: "store", also: BIZ_PAGE.map(([h]) => h) },
     { href: "/logariasmos", label: "Λογαριασμός", icon: "user" },
   ],
   admin: [
@@ -36,7 +42,8 @@ export const PUBLIC_NAV: NavItem[] = [
 
 // The item a path belongs to: the longest href that matches.
 export function activeHref(items: NavItem[], path: string) {
-  return items
-    .filter((i) => path === i.href || path.startsWith(i.href + "/"))
-    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+  const hit = (h: string) => path === h || path.startsWith(h + "/");
+  const own = items.find((i) => i.also?.some(hit));
+  if (own) return own.href;
+  return items.filter((i) => hit(i.href)).sort((a, b) => b.href.length - a.href.length)[0]?.href;
 }

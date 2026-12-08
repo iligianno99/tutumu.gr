@@ -5,6 +5,7 @@ import { requireRole } from "@/lib/auth";
 import { getMyBusiness, getReviews } from "@/lib/business";
 import { CRITERIA, avg, stars1 } from "@/lib/bookings";
 import { fmtDate } from "@/lib/cars";
+import BizTabs from "@/components/BizTabs";
 import Icon from "@/components/Icon";
 import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
@@ -23,6 +24,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const reviews = await getReviews(biz.id, 200);
   return (
     <>
+      <BizTabs slug={biz.slug} />
       <h1>Κριτικές</h1>
       {sp.ok && <p className="toast-msg">Η απάντηση αποθηκεύτηκε.</p>}
       <Notice error={sp.error} />

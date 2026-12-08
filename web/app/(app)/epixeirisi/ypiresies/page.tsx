@@ -31,8 +31,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const label = (k: string) => JOB_KINDS.find(([x]) => x === k)?.[1] ?? "";
   return (
     <>
+      <BizTabs slug={biz.slug} />
       <h1>Υπηρεσίες</h1>
-      <BizTabs />
       {sp.ok && OK[sp.ok] && <p className="toast-msg">{OK[sp.ok]}</p>}
       {!open && <Notice error={sp.error} />}
       <div className="c-sec-h">

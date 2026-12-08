@@ -10,6 +10,7 @@ h2{font-size:20px;margin:0 0 8px}
 .top nav.desk{display:flex;gap:2px;flex:1;overflow-x:auto}
 .top nav.desk a{flex:none;text-decoration:none;opacity:.85;padding:8px 12px;border-radius:10px;white-space:nowrap}
 .top nav.desk a:hover{opacity:1;background:rgba(255,255,255,.12)}
+.top nav.desk a.on{opacity:1;background:rgba(255,255,255,.16);box-shadow:inset 0 -2px 0 var(--y)}
 .who{display:flex;gap:8px;align-items:center;margin-left:auto}
 /* Mobile: app-style header with icon buttons, a drawer menu and a bottom tab bar */
 .mob{display:none;gap:8px;margin-left:auto;align-items:center}

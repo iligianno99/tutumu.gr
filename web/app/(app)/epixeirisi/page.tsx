@@ -3,7 +3,6 @@ import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { getMyBusiness } from "@/lib/business";
 import { bizChecklist, bizImg } from "@/lib/biz";
-import BizTabs from "@/components/BizTabs";
 import Icon from "@/components/Icon";
 import ScoreRing from "@/components/ScoreRing";
 import Stars from "@/components/Stars";
@@ -39,7 +38,10 @@ export default async function Page() {
         ) : <span className="biz-logo empty"><Icon n="store" s={26} /></span>}
         <div><h1>{biz.name}</h1><p className="meta">{biz.types.join(", ")}{biz.area ? ` · ${biz.area}` : ""}</p></div>
       </div>
-      <BizTabs />
+      <div className="biz-quick">
+        {biz.status === "active" && <Link className="btn" href="/epixeirisi/rantevou?nea=1" scroll={false}><Icon n="plus" s={18} /> Νέα καταχώριση</Link>}
+        <Link className="btn ghost" href="/epixeirisi/stoixeia"><Icon n="edit" s={18} /> Επεξεργασία σελίδας</Link>
+      </div>
 
       {biz.status === "pending" && (
         <div className="biz-status pending"><Icon n="info" s={20} />

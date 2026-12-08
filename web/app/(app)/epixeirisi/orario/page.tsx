@@ -21,8 +21,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const b = data.biz;
   return (
     <>
+      <BizTabs slug={b.slug} />
       <h1>Ωράριο</h1>
-      <BizTabs />
       {sp.ok && <p className="toast-msg">Το ωράριο αποθηκεύτηκε.</p>}
       <Notice error={sp.error} />
       <form action={saveHours} className="panel biz-f"><Pending />

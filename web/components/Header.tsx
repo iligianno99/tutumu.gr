@@ -3,6 +3,7 @@ import Image from "next/image";
 import { getProfile, homeOf } from "@/lib/auth";
 import { signOut } from "@/app/auth/actions";
 import Icon from "@/components/Icon";
+import DeskNav from "@/components/DeskNav";
 import MobileMenu from "@/components/MobileMenu";
 import TabBar from "@/components/TabBar";
 import { NAV, PUBLIC_NAV } from "@/components/nav";
@@ -46,7 +47,7 @@ export default async function Header() {
           <Image src="/logo-mark.png" alt="" width={62} height={32} priority />
           tutumu
         </Link>
-        <nav className="desk">{nav.filter((i) => i.href !== "/logariasmos").map((i) => <Link key={i.href} href={i.href}>{i.label}</Link>)}</nav>
+        <DeskNav items={nav.filter((i) => i.href !== "/logariasmos")} />
         <div className="who desk">
           {p ? (
             <>

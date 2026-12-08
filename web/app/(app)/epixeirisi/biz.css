@@ -91,3 +91,7 @@
 .share .btn{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
 .inv-link{display:flex;gap:8px;margin-top:10px}.inv-link input{flex:1;min-width:0;font-size:14px}
 @media (min-width:640px){.share{grid-template-columns:repeat(4,1fr)}}
+.biz-sec{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:4px;font-size:14px}
+.biz-sec span{color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:13px}
+.biz-sec+.biz-tabs{margin-top:8px}
+.biz-quick{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px}.biz-quick .btn{flex:1 1 180px}

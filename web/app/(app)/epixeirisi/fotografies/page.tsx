@@ -23,8 +23,8 @@ export default async function Page() {
   );
   return (
     <>
+      <BizTabs slug={biz.slug} />
       <h1>Φωτογραφίες</h1>
-      <BizTabs />
       <section className="panel">
         <h2>Εξώφυλλο</h2>
         <p className="meta">Η μεγάλη φωτογραφία πάνω στη σελίδα σου και στην κάρτα του καταλόγου. Συνήθως η πρόσοψη ή ο χώρος.</p>
