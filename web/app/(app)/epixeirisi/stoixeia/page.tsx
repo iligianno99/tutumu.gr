@@ -3,6 +3,8 @@ import { requireRole } from "@/lib/auth";
 import { getMyBusiness } from "@/lib/business";
 import { BIZ_TYPES } from "@/lib/biz";
 import { BRANDS } from "@/lib/cars";
+
+const ABC = [...BRANDS].sort((a, b) => a.localeCompare(b, "el"));
 import BizTabs from "@/components/BizTabs";
 import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
@@ -43,7 +45,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
           <label className="chk all"><input type="checkbox" name="all_brands" defaultChecked={!b.brands.length} /><span>Όλες τις μάρκες</span></label>
           <details className="brands-pick" open={b.brands.length > 0}>
             <summary>{b.brands.length ? `${b.brands.length} μάρκες: ${b.brands.slice(0, 4).join(", ")}${b.brands.length > 4 ? "…" : ""}` : "Ή διάλεξε συγκεκριμένες μάρκες"}</summary>
-            <div className="chk-grid sm">{BRANDS.map((x) => (
+            <div className="chk-grid sm">{ABC.map((x) => (
               <label key={x} className="chk"><input type="checkbox" name="brands" value={x} defaultChecked={b.brands.includes(x)} /><span>{x}</span></label>
             ))}</div>
             <p className="meta">Αν διαλέξεις μάρκες, βγάλε το «Όλες τις μάρκες».</p>

@@ -31,7 +31,7 @@ export async function saveDetails(form: FormData) {
   const { supabase, biz } = await myBiz();
   const back = (e: string) => redirect(`/epixeirisi/stoixeia?error=${encodeURIComponent(e)}`);
   const types = form.getAll("types").map(String).filter((t) => BIZ_TYPES.some((x) => x.name === t));
-  const brands = form.get("all_brands") === "on" ? [] : form.getAll("brands").map(String).filter((b) => BRANDS.includes(b));
+  const brands = form.get("all_brands") === "on" ? [] : form.getAll("brands").map(String).filter((b) => BRANDS.includes(b)).sort((a, b) => a.localeCompare(b, "el"));
   const name = txt(form, "name", 80), address = txt(form, "address", 160), area = txt(form, "area", 60);
   const phone = txt(form, "phone", 20), mobile = txt(form, "mobile", 20);
   if (!name) back("Γράψε την επωνυμία της επιχείρησης.");

@@ -22,7 +22,7 @@
 .chk input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--i)}
 .chk:has(input:checked){border-color:var(--i);background:light-dark(#efedff,#221c5c)}
 .chk.all{display:inline-flex;margin-bottom:6px}
-.brands-pick summary{cursor:pointer;font-weight:600;color:var(--i);padding:8px 0}
+.brands-pick summary{cursor:pointer;font-weight:600;color:light-dark(var(--i),var(--y));padding:8px 0}
 .cover-prev{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;display:grid;place-items:center;background:var(--bg);color:var(--mut);margin:8px 0 10px}
 .gal-edit{list-style:none;padding:0;margin:8px 0 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
 .gal-edit li{position:relative}.gal-edit img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block}
