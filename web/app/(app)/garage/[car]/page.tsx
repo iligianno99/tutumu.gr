@@ -32,7 +32,6 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const todo = missions.filter((m) => !m.done);
   const year = today().slice(0, 4);
   const spent = jobs.reduce((s, j) => s + Number(j.cost), 0), spentYear = jobs.filter((j) => j.done_on.startsWith(year)).reduce((s, j) => s + Number(j.cost), 0);
-  const core = DUE_KINDS.slice(0, 6), extra = DUE_KINDS.slice(6);
   const dueOf = (k: string) => dues.find((d) => d.kind === k);
   const isMine = (j: (typeof jobs)[number]) => !j.business_id || j.created_by === me.id;
   const editJob = sp.job ? jobs.find((j) => j.id === sp.job && isMine(j)) : undefined;
@@ -119,10 +118,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
       <section id="lixeis" className="c-sec">
         <h2>Λήξεις</h2>
-        <ul className="dues">{core.map((d) => dueRow(d.kind, d.label, d.hint))}</ul>
-        <details className="more"><summary>Άλλες λήξεις: μπαταρία, υαλοκαθαριστήρες, κάρτα καυσαερίων</summary>
-          <ul className="dues">{extra.map((d) => dueRow(d.kind, d.label, d.hint))}</ul>
-        </details>
+        <ul className="dues">{DUE_KINDS.map((d) => dueRow(d.kind, d.label, d.hint))}</ul>
       </section>
 
       <section id="vivlio" className="c-sec">
