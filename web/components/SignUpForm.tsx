@@ -4,20 +4,22 @@ import { BUSINESS_TYPES } from "@/lib/auth";
 import Pending from "@/components/Pending";
 
 // `invite`: sign-up from a business's invitation; the form is prefilled and the invitation is accepted after sign-up.
-export default function SignUpForm({ business, next, invite, pre }: { business: boolean; next?: string; invite?: string; pre?: { name: string; email: string; phone: string } }) {
+// `lead`: sign-up from a sales lead link; the business details are prefilled and the lead is linked to the new business.
+export default function SignUpForm({ business, next, invite, lead, pre, preBiz }: { business: boolean; next?: string; invite?: string; lead?: string; pre?: { name: string; email: string; phone: string }; preBiz?: { name: string; type: string; address: string } }) {
   return (
     <form action={signUp}><Pending />
       <input type="hidden" name="role" value={business ? "business" : "owner"} />
       {next && <input type="hidden" name="next" value={next} />}
       {invite && <input type="hidden" name="prosklisi" value={invite} />}
+      {lead && <input type="hidden" name="lead" value={lead} />}
       {business ? (
         <>
           <label htmlFor="business_name">Επωνυμία επιχείρησης</label>
-          <input id="business_name" name="business_name" required />
+          <input id="business_name" name="business_name" required defaultValue={preBiz?.name} />
           <label htmlFor="business_type">Τύπος</label>
-          <select id="business_type" name="business_type">{BUSINESS_TYPES.map((t) => <option key={t}>{t}</option>)}</select>
+          <select id="business_type" name="business_type" defaultValue={preBiz?.type && BUSINESS_TYPES.includes(preBiz.type) ? preBiz.type : undefined}>{BUSINESS_TYPES.map((t) => <option key={t}>{t}</option>)}</select>
           <label htmlFor="address">Διεύθυνση</label>
-          <input id="address" name="address" required placeholder="π.χ. Αγ. Παρασκευής 112, Χαλάνδρι 152 34" />
+          <input id="address" name="address" required placeholder="π.χ. Αγ. Παρασκευής 112, Χαλάνδρι 152 34" defaultValue={preBiz?.address} />
         </>
       ) : null}
       <label htmlFor="name">{business ? "Όνομα υπεύθυνου" : "Ονοματεπώνυμο"}</label>

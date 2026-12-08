@@ -28,13 +28,15 @@ export async function signIn(form: FormData) {
 export async function signUp(form: FormData) {
   const business = str(form, "role") === "business";
   const invite = business ? "" : str(form, "prosklisi").replace(/[^0-9a-f]/g, "");
-  const path = business ? "/eggrafi/epixeirisi" : invite ? `/eggrafi?prosklisi=${invite}` : "/eggrafi";
+  const lead = business ? str(form, "lead").replace(/[^0-9a-f]/g, "").slice(0, 64) : "";
+  const path = business ? `/eggrafi/epixeirisi${lead ? `?lead=${lead}` : ""}` : invite ? `/eggrafi?prosklisi=${invite}` : "/eggrafi";
   const password = String(form.get("password") ?? "");
   if (password.length < 8) back(path, "Ο κωδικός θέλει τουλάχιστον 8 χαρακτήρες.");
   if (!form.get("terms")) back(path, "Χρειάζεται να αποδεχτείς τους όρους χρήσης.");
   const meta: Record<string, string | boolean> = { role: business ? "business" : "owner", name: str(form, "name"), phone: str(form, "phone") };
   if (business) {
     const type = str(form, "business_type");
+    if (lead) meta.lead = lead; // links the sales lead when the business row is created (lead_claim_on_business)
     Object.assign(meta, { business_name: str(form, "business_name"), business_type: BUSINESS_TYPES.includes(type) ? type : BUSINESS_TYPES[0], address: str(form, "address") });
     if (!meta.business_name || !meta.address) back(path, "Συμπλήρωσε επωνυμία και διεύθυνση.");
   } else {
