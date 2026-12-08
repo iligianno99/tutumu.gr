@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import Icon, { type IconName } from "@/components/Icon";
 import DateInput from "@/components/DateInput";
+import AdminChart, { METRICS, type Series } from "@/components/AdminChart";
 import { today, fmtDate } from "@/lib/cars";
 import { addDays } from "@/lib/bookings";
 import "../../garage.css";
@@ -50,10 +51,10 @@ function Funnel({ phases }: { phases: Phase[] }) {
   );
 }
 
-const PRESETS: [string, string][] = [["7", "7 ημέρες"], ["30", "30 ημέρες"], ["90", "90 ημέρες"], ["", "Όλα"]];
+const PRESETS: [string, string][] = [["1", "Σήμερα"], ["7", "7 ημέρες"], ["30", "30 ημέρες"], ["90", "90 ημέρες"], ["", "Όλα"]];
 const isYmd = (v?: string) => !!v && /^\d{4}-\d{2}-\d{2}$/.test(v);
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ p?: string; apo?: string; eos?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ p?: string; apo?: string; eos?: string; m?: string }> }) {
   await requireRole("admin");
   const sp = await searchParams;
   const now = today();
@@ -64,7 +65,21 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   else if (preset) from = addDays(now, 1 - Number(preset));
   const rangeL = custom ? `${from ? fmtDate(from) : "αρχή"} – ${to ? fmtDate(to) : "σήμερα"}` : PRESETS.find(([k]) => k === preset)![1].replace("Όλα", "από την αρχή");
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("admin_stats", { p_from: from, p_to: to });
+  const [{ data, error }, { data: ser }] = await Promise.all([
+    supabase.rpc("admin_stats", { p_from: from, p_to: to }),
+    supabase.rpc("admin_series", { p_from: from, p_to: to }),
+  ]);
+  const metric = (METRICS.find(([k]) => k === sp.m)?.[0] ?? "v");
+  const chartHref = (m: string) => {
+    const q = new URLSearchParams();
+    if (custom) { if (from) q.set("apo", from); if (to) q.set("eos", to); } else if (preset) q.set("p", preset);
+    if (m !== "v") q.set("m", m);
+    const qs = q.toString();
+    return `/diaxeirisi/statistika${qs ? `?${qs}` : ""}`;
+  };
+  const series = ser as Series | null;
+  const nowHour = series?.grain === "hour" && series.to === now
+    ? Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Athens", hour: "2-digit", hourCycle: "h23" }).format(new Date())) : null;
   if (error || !data) return <><h1>Στατιστικά</h1><p className="meta">Δεν φορτώθηκαν τα στατιστικά.</p></>;
   const s = data as Stats;
   const d = s.drivers, b = s.business;
@@ -105,6 +120,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
         <div className="crm-kpi"><b>{b.active}</b><span>νέες επιχειρήσεις</span><small>{b.active_total} ενεργές · {b.pending_total} προς έγκριση</small></div>
         <div className="crm-kpi"><b>{b.bookings}</b><span>ραντεβού</span><small>{b.completed} ολοκληρώθηκαν</small></div>
       </div>
+
+      {series ? <AdminChart data={series} metric={metric} href={chartHref} nowHour={nowHour} /> : null}
 
       <section className="panel">
         <h2>Στόχοι επικύρωσης</h2>

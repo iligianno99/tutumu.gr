@@ -35,3 +35,20 @@
 .adm-cust summary{cursor:pointer;font-weight:700;font-size:14px;color:light-dark(var(--i),var(--y));padding:4px 0;list-style:none}.adm-cust summary::-webkit-details-marker{display:none}.adm-cust summary::after{content:" ▾"}.adm-cust[open] summary::after{content:" ▴"}
 .adm-cust-f{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;margin:6px 0 4px}.adm-cust-f label{margin-top:0}.adm-cust-f .btn{grid-column:1/-1;justify-self:start}
 @media(min-width:720px){.adm-cust-f{grid-template-columns:220px 220px auto}.adm-cust-f .btn{grid-column:auto}}
+.ch-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 8px}.ch-h h2{margin-bottom:4px}
+.ch-plot{display:grid;grid-template-columns:auto 1fr;gap:6px;margin-top:10px;height:200px;padding-bottom:20px}
+.ch-y{display:flex;flex-direction:column;justify-content:space-between;font-size:11px;color:var(--mut);text-align:right;font-variant-numeric:tabular-nums;margin:-6px 0}
+.ch-area{position:relative}
+.ch-grid i{position:absolute;left:0;right:0;height:1px;background:var(--line)}
+.ch-cols{position:absolute;inset:0;display:flex;align-items:flex-end}
+.ch-c{position:relative;flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;outline:none;cursor:default}
+.ch-c:hover,.ch-c:focus-visible{background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:4px}
+.ch-b{position:relative;width:calc(100% - 2px);max-width:24px;min-height:3px;background:light-dark(var(--i),var(--y));border-radius:4px 4px 0 0}
+.ch-b em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-style:normal;font-size:12px;font-weight:800;color:var(--ink);padding-bottom:2px}
+.ch-c.fut{background:repeating-linear-gradient(135deg,transparent 0 4px,color-mix(in srgb,var(--line) 60%,transparent) 4px 5px)}
+.ch-x{position:absolute;top:100%;left:50%;transform:translateX(-50%);font-size:11px;color:var(--mut);padding-top:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ch-tip{display:none;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);z-index:5;background:var(--ink);color:var(--bg);font-size:12px;line-height:1.4;padding:6px 8px;border-radius:8px;white-space:nowrap;pointer-events:none}
+.ch-tip b{display:block}
+.ch-c:hover .ch-tip,.ch-c:focus .ch-tip{display:block;bottom:auto;top:-8px;transform:translateY(-100%)}
+.ch-tip.l{left:0}.ch-tip.r{left:auto;right:0}
+.ch-t summary{cursor:pointer;font-size:14px;font-weight:700;color:light-dark(var(--i),var(--y));margin-top:4px}
