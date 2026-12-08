@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/Icon";
 import Pending from "@/components/Pending";
 import { book } from "@/app/(app)/rantevou/actions";
-import { bookDays, dayNum, dayShort, daySlots, dayWindows, minText, type Busy } from "@/lib/bookings";
+import { bookDays, dayLong, dayNum, dayShort, daySlots, dayWindows, minText, type Busy } from "@/lib/bookings";
 import { durText, type Business, type Service } from "@/lib/biz";
 import { eur } from "@/lib/cars";
 
@@ -22,6 +22,15 @@ export default function BookingForm({ biz, services, cars, busy, now, pre }: {
   const withFree = days.filter((d) => (wmode ? wins(d) : daySlots(biz, d, dur, busy, now)).some((x) => x.free));
   const [day, setDay] = useState(withFree[0] ?? days[0] ?? "");
   const [time, setTime] = useState("");
+  const strip = useRef<HTMLDivElement>(null);
+  const [edge, setEdge] = useState({ l: false, r: true });
+  const edges = () => { const el = strip.current; if (el) setEdge({ l: el.scrollLeft > 4, r: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 }); };
+  const move = (dir: number) => strip.current?.scrollBy({ left: dir * (strip.current.clientWidth - 80), behavior: "smooth" });
+  useEffect(() => { edges(); window.addEventListener("resize", edges); return () => window.removeEventListener("resize", edges); }, []);
+  useEffect(() => { // keep the chosen day in view (the first free day can be past the edge of the strip)
+    const el = strip.current?.querySelector<HTMLElement>("button.on");
+    if (el && strip.current) strip.current.scrollTo({ left: el.offsetLeft - strip.current.offsetLeft - 8, behavior: "smooth" });
+  }, [day]);
   const slots = day && !wmode ? daySlots(biz, day, dur, busy, now) : [];
   const dayWins = day && wmode ? wins(day) : [];
   const win = dayWins.find((w) => `${w.start}-${w.end}` === time);
@@ -44,21 +53,26 @@ export default function BookingForm({ biz, services, cars, busy, now, pre }: {
       <select id="car" name="car" defaultValue={cars[0]?.id}>{cars.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select>
 
       <label>Μέρα</label>
-      <div className="days" role="radiogroup" aria-label="Μέρα">
+      <div className={"days-w" + (edge.l ? " can-l" : "") + (edge.r ? " can-r" : "")}>
+      <button type="button" className="days-arr l" aria-label="Προηγούμενες μέρες" onClick={() => move(-1)}><Icon n="chevron" s={18} /></button>
+      <div className="days" role="radiogroup" aria-label="Μέρα" ref={strip} onScroll={edges}>
         {days.map((d) => {
           const full = !withFree.includes(d);
           return (
-            <button type="button" key={d} role="radio" aria-checked={d === day} className={d === day ? "on" : full ? "full" : undefined}
-              onClick={() => { setDay(d); setTime(""); }}>
-              <small>{dayShort(d)}</small><b>{dayNum(d)}</b>{full && <small>γεμάτο</small>}
+            <button type="button" key={d} role="radio" aria-checked={d === day} disabled={full} className={d === day ? "on" : full ? "full" : undefined}
+              aria-label={`${dayLong(d)}${full ? ", γεμάτο" : ""}`} onClick={() => { setDay(d); setTime(""); }}>
+              <small>{d === now.ymd ? "Σήμερα" : dayShort(d)}</small><b>{dayNum(d)}</b><small>{full ? "γεμάτο" : "\u00a0"}</small>
             </button>
           );
         })}
       </div>
+      <button type="button" className="days-arr r" aria-label="Επόμενες μέρες" onClick={() => move(1)}><Icon n="chevron" s={18} /></button>
+      </div>
+      {day && <p className="day-sel"><Icon n="cal" s={16} /> <b>{dayLong(day)}</b>{day !== days[0] && withFree[0] === day && <span> · η πρώτη μέρα με ελεύθερη ώρα</span>}</p>}
 
       {wmode ? (
         <>
-          <label>Πότε <span className="opt">φέρνεις το αυτοκίνητο μέσα στο παράθυρο</span></label>
+          <label>Πότε στις {dayNum(day)} <span className="opt">φέρνεις το αυτοκίνητο μέσα στο παράθυρο</span></label>
           {dayWins.some((w) => w.free) ? (
             <div className="win-pick" role="radiogroup" aria-label="Χρονικό παράθυρο">
               {dayWins.map((w) => {
@@ -73,7 +87,7 @@ export default function BookingForm({ biz, services, cars, busy, now, pre }: {
           ) : <p className="meta">Δεν υπάρχει ελεύθερο παράθυρο αυτή τη μέρα. Διάλεξε άλλη.</p>}
         </>
       ) : (<>
-      <label>Ώρα <span className="opt">διάρκεια περίπου {durText(dur)}</span></label>
+      <label>Ώρα για {dayNum(day)} <span className="opt">διάρκεια περίπου {durText(dur)}</span></label>
       {slots.some((s) => s.free) ? (
         <div className="slots" role="radiogroup" aria-label="Ώρα">
           {slots.map((s) => (

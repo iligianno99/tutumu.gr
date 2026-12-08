@@ -34,6 +34,8 @@ const WD_SHORT = ["Κυρ", "Δευ", "Τρί", "Τετ", "Πέμ", "Παρ", "�
 const MON = ["Ιαν", "Φεβ", "Μαρ", "Απρ", "Μαΐ", "Ιουν", "Ιουλ", "Αυγ", "Σεπ", "Οκτ", "Νοε", "Δεκ"];
 export const dow = (ymd: string) => { const [y, m, d] = ymd.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)).getUTCDay(); };
 export const dayShort = (ymd: string) => WD_SHORT[dow(ymd)];
+// "Τετάρτη 9 Δεκεμβρίου"
+export const dayLong = (ymd: string) => new Intl.DateTimeFormat("el-GR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${ymd}T12:00:00Z`));
 export const dayNum = (ymd: string) => `${Number(ymd.slice(8))} ${MON[Number(ymd.slice(5, 7)) - 1]}`;
 // "Τρίτη 10/12 στις 09:30"
 export function whenText(ts: string) {
