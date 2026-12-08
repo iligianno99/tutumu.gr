@@ -5,7 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { allowedKinds, getBusy, getMyBusiness } from "@/lib/business";
 import { getCustomer } from "@/lib/customers";
-import { STATUS, whenText, type BookingStatus } from "@/lib/bookings";
+import { STATUS, bookingWhen, type BookingStatus } from "@/lib/bookings";
 import { JOB_KINDS, eur, fmtDate, jobLabel, kmFmt } from "@/lib/cars";
 import CopyLink from "@/components/CopyLink";
 import Icon from "@/components/Icon";
@@ -87,7 +87,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <h2>Ραντεβού</h2>
           <ul className="bk-list">{c.bookings.map((b) => (
             <li key={b.id} className={`bk bk-${STATUS[b.status as BookingStatus].tone}`}><div className="bk-b">
-              <p className="bk-when">{whenText(b.starts_at)}</p>
+              <p className="bk-when">{bookingWhen(b)}</p>
               <p><b>{b.services?.name ?? "Ραντεβού"}</b> <span className="meta">· {carName(b.car_id)}</span></p>
               <span className={`bk-st ${STATUS[b.status as BookingStatus].tone}`}>{STATUS[b.status as BookingStatus].label}</span>
             </div></li>

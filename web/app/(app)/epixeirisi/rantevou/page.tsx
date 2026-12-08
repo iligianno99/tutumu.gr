@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { allowedKinds, getBusy, getMyBusiness } from "@/lib/business";
 import { createClient } from "@/lib/supabase/server";
-import { STATUS, whenText, athens, minText, type BookingStatus } from "@/lib/bookings";
+import { STATUS, bookingWhen, athens, type BookingStatus } from "@/lib/bookings";
 import { JOB_KINDS, kmFmt, today } from "@/lib/cars";
 import DateInput from "@/components/DateInput";
 import Icon from "@/components/Icon";
@@ -26,7 +26,7 @@ const OK: Record<string, string> = {
 const TABS: [string, string][] = [["nea", "Νέα αιτήματα"], ["epomena", "Επόμενα"], ["istoriko", "Ιστορικό"]];
 
 type Row = {
-  id: string; starts_at: string; ends_at: string; status: BookingStatus; note: string;
+  id: string; starts_at: string; ends_at: string; slot_label: string; status: BookingStatus; note: string;
   services: { name: string; kind: string | null; price: number } | null; cars: { brand: string; model: string; plate: string; year: number | null; km: number } | null;
   profiles: { name: string; phone: string } | null;
   invites: { id: string; name: string; phone: string; email: string; brand: string; model: string; plate: string } | null;
@@ -38,7 +38,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
   if (!data) redirect("/epixeirisi");
   const supabase = await createClient();
   const { data: rows } = await supabase.from("bookings")
-    .select("id, starts_at, ends_at, status, note, services(name, kind, price), cars(brand, model, plate, year, km), profiles!bookings_owner_id_fkey(name, phone), invites(id, name, phone, email, brand, model, plate)")
+    .select("id, starts_at, ends_at, slot_label, status, note, services(name, kind, price), cars(brand, model, plate, year, km), profiles!bookings_owner_id_fkey(name, phone), invites(id, name, phone, email, brand, model, plate)")
     .eq("business_id", data.biz.id).order("starts_at").limit(300);
   const all = (rows ?? []) as unknown as Row[];
   const now = new Date().toISOString();
@@ -78,7 +78,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
           return (
             <li key={b.id} className={`bk bk-${STATUS[b.status].tone}`}>
               <div className="bk-b">
-                <p className="bk-when">{whenText(b.starts_at)} – {minText(athens(b.ends_at).min)}</p>
+                <p className="bk-when">{bookingWhen(b, true)}</p>
                 <p><b>{b.services?.name ?? "Ραντεβού"}</b></p>
                 <p>{b.cars ? `${b.cars.brand} ${b.cars.model}${b.cars.year ? ` (${b.cars.year})` : ""} · ${b.cars.plate}${b.cars.km ? ` · ${kmFmt(b.cars.km)}` : ""}`
                   : b.invites ? `${b.invites.brand} ${b.invites.model} · ${b.invites.plate}` : ""}</p>
@@ -104,7 +104,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
       ) : (
         <div className="empty-b"><Icon n="cal" s={30} /><p>{tab === "nea" ? <><b>Κανένα νέο αίτημα.</b> Όταν ένας οδηγός κλείσει ραντεβού, θα το δεις εδώ και θα λάβεις ειδοποίηση.</> : tab === "epomena" ? <><b>Δεν υπάρχουν επιβεβαιωμένα ραντεβού.</b></> : <><b>Δεν υπάρχει ιστορικό ακόμα.</b></>}</p></div>
       )}
-      <p className="meta">Οι ελεύθερες ώρες βγαίνουν από το <Link href="/epixeirisi/orario">ωράριο</Link> και πόσα αυτοκίνητα εξυπηρετείς ταυτόχρονα.</p>
+      <p className="meta">{data.biz.booking_mode === "none" ? <>Έχεις επιλέξει «Χωρίς ραντεβού»: οι οδηγοί δεν κλείνουν online. </> : data.biz.booking_mode === "windows" ? <>Οι οδηγοί κλείνουν σε χρονικά παράθυρα. </> : <>Οι οδηγοί κλείνουν σε ελεύθερη ώρα, μέσα στο ωράριο. </>}<Link href="/epixeirisi/orario">Άλλαξε τρόπο ραντεβού</Link></p>
 
       {adding && busy && (
         <div className="modal" role="dialog" aria-modal="true" aria-labelledby="ne-h">

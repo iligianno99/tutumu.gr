@@ -8,11 +8,11 @@ import Icon from "@/components/Icon";
 import Loader from "@/components/Loader";
 import PlateInput from "@/components/PlateInput";
 import { addEntry, findDriver, type FoundDriver } from "@/app/(app)/epixeirisi/actions";
-import { bookDays, dayNum, dayShort, daySlots, minText, type Busy } from "@/lib/bookings";
+import { bookDays, dayNum, dayShort, daySlots, dayWindows, minText, type Busy } from "@/lib/bookings";
 import { durText, type Business, type Service } from "@/lib/biz";
 import { eur, fmtDate, today } from "@/lib/cars";
 
-type Hours = Pick<Business, "open_days" | "open_time" | "close_time" | "closed_dates" | "capacity">;
+type Hours = Pick<Business, "open_days" | "open_time" | "close_time" | "closed_dates" | "capacity" | "booking_mode" | "booking_windows">;
 
 // A business records a booking or a finished job: find the driver (exact email or mobile), pick the car, fill in the rest.
 // Someone without an account gets an invitation.
@@ -25,13 +25,17 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset }: 
   const [err, setErr] = useState("");
   const [found, setFound] = useState<FoundDriver | null | undefined>(preset); // undefined = not searched yet, null = no account
   const [car, setCar] = useState(preset ? preset.cars[0]?.id ?? "" : "new");
-  const [type, setType] = useState<"booking" | "job">("booking");
+  const noBook = hours.booking_mode === "none", wmode = hours.booking_mode === "windows";
+  const [type, setType] = useState<"booking" | "job">(noBook ? "job" : "booking");
   const [svc, setSvc] = useState(services[0]?.id ?? "");
   const dur = services.find((s) => s.id === svc)?.duration_min ?? 60;
   const days = bookDays(hours);
-  const [day, setDay] = useState(days[0] ?? "");
+  const hasFree = (d: string) => (hours.booking_mode === "windows" ? dayWindows(hours.booking_windows ?? [], d, busy, now) : daySlots(hours, d, dur, busy, now)).some((x) => x.free);
+  const [day, setDay] = useState(() => days.find(hasFree) ?? days[0] ?? "");
   const [time, setTime] = useState("");
-  const slots = day ? daySlots(hours, day, dur, busy, now) : [];
+  const slots = day && !wmode ? daySlots(hours, day, dur, busy, now) : [];
+  const dayWins = day && wmode ? dayWindows(hours.booking_windows ?? [], day, busy, now) : [];
+  const win = dayWins.find((w) => `${w.start}-${w.end}` === time);
   const isEmail = q.includes("@");
 
   async function search(e?: React.FormEvent) {
@@ -50,7 +54,7 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset }: 
     const f = new FormData(e.currentTarget);
     const sname = services.find((s) => s.id === f.get("service"))?.name;
     f.set("summary", type === "booking"
-      ? `ραντεβού${sname ? ` για «${sname}»` : ""} στις ${fmtDate(day).slice(0, 5)}, ${time}`
+      ? `ραντεβού${sname ? ` για «${sname}»` : ""} στις ${fmtDate(day).slice(0, 5)}, ${win ? `${win.label} ${win.start}–${win.end}` : time}`
       : `${f.get("title") || sname || kinds.find(([k]) => k === f.get("job_kind"))?.[1] || "εργασία"} στις ${fmtDate(String(f.get("done_on") || today()))}`);
     setBusy2(true); setErr("");
     try {
@@ -127,10 +131,10 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset }: 
           )}
 
           <label><span className="ne-n">3</span> Τι καταχωρείς</label>
-          <div className="seg" role="radiogroup">
+          {noBook ? <p className="meta">Έχεις επιλέξει «Χωρίς ραντεβού», οπότε καταχωρείς εργασία. Το αλλάζεις στο Ωράριο και ραντεβού.</p> : <div className="seg" role="radiogroup">
             <button type="button" role="radio" aria-checked={type === "booking"} className={type === "booking" ? "on" : undefined} onClick={() => { setType("booking"); if (!svc) setSvc(services[0]?.id ?? ""); }}><Icon n="cal" s={16} /> Ραντεβού</button>
             <button type="button" role="radio" aria-checked={type === "job"} className={type === "job" ? "on" : undefined} onClick={() => setType("job")}><Icon n="check" s={16} /> Εργασία</button>
-          </div>
+          </div>}
           <input type="hidden" name="type" value={type} />
 
           {services.length > 0 && (
@@ -150,15 +154,29 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset }: 
               <div className="days">{days.map((d) => (
                 <button type="button" key={d} className={d === day ? "on" : undefined} onClick={() => { setDay(d); setTime(""); }}><small>{dayShort(d)}</small><b>{dayNum(d)}</b></button>
               ))}</div>
-              <label>Ώρα <span className="opt">διάρκεια {durText(dur)}</span></label>
-              {slots.some((s) => s.free) ? (
-                <div className="slots">{slots.map((s) => (
-                  <button type="button" key={s.t} disabled={!s.free} className={time === minText(s.t) ? "on" : undefined} onClick={() => setTime(minText(s.t))}>{minText(s.t)}</button>
-                ))}</div>
-              ) : <p className="meta">Δεν υπάρχει ελεύθερη ώρα αυτή τη μέρα.</p>}
+              {wmode ? (
+                <>
+                  <label>Χρονικό παράθυρο</label>
+                  {dayWins.some((w) => w.free) ? (
+                    <div className="win-pick">{dayWins.map((w) => {
+                      const k = `${w.start}-${w.end}`;
+                      return <button type="button" key={k} disabled={!w.free} className={time === k ? "on" : undefined} onClick={() => setTime(k)}><b>{w.label}</b><span>{w.start}–{w.end}{!w.free ? " · γεμάτο" : ""}</span></button>;
+                    })}</div>
+                  ) : <p className="meta">Δεν υπάρχει ελεύθερο παράθυρο αυτή τη μέρα.</p>}
+                </>
+              ) : (
+                <>
+                  <label>Ώρα <span className="opt">διάρκεια {durText(dur)}</span></label>
+                  {slots.some((s) => s.free) ? (
+                    <div className="slots">{slots.map((s) => (
+                      <button type="button" key={s.t} disabled={!s.free} className={time === minText(s.t) ? "on" : undefined} onClick={() => setTime(minText(s.t))}>{minText(s.t)}</button>
+                    ))}</div>
+                  ) : <p className="meta">Δεν υπάρχει ελεύθερη ώρα αυτή τη μέρα.</p>}
+                </>
+              )}
               <label htmlFor="note">Σημείωση <span className="opt">προαιρετικό</span></label>
               <textarea id="note" name="note" rows={2} maxLength={500} placeholder="π.χ. θόρυβος στα φρένα" />
-              <button className="btn full lg" disabled={!time}>{time ? `Καταχώριση ραντεβού ${dayNum(day)} ${time}` : "Διάλεξε ώρα"}</button>
+              <button className="btn full lg" disabled={!time}>{!time ? (wmode ? "Διάλεξε παράθυρο" : "Διάλεξε ώρα") : `Καταχώριση ραντεβού ${dayNum(day)} ${win ? win.label : time}`}</button>
             </>
           ) : (
             <>

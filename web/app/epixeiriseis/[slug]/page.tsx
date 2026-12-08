@@ -58,7 +58,7 @@ export default async function Page({ params, searchParams }: P & SP) {
   if (!d) notFound();
   const { biz: b, photos, services } = d;
   const [reviews, me] = await Promise.all([getReviews(b.id), getProfile()]);
-  const canBook = b.status === "active";
+  const canBook = b.status === "active" && b.booking_mode !== "none";
   const booking = canBook && !!sp.rantevou && me?.role === "owner" ? await getBookingData(b.id, me.id) : null;
   const here = `/epixeiriseis/${b.slug}`;
   const crit = CRITERIA.map(([k, l]) => [l, reviews.length ? reviews.reduce((x, r) => x + r[k], 0) / reviews.length : 0] as const);
@@ -113,6 +113,7 @@ export default async function Page({ params, searchParams }: P & SP) {
             <p className="bcard-m"><span className={open ? "dot-open" : "dot-closed"} /><span><b>{open ? "Ανοιχτά τώρα" : "Κλειστά τώρα"}</b> · {hoursText(b)}</span></p>
           </div>
         </div>
+        {b.status === "active" && b.booking_mode === "none" && <p className="meta">Δεν κλείνει ραντεβού online. Κάλεσε ή στείλε μήνυμα για να κανονίσεις.</p>}
         {canBook && <Link className="btn yel lg full bp-book" href={`${here}?rantevou=1#rantevou`} scroll={false}><Icon n="cal" s={20} /> Κλείσε ραντεβού</Link>}
         {actions.length > 0 && (
           <div className="bp-act">{actions.map((a) => (

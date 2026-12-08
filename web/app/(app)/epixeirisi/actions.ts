@@ -157,10 +157,25 @@ export async function saveHours(form: FormData) {
   const open = txt(form, "open_time", 5), close = txt(form, "close_time", 5), cap = Number(form.get("capacity") || 1);
   if (!/^\d\d:\d\d$/.test(open) || !/^\d\d:\d\d$/.test(close)) back("Διάλεξε ώρα ανοίγματος και κλεισίματος.");
   if (open >= close) back("Η ώρα κλεισίματος πρέπει να είναι μετά την ώρα ανοίγματος.");
-  if (!Number.isInteger(cap) || cap < 1 || cap > 20) back("Τα αυτοκίνητα την ίδια ώρα πρέπει να είναι από 1 έως 20.");
+  if (form.get("booking_mode") === "slots" && (!Number.isInteger(cap) || cap < 1 || cap > 20)) back("Τα αυτοκίνητα την ίδια ώρα πρέπει να είναι από 1 έως 20.");
   const today = new Date().toISOString().slice(0, 10);
   const closed = [...new Set(form.getAll("closed").map(String).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= today))].sort().slice(0, 60);
-  const { error } = await supabase.from("businesses").update({ open_days: [...new Set(days)], open_time: open, close_time: close, capacity: cap, closed_dates: closed }).eq("id", biz.id);
+  const mode = (["slots", "windows", "none"] as const).find((m) => m === txt(form, "booking_mode", 10)) ?? "slots";
+  const upd: Record<string, unknown> = { open_days: [...new Set(days)], open_time: open, close_time: close, closed_dates: closed, booking_mode: mode };
+  if (mode === "slots") upd.capacity = cap;
+  if (mode === "windows") {
+    const L = form.getAll("w_label").map((x) => String(x).trim().slice(0, 30)), S = form.getAll("w_start").map(String), E = form.getAll("w_end").map(String), C = form.getAll("w_cars").map(Number);
+    const wins = L.map((label, i) => ({ label, start: S[i], end: E[i], cars: C[i] })).slice(0, 8).sort((a, b) => (a.start < b.start ? -1 : 1));
+    if (!wins.length) back("Πρόσθεσε τουλάχιστον ένα χρονικό παράθυρο.");
+    for (const w of wins) {
+      if (!w.label) back("Δώσε όνομα σε κάθε χρονικό παράθυρο.");
+      if (!/^\d\d:\d\d$/.test(w.start) || !/^\d\d:\d\d$/.test(w.end) || w.start >= w.end) back(`Στο «${w.label}» η ώρα λήξης πρέπει να είναι μετά την ώρα έναρξης.`);
+      if (!Number.isInteger(w.cars) || w.cars < 1 || w.cars > 50) back(`Στο «${w.label}» διάλεξε πόσα αυτοκίνητα παίρνεις.`);
+    }
+    for (let i = 1; i < wins.length; i++) if (wins[i].start < wins[i - 1].end) back(`Τα παράθυρα «${wins[i - 1].label}» και «${wins[i].label}» επικαλύπτονται.`);
+    upd.booking_windows = wins;
+  }
+  const { error } = await supabase.from("businesses").update(upd).eq("id", biz.id);
   if (error) back("Δεν αποθηκεύτηκε. Δοκίμασε ξανά.");
   refresh(biz.slug);
   redirect("/epixeirisi/orario?ok=1");
@@ -225,8 +240,9 @@ export async function addEntry(form: FormData): Promise<{ ok: true; href: string
   await requireRole("business");
   const supabase = await createClient();
   const type = txt(form, "type", 10) === "job" ? "job" : "booking";
-  const day = txt(form, "day", 10), time = txt(form, "time", 5);
-  if (type === "booking" && (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !/^\d{2}:\d{2}$/.test(time))) return { ok: false, error: "Διάλεξε μέρα και ώρα." };
+  const day = txt(form, "day", 10), tw = txt(form, "time", 11);
+  const [time, until = ""] = tw.split("-"); // "09:30" or a time window "08:00-12:00"
+  if (type === "booking" && (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !/^\d{2}:\d{2}$/.test(time) || (until && !/^\d{2}:\d{2}$/.test(until)))) return { ok: false, error: "Διάλεξε μέρα και ώρα." };
   const num = (k: string) => txt(form, k, 14).replace(/\./g, "").replace(",", ".").replace(/[^\d.]/g, "");
   const p = {
     owner: txt(form, "owner", 40), car: txt(form, "car", 40),
@@ -234,6 +250,7 @@ export async function addEntry(form: FormData): Promise<{ ok: true; href: string
     name: txt(form, "name", 80), email: txt(form, "email", 120), phone: txt(form, "phone", 20),
     type, service: txt(form, "service", 40), note: txt(form, "note", 500),
     starts_at: type === "booking" ? `${day} ${time}:00 Europe/Athens` : "",
+    ends_at: type === "booking" && until ? `${day} ${until}:00 Europe/Athens` : "",
     job_kind: txt(form, "job_kind", 20), title: txt(form, "title", 120), done_on: txt(form, "done_on", 10),
     km: num("km").split(".")[0], cost: num("cost"), comment: txt(form, "comment", 1000), important: form.get("important") === "on",
     summary: txt(form, "summary", 300),

@@ -21,16 +21,23 @@ export function slugify(t: string) {
     .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 }
 
+export type BookingMode = "slots" | "windows" | "none";
+export type TimeWindow = { label: string; start: string; end: string; cars: number };
+export const BOOKING_MODES: [BookingMode, string, string][] = [
+  ["slots", "Ραντεβού σε ώρα", "Ο οδηγός διαλέγει υπηρεσία και ακριβή ώρα, π.χ. 09:30."],
+  ["windows", "Ραντεβού σε χρονικό παράθυρο", "Ο οδηγός διαλέγει μέρα και παράθυρο, π.χ. Πρωί 08:00–12:00. Τα παράθυρα τα ορίζεις εσύ."],
+  ["none", "Χωρίς ραντεβού", "Δεν κλείνονται ραντεβού online. Οι οδηγοί σε καλούν ή σου στέλνουν μήνυμα."],
+];
 export type Business = {
   id: string; owner_id: string; slug: string; name: string; types: string[]; brands: string[]; description: string;
   address: string; area: string; phone: string; mobile: string; viber: boolean; whatsapp: boolean; email: string;
   website: string; facebook: string; instagram: string; logo_path: string | null; cover_path: string | null; color: string;
   status: "pending" | "active" | "rejected"; open_days: number[]; open_time: string; close_time: string; capacity: number;
-  closed_dates: string[]; stats: Record<string, number>; created_at: string; rating: number; review_count: number;
+  closed_dates: string[]; booking_mode: BookingMode; booking_windows: TimeWindow[]; stats: Record<string, number>; created_at: string; rating: number; review_count: number;
 };
 export type Service = { id: string; business_id: string; name: string; kind: string; duration_min: number; price: number; at_customer: boolean; position: number };
 
-export const BIZ_COLS = "id, owner_id, slug, name, types, brands, description, address, area, phone, mobile, viber, whatsapp, email, website, facebook, instagram, logo_path, cover_path, color, status, open_days, open_time, close_time, capacity, closed_dates, stats, created_at, rating, review_count";
+export const BIZ_COLS = "id, owner_id, slug, name, types, brands, description, address, area, phone, mobile, viber, whatsapp, email, website, facebook, instagram, logo_path, cover_path, color, status, open_days, open_time, close_time, capacity, closed_dates, booking_mode, booking_windows, stats, created_at, rating, review_count";
 export const CARD_COLS = "id, slug, name, types, brands, description, area, address, logo_path, cover_path, color, open_days, open_time, close_time, rating, review_count";
 
 const BASE = process.env.NEXT_PUBLIC_SUPABASE_URL;

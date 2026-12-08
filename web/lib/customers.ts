@@ -42,9 +42,9 @@ export type HistoryJob = {
   id: string; kind: string; title: string; done_on: string; km: number; cost: number; business_comment: string; important: boolean;
   business_id: string | null; car_id: string | null; businesses: { name: string } | null;
 };
-export type HistoryBooking = { id: string; starts_at: string; status: string; car_id: string | null; services: { name: string } | null };
+export type HistoryBooking = { id: string; starts_at: string; ends_at: string; slot_label: string; status: string; car_id: string | null; services: { name: string } | null };
 const JOB_COLS = "id, kind, title, done_on, km, cost, business_comment, important, business_id, car_id, businesses(name)";
-const BK_COLS = "id, starts_at, status, car_id, services(name)";
+const BK_COLS = "id, starts_at, ends_at, slot_label, status, car_id, services(name)";
 
 // One customer: a driver (their uuid) or an invitation (i-<id>). Jobs by other businesses show only if important (database rule).
 export async function getCustomer(bizId: string, key: string) {

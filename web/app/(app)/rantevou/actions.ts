@@ -19,6 +19,17 @@ export async function book(form: FormData) {
   const bizId = txt(form, "biz", 40), car = txt(form, "car", 40), service = txt(form, "service", 40);
   const day = txt(form, "day", 10), time = txt(form, "time", 5), note = txt(form, "note", 500);
   if (!car) back("Διάλεξε αυτοκίνητο.");
+  const win = /^(\d\d:\d\d)-(\d\d:\d\d)$/.exec(txt(form, "time", 11));
+  if (win && /^\d{4}-\d{2}-\d{2}$/.test(day)) {
+    // time window: the database checks it is one of the business's windows and that it has room
+    const { error } = await supabase.from("bookings").insert({
+      car_id: car, owner_id: me.id, business_id: bizId, service_id: service || null, note,
+      starts_at: `${day} ${win[1]}:00 Europe/Athens`, ends_at: `${day} ${win[2]}:00 Europe/Athens`,
+    });
+    if (error) back(dbErr(error.message));
+    revalidatePath("/rantevou");
+    redirect("/rantevou?ok=new");
+  }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !/^\d{2}:\d{2}$/.test(time)) back("Διάλεξε μέρα και ώρα.");
   let dur = 60;
   if (service) {

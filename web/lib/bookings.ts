@@ -1,5 +1,5 @@
 // Bookings and reviews: statuses, free time slots, Athens local times, stars. Client-safe.
-import type { Business } from "@/lib/biz";
+import type { Business, TimeWindow } from "@/lib/biz";
 import { today } from "@/lib/cars";
 
 export type BookingStatus = "requested" | "approved" | "completed" | "cancelled" | "no_show";
@@ -42,6 +42,12 @@ export function whenText(ts: string) {
   const rel = a.ymd === t ? "Σήμερα" : a.ymd === addDays(t, 1) ? "Αύριο" : WD[dow(a.ymd)];
   return `${rel} ${a.ymd.slice(8)}/${a.ymd.slice(5, 7)} στις ${minText(a.min)}`;
 }
+// A booking's time: "Τρίτη 10/12 στις 09:30 – 10:30", or with a time window "Τρίτη 10/12 · Πρωί 08:00–12:00".
+export function bookingWhen(b: { starts_at: string; ends_at: string; slot_label?: string | null }, withEnd = false) {
+  const s = athens(b.starts_at), e = athens(b.ends_at);
+  if (b.slot_label) return `${whenText(b.starts_at).replace(/ στις .*$/, "")} · ${b.slot_label} ${minText(s.min)}–${minText(e.min)}`;
+  return withEnd ? `${whenText(b.starts_at)} – ${minText(e.min)}` : whenText(b.starts_at);
+}
 export function addDays(ymd: string, n: number) {
   const [y, m, d] = ymd.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); // UTC date maths only
@@ -50,6 +56,16 @@ export function addDays(ymd: string, n: number) {
 // ---------- free slots ----------
 export type Busy = { d: string; s: number; e: number }; // local date, start and end in minutes
 type Hours = Pick<Business, "open_days" | "open_time" | "close_time" | "closed_dates" | "capacity">;
+
+// Time windows on a day with whether each still has room. Today only windows that have not started.
+export function dayWindows(windows: TimeWindow[], ymd: string, busy: Busy[], now: { ymd: string; min: number }) {
+  return windows.map((w) => {
+    const s = toMin(w.start), e = toMin(w.end);
+    const past = ymd < now.ymd || (ymd === now.ymd && s <= now.min);
+    const n = busy.filter((x) => x.d === ymd && x.s < e && x.e > s).length;
+    return { ...w, s, e, free: !past && n < w.cars, past };
+  }).filter((w) => !w.past);
+}
 
 // The next `n` days the business is open.
 export function bookDays(b: Hours, n = 14) {
