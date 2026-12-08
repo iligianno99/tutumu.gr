@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import Icon from "@/components/Icon";
 import Pending from "@/components/Pending";
 import { markAllRead } from "../garage/actions";
+import NoteList from "@/components/NoteList";
 import "../garage.css";
 
 export const metadata: Metadata = { title: "Ειδοποιήσεις" };
@@ -15,7 +16,7 @@ export default async function Page() {
   const me = await getProfile();
   if (!me) redirect("/eisodos?next=/eidopoiiseis");
   const supabase = await createClient();
-  const { data } = await supabase.from("notifications").select("id, subject, body, read_at, created_at").eq("user_id", me.id).order("created_at", { ascending: false }).limit(100);
+  const { data } = await supabase.from("notifications").select("id, subject, body, link, read_at, created_at").eq("user_id", me.id).order("created_at", { ascending: false }).limit(100);
   const list = data ?? [];
   const unread = list.filter((n) => !n.read_at).length;
   return (
@@ -25,14 +26,10 @@ export default async function Page() {
         {unread > 0 && <form action={markAllRead}><Pending /><button className="btn ghost sm"><Icon n="check" s={16} /> Όλες διαβάστηκαν</button></form>}
       </div>
       {list.length ? (
-        <ul className="notes">
-          {list.map((n) => (
-            <li key={n.id} className={n.read_at ? "" : "new"}>
-              <span className="n-ic"><Icon n="bell" s={18} /></span>
-              <div><b>{n.subject}</b><p>{n.body}</p><small>{when(n.created_at)}</small></div>
-            </li>
-          ))}
-        </ul>
+        <>
+          <NoteList notes={list.map((n) => ({ id: n.id, subject: n.subject, body: n.body, link: n.link ?? "", read: !!n.read_at, when: when(n.created_at) }))} />
+          {unread > 0 && <p className="meta n-hint">Πάτα μια ειδοποίηση για να ανοίξει η σελίδα της. Σύρε την αριστερά για να τη σημειώσεις διαβασμένη.</p>}
+        </>
       ) : (
         <div className="empty-b"><Icon n="bell" s={30} /><p><b>Καμία ειδοποίηση ακόμα.</b> Εδώ θα βλέπεις τις υπενθυμίσεις για λήξεις, τα ραντεβού και τα μηνύματα από επιχειρήσεις.</p></div>
       )}
