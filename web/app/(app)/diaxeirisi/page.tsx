@@ -23,6 +23,10 @@ export default async function Page() {
           <div className="panel" key={String(l)}><b style={{ fontSize: 28 }}>{n ?? 0}</b><div className="meta">{l}</div></div>
         ))}
       </div>
+      <div className="row" style={{ gap: 8, margin: "0 0 14px", flexWrap: "wrap" }}>
+        <a className="btn sm" href="/diaxeirisi/statistika">Στατιστικά & στόχοι</a>
+        <a className="btn ghost sm" href="/diaxeirisi/xristes">Όλοι οι χρήστες</a>
+      </div>
       <div className="panel">
         <h2>Προς έγκριση</h2>
         {(pending.data ?? []).map((b) => (

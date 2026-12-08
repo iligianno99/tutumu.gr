@@ -1,0 +1,19 @@
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.adm-fun{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px}
+.adm-fun-l{display:flex;align-items:baseline;gap:8px;font-size:15px}.adm-fun-l span{flex:1;min-width:0}.adm-fun-l b{font-size:17px}.adm-fun-l small{color:var(--mut);font-weight:600;min-width:3.2em;text-align:right}
+.adm-bar{height:8px;border-radius:99px;background:var(--line);margin-top:4px;overflow:hidden}.adm-bar i{display:block;height:100%;border-radius:99px;background:light-dark(var(--i),var(--y))}
+.adm-goals{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:8px}
+.adm-g{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px}
+.adm-g div{display:grid;min-width:0}.adm-g small{color:var(--mut);font-size:13px}.adm-g strong{font-size:18px}
+.adm-dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:14px}
+.adm-g.ok .adm-dot{background:#1f8a4c}.adm-g.warn .adm-dot{background:#b7791f}.adm-g.bad .adm-dot{background:var(--r)}
+.adm-coh-w{overflow-x:auto;margin:6px 0}.adm-coh{border-collapse:separate;border-spacing:2px;font-size:14px;width:100%}
+.adm-coh th{font-size:12px;color:var(--mut);font-weight:600;text-align:left;padding:4px 6px;white-space:nowrap}.adm-coh td{padding:6px;white-space:nowrap;border-radius:6px}
+.adm-coh .n{text-align:right}.adm-coh td.n:not(.na):nth-child(n+3){background:color-mix(in srgb,light-dark(var(--i),var(--y)) var(--a),var(--card));color:var(--ink)}
+.adm-coh td.na{color:var(--mut)}
+.adm-users{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}.adm-users .panel{margin:0;display:grid;gap:4px}
+.adm-u-h{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.adm-u-c{display:flex;flex-wrap:wrap;gap:4px 12px}.adm-u-c a,.adm-users a{color:inherit}
+.adm-role{font-size:12px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--line)}.adm-role.r-business{background:var(--ys)}.adm-role.r-admin{background:var(--i);color:#fff}
+@media(min-width:720px){.adm-goals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:900px){.adm-users.crm-list{display:none}}
+.adm-goals li,.adm-fun li{margin:0}
