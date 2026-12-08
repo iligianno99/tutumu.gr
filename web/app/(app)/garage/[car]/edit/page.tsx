@@ -53,8 +53,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <div><label htmlFor="tyres">Μέγεθος ελαστικών</label><input id="tyres" name="tyres" defaultValue={car.tyres} maxLength={40} placeholder="π.χ. 205/55 R16" /></div>
         </div>
         <div className="two">
-          <div><label htmlFor="tyre_front">Πίεση μπροστά (bar)</label><input id="tyre_front" name="tyre_front" defaultValue={car.tyre_front} inputMode="decimal" maxLength={10} placeholder="π.χ. 2,3" /></div>
-          <div><label htmlFor="tyre_rear">Πίεση πίσω (bar)</label><input id="tyre_rear" name="tyre_rear" defaultValue={car.tyre_rear} inputMode="decimal" maxLength={10} placeholder="π.χ. 2,1" /></div>
+          <div><label htmlFor="tyre_front">Πίεση μπροστά (PSI)</label><input id="tyre_front" name="tyre_front" defaultValue={car.tyre_front} inputMode="numeric" maxLength={10} placeholder="π.χ. 30" /></div>
+          <div><label htmlFor="tyre_rear">Πίεση πίσω (PSI)</label><input id="tyre_rear" name="tyre_rear" defaultValue={car.tyre_rear} inputMode="numeric" maxLength={10} placeholder="π.χ. 32" /></div>
         </div>
         <label htmlFor="insurance_no">Αριθμός ασφαλιστηρίου και εταιρεία</label>
         <input id="insurance_no" name="insurance_no" defaultValue={car.insurance_no} maxLength={60} placeholder="π.χ. 882104, Interamerican" />

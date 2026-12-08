@@ -38,7 +38,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const important = jobs.filter((j) => j.important).length;
   const specs = ([
     ["Λάδι κινητήρα", car.oil], ["Ελαστικά", car.tyres],
-    ["Πίεση ελαστικών", car.tyre_front || car.tyre_rear ? `μπροστά ${car.tyre_front || "—"} · πίσω ${car.tyre_rear || "—"} bar` : ""],
+    ["Πίεση ελαστικών", car.tyre_front || car.tyre_rear ? `μπροστά ${car.tyre_front || "—"} · πίσω ${car.tyre_rear || "—"} PSI` : ""],
     ["Ασφαλιστήριο", car.insurance_no], ["Αριθμός πλαισίου", car.vin],
   ] as [string, string][]).filter(([, v]) => v);
 
