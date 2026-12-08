@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import Link from "next/link";
 import Icon, { type IconName } from "@/components/Icon";
+import DateInput from "@/components/DateInput";
+import { today, fmtDate } from "@/lib/cars";
+import { addDays } from "@/lib/bookings";
 import "../../garage.css";
 import "../../epixeirisi/biz.css";
 import "../admin.css";
@@ -9,7 +13,7 @@ import "../admin.css";
 export const metadata: Metadata = { title: "Στατιστικά" };
 
 type Stats = {
-  at: string; sessions30: number; converted30: number; views30: number; visits_since: string | null;
+  at: string; sessions30: number; converted30: number; views30: number; visits_since: string | null; events_since: string | null;
   drivers: Record<string, number>; business: Record<string, number>;
   cohorts: { w: string; n: number; ret: number[] | null }[];
 };
@@ -46,10 +50,21 @@ function Funnel({ phases }: { phases: Phase[] }) {
   );
 }
 
-export default async function Page() {
+const PRESETS: [string, string][] = [["7", "7 ημέρες"], ["30", "30 ημέρες"], ["90", "90 ημέρες"], ["", "Όλα"]];
+const isYmd = (v?: string) => !!v && /^\d{4}-\d{2}-\d{2}$/.test(v);
+
+export default async function Page({ searchParams }: { searchParams: Promise<{ p?: string; apo?: string; eos?: string }> }) {
   await requireRole("admin");
+  const sp = await searchParams;
+  const now = today();
+  const custom = isYmd(sp.apo) || isYmd(sp.eos);
+  const preset = custom ? "custom" : PRESETS.some(([k]) => k === sp.p) ? sp.p ?? "" : "";
+  let from: string | null = null, to: string | null = null;
+  if (custom) { from = isYmd(sp.apo) ? sp.apo! : null; to = isYmd(sp.eos) ? sp.eos! : null; if (from && to && from > to) [from, to] = [to, from]; }
+  else if (preset) from = addDays(now, 1 - Number(preset));
+  const rangeL = custom ? `${from ? fmtDate(from) : "αρχή"} – ${to ? fmtDate(to) : "σήμερα"}` : PRESETS.find(([k]) => k === preset)![1].replace("Όλα", "από την αρχή");
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("admin_stats");
+  const { data, error } = await supabase.rpc("admin_stats", { p_from: from, p_to: to });
   if (error || !data) return <><h1>Στατιστικά</h1><p className="meta">Δεν φορτώθηκαν τα στατιστικά.</p></>;
   const s = data as Stats;
   const d = s.drivers, b = s.business;
@@ -61,19 +76,33 @@ export default async function Page() {
     { t: "ΚΤΕΟ & ασφάλεια", v: `${pct(d.kteo_ins, d.car)}%`, ok: pct(d.kteo_ins, d.car) >= 50, warn: pct(d.kteo_ins, d.car) >= 30, note: "στόχος ≥ 50% των αυτοκινήτων" },
     { t: "Έγραψαν εργασία", v: `${pct(d.job, d.signed)}%`, ok: pct(d.job, d.signed) >= 30, warn: pct(d.job, d.signed) >= 15, note: "στόχος ≥ 30%" },
     { t: "Επέστρεψαν σε 30 μέρες", v: d.old_enough ? `${pct(d.back30, d.old_enough)}%` : "—", ok: d.old_enough > 0 && pct(d.back30, d.old_enough) >= 40, warn: d.old_enough === 0 || pct(d.back30, d.old_enough) >= 20, note: d.old_enough ? `στόχος ≥ 40% · από ${d.old_enough} με 30+ μέρες` : "κανείς δεν έχει 30 μέρες ακόμα" },
-    { t: "Επισκέψεις → εγγραφή", v: `${pct(s.converted30, s.sessions30)}%`, ok: pct(s.converted30, s.sessions30) >= 10, warn: pct(s.converted30, s.sessions30) >= 5, note: "στόχος ≥ 10% · 30 μέρες" },
+    { t: "Επισκέψεις → εγγραφή", v: `${pct(s.converted30, s.sessions30)}%`, ok: pct(s.converted30, s.sessions30) >= 10, warn: pct(s.converted30, s.sessions30) >= 5, note: "στόχος ≥ 10% · στην περίοδο" },
   ];
   const weeks = Math.max(0, ...s.cohorts.map((c) => c.ret?.length ?? 0));
 
   return (
     <>
       <h1>Στατιστικά</h1>
-      <p className="meta">Ζωντανά, χωρίς δοκιμαστικούς λογαριασμούς · ενημέρωση {new Date(s.at).toLocaleString("el-GR", { dateStyle: "short", timeStyle: "short" })}{s.visits_since ? ` · επισκέψεις από ${s.visits_since.slice(0, 10)}` : ""}</p>
+      <div className="adm-range">
+        <div className="chips crm-chips" role="group" aria-label="Περίοδος">
+          {PRESETS.map(([k, l]) => <Link key={k} href={k ? `/diaxeirisi/statistika?p=${k}` : "/diaxeirisi/statistika"} className={`chip${preset === k ? " on" : ""}`}>{l}</Link>)}
+          {custom ? <span className="chip on">{rangeL}</span> : null}
+        </div>
+        <details className="adm-cust" open={custom}>
+          <summary>Άλλες ημερομηνίες</summary>
+          <form action="/diaxeirisi/statistika" className="adm-cust-f">
+            <div><label htmlFor="apo">Από</label><DateInput id="apo" name="apo" defaultValue={from ?? ""} max={now} /></div>
+            <div><label htmlFor="eos">Έως</label><DateInput id="eos" name="eos" defaultValue={to ?? (custom ? now : "")} max={now} /></div>
+            <button className="btn sm">Εφαρμογή</button>
+          </form>
+        </details>
+      </div>
+      <p className="meta">Περίοδος: <b>{rangeL}</b> · Ζωντανά, χωρίς δοκιμαστικούς λογαριασμούς · ενημέρωση {s.at}{s.visits_since ? ` · επισκέψεις από ${s.visits_since.slice(0, 10)}` : ""}</p>
 
       <div className="crm-kpis">
-        <div className="crm-kpi"><b>{s.sessions30}</b><span>επισκέπτες</span><small>30 μέρες</small></div>
-        <div className="crm-kpi"><b>{d.signed}</b><span>οδηγοί</span><small>+{d.signed7} αυτή την εβδομάδα</small></div>
-        <div className="crm-kpi"><b>{b.active}</b><span>ενεργές επιχειρήσεις</span><small>{b.pending} προς έγκριση</small></div>
+        <div className="crm-kpi"><b>{s.sessions30}</b><span>επισκέπτες</span><small>{rangeL}</small></div>
+        <div className="crm-kpi"><b>{d.signed}</b><span>νέοι οδηγοί</span><small>{d.total} συνολικά · +{d.signed7} σε 7 μέρες</small></div>
+        <div className="crm-kpi"><b>{b.active}</b><span>νέες επιχειρήσεις</span><small>{b.active_total} ενεργές · {b.pending_total} προς έγκριση</small></div>
         <div className="crm-kpi"><b>{b.bookings}</b><span>ραντεβού</span><small>{b.completed} ολοκληρώθηκαν</small></div>
       </div>
 
@@ -97,15 +126,17 @@ export default async function Page() {
 
       <section className="panel">
         <h2>Χωνί οδηγών</h2>
+        <p className="meta">Οι οδηγοί που γράφτηκαν στην περίοδο· η πρόοδός τους μετριέται μέχρι σήμερα.</p>
         <Funnel phases={[
-          { name: "Απόκτηση", icon: "globe", tone: "a", steps: [["Επισκέπτες (30 μέρες)", s.sessions30], ["Εγγράφηκαν (30 μέρες)", s.converted30, s.sessions30]] },
-          { name: "Ενεργοποίηση", icon: "car", tone: "b", steps: [["Οδηγοί συνολικά", d.signed], ["Έβαλαν αυτοκίνητο", d.car, d.signed], ["Σκορ ≥ 60", d.score60, d.car], ["ΚΤΕΟ & ασφάλεια", d.kteo_ins, d.car]] },
+          { name: "Απόκτηση", icon: "globe", tone: "a", steps: [["Επισκέπτες", s.sessions30], ["Εγγράφηκαν από επίσκεψη", s.converted30, s.sessions30]] },
+          { name: "Ενεργοποίηση", icon: "car", tone: "b", steps: [["Νέοι οδηγοί", d.signed], ["Έβαλαν αυτοκίνητο", d.car, d.signed], ["Σκορ ≥ 60", d.score60, d.car], ["ΚΤΕΟ & ασφάλεια", d.kteo_ins, d.car]] },
           { name: "Χρήση", icon: "wrench", tone: "c", steps: [["Έγραψαν εργασία", d.job, d.signed], ["Έκλεισαν ραντεβού", d.booking, d.signed], ["Ξαναμπήκαν", d.came_back, d.signed]] },
         ]} />
       </section>
 
       <section className="panel">
         <h2>Χωνί επιχειρήσεων</h2>
+        <p className="meta">Προφίλ: όσες γράφτηκαν στην περίοδο. Ζήτηση και αποτέλεσμα: όλες οι επιχειρήσεις, ό,τι έγινε στην περίοδο{from ? ` (προβολές και επαφές ανά ημέρα μετρώνται ${s.events_since ? `από ${s.events_since}` : "από σήμερα"})` : ""}.</p>
         <Funnel phases={[
           { name: "Προφίλ", icon: "store", tone: "a", steps: [["Εγγράφηκαν", b.signed], ["Ενεργές", b.active, b.signed], ["Με υπηρεσίες", b.services, b.active], ["Με λογότυπο", b.logo, b.active]] },
           { name: "Ζήτηση", icon: "search", tone: "b", steps: [["Προβολές σελίδων", b.views], ["Επαφές (κλήση/οδηγίες)", b.contacts, b.views], ["Ραντεβού", b.bookings, b.views]] },
