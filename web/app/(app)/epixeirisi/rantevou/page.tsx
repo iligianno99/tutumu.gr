@@ -5,7 +5,7 @@ import { requireRole } from "@/lib/auth";
 import { allowedKinds, getBusy, getMyBusiness } from "@/lib/business";
 import { createClient } from "@/lib/supabase/server";
 import { STATUS, bookingWhen, athens, type BookingStatus } from "@/lib/bookings";
-import { JOB_KINDS, kmFmt, today } from "@/lib/cars";
+import { JOB_KINDS, jobLabel, kmFmt, today } from "@/lib/cars";
 import DateInput from "@/components/DateInput";
 import Icon from "@/components/Icon";
 import NewEntry from "@/components/NewEntry";
@@ -26,7 +26,7 @@ const OK: Record<string, string> = {
 const TABS: [string, string][] = [["nea", "Νέα αιτήματα"], ["epomena", "Επόμενα"], ["istoriko", "Ιστορικό"]];
 
 type Row = {
-  id: string; starts_at: string; ends_at: string; slot_label: string; status: BookingStatus; note: string;
+  id: string; owner_id: string | null; car_id: string | null; activities: { id: string } | { id: string }[] | null; starts_at: string; ends_at: string; slot_label: string; status: BookingStatus; note: string;
   services: { name: string; kind: string | null; price: number } | null; cars: { brand: string; model: string; plate: string; year: number | null; km: number } | null;
   profiles: { name: string; phone: string } | null;
   invites: { id: string; name: string; phone: string; email: string; brand: string; model: string; plate: string } | null;
@@ -38,7 +38,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
   if (!data) redirect("/epixeirisi");
   const supabase = await createClient();
   const { data: rows } = await supabase.from("bookings")
-    .select("id, starts_at, ends_at, slot_label, status, note, services(name, kind, price), cars(brand, model, plate, year, km), profiles!bookings_owner_id_fkey(name, phone), invites(id, name, phone, email, brand, model, plate)")
+    .select("id, owner_id, car_id, starts_at, ends_at, slot_label, status, note, activities(id), services(name, kind, price), cars(brand, model, plate, year, km), profiles!bookings_owner_id_fkey(name, phone), invites(id, name, phone, email, brand, model, plate)")
     .eq("business_id", data.biz.id).order("starts_at").limit(300);
   const all = (rows ?? []) as unknown as Row[];
   const now = new Date().toISOString();
@@ -75,16 +75,22 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
       {list.length ? (
         <ul className="bk-list">{list.map((b) => {
           const past = b.ends_at < now;
+          const cust = b.invites ? `/epixeirisi/pelates/i-${b.invites.id}` : b.owner_id ? `/epixeirisi/pelates/${b.owner_id}` : null;
+          const carHref = cust && b.car_id && !b.invites ? `${cust}?oxima=${b.car_id}` : cust;
+          const jobId = Array.isArray(b.activities) ? b.activities[0]?.id : b.activities?.id;
           return (
             <li key={b.id} className={`bk bk-${STATUS[b.status].tone}`}>
               <div className="bk-b">
                 <p className="bk-when">{bookingWhen(b, true)}</p>
                 <p><b>{b.services?.name ?? "Ραντεβού"}</b></p>
-                <p>{b.cars ? `${b.cars.brand} ${b.cars.model}${b.cars.year ? ` (${b.cars.year})` : ""} · ${b.cars.plate}${b.cars.km ? ` · ${kmFmt(b.cars.km)}` : ""}`
-                  : b.invites ? `${b.invites.brand} ${b.invites.model} · ${b.invites.plate}` : ""}</p>
+                {(() => {
+                  const car = b.cars ? `${b.cars.brand} ${b.cars.model}${b.cars.year ? ` (${b.cars.year})` : ""} · ${b.cars.plate}${b.cars.km ? ` · ${kmFmt(b.cars.km)}` : ""}`
+                    : b.invites ? `${b.invites.brand} ${b.invites.model} · ${b.invites.plate}` : "";
+                  return <p>{carHref && car ? <Link href={carHref} className="bk-link"><Icon n="car" s={15} /> {car}</Link> : car}</p>;
+                })()}
                 {b.invites ? (
                   <p className="meta"><Link href={`/epixeirisi/pelates/i-${b.invites.id}`}>{b.invites.name}</Link>{b.invites.phone ? ` · ${b.invites.phone}` : ""} · <span className="tag-inv">χωρίς λογαριασμό</span></p>
-                ) : <p className="meta">{b.profiles?.name}{b.profiles?.phone ? ` · ${b.profiles.phone}` : ""}</p>}
+                ) : <p className="meta">{cust ? <Link href={cust}>{b.profiles?.name || "Πελάτης"}</Link> : b.profiles?.name}{b.profiles?.phone ? ` · ${b.profiles.phone}` : ""}</p>}
                 {b.note && <p className="j-c">«{b.note}»</p>}
                 {tab === "istoriko" && <span className={`bk-st ${STATUS[b.status].tone}`}>{STATUS[b.status].label}</span>}
                 <div className="row bk-act">
@@ -95,6 +101,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
                       {past ? act(b, "no_show", "Δεν ήρθε") : act(b, "cancelled", "Ακύρωση")}
                     </>
                   )}
+                  {b.status === "completed" && jobId && carHref && <Link className="btn sm" href={`${carHref}${carHref.includes("?") ? "&" : "?"}ergasia=${jobId}#job-${jobId}`}><Icon n="book" s={16} /> Δες την εργασία</Link>}
+                  {cust && <Link className="btn ghost sm" href={cust}><Icon n="user" s={16} /> Πελάτης</Link>}
                   {(b.profiles?.phone || b.invites?.phone) && b.status !== "completed" && <a className="btn ghost sm" href={`tel:${b.profiles?.phone || b.invites?.phone}`}><Icon n="phone" s={16} /> Κλήση</a>}
                 </div>
               </div>
@@ -132,7 +140,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
                 <div><label htmlFor="done_on">Ημερομηνία</label><DateInput id="done_on" name="done_on" defaultValue={finDay > today() ? today() : finDay} max={today()} required /></div>
               </div>
               <label htmlFor="title">Περιγραφή εργασίας</label>
-              <input id="title" name="title" maxLength={120} defaultValue={finish.services?.name ?? ""} placeholder="π.χ. Service 60.000 km" required />
+              <input id="title" name="title" maxLength={120} defaultValue={finish.services?.name ?? jobLabel(finish.services?.kind ?? finKinds[0]?.[0] ?? "custom")} placeholder="π.χ. Service 60.000 km" required />
               <div className="two">
                 <div><label htmlFor="km">Χιλιόμετρα</label><input id="km" name="km" inputMode="numeric" maxLength={9} placeholder={finish.cars?.km ? String(finish.cars.km) : "85000"} /></div>
                 <div><label htmlFor="cost">Κόστος (€)</label><input id="cost" name="cost" inputMode="decimal" maxLength={12} placeholder={Number(finish.services?.price) > 0 ? String(finish.services!.price).replace(".", ",") : "0,00"} /></div>

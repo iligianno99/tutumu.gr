@@ -24,7 +24,7 @@ async function siteUrl() {
   return process.env.NEXT_PUBLIC_SITE_URL ?? `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
 }
 
-export default async function Page({ params, searchParams }: { params: Promise<{ customer: string }>; searchParams: Promise<{ ok?: string; nea?: string }> }) {
+export default async function Page({ params, searchParams }: { params: Promise<{ customer: string }>; searchParams: Promise<{ ok?: string; nea?: string; oxima?: string; ergasia?: string }> }) {
   const me = await requireRole("business");
   const [data, { customer: key }, sp] = await Promise.all([getMyBusiness(me.id), params, searchParams]);
   if (!data) redirect("/epixeirisi");
@@ -36,6 +36,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const email = c.invite?.email || ""; // a registered driver's email is never shown to businesses
   const adding = sp.nea === "1" && c.kind === "driver" && data.biz.status === "active";
   const [busy, allowed] = adding ? await Promise.all([getBusy(data.biz.id), allowedKinds(data.biz.types)]) : [null, []];
+  const only = c.kind === "driver" ? c.cars.find((x) => x.id === sp.oxima) : undefined; // filter to one car
+  const bookings = only ? c.bookings.filter((b) => b.car_id === only.id) : c.bookings;
+  const jobs = only ? c.jobs.filter((j) => j.car_id === only.id) : c.jobs;
   const carName = (id: string | null) => { const x = c.cars.find((y) => y.id === id); return x ? `${x.brand} ${x.model}` : c.invite ? `${c.invite.brand} ${c.invite.model}` : ""; };
 
   let share: { link: string; text: string } | null = null;
@@ -78,14 +81,18 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
       <h2>Αυτοκίνητα</h2>
       <ul className="cust-cars">
-        {c.kind === "driver" ? c.cars.map((x) => <li key={x.id}><b>{x.brand} {x.model}</b> <span className="meta">· {x.plate}{x.year ? ` · ${x.year}` : ""}{x.km ? ` · ${kmFmt(x.km)}` : ""}</span></li>)
+        {c.kind === "driver" ? c.cars.map((x) => (
+          <li key={x.id} className={only?.id === x.id ? "on" : undefined}><Link href={only?.id === x.id ? here : `${here}?oxima=${x.id}`} scroll={false}>
+            <b>{x.brand} {x.model}</b> <span className="meta">· {x.plate}{x.year ? ` · ${x.year}` : ""}{x.km ? ` · ${kmFmt(x.km)}` : ""}</span>
+            <span className="cc-go">{only?.id === x.id ? "Όλα ✕" : "Ιστορικό ›"}</span></Link></li>))
           : <li><b>{c.invite!.brand} {c.invite!.model}</b> <span className="meta">· {c.invite!.plate}{c.invite!.year ? ` · ${c.invite!.year}` : ""}</span></li>}
       </ul>
 
-      {c.bookings.length > 0 && (
+      {only && <p className="cust-only"><Icon n="car" s={16} /> Βλέπεις μόνο το {only.brand} {only.model} · {only.plate}. <Link href={here} scroll={false}>Όλα τα αυτοκίνητα</Link></p>}
+      {bookings.length > 0 && (
         <>
           <h2>Ραντεβού</h2>
-          <ul className="bk-list">{c.bookings.map((b) => (
+          <ul className="bk-list">{bookings.map((b) => (
             <li key={b.id} className={`bk bk-${STATUS[b.status as BookingStatus].tone}`}><div className="bk-b">
               <p className="bk-when">{bookingWhen(b)}</p>
               <p><b>{b.services?.name ?? "Ραντεβού"}</b> <span className="meta">· {carName(b.car_id)}</span></p>
@@ -96,11 +103,11 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       )}
 
       <h2>Ιστορικό εργασιών</h2>
-      {c.jobs.length ? (
-        <ol className="jobs">{c.jobs.map((j) => {
+      {jobs.length ? (
+        <ol className="jobs">{jobs.map((j) => {
           const other = j.business_id !== data.biz.id;
           return (
-            <li key={j.id} className={j.important ? "imp" : undefined}><span className="j-dot" /><div className="j-b">
+            <li key={j.id} id={`job-${j.id}`} className={[j.important && "imp", sp.ergasia === j.id && "hl"].filter(Boolean).join(" ") || undefined}><span className="j-dot" /><div className="j-b">
               {j.important && <p className="j-imp"><Icon n="star" s={14} /> Σημαντική εργασία</p>}
               <div className="j-h"><b>{j.title || jobLabel(j.kind)}</b>{!other && Number(j.cost) > 0 && <em>{eur(Number(j.cost))}</em>}</div>
               <p className="meta"><Icon n="cal" s={14} /> {fmtDate(j.done_on)}{j.km ? ` · ${kmFmt(j.km)}` : ""} · {carName(j.car_id)}</p>

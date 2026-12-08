@@ -7,35 +7,61 @@ export type Invite = {
   id: string; token: string; name: string; email: string; phone: string; brand: string; model: string; plate: string; year: number | null;
   summary: string; email_sent_at: string | null; claimed_at: string | null; created_at: string;
 };
-export type Customer = { key: string; name: string; phone: string; email: string; cars: string[]; last: string; invite: boolean };
+export type Customer = {
+  key: string; name: string; phone: string; email: string; cars: string[]; brands: string[]; last: string; first: string; invite: boolean;
+  bookings: number; upcoming: number; next: string; noShow: number; jobs: number; revenue: number;
+};
 const CAR_COLS = "id, brand, model, plate, year, km, owner_id";
 export const INVITE_COLS = "id, token, name, email, phone, brand, model, plate, year, summary, email_sent_at, claimed_at, created_at";
 
+// Customers with counts for the business's CRM list: bookings, upcoming, no-shows, jobs, revenue, first and last visit.
 export async function listCustomers(bizId: string) {
   const supabase = await createClient();
   const [{ data: bk }, { data: jobs }, { data: inv }] = await Promise.all([
-    supabase.from("bookings").select("owner_id, car_id, starts_at, invite_id").eq("business_id", bizId).limit(2000),
-    supabase.from("activities").select("car_id, done_on, invite_id").eq("business_id", bizId).limit(2000),
+    supabase.from("bookings").select("owner_id, car_id, starts_at, status, invite_id").eq("business_id", bizId).limit(5000),
+    supabase.from("activities").select("car_id, done_on, cost, invite_id").eq("business_id", bizId).limit(5000),
     supabase.from("invites").select(INVITE_COLS).eq("business_id", bizId).is("claimed_at", null).order("created_at", { ascending: false }),
   ]);
   const carIds = [...new Set([...(bk ?? []), ...(jobs ?? [])].map((x) => x.car_id).filter(Boolean))] as string[];
   const { data: cars } = carIds.length ? await supabase.from("cars").select(CAR_COLS).in("id", carIds) : { data: [] };
   const carOf = new Map((cars ?? []).map((c) => [c.id, c as CustomerCar]));
-  const last = new Map<string, string>();
-  const seen = (key: string, d: string) => { if (!last.has(key) || d > last.get(key)!) last.set(key, d); };
-  for (const b of bk ?? []) if (b.owner_id) seen(b.owner_id, b.starts_at.slice(0, 10)); else if (b.invite_id) seen(`i-${b.invite_id}`, b.starts_at.slice(0, 10));
-  for (const j of jobs ?? []) { const o = j.car_id && carOf.get(j.car_id)?.owner_id; if (o) seen(o, j.done_on); else if (j.invite_id) seen(`i-${j.invite_id}`, j.done_on); }
-  const owners = [...last.keys()].filter((k) => !k.startsWith("i-"));
+  const now = new Date().toISOString();
+  type Acc = { last: string; first: string; bookings: number; upcoming: number; next: string; noShow: number; jobs: number; revenue: number };
+  const acc = new Map<string, Acc>();
+  const get = (k: string) => { let a = acc.get(k); if (!a) { a = { last: "", first: "", bookings: 0, upcoming: 0, next: "", noShow: 0, jobs: 0, revenue: 0 }; acc.set(k, a); } return a; };
+  const seen = (a: Acc, d: string) => { if (d > a.last) a.last = d; if (!a.first || d < a.first) a.first = d; };
+  for (const b of bk ?? []) {
+    const k = b.owner_id ?? (b.invite_id ? `i-${b.invite_id}` : null); if (!k) continue;
+    const a = get(k);
+    if (b.status === "cancelled") continue;
+    a.bookings++;
+    if (b.status === "no_show") a.noShow++;
+    if ((b.status === "requested" || b.status === "approved") && b.starts_at >= now) { a.upcoming++; if (!a.next || b.starts_at < a.next) a.next = b.starts_at; }
+    else seen(a, b.starts_at.slice(0, 10));
+  }
+  for (const j of jobs ?? []) {
+    const o = j.car_id ? carOf.get(j.car_id)?.owner_id : undefined;
+    const k = o ?? (j.invite_id ? `i-${j.invite_id}` : null); if (!k) continue;
+    const a = get(k); a.jobs++; a.revenue += Number(j.cost) || 0; seen(a, j.done_on);
+  }
+  const owners = [...acc.keys()].filter((k) => !k.startsWith("i-"));
   const { data: profiles } = owners.length ? await supabase.from("profiles").select("id, name, phone").in("id", owners) : { data: [] };
-  const list: Customer[] = (profiles ?? []).map((p) => ({
-    key: p.id, name: p.name || "Οδηγός", phone: p.phone, email: "", invite: false, last: last.get(p.id) ?? "",
-    cars: [...carOf.values()].filter((c) => c.owner_id === p.id).map((c) => `${c.brand} ${c.model} · ${c.plate}`),
-  }));
-  for (const i of (inv ?? []) as Invite[]) list.push({
-    key: `i-${i.id}`, name: i.name, phone: i.phone, email: i.email, invite: true, last: last.get(`i-${i.id}`) ?? i.created_at.slice(0, 10),
-    cars: [`${i.brand} ${i.model} · ${i.plate}`],
+  const list: Customer[] = (profiles ?? []).map((p) => {
+    const mine = [...carOf.values()].filter((c) => c.owner_id === p.id);
+    return {
+      key: p.id, name: p.name || "Οδηγός", phone: p.phone, email: "", invite: false, ...acc.get(p.id)!,
+      cars: mine.map((c) => `${c.brand} ${c.model} · ${c.plate}`), brands: [...new Set(mine.map((c) => c.brand))],
+    };
   });
-  return list.sort((a, b) => b.last.localeCompare(a.last));
+  for (const i of (inv ?? []) as Invite[]) {
+    const a = acc.get(`i-${i.id}`) ?? get(`i-${i.id}`);
+    list.push({
+      key: `i-${i.id}`, name: i.name, phone: i.phone, email: i.email, invite: true, ...a,
+      last: a.last || i.created_at.slice(0, 10), first: a.first || i.created_at.slice(0, 10),
+      cars: [`${i.brand} ${i.model} · ${i.plate}`], brands: [i.brand],
+    });
+  }
+  return list.sort((a, b) => (b.next || b.last).localeCompare(a.next || a.last));
 }
 
 export type HistoryJob = {
