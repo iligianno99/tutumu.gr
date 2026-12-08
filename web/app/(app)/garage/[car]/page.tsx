@@ -12,6 +12,7 @@ import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
 import DateInput from "@/components/DateInput";
 import JobForm from "@/components/JobForm";
+import CarPhotoEdit from "@/components/CarPhotoEdit";
 import { saveDueForm, removeDue, deleteJob, rejectBusinessJob } from "../actions";
 import "../../garage.css";
 
@@ -20,7 +21,7 @@ export const metadata: Metadata = { title: "Αυτοκίνητο" };
 const DUE_ICON: Record<string, IconName> = { kteo: "badge", insurance: "shield", road_tax: "receipt", service: "wrench", oil: "drop", tyres: "tyre", battery: "spark", wipers: "drop", emissions: "spark" };
 const POINTS: Record<string, number> = { kteo: 15, insurance: 15, road_tax: 10, service: 10, oil: 5, tyres: 5 };
 
-type SP = { aporripsi?: string; ok?: string; kind?: string; next?: string; first?: string; nea?: string; job?: string; error?: string };
+type SP = { foto?: string; aporripsi?: string; ok?: string; kind?: string; next?: string; first?: string; nea?: string; job?: string; error?: string };
 
 export default async function Page({ params, searchParams }: { params: Promise<{ car: string }>; searchParams: Promise<SP> }) {
   const me = await requireRole("owner");
@@ -44,7 +45,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   ] as [string, string][]).filter(([, v]) => v);
 
   const toast = sp.ok === "job" ? `Μπήκε στο βιβλίο service!${sp.next && sp.kind ? ` Επόμενη ${dueLabel(sp.kind).toLowerCase()}: ${fmtDate(sp.next)}.` : ""}`
-    : sp.ok === "due" ? `${dueLabel(sp.kind ?? "")}: αποθηκεύτηκε. Θα σου θυμίσουμε έγκαιρα.` : sp.ok === "car" ? "Τα στοιχεία αποθηκεύτηκαν." : sp.ok === "jobedit" ? "Η εργασία αποθηκεύτηκε." : sp.ok === "invite" ? "Το αυτοκίνητο μπήκε στο γκαράζ σου μαζί με ό,τι κατέγραψε η επιχείρηση." : sp.ok === "rejected" ? "Η εργασία αφαιρέθηκε και η επιχείρηση ενημερώθηκε." : "";
+    : sp.ok === "due" ? `${dueLabel(sp.kind ?? "")}: αποθηκεύτηκε. Θα σου θυμίσουμε έγκαιρα.` : sp.ok === "photo" ? "Η φωτογραφία αποθηκεύτηκε." : sp.ok === "car" ? "Τα στοιχεία αποθηκεύτηκαν." : sp.ok === "jobedit" ? "Η εργασία αποθηκεύτηκε." : sp.ok === "invite" ? "Το αυτοκίνητο μπήκε στο γκαράζ σου μαζί με ό,τι κατέγραψε η επιχείρηση." : sp.ok === "rejected" ? "Η εργασία αφαιρέθηκε και η επιχείρηση ενημερώθηκε." : "";
 
   const dueRow = (k: string, label: string, hint: string) => {
     const d = dueOf(k), pts = POINTS[k];
@@ -82,7 +83,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <div className="c-pic">
           {/* eslint-disable-next-line @next/next/no-img-element -- signed URL from private storage */}
           {cover ? <img src={cover.url} alt={`${car.brand} ${car.model}`} /> : <CarArt color={car.color} />}
-          <Link className="ibtn dark c-cam" href={`/garage/new?car=${car.id}&step=photo`} aria-label={cover ? "Αλλαγή φωτογραφίας" : "Πρόσθεσε φωτογραφία"}><Icon n="camera" s={20} /></Link>
+          <Link className="ibtn dark c-cam" href={`/garage/${car.id}?foto=1`} scroll={false} aria-label={cover ? "Αλλαγή φωτογραφίας" : "Πρόσθεσε φωτογραφία"}><Icon n="camera" s={20} /></Link>
         </div>
         <div className="c-info">
           <h1>{car.brand} {car.model}</h1>
@@ -104,7 +105,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         {todo.length > 0 && (
           <div className="ms-wrap">
             <ul className="missions">
-              {todo.map((m) => <li key={m.key}><Link href={`/garage/new?car=${car.id}&step=${m.step}`}><Icon n="spark" s={16} /><span className="m-t">{m.label}</span><em>+{m.points}</em><Icon n="chevron" s={16} /></Link></li>)}
+              {todo.map((m) => <li key={m.key}><Link href={m.step === "photo" ? `/garage/${car.id}?foto=1` : `/garage/new?car=${car.id}&step=${m.step}`} scroll={m.step !== "photo"}><Icon n="spark" s={16} /><span className="m-t">{m.label}</span><em>+{m.points}</em><Icon n="chevron" s={16} /></Link></li>)}
             </ul>
             <details className="ms-done"><summary><Icon n="check" s={16} /> {missions.length - todo.length} ολοκληρωμένες αποστολές</summary>
               <ul className="missions">{missions.filter((m) => m.done).map((m) => <li key={m.key} className="done"><Icon n="check" s={16} /><span className="m-t">{m.label}</span><em>+{m.points}</em></li>)}</ul>
@@ -194,6 +195,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           </div>
         </div>
       )}
+
+      {sp.foto && <CarPhotoEdit carId={car.id} name={`${car.brand} ${car.model}`} photo={cover?.url} close={`/garage/${car.id}`} />}
 
       {rejectJob && (
         <div className="modal" role="alertdialog" aria-modal="true" aria-labelledby="rej-h" aria-describedby="rej-d">

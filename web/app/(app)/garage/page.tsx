@@ -72,7 +72,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
                 )) : <li className="muted">Δεν έχεις βάλει λήξεις ακόμα.</li>}
               </ul>
               {next && (
-                <Link className="g-mission" href={`/garage/new?car=${car.id}&step=${next.step}`}>
+                <Link className="g-mission" href={next.step === "photo" ? `/garage/${car.id}?foto=1` : `/garage/new?car=${car.id}&step=${next.step}`}>
                   <Icon n="spark" s={18} /><span>Επόμενη αποστολή: <b>{next.label}</b></span><em>+{next.points}</em>
                 </Link>
               )}
