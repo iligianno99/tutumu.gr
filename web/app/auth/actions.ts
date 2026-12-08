@@ -1,4 +1,5 @@
 "use server";
+import { visitFp } from "@/lib/visits";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -46,6 +47,8 @@ export async function signUp(form: FormData) {
     options: { data: meta, emailRedirectTo: `${await siteUrl()}/auth/callback` },
   });
   if (error) back(path, greek(error.message));
+  const fp = await visitFp();
+  if (fp && !/^test-.*@tutumu\.gr$/i.test(str(form, "email"))) await supabase.rpc("visit_converted", { p_fp: fp }); // the visit chart's "became users"
   if (!data.session) redirect(`/eisodos?info=${encodeURIComponent("Σου στείλαμε email. Πάτα τον σύνδεσμο για να ενεργοποιηθεί ο λογαριασμός.")}${invite ? `&next=/prosklisi/${invite}` : ""}`);
   if (invite) {
     const { data: car } = await supabase.rpc("claim_invite", { p_token: invite });

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import Header from "@/components/Header";
 import NavLoader from "@/components/NavLoader";
 import FormHints from "@/components/FormHints";
+import VisitTracker from "@/components/VisitTracker";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
@@ -20,6 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Suspense fallback={null}><NavLoader /></Suspense>
         <FormHints />
         <Analytics />
+        <VisitTracker />
         <footer>© Tutumu · <a href="/oroi">Όροι χρήσης</a> · <a href="/aporrito">Απόρρητο</a></footer>
       </body>
     </html>
