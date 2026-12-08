@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: "Αυτοκίνητο" };
 const DUE_ICON: Record<string, IconName> = { kteo: "badge", insurance: "shield", road_tax: "receipt", service: "wrench", oil: "drop", tyres: "tyre", battery: "spark", wipers: "drop", emissions: "spark" };
 const POINTS: Record<string, number> = { kteo: 15, insurance: 15, road_tax: 10, service: 10, oil: 5, tyres: 5 };
 
-type SP = { ok?: string; kind?: string; next?: string; first?: string; nea?: string; job?: string; error?: string };
+type SP = { aporripsi?: string; ok?: string; kind?: string; next?: string; first?: string; nea?: string; job?: string; error?: string };
 
 export default async function Page({ params, searchParams }: { params: Promise<{ car: string }>; searchParams: Promise<SP> }) {
   const me = await requireRole("owner");
@@ -34,6 +34,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const spent = jobs.reduce((s, j) => s + Number(j.cost), 0), spentYear = jobs.filter((j) => j.done_on.startsWith(year)).reduce((s, j) => s + Number(j.cost), 0);
   const dueOf = (k: string) => dues.find((d) => d.kind === k);
   const isMine = (j: (typeof jobs)[number]) => !j.business_id || j.created_by === me.id;
+  const rejectJob = sp.aporripsi ? jobs.find((j) => j.id === sp.aporripsi && !isMine(j) && !j.reviewed) : undefined;
   const editJob = sp.job ? jobs.find((j) => j.id === sp.job && isMine(j)) : undefined;
   const important = jobs.filter((j) => j.important).length;
   const specs = ([
@@ -168,8 +169,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
                     )}
                     {!mine && !j.reviewed && (
                       <details className="j-more"><summary aria-label="Περισσότερα">⋯</summary>
-                        <form action={rejectBusinessJob}><Pending /><input type="hidden" name="car" value={car.id} /><input type="hidden" name="id" value={j.id} />
-                          <button className="link-btn danger"><Icon n="x" s={16} /> Δεν την αναγνωρίζω</button></form>
+                        <Link className="link-btn danger" href={`/garage/${car.id}?aporripsi=${j.id}#job-${j.id}`} scroll={false}><Icon n="x" s={16} /> Δεν την αναγνωρίζω</Link>
                       </details>
                     )}
                   </div>
@@ -191,6 +191,21 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <div className="modal-c">
             <div className="modal-h"><h2 id="nea-h">Νέα εργασία</h2><Link className="ibtn dark" href={`/garage/${car.id}#vivlio`} aria-label="Κλείσιμο" scroll={false}><Icon n="x" /></Link></div>
             <JobForm carId={car.id} km={car.km} first={jobs.length === 0} />
+          </div>
+        </div>
+      )}
+
+      {rejectJob && (
+        <div className="modal" role="alertdialog" aria-modal="true" aria-labelledby="rej-h" aria-describedby="rej-d">
+          <Link href={`/garage/${car.id}#job-${rejectJob.id}`} className="modal-bg" aria-label="Άκυρο" scroll={false} />
+          <div className="modal-c narrow-m">
+            <div className="modal-h"><h2 id="rej-h">Δεν αναγνωρίζεις αυτή την εργασία;</h2><Link className="ibtn dark" href={`/garage/${car.id}#job-${rejectJob.id}`} aria-label="Άκυρο" scroll={false}><Icon n="x" /></Link></div>
+            <div className="rej-job"><b>{rejectJob.title || jobLabel(rejectJob.kind)}</b><span className="meta">{fmtDate(rejectJob.done_on)}{rejectJob.businesses ? ` · ${rejectJob.businesses.name}` : ""}</span></div>
+            <p id="rej-d">Η εργασία θα αφαιρεθεί από το βιβλίο service του {car.brand} {car.model} και η επιχείρηση θα ειδοποιηθεί ότι δεν την αναγνώρισες. Αυτό δεν αναιρείται.</p>
+            <form action={rejectBusinessJob} className="rej-act"><Pending /><input type="hidden" name="car" value={car.id} /><input type="hidden" name="id" value={rejectJob.id} />
+              <button className="btn danger full"><Icon n="x" s={18} /> Ναι, αφαίρεσέ την</button>
+              <Link className="btn ghost full" href={`/garage/${car.id}#job-${rejectJob.id}`} scroll={false}>Άκυρο, την κρατάω</Link>
+            </form>
           </div>
         </div>
       )}
