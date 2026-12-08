@@ -59,6 +59,7 @@ export default async function Page({ params, searchParams }: P & SP) {
   const { biz: b, photos, services } = d;
   const [reviews, me] = await Promise.all([getReviews(b.id), getProfile()]);
   const canBook = b.status === "active" && b.booking_mode !== "none";
+  const wins = b.booking_mode === "windows" ? b.booking_windows ?? [] : [];
   const booking = canBook && !!sp.rantevou && me?.role === "owner" ? await getBookingData(b.id, me.id) : null;
   const here = `/epixeiriseis/${b.slug}`;
   const crit = CRITERIA.map(([k, l]) => [l, reviews.length ? reviews.reduce((x, r) => x + r[k], 0) / reviews.length : 0] as const);
@@ -115,6 +116,7 @@ export default async function Page({ params, searchParams }: P & SP) {
         </div>
         {b.status === "active" && b.booking_mode === "none" && <p className="meta">Δεν κλείνει ραντεβού online. Κάλεσε ή στείλε μήνυμα για να κανονίσεις.</p>}
         {canBook && <Link className="btn yel lg full bp-book" href={`${here}?rantevou=1#rantevou`} scroll={false}><Icon n="cal" s={20} /> Κλείσε ραντεβού</Link>}
+        {canBook && wins.length > 0 && <p className="meta bp-wins">Ραντεβού σε χρονικό παράθυρο: {wins.map((w) => `${w.label} ${w.start}–${w.end}`).join(" · ")}</p>}
         {actions.length > 0 && (
           <div className="bp-act">{actions.map((a) => (
             <TrackLink key={a.what} id={b.id} what={a.what} href={a.href} className={a.what === "call" && !canBook ? "btn" : "btn ghost"} {...(a.ext ? { target: "_blank", rel: "noopener" } : {})}>
@@ -176,6 +178,15 @@ export default async function Page({ params, searchParams }: P & SP) {
               <tr key={x} className={new Date().getDay() === x ? "today" : undefined}><th>{DAYS[x]}</th><td>{b.open_days.includes(x) ? `${hm(b.open_time)}–${hm(b.close_time)}` : "Κλειστά"}</td></tr>
             ))}</tbody></table>
             {closedSoon.length > 0 && <p className="meta">Κλειστά επίσης: {closedSoon.map(fmtDate).join(", ")}</p>}
+            {wins.length > 0 && (
+              <>
+                <h3 className="hours-h">Ραντεβού σε χρονικά παράθυρα</h3>
+                <table className="hours"><tbody>{wins.map((w) => (
+                  <tr key={w.start}><th>{w.label}</th><td>{w.start}–{w.end}</td></tr>
+                ))}</tbody></table>
+                <p className="meta">Φέρνεις το αυτοκίνητο μέσα στο παράθυρο που κλείνεις, τις μέρες που είναι ανοιχτά.</p>
+              </>
+            )}
           </section>
           <section className="panel">
             <h2>Μάρκες</h2>
