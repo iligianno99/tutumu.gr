@@ -73,7 +73,13 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset }: 
             <input id="ne-q" value={q} onChange={(e) => { setQ(e.target.value); setFound(undefined); }} placeholder="Email ή κινητό" inputMode={isEmail ? "email" : "text"} autoComplete="off" required />
             <button className="btn"><Icon n="search" s={18} /> Αναζήτηση</button>
           </div>
-          <p className="meta">Βρίσκουμε τον οδηγό μόνο με ολόκληρο το email ή το κινητό του.</p>
+          <p className="meta">Ψάξε με ολόκληρο το email ή το κινητό του. Αν έχει λογαριασμό, διαλέγεις ένα από τα αυτοκίνητά του.</p>
+          {found === undefined && (
+            <div className="ne-new">
+              <p><b>Νέος πελάτης;</b> Αν δεν έχει λογαριασμό στο Tutumu, τον φτιάχνεις εσύ: όνομα, κινητό ή email και αυτοκίνητο. Του στέλνουμε πρόσκληση να δει το ραντεβού και το βιβλίο service.</p>
+              <button type="button" className="btn ghost sm" onClick={() => { setErr(""); setFound(null); setCar("new"); }}><Icon n="plus" s={16} /> Φτιάξε νέο πελάτη</button>
+            </div>
+          )}
         </form>
       )}
 
@@ -96,7 +102,7 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset }: 
             </>
           ) : (
             <>
-              <div className="ne-none"><Icon n="info" s={18} /><p><b>Δεν βρέθηκε λογαριασμός.</b> Πέρασε τα στοιχεία του και θα του στείλουμε πρόσκληση να δει το ραντεβού και το βιβλίο service.</p></div>
+              <div className="ne-none"><Icon n="info" s={18} /><p><b>{q.trim() ? "Δεν βρέθηκε λογαριασμός. " : ""}Φτιάξε τον πελάτη εδώ.</b> Πέρασε τα στοιχεία του και το αυτοκίνητο· θα του στείλουμε πρόσκληση να δει το ραντεβού και το βιβλίο service.</p></div>
               <label htmlFor="ne-name">Όνομα πελάτη</label>
               <input id="ne-name" name="name" required maxLength={80} placeholder="π.χ. Γιώργος Παπαδόπουλος" />
               <div className="two">
