@@ -28,11 +28,10 @@ export default async function Page() {
         {(pending.data ?? []).map((b) => (
           <div key={b.id} className="row" style={{ justifyContent: "space-between", borderTop: "1px solid var(--line)", padding: "10px 0" }}>
             <div><b>{b.name}</b><div className="meta">{b.types.join(", ")} · {b.address} · {b.mobile} · {b.email}</div></div>
-            <form action={setBusinessStatus} className="row"><Pending />
-              <input type="hidden" name="id" value={b.id} />
-              <button className="btn sm" name="status" value="active">Έγκριση</button>
-              <button className="btn ghost sm" name="status" value="rejected">Απόρριψη</button>
-            </form>
+            <div className="row">
+              <form action={setBusinessStatus}><Pending /><input type="hidden" name="id" value={b.id} /><input type="hidden" name="status" value="active" /><button className="btn sm">Έγκριση</button></form>
+              <form action={setBusinessStatus}><Pending /><input type="hidden" name="id" value={b.id} /><input type="hidden" name="status" value="rejected" /><button className="btn ghost sm">Απόρριψη</button></form>
+            </div>
           </div>
         ))}
         {!pending.data?.length ? <p className="meta">Καμία εκκρεμότητα.</p> : null}

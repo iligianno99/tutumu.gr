@@ -5,8 +5,10 @@ import { requireRole } from "@/lib/auth";
 
 export async function setBusinessStatus(form: FormData) {
   await requireRole("admin");
-  const status = form.get("status") === "active" ? "active" : "rejected";
+  const status = String(form.get("status") ?? "");
+  if (!["active", "rejected", "pending"].includes(status)) return;
   const supabase = await createClient();
   await supabase.from("businesses").update({ status }).eq("id", String(form.get("id")));
-  revalidatePath("/diaxeirisi");
+  revalidatePath("/diaxeirisi", "layout");
+  revalidatePath("/epixeiriseis", "layout");
 }

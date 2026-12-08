@@ -13,8 +13,8 @@ export const NAV: Record<Role, NavItem[]> = {
   ],
   business: [
     { href: "/epixeirisi", label: "Πίνακας", icon: "chart" },
-    { href: "/epixeirisi/rantevou", label: "Ραντεβού", icon: "cal" },
     { href: "/epixeirisi/stoixeia", label: "Επιχείρηση", icon: "store" },
+    { href: "/epixeirisi/ypiresies", label: "Υπηρεσίες", icon: "wrench" },
     { href: "/logariasmos", label: "Λογαριασμός", icon: "user" },
   ],
   admin: [
@@ -27,6 +27,7 @@ export const NAV: Record<Role, NavItem[]> = {
 
 // For visitors: sections of the landing page.
 export const PUBLIC_NAV: NavItem[] = [
+  { href: "/epixeiriseis", label: "Κατάλογος", icon: "search" },
   { href: "/#ofeli", label: "Οφέλη", icon: "star" },
   { href: "/#pos", label: "Πώς δουλεύει", icon: "info" },
   { href: "/#epixeiriseis", label: "Για επιχειρήσεις", icon: "store" },

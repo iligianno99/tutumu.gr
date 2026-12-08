@@ -1,0 +1,167 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+import { requireRole } from "@/lib/auth";
+import { BIZ_TYPES } from "@/lib/biz";
+import { BRANDS } from "@/lib/cars";
+
+type Result = { ok: true } | { ok: false; error: string };
+const txt = (f: FormData, k: string, max = 200) => String(f.get(k) ?? "").trim().slice(0, max);
+const IMG_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const ext = (t: string) => (t === "image/png" ? "png" : t === "image/webp" ? "webp" : "jpg");
+
+// The signed-in business's id (one per account), or a redirect to its dashboard.
+async function myBiz() {
+  const me = await requireRole("business");
+  const supabase = await createClient();
+  const { data } = await supabase.from("businesses").select("id, slug, logo_path, cover_path").eq("owner_id", me.id).order("created_at").limit(1).maybeSingle();
+  if (!data) redirect("/epixeirisi");
+  return { supabase, biz: data };
+}
+function refresh(slug: string) {
+  revalidatePath("/epixeirisi", "layout");
+  revalidatePath(`/epixeiriseis/${slug}`);
+  revalidatePath("/epixeiriseis");
+}
+
+// ---------- details ----------
+export async function saveDetails(form: FormData) {
+  const { supabase, biz } = await myBiz();
+  const back = (e: string) => redirect(`/epixeirisi/stoixeia?error=${encodeURIComponent(e)}`);
+  const types = form.getAll("types").map(String).filter((t) => BIZ_TYPES.some((x) => x.name === t));
+  const brands = form.get("all_brands") === "on" ? [] : form.getAll("brands").map(String).filter((b) => BRANDS.includes(b));
+  const name = txt(form, "name", 80), address = txt(form, "address", 160), area = txt(form, "area", 60);
+  const phone = txt(form, "phone", 20), mobile = txt(form, "mobile", 20);
+  if (!name) back("Γράψε την επωνυμία της επιχείρησης.");
+  if (!types.length) back("Διάλεξε τουλάχιστον έναν τύπο επιχείρησης.");
+  if (!address || !area) back("Γράψε διεύθυνση και περιοχή, για να σε βρίσκουν οι οδηγοί της περιοχής σου.");
+  if (!mobile && !phone) back("Γράψε τουλάχιστον ένα τηλέφωνο.");
+  const email = txt(form, "email", 120);
+  if (email && !/^\S+@\S+\.\S+$/.test(email)) back("Το email δεν είναι σωστό.");
+  const { error } = await supabase.from("businesses").update({
+    name, types, brands, description: txt(form, "description", 1500), address, area, phone, mobile,
+    viber: form.get("viber") === "on", whatsapp: form.get("whatsapp") === "on", email,
+    website: txt(form, "website", 200), facebook: txt(form, "facebook", 200), instagram: txt(form, "instagram", 200),
+  }).eq("id", biz.id);
+  if (error) back("Δεν αποθηκεύτηκε. Δοκίμασε ξανά.");
+  refresh(biz.slug);
+  redirect("/epixeirisi/stoixeia?ok=1");
+}
+
+// ---------- photos ----------
+// Logo or cover (one each: a new one replaces the old). Called from the browser after framing.
+export async function uploadBrand(form: FormData): Promise<Result> {
+  const { supabase, biz } = await myBiz();
+  const kind = form.get("kind") === "logo" ? "logo" : "cover", file = form.get("photo");
+  if (!(file instanceof File) || !file.size || !IMG_TYPES.includes(file.type) || file.size > 5 * 1024 * 1024) return { ok: false, error: "Διάλεξε φωτογραφία JPG ή PNG έως 5 MB." };
+  const path = `businesses/${biz.id}/${kind}-${crypto.randomUUID()}.${ext(file.type)}`;
+  const { error } = await supabase.storage.from("business-media").upload(path, await file.arrayBuffer(), { contentType: file.type });
+  if (error) return { ok: false, error: "Η φωτογραφία δεν ανέβηκε. Δοκίμασε ξανά." };
+  const old = kind === "logo" ? biz.logo_path : biz.cover_path;
+  await supabase.from("businesses").update(kind === "logo" ? { logo_path: path } : { cover_path: path }).eq("id", biz.id);
+  if (old) await supabase.storage.from("business-media").remove([old]);
+  refresh(biz.slug);
+  return { ok: true };
+}
+
+export async function removeBrand(form: FormData) {
+  const { supabase, biz } = await myBiz();
+  const kind = form.get("kind") === "logo" ? "logo" : "cover";
+  const old = kind === "logo" ? biz.logo_path : biz.cover_path;
+  await supabase.from("businesses").update(kind === "logo" ? { logo_path: null } : { cover_path: null }).eq("id", biz.id);
+  if (old) await supabase.storage.from("business-media").remove([old]);
+  refresh(biz.slug);
+  redirect("/epixeirisi/fotografies");
+}
+
+const MAX_GALLERY = 12;
+// Photos of the place (shrunk in the browser). Up to 12.
+export async function addGallery(form: FormData): Promise<Result> {
+  const { supabase, biz } = await myBiz();
+  const { data: have } = await supabase.from("photos").select("position").eq("business_id", biz.id).order("position", { ascending: false });
+  let room = MAX_GALLERY - (have?.length ?? 0), pos = (have?.[0]?.position ?? -1) + 1, added = 0;
+  for (const f of form.getAll("photos")) {
+    if (room <= 0) break;
+    if (!(f instanceof File) || !f.size || !IMG_TYPES.includes(f.type) || f.size > 5 * 1024 * 1024) continue;
+    const path = `businesses/${biz.id}/g-${crypto.randomUUID()}.${ext(f.type)}`;
+    const { error } = await supabase.storage.from("business-media").upload(path, await f.arrayBuffer(), { contentType: f.type });
+    if (error) continue;
+    await supabase.from("photos").insert({ business_id: biz.id, bucket: "business-media", path, position: pos++ });
+    room--; added++;
+  }
+  refresh(biz.slug);
+  return added ? { ok: true } : { ok: false, error: room <= 0 ? `Έως ${MAX_GALLERY} φωτογραφίες. Σβήσε κάποια για να βάλεις νέα.` : "Οι φωτογραφίες δεν ανέβηκαν. Δοκίμασε ξανά." };
+}
+
+export async function removeGallery(form: FormData) {
+  const { supabase, biz } = await myBiz();
+  const { data: p } = await supabase.from("photos").select("id, path").eq("business_id", biz.id).eq("id", String(form.get("id"))).maybeSingle();
+  if (p) {
+    await supabase.storage.from("business-media").remove([p.path]);
+    await supabase.from("photos").delete().eq("id", p.id);
+  }
+  refresh(biz.slug);
+  redirect("/epixeirisi/fotografies");
+}
+
+// Move a photo one place earlier or later.
+export async function moveGallery(form: FormData) {
+  const { supabase, biz } = await myBiz();
+  const { data: list } = await supabase.from("photos").select("id, position").eq("business_id", biz.id).order("position");
+  const ids = (list ?? []).map((p) => p.id), i = ids.indexOf(String(form.get("id"))), j = i + (form.get("dir") === "up" ? -1 : 1);
+  if (i >= 0 && j >= 0 && j < ids.length) {
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+    await Promise.all(ids.map((id, k) => supabase.from("photos").update({ position: k }).eq("id", id)));
+  }
+  refresh(biz.slug);
+  redirect("/epixeirisi/fotografies");
+}
+
+// ---------- services ----------
+export async function saveService(form: FormData) {
+  const { supabase, biz } = await myBiz();
+  const id = txt(form, "id", 40);
+  const back = (e: string) => redirect(`/epixeirisi/ypiresies?${id ? `edit=${id}&` : "nea=1&"}error=${encodeURIComponent(e)}`);
+  const name = txt(form, "name", 80), kind = txt(form, "kind", 20);
+  const price = Number(txt(form, "price", 12).replace(",", ".") || 0), dur = Number(form.get("duration_min") || 60);
+  if (!name) back("Γράψε το όνομα της υπηρεσίας.");
+  if (!Number.isFinite(price) || price < 0 || price > 100000) back("Η τιμή δεν είναι σωστή.");
+  if (!Number.isInteger(dur) || dur < 15 || dur > 600) back("Η διάρκεια πρέπει να είναι από 15 λεπτά έως 10 ώρες.");
+  const { data: k } = await supabase.from("job_kinds").select("kind").eq("kind", kind).maybeSingle();
+  const row = { name, kind: k ? kind : "custom", price, duration_min: dur, at_customer: form.get("at_customer") === "on" };
+  let error;
+  if (id) ({ error } = await supabase.from("services").update(row).eq("id", id).eq("business_id", biz.id));
+  else {
+    const { count } = await supabase.from("services").select("id", { count: "exact", head: true }).eq("business_id", biz.id);
+    ({ error } = await supabase.from("services").insert({ ...row, business_id: biz.id, position: count ?? 0 }));
+  }
+  if (error) back("Δεν αποθηκεύτηκε. Δοκίμασε ξανά.");
+  refresh(biz.slug);
+  redirect(`/epixeirisi/ypiresies?ok=${id ? "edit" : "new"}`);
+}
+
+export async function deleteService(form: FormData) {
+  const { supabase, biz } = await myBiz();
+  await supabase.from("services").delete().eq("id", String(form.get("id"))).eq("business_id", biz.id);
+  refresh(biz.slug);
+  redirect("/epixeirisi/ypiresies?ok=del");
+}
+
+// ---------- hours ----------
+export async function saveHours(form: FormData) {
+  const { supabase, biz } = await myBiz();
+  const back = (e: string) => redirect(`/epixeirisi/orario?error=${encodeURIComponent(e)}`);
+  const days = form.getAll("days").map(Number).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6);
+  const open = txt(form, "open_time", 5), close = txt(form, "close_time", 5), cap = Number(form.get("capacity") || 1);
+  if (!/^\d\d:\d\d$/.test(open) || !/^\d\d:\d\d$/.test(close)) back("Διάλεξε ώρα ανοίγματος και κλεισίματος.");
+  if (open >= close) back("Η ώρα κλεισίματος πρέπει να είναι μετά την ώρα ανοίγματος.");
+  if (!Number.isInteger(cap) || cap < 1 || cap > 20) back("Τα αυτοκίνητα την ίδια ώρα πρέπει να είναι από 1 έως 20.");
+  const today = new Date().toISOString().slice(0, 10);
+  const closed = [...new Set(form.getAll("closed").map(String).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= today))].sort().slice(0, 60);
+  const { error } = await supabase.from("businesses").update({ open_days: [...new Set(days)], open_time: open, close_time: close, capacity: cap, closed_dates: closed }).eq("id", biz.id);
+  if (error) back("Δεν αποθηκεύτηκε. Δοκίμασε ξανά.");
+  refresh(biz.slug);
+  redirect("/epixeirisi/orario?ok=1");
+}

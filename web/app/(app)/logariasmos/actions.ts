@@ -35,6 +35,15 @@ export async function deleteAccount(form: FormData) {
     const paths = [...(cp ?? []), ...(jp ?? [])].map((p) => p.path);
     for (let i = 0; i < paths.length; i += 100) await supabase.storage.from("media").remove(paths.slice(i, i + 100));
   }
+  // A business's public photos (logo, cover, gallery) go too.
+  const { data: bizs } = await supabase.from("businesses").select("id, logo_path, cover_path").eq("owner_id", me.id);
+  for (const b of bizs ?? []) {
+    // Everything in the business's folder, also files a failed upload may have left behind.
+    const { data: files } = await supabase.storage.from("business-media").list(`businesses/${b.id}`, { limit: 1000 });
+    const paths = [b.logo_path, b.cover_path, ...(files ?? []).map((f) => `businesses/${b.id}/${f.name}`)].filter((x): x is string => !!x);
+    const uniq = [...new Set(paths)];
+    for (let i = 0; i < uniq.length; i += 100) await supabase.storage.from("business-media").remove(uniq.slice(i, i + 100));
+  }
   const { error } = await supabase.rpc("delete_my_account");
   if (error) back("Δεν διαγράφηκε. Δοκίμασε ξανά ή γράψε μας.");
   await supabase.auth.signOut();

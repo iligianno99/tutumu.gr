@@ -22,6 +22,7 @@ Only the public pages are indexed; everything behind login sends `noindex` and i
 | `/epalithefsi/[code]` | Verify a vehicle history report from its QR (not indexed) |
 
 Type slugs: `synergeio`, `detailing`, `ilektrologeio`, `elastika`, `plyntirio`, `fanopoieio`. Business slugs must never equal a type slug.
+Built: `/epixeiriseis` (search, type, area, brand), `/epixeiriseis/[type]`, `/epixeiriseis/[type]/[area]`, `/epixeiriseis/[business]` (only active businesses; the owner sees a preview while pending), `sitemap.xml`, `robots.txt`.
 SEO on public pages: server-rendered, title + description per page, LocalBusiness JSON-LD on business pages, `sitemap.xml` built from active businesses and type/area pages, canonical URLs.
 
 ## Driver
@@ -34,9 +35,13 @@ Later: `/garage/[car]/istoriko` (history report PDF for a sale), `/aitimata` (my
 ## Business
 `/epixeirisi`, `/epixeirisi/rantevou` (`?katastasi=nea`), `/epixeirisi/stoixeia`, `/epixeirisi/fotografies`, `/epixeirisi/ypiresies`, `/epixeirisi/orario`, `/epixeirisi/prosfores`, `/epixeirisi/pelates`, `/epixeirisi/pelates/[customer]`, `/epixeirisi/oximata/[car]`, `/epixeirisi/odigos`; shared `/eidopoiiseis`, `/logariasmos`
 
+Built: `/epixeirisi` (status, completeness checklist, views and clicks), `/epixeirisi/stoixeia`, `/epixeirisi/fotografies` (cover, logo, up to 12 photos), `/epixeirisi/ypiresies` (`?nea=1`, `?edit=…` modal), `/epixeirisi/orario` (hours, capacity, closed dates).
+
 Later: `/epixeirisi/kampanies`, `/epixeirisi/kampanies/nea`, `/epixeirisi/kampanies/[id]` (targeted messages to drivers by brand; the business sees only counts), `/epixeirisi/monades` (credit balance, purchase, history), `/epixeirisi/syndromi` (plan and featured listing), `/epixeirisi/parastatika`, `/epixeirisi/parastatika/[id]`, `/epixeirisi/parastatika/syndesi` (receipts and invoices sent to myDATA), `/epixeirisi/aitimata` (quote requests from drivers)
 
 ## Admin
 `/diaxeirisi`, `/diaxeirisi/xristes` (`?rolos=odigos&q=`), `/diaxeirisi/xristes/[user]`, `/diaxeirisi/oximata` (`?lixi=nai&q=`), `/diaxeirisi/oximata/[car]`, `/diaxeirisi/epixeiriseis`
+
+Built: `/diaxeirisi`, `/diaxeirisi/epixeiriseis` (`?k=pending|active|rejected`: approve, reject, withdraw; the owner gets a notification).
 
 Later: `/diaxeirisi/kampanies` (approve campaigns), `/diaxeirisi/pliromes` (payments, credits, subscriptions), `/diaxeirisi/provoles` (featured businesses)

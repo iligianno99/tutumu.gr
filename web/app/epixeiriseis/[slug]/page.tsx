@@ -1,0 +1,160 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import Directory from "@/components/Directory";
+import Icon, { type IconName } from "@/components/Icon";
+import { TrackLink, TrackView } from "@/components/BizTrack";
+import { getBusinessBySlug } from "@/lib/business";
+import { listAreas, listBusinesses } from "@/lib/directory";
+import { DAYS, WEEK, bizImg, durText, hm, hoursText, intl, mapsUrl, openNow, typeBySlug, withHttp } from "@/lib/biz";
+import { eur, fmtDate, jobLabel, today } from "@/lib/cars";
+import "../../(app)/garage.css";
+import "../dir.css";
+
+type P = { params: Promise<{ slug: string }> };
+const SITE = "https://tutumugr.vercel.app";
+
+export async function generateMetadata({ params }: P): Promise<Metadata> {
+  const { slug } = await params;
+  const t = typeBySlug(slug);
+  if (t) return { title: `${t.plural}: τιμές, ωράριο, περιοχές`, description: `${t.plural} με τιμές, ωράριο και φωτογραφίες. Διάλεξε περιοχή και βρες το κοντινότερο.`, alternates: { canonical: `/epixeiriseis/${slug}` } };
+  const d = await getBusinessBySlug(slug);
+  if (!d) return { title: "Δεν βρέθηκε" };
+  const b = d.biz;
+  const desc = (b.description || `${b.types.join(", ")} στην περιοχή ${b.area}. Ωράριο ${hoursText(b)}.`).slice(0, 160);
+  return {
+    title: `${b.name}: ${b.types[0] ?? "Επιχείρηση"}${b.area ? ` στο ${b.area}` : ""}`,
+    description: desc,
+    alternates: { canonical: `/epixeiriseis/${b.slug}` },
+    robots: b.status === "active" ? undefined : { index: false, follow: false },
+    openGraph: { title: b.name, description: desc, images: b.cover_path ? [bizImg(b.cover_path)] : undefined },
+  };
+}
+
+export default async function Page({ params }: P) {
+  const { slug } = await params;
+  const t = typeBySlug(slug);
+  if (t) {
+    const [list, areas] = await Promise.all([listBusinesses({ type: slug }), listAreas(slug)]);
+    return (
+      <main className="wrap">
+        <Directory list={list} areas={areas} f={{ type: slug }} title={t.plural} intro={`${t.plural} με τιμές, ωράριο και φωτογραφίες.`} />
+        {areas.length > 0 && (
+          <section className="dir-areas"><h2>{t.plural} ανά περιοχή</h2>
+            <ul>{areas.map((a) => <li key={a.slug}><Link href={`/epixeiriseis/${slug}/${a.slug}`}>{t.plural} {a.name} <small>{a.n}</small></Link></li>)}</ul>
+          </section>
+        )}
+      </main>
+    );
+  }
+
+  const d = await getBusinessBySlug(slug);
+  if (!d) notFound();
+  const { biz: b, photos, services } = d;
+  const open = openNow(b);
+  const mob = b.mobile || b.phone;
+  const closedSoon = (b.closed_dates ?? []).filter((x) => x >= today()).slice(0, 6);
+  const actions: { what: string; href: string; icon: IconName; label: string; ext?: boolean }[] = [
+    ...(mob ? [{ what: "call", href: `tel:+${intl(mob)}`, icon: "phone" as IconName, label: "Κλήση" }] : []),
+    ...(b.mobile && b.viber ? [{ what: "viber", href: `viber://chat?number=%2B${intl(b.mobile)}`, icon: "chat" as IconName, label: "Viber" }] : []),
+    ...(b.mobile && b.whatsapp ? [{ what: "whatsapp", href: `https://wa.me/${intl(b.mobile)}`, icon: "chat" as IconName, label: "WhatsApp", ext: true }] : []),
+    ...(b.address ? [{ what: "map", href: mapsUrl(b), icon: "pin" as IconName, label: "Οδηγίες", ext: true }] : []),
+    ...(b.email ? [{ what: "email", href: `mailto:${b.email}`, icon: "mail" as IconName, label: "Email" }] : []),
+    ...(b.website ? [{ what: "web", href: withHttp(b.website), icon: "globe" as IconName, label: "Ιστοσελίδα", ext: true }] : []),
+  ];
+  const ig = b.instagram ? (b.instagram.startsWith("@") ? `https://instagram.com/${b.instagram.slice(1)}` : withHttp(b.instagram)) : "";
+  const ld = {
+    "@context": "https://schema.org", "@type": b.types.includes("Γενικό συνεργείο") || b.types.includes("Ηλεκτρολογείο") ? "AutoRepair" : b.types.includes("Πλυντήριο") || b.types.includes("Car detailing") ? "AutoWash" : "AutomotiveBusiness",
+    name: b.name, url: `${SITE}/epixeiriseis/${b.slug}`, description: b.description || undefined,
+    telephone: mob ? `+${intl(mob)}` : undefined, email: b.email || undefined, image: b.cover_path ? bizImg(b.cover_path) : undefined,
+    logo: b.logo_path ? bizImg(b.logo_path) : undefined,
+    address: { "@type": "PostalAddress", streetAddress: b.address, addressLocality: b.area, addressCountry: "GR" },
+    openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: b.open_days.map((x) => ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][x]), opens: hm(b.open_time), closes: hm(b.close_time) }],
+    sameAs: [b.facebook && withHttp(b.facebook), ig].filter(Boolean),
+    makesOffer: services.filter((s) => Number(s.price) > 0).map((s) => ({ "@type": "Offer", name: s.name, price: Number(s.price), priceCurrency: "EUR" })),
+  };
+
+  return (
+    <main className="wrap bp">
+      {b.status === "active" ? <TrackView id={b.id} /> : (
+        <p className="biz-preview"><Icon n="info" s={18} /> Προεπισκόπηση: η σελίδα {b.status === "pending" ? "περιμένει έγκριση και" : ""} δεν φαίνεται ακόμα στους οδηγούς.</p>
+      )}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
+      <Link href="/epixeiriseis" className="back"><Icon n="back" s={18} /> Κατάλογος</Link>
+
+      <section className="bp-hero">
+        <div className="bp-cover" style={{ background: b.color }}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- public storage URL */}
+          {b.cover_path ? <img src={bizImg(b.cover_path)} alt={b.name} /> : <Icon n="store" s={56} />}
+        </div>
+        <div className="bp-id">
+          {b.logo_path ? (
+            // eslint-disable-next-line @next/next/no-img-element -- public storage URL
+            <img className="biz-logo lg" src={bizImg(b.logo_path)} alt="" />
+          ) : <span className="biz-logo lg empty"><Icon n="store" s={30} /></span>}
+          <div>
+            <h1>{b.name}</h1>
+            <p className="meta">{b.types.join(" · ")}</p>
+            <p className="bcard-m"><Icon n="pin" s={14} /><span>{b.address}</span></p>
+            <p className="bcard-m"><span className={open ? "dot-open" : "dot-closed"} /><span><b>{open ? "Ανοιχτά τώρα" : "Κλειστά τώρα"}</b> · {hoursText(b)}</span></p>
+          </div>
+        </div>
+        {actions.length > 0 && (
+          <div className="bp-act">{actions.map((a) => (
+            <TrackLink key={a.what} id={b.id} what={a.what} href={a.href} className={a.what === "call" ? "btn" : "btn ghost"} {...(a.ext ? { target: "_blank", rel: "noopener" } : {})}>
+              <Icon n={a.icon} s={18} /> {a.label}
+            </TrackLink>
+          ))}</div>
+        )}
+      </section>
+
+      <div className="bp-grid">
+        <div>
+          {b.description && <section className="c-sec"><h2>Σχετικά</h2><p className="bp-desc">{b.description}</p></section>}
+
+          <section className="c-sec">
+            <h2>Υπηρεσίες και τιμές</h2>
+            {services.length ? (
+              <ul className="svc-list pub">{services.map((s) => (
+                <li key={s.id}><div className="svc-t"><b>{s.name}</b><span className="meta">{jobLabel(s.kind)} · περίπου {durText(s.duration_min)}{s.at_customer ? " · στον χώρο σου" : ""}</span></div>
+                  <em>{Number(s.price) > 0 ? `από ${eur(Number(s.price))}` : "Κατόπιν εκτίμησης"}</em></li>
+              ))}</ul>
+            ) : <p className="meta">Η επιχείρηση δεν έχει βάλει ακόμα υπηρεσίες. Πάρε τηλέφωνο για τιμή.</p>}
+            <p className="soon-note"><span className="tag">Σύντομα</span> Ραντεβού online και κριτικές από πελάτες.</p>
+          </section>
+
+          {photos.length > 0 && (
+            <section className="c-sec"><h2>Φωτογραφίες</h2>
+              <div className="bp-gal">{photos.map((p) => (
+                // eslint-disable-next-line @next/next/no-img-element -- public storage URL
+                <a key={p.id} href={p.url} target="_blank" rel="noopener"><img src={p.url} alt={`${b.name}: φωτογραφία`} loading="lazy" /></a>
+              ))}</div>
+            </section>
+          )}
+        </div>
+
+        <aside>
+          <section className="panel">
+            <h2>Ωράριο</h2>
+            <table className="hours"><tbody>{WEEK.map((x) => (
+              <tr key={x} className={new Date().getDay() === x ? "today" : undefined}><th>{DAYS[x]}</th><td>{b.open_days.includes(x) ? `${hm(b.open_time)}–${hm(b.close_time)}` : "Κλειστά"}</td></tr>
+            ))}</tbody></table>
+            {closedSoon.length > 0 && <p className="meta">Κλειστά επίσης: {closedSoon.map(fmtDate).join(", ")}</p>}
+          </section>
+          <section className="panel">
+            <h2>Μάρκες</h2>
+            <p>{b.brands.length ? b.brands.join(", ") : "Όλες οι μάρκες"}</p>
+          </section>
+          {(b.facebook || ig) && (
+            <section className="panel"><h2>Social</h2>
+              <div className="row">
+                {b.facebook && <a className="btn ghost sm" href={withHttp(b.facebook)} target="_blank" rel="noopener">Facebook</a>}
+                {ig && <a className="btn ghost sm" href={ig} target="_blank" rel="noopener">Instagram</a>}
+              </div>
+            </section>
+          )}
+        </aside>
+      </div>
+    </main>
+  );
+}

@@ -1,0 +1,44 @@
+@import url("../(app)/epixeirisi/biz.css");
+/* Directory */
+.dir-intro{margin-top:-6px}
+.dir-f{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;margin:14px 0 10px}
+.dir-f select,.dir-f input{margin:0}
+.dir-q{position:relative}.dir-q svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mut)}.dir-q input{padding-left:38px;width:100%}
+.dir-types{display:flex;gap:6px;overflow-x:auto;margin:0 -4px 12px;padding:2px 4px;scrollbar-width:none}
+.dir-types::-webkit-scrollbar{display:none}
+.dir-types a{flex:none;display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:99px;background:var(--card);text-decoration:none;font-weight:600;font-size:14px;min-height:42px}
+.dir-types a.on{background:var(--i);color:#fff}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px;margin-top:10px}
+.bcard{display:block;background:var(--card);border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;border:1px solid var(--line);transition:transform .15s}
+.bcard:hover{transform:translateY(-2px)}
+.bcard-pic{position:relative;aspect-ratio:16/9;display:grid;place-items:center;color:#fff}
+.bcard-pic>img:first-child{width:100%;height:100%;object-fit:cover;display:block}
+.bcard-logo{position:absolute;left:12px;bottom:-22px;width:52px;height:52px;border-radius:14px;object-fit:cover;border:3px solid var(--card);background:var(--card)}
+.bcard-b{padding:14px 14px 16px}.bcard-pic:has(.bcard-logo)+.bcard-b{padding-top:28px}
+.bcard h3{margin:0;font-size:18px}.bcard .meta{margin:2px 0 6px}
+.bcard-m{display:flex;align-items:flex-start;gap:6px;margin:3px 0 0;font-size:14px}
+.dot-open,.dot-closed{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block;margin-top:.45em}.bcard-m svg{flex:none;margin-top:.2em}.dot-open{background:#1a8f4c}.dot-closed{background:var(--mut)}
+.dir-areas{margin-top:28px}.dir-areas ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.dir-areas a{display:inline-flex;gap:6px;align-items:center;padding:8px 12px;border-radius:99px;background:var(--card);text-decoration:none;font-size:14px}
+.dir-areas small{color:var(--mut)}
+/* Business page */
+.biz-preview{display:flex;gap:8px;align-items:center;background:light-dark(#fff4d6,#3a2e0a);color:light-dark(#6b4d00,#ffd866);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-weight:600}
+.bp-hero{margin-top:8px}
+.bp-cover{aspect-ratio:16/7;max-height:380px;width:100%;border-radius:20px;overflow:hidden;display:grid;place-items:center;color:#fff}
+.bp-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.bp-id{display:flex;gap:14px;align-items:flex-end;margin:-36px 0 0 16px;position:relative}
+.bp-id .biz-logo{border:4px solid var(--bg)}
+.bp-id h1{margin:40px 0 0;font-size:clamp(24px,5vw,34px);line-height:1.15}.bp-id .meta{margin:2px 0 4px}
+.bp-act{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.bp-grid{display:grid;grid-template-columns:1fr 340px;gap:24px;align-items:start;margin-top:10px}
+.bp-grid aside .panel h2{font-size:17px;margin:0 0 8px}
+.bp-desc{white-space:pre-line;margin:0}
+.svc-list.pub li{background:var(--card)}
+.soon-note{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut)}
+.bp-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.bp-gal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block}
+.hours{width:100%;border-collapse:collapse;font-size:15px}.hours th{text-align:left;font-weight:500;padding:5px 0}.hours td{text-align:right}
+.hours tr.today{font-weight:800}.hours tr.today th{font-weight:800}
+@media(max-width:900px){.bp-grid{grid-template-columns:1fr}.dir-f{grid-template-columns:1fr 1fr}.dir-q{grid-column:1/-1}.dir-f .btn{grid-column:1/-1}}
+@media(max-width:520px){.bp-cover{aspect-ratio:16/9;border-radius:16px}.bp-id{flex-direction:column;align-items:flex-start;gap:6px;margin:-34px 0 0 12px}.bp-id .biz-logo.lg{width:72px;height:72px}.bp-id h1{margin-top:0}
+  .bp-act .btn{flex:1 1 calc(50% - 8px)}.bp-act .btn:first-child{flex-basis:100%}}

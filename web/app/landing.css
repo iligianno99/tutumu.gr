@@ -38,6 +38,11 @@
 .ben ul,.bizband ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .ben li,.bizband li{display:flex;gap:8px;align-items:center;font-weight:500}
 .ben li svg{color:#1a8f4c;flex:none}
+.bizband li svg{flex:none}
+.soon-tag{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:99px;background:light-dark(#fff4d6,#3a2e0a);color:light-dark(#7a5800,#ffd866);font-size:12px;font-weight:700;vertical-align:middle;white-space:nowrap}
+.ben li.later,.bizband li.later{opacity:.85}
+.ben li.later svg{color:var(--mut)}
+.ben-t>.btn{margin-top:18px}
 
 /* Pictures */
 .pic{background:linear-gradient(135deg,#ece9ff,#fff6d1);border-radius:28px;padding:clamp(24px,4vw,48px) 16px;display:grid;place-items:center}

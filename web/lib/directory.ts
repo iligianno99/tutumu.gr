@@ -1,0 +1,40 @@
+import "server-only";
+import { createClient } from "@/lib/supabase/server";
+import { slugify, typeBySlug, type Business } from "@/lib/biz";
+import type { CardBiz } from "@/components/BizCard";
+
+const COLS = "id, slug, name, types, brands, description, area, address, logo_path, cover_path, color, open_days, open_time, close_time, closed_dates";
+
+// Active businesses for the directory, filtered. Fuller pages come first.
+export async function listBusinesses(f: { type?: string; area?: string; brand?: string; q?: string } = {}) {
+  const supabase = await createClient();
+  let query = supabase.from("businesses").select(COLS).eq("status", "active");
+  const t = f.type ? typeBySlug(f.type) : undefined;
+  if (t) query = query.contains("types", [t.name]);
+  const { data } = await query.limit(500);
+  let list = (data ?? []) as (CardBiz & Pick<Business, "closed_dates">)[];
+  if (f.area) list = list.filter((b) => slugify(b.area) === f.area);
+  if (f.brand) list = list.filter((b) => !b.brands.length || b.brands.some((x) => slugify(x) === f.brand));
+  if (f.q) {
+    const q = norm(f.q);
+    list = list.filter((b) => norm(`${b.name} ${b.description} ${b.area} ${b.address} ${b.types.join(" ")} ${b.brands.join(" ")}`).includes(q));
+  }
+  const rank = (b: CardBiz) => (b.cover_path ? 2 : 0) + (b.logo_path ? 1 : 0) + (b.description.length > 40 ? 1 : 0);
+  return list.sort((a, b) => rank(b) - rank(a) || a.name.localeCompare(b.name, "el"));
+}
+
+// Areas that have at least one active business (optionally of a type), for filters and SEO pages.
+export async function listAreas(typeSlug?: string) {
+  const list = await listBusinesses({ type: typeSlug });
+  const m = new Map<string, { slug: string; name: string; n: number }>();
+  for (const b of list) {
+    const slug = slugify(b.area);
+    if (!slug) continue;
+    const cur = m.get(slug) ?? { slug, name: b.area, n: 0 };
+    cur.n++; m.set(slug, cur);
+  }
+  return [...m.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, "el"));
+}
+
+// Lower case, no accents: for search that ignores τόνους.
+export const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
