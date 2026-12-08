@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import Icon, { type IconName } from "@/components/Icon";
 import "../../garage.css";
 import "../../epixeirisi/biz.css";
 import "../admin.css";
@@ -16,17 +17,32 @@ type Stats = {
 const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);
 const ymd = (s: string) => new Date(s).toLocaleDateString("el-GR", { day: "numeric", month: "short" });
 
-function Funnel({ rows }: { rows: [string, number, number?][] }) {
-  const max = Math.max(1, ...rows.map((r) => r[1]));
+type Step = [string, number, number?];
+type Phase = { name: string; icon: IconName; tone: "a" | "b" | "c"; steps: Step[] };
+
+function Funnel({ phases }: { phases: Phase[] }) {
+  const max = Math.max(1, ...phases.flatMap((p) => p.steps.map((r) => r[1])));
   return (
-    <ol className="adm-fun">
-      {rows.map(([label, n, of], i) => (
-        <li key={label}>
-          <div className="adm-fun-l"><span>{label}</span><b>{n}</b>{of !== undefined && i > 0 ? <small>{pct(n, of)}%</small> : null}</div>
-          <div className="adm-bar" aria-hidden><i style={{ width: `${Math.max(n ? 2 : 0, (n / max) * 100)}%` }} /></div>
-        </li>
+    <div className="fn">
+      {phases.map((ph, pi) => (
+        <section key={ph.name} className={`fn-ph t-${ph.tone}`} aria-label={`Φάση ${pi + 1}: ${ph.name}`}>
+          <header className="fn-h"><span className="fn-ic"><Icon n={ph.icon} s={18} /></span><span className="fn-n">{pi + 1}</span><b>{ph.name}</b></header>
+          <ol>
+            {ph.steps.map(([label, n, of]) => {
+              const w = Math.max(14, (n / max) * 100);
+              const conv = of !== undefined ? pct(n, of) : null;
+              return (
+                <li key={label} className="fn-s">
+                  {conv !== null ? <span className={`fn-c${conv < 30 ? " low" : ""}`}>↓ {conv}%<span className="sr-only"> από το προηγούμενο</span>{conv < 30 ? <small> χαμηλό</small> : null}</span> : null}
+                  <span className="fn-l">{label}</span>
+                  <span className="fn-bw"><span className={`fn-b${n ? "" : " z"}`} style={{ width: `${w}%` }}><b>{n}</b></span></span>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
       ))}
-    </ol>
+    </div>
   );
 }
 
@@ -81,31 +97,19 @@ export default async function Page() {
 
       <section className="panel">
         <h2>Χωνί οδηγών</h2>
-        <Funnel rows={[
-          ["Επισκέπτες (30 μέρες)", s.sessions30],
-          ["Εγγράφηκαν (30 μέρες)", s.converted30, s.sessions30],
-          ["Οδηγοί συνολικά", d.signed],
-          ["Έβαλαν αυτοκίνητο", d.car, d.signed],
-          ["Σκορ ≥ 60", d.score60, d.car],
-          ["ΚΤΕΟ & ασφάλεια", d.kteo_ins, d.car],
-          ["Έγραψαν εργασία", d.job, d.signed],
-          ["Έκλεισαν ραντεβού", d.booking, d.signed],
-          ["Ξαναμπήκαν", d.came_back, d.signed],
+        <Funnel phases={[
+          { name: "Απόκτηση", icon: "globe", tone: "a", steps: [["Επισκέπτες (30 μέρες)", s.sessions30], ["Εγγράφηκαν (30 μέρες)", s.converted30, s.sessions30]] },
+          { name: "Ενεργοποίηση", icon: "car", tone: "b", steps: [["Οδηγοί συνολικά", d.signed], ["Έβαλαν αυτοκίνητο", d.car, d.signed], ["Σκορ ≥ 60", d.score60, d.car], ["ΚΤΕΟ & ασφάλεια", d.kteo_ins, d.car]] },
+          { name: "Χρήση", icon: "wrench", tone: "c", steps: [["Έγραψαν εργασία", d.job, d.signed], ["Έκλεισαν ραντεβού", d.booking, d.signed], ["Ξαναμπήκαν", d.came_back, d.signed]] },
         ]} />
       </section>
 
       <section className="panel">
         <h2>Χωνί επιχειρήσεων</h2>
-        <Funnel rows={[
-          ["Εγγράφηκαν", b.signed],
-          ["Ενεργές", b.active, b.signed],
-          ["Με υπηρεσίες", b.services, b.active],
-          ["Με λογότυπο", b.logo, b.active],
-          ["Προβολές σελίδων", b.views],
-          ["Επαφές (κλήση/οδηγίες)", b.contacts, b.views],
-          ["Ραντεβού", b.bookings, b.views],
-          ["Ολοκληρώθηκαν", b.completed, b.bookings],
-          ["Κριτικές", b.reviews, b.completed],
+        <Funnel phases={[
+          { name: "Προφίλ", icon: "store", tone: "a", steps: [["Εγγράφηκαν", b.signed], ["Ενεργές", b.active, b.signed], ["Με υπηρεσίες", b.services, b.active], ["Με λογότυπο", b.logo, b.active]] },
+          { name: "Ζήτηση", icon: "search", tone: "b", steps: [["Προβολές σελίδων", b.views], ["Επαφές (κλήση/οδηγίες)", b.contacts, b.views], ["Ραντεβού", b.bookings, b.views]] },
+          { name: "Αποτέλεσμα", icon: "star", tone: "c", steps: [["Ολοκληρώθηκαν", b.completed, b.bookings], ["Κριτικές", b.reviews, b.completed]] },
         ]} />
         <p className="meta">{b.no_show} δεν ήρθαν · {b.jobs} εργασίες καταχωρήθηκαν από συνεργεία · {b.bookings_driver} ραντεβού από οδηγούς της πλατφόρμας</p>
       </section>
