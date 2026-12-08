@@ -177,7 +177,7 @@ textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(
 .wz-card h1{font-size:clamp(24px,5vw,30px);margin:4px 0 6px;text-wrap:balance}
 .wz-f{margin-top:14px;display:grid}
 .wz-f .btn.full{margin-top:18px}
-.wz-f .link-btn{justify-self:center;margin-top:6px}
+.wz-f .link-btn{justify-self:center;margin-top:16px;padding:8px 12px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:8px 12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .chip.on{background:var(--i);border-color:var(--i);color:#fff}
@@ -242,7 +242,7 @@ input.big-date{font-size:20px;font-weight:700;padding:14px}
 .crop-hint{display:flex;gap:6px;align-items:center;margin:0;font-size:14px;color:var(--mut)}
 .crop-z{display:flex;gap:10px;align-items:center}.crop-z input{flex:1;accent-color:var(--i);padding:0;border:0}
 .crop-z .ibtn{font-size:22px;font-weight:700}
-.crop-a{display:flex;gap:8px}.crop-a .btn{flex:1}
+.crop-a{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.crop-a .btn{flex:1 1 200px;white-space:nowrap;padding:0 14px}
 .crop-prev{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:18px;display:block}
 .crop-a .btn{min-height:48px;margin:0}
 label.btn{display:inline-flex;font-size:inherit;color:inherit;margin:0}
