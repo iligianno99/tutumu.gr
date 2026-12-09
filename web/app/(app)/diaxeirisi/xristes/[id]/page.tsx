@@ -1,0 +1,99 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { requireRole } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import Notice from "@/components/Notice";
+import Pending from "@/components/Pending";
+import { sendUserMessage } from "../actions";
+import "../../../garage.css";
+import "../../../epixeirisi/biz.css";
+import "../../admin.css";
+
+export const metadata: Metadata = { title: "Χρήστης", robots: { index: false } };
+
+type U = {
+  id: string; name: string | null; email: string | null; phone: string | null; role: string;
+  created_at: string; last_sign_in_at: string | null; logins: number; cars: number; jobs: number; bookings: number;
+  business: string | null; business_status: string | null; business_slug: string | null; test: boolean;
+};
+type M = { id: string; subject: string; body: string; link: string; inapp: boolean; email: boolean; email_to: string | null; email_status: string | null; email_error: string | null; created_at: string };
+
+const ROLE_L: Record<string, string> = { owner: "Οδηγός", business: "Επιχείρηση", admin: "Διαχειριστής" };
+const OKS: Record<string, string> = { inapp: "Η ειδοποίηση στάλθηκε.", email: "Το email στάλθηκε.", both: "Στάλθηκαν η ειδοποίηση και το email." };
+const LINKS: Record<string, [string, string][]> = {
+  owner: [["", "Χωρίς σύνδεσμο"], ["/garage", "Γκαράζ"], ["/garage/new", "Νέο αυτοκίνητο"], ["/epixeiriseis", "Επιχειρήσεις"], ["/rantevou", "Ραντεβού"], ["/logariasmos", "Λογαριασμός"]],
+  business: [["", "Χωρίς σύνδεσμο"], ["/epixeirisi", "Πίνακας"], ["/epixeirisi/stoixeia", "Στοιχεία σελίδας"], ["/epixeirisi/fotografies", "Φωτογραφίες"], ["/epixeirisi/orario", "Ωράριο"], ["/logariasmos", "Λογαριασμός"]],
+};
+const when = (s: string | null) => (s ? new Date(s).toLocaleString("el-GR", { timeZone: "Europe/Athens", day: "numeric", month: "short", year: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—");
+
+export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; ok?: string }> }) {
+  await requireRole("admin");
+  const { id } = await params;
+  const sp = await searchParams;
+  const supabase = await createClient();
+  const [{ data: users }, { data: msgs }] = await Promise.all([
+    supabase.rpc("admin_users"),
+    supabase.from("admin_messages").select("id, subject, body, link, inapp, email, email_to, email_status, email_error, created_at").eq("user_id", id).order("created_at", { ascending: false }).limit(50),
+  ]);
+  const u = ((users ?? []) as U[]).find((x) => x.id === id);
+  if (!u) notFound();
+  const links = LINKS[u.role] ?? LINKS.owner;
+
+  return (
+    <>
+      <p className="meta"><Link href="/diaxeirisi/xristes">← Χρήστες</Link></p>
+      <h1>{u.name || "Χωρίς όνομα"}</h1>
+      <Notice error={sp.error} info={sp.ok ? OKS[sp.ok] : undefined} />
+
+      <section className="panel">
+        <div className="adm-u-h"><span className={`adm-role r-${u.role}`}>{ROLE_L[u.role] ?? u.role}</span>{u.test ? <span className="adm-role">δοκιμή</span> : null}</div>
+        <div className="meta adm-u-c">{u.email ? <a href={`mailto:${u.email}`}>{u.email}</a> : null}{u.phone ? <a href={`tel:${u.phone}`}>{u.phone}</a> : null}</div>
+        {u.business ? <p>{u.business_slug && u.business_status === "active" ? <Link href={`/epixeiriseis/${u.business_slug}`}>{u.business}</Link> : u.business}</p> : null}
+        <div className="crm-nums">
+          {u.role !== "business" ? <><span><b>{u.cars}</b> αυτοκ.</span><span><b>{u.jobs}</b> εργασίες</span></> : null}
+          <span><b>{u.bookings}</b> ραντεβού</span><span><b>{u.logins}</b> συνδέσεις</span>
+        </div>
+        <p className="meta">Εγγραφή {when(u.created_at)} · Τελευταία σύνδεση {when(u.last_sign_in_at)}</p>
+      </section>
+
+      <section className="panel" id="minima">
+        <h2>Νέο μήνυμα</h2>
+        <form action={sendUserMessage} className="um-form"><Pending /><input type="hidden" name="id" value={u.id} />
+          <fieldset className="um-ch">
+            <legend>Αποστολή ως</legend>
+            <label className="chip"><input type="checkbox" name="inapp" defaultChecked /> Ειδοποίηση στην εφαρμογή</label>
+            <label className="chip"><input type="checkbox" name="email" defaultChecked={!!u.email} disabled={!u.email} /> Email{u.email ? "" : " (δεν έχει)"}</label>
+          </fieldset>
+          <label htmlFor="subject">Θέμα</label>
+          <input id="subject" name="subject" required maxLength={200} placeholder="π.χ. Καλωσόρισες στο Tutumu" />
+          <label htmlFor="mbody">Μήνυμα</label>
+          <textarea id="mbody" name="body" required rows={6} maxLength={4000} placeholder={"Γράψε το μήνυμα. Αφήνε κενή γραμμή για νέα παράγραφο.\nΤο «Γεια σου " + ((u.name || "").split(" ")[0] || "…") + "» μπαίνει αυτόματα στο email."} />
+          <label htmlFor="link">Σύνδεσμος στο μήνυμα</label>
+          <select id="link" name="link">{links.map(([v, l]) => <option key={v} value={v}>{l}{v ? ` (${v})` : ""}</option>)}</select>
+          <p className="meta">Η ειδοποίηση ανοίγει αυτή τη σελίδα· το email έχει κουμπί «Άνοιξε το Tutumu».</p>
+          <button className="btn" style={{ marginTop: 12 }}>Αποστολή</button>
+        </form>
+      </section>
+
+      <section className="panel">
+        <h2>Ιστορικό μηνυμάτων</h2>
+        {msgs?.length ? (
+          <ul className="ld-tl">
+            {(msgs as M[]).map((m) => (
+              <li key={m.id}>
+                <b>{m.subject}</b> <span className="meta">· {when(m.created_at)}</span>
+                <div className="um-st">
+                  {m.inapp ? <span className="adm-role">ειδοποίηση</span> : null}
+                  {m.email ? <span className={`adm-role um-${m.email_status}`}>{m.email_status === "sent" ? "email ✓" : m.email_status === "failed" ? "email απέτυχε" : "email σε αναμονή"}</span> : null}
+                </div>
+                <p>{m.body}</p>
+                {m.email_status === "failed" && m.email_error ? <p className="meta">{m.email_error}</p> : null}
+              </li>
+            ))}
+          </ul>
+        ) : <p className="meta">Δεν έχει σταλεί κανένα μήνυμα ακόμα.</p>}
+      </section>
+    </>
+  );
+}

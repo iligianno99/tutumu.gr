@@ -84,3 +84,9 @@
 .ld-tl p{margin:2px 0 0;white-space:pre-wrap}
 .ld-del{margin:16px 0}.ld-del form{display:grid;gap:6px;justify-items:start;margin-top:6px}
 .ld-import form{display:grid;gap:4px}
+/* Admin → user messages */
+.um-form label{display:block;margin-top:10px}
+.um-ch{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}.um-ch legend{font-weight:600;margin-bottom:6px;padding:0}
+.um-ch .chip{margin:0;display:inline-flex;align-items:center;gap:6px;cursor:pointer}.um-ch .chip:has(input:checked){border-color:light-dark(var(--i),var(--y));font-weight:600}
+.um-st{display:flex;gap:6px;margin-top:4px}.adm-role.um-sent{background:#e3f4ea;color:#1f6b3d}.adm-role.um-failed{background:#fde7e7;color:#a32020}
+.adm-u-n{color:inherit;text-decoration:none}.adm-u-n:hover b{text-decoration:underline}

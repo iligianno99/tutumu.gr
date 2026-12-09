@@ -61,7 +61,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
       <ul className="adm-users crm-list">
         {rows.map((u) => (
           <li key={u.id} className="panel">
-            <div className="adm-u-h"><b>{u.name || "Χωρίς όνομα"}</b><span className={`adm-role r-${u.role}`}>{ROLE_L[u.role] ?? u.role}</span>{u.test ? <span className="adm-role">δοκιμή</span> : null}</div>
+            <div className="adm-u-h"><Link className="adm-u-n" href={`/diaxeirisi/xristes/${u.id}`}><b>{u.name || "Χωρίς όνομα"}</b></Link><span className={`adm-role r-${u.role}`}>{ROLE_L[u.role] ?? u.role}</span>{u.test ? <span className="adm-role">δοκιμή</span> : null}</div>
             <div className="meta adm-u-c">{u.email ? <a href={`mailto:${u.email}`}>{u.email}</a> : null}{u.phone ? <a href={`tel:${u.phone}`}>{u.phone}</a> : null}</div>
             <Biz u={u} />
             <div className="crm-nums">
@@ -69,21 +69,22 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
               <span><b>{u.bookings}</b> ραντεβού</span><span><b>{u.logins}</b> συνδέσεις</span>
             </div>
             <div className="meta">Εγγραφή {dt(u.created_at)} · Τελευταία σύνδεση {dt(u.last_sign_in_at)}</div>
+            <Link className="btn ghost sm" href={`/diaxeirisi/xristes/${u.id}#minima`}>Μήνυμα</Link>
           </li>
         ))}
       </ul>
 
       <div className="crm-table-w">
         <table className="crm-table">
-          <thead><tr><th>Χρήστης</th><th>Ρόλος</th><th>Επαφή</th><th className="n">Αυτοκ.</th><th className="n">Εργασίες</th><th className="n">Ραντεβού</th><th className="n">Συνδέσεις</th><th>Εγγραφή</th><th>Τελ. σύνδεση</th></tr></thead>
+          <thead><tr><th>Χρήστης</th><th>Ρόλος</th><th>Επαφή</th><th className="n">Αυτοκ.</th><th className="n">Εργασίες</th><th className="n">Ραντεβού</th><th className="n">Συνδέσεις</th><th>Εγγραφή</th><th>Τελ. σύνδεση</th><th><span className="sr-only">Ενέργειες</span></th></tr></thead>
           <tbody>
             {rows.map((u) => (
               <tr key={u.id}>
-                <td><b>{u.name || "Χωρίς όνομα"}</b>{u.business ? <div><Biz u={u} /></div> : null}</td>
+                <td><Link className="adm-u-n" href={`/diaxeirisi/xristes/${u.id}`}><b>{u.name || "Χωρίς όνομα"}</b></Link>{u.business ? <div><Biz u={u} /></div> : null}</td>
                 <td>{ROLE_L[u.role] ?? u.role}{u.test ? <div className="meta">δοκιμή</div> : null}</td>
                 <td>{u.email ? <div><a href={`mailto:${u.email}`}>{u.email}</a></div> : null}{u.phone ? <div className="meta">{u.phone}</div> : null}</td>
                 <td className="n">{u.cars}</td><td className="n">{u.jobs}</td><td className="n">{u.bookings}</td><td className="n">{u.logins}</td>
-                <td>{dt(u.created_at)}</td><td>{dt(u.last_sign_in_at)}</td>
+                <td>{dt(u.created_at)}</td><td>{dt(u.last_sign_in_at)}</td><td><Link className="btn ghost sm" href={`/diaxeirisi/xristes/${u.id}#minima`}>Μήνυμα</Link></td>
               </tr>
             ))}
           </tbody>
