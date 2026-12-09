@@ -19,7 +19,7 @@ const inPct = (v: number, r: string) => r === "lt100" ? v < 100 : r === "100" ? 
 
 type Scope = "all" | "owner" | "business";
 // Yes/No filters. `f` is the "Ναι" test.
-export const YN: { k: string; l: string; scope: Scope; f: (u: AdminUser, days: number) => boolean }[] = [
+export const YN: { k: string; l: string; lr?: Record<string, string>; scope: Scope; f: (u: AdminUser, days: number) => boolean }[] = [
   { k: "syn", l: "Συνδέθηκε τις τελευταίες {d}", scope: "all", f: (u, d) => ago(u.last_sign_in_at) <= d },
   { k: "neos", l: "Γράφτηκε τις τελευταίες {d}", scope: "all", f: (u, d) => ago(u.created_at) <= d },
   { k: "aut", l: "Έχει αυτοκίνητο", scope: "owner", f: (u) => u.cars > 0 },
@@ -31,7 +31,7 @@ export const YN: { k: string; l: string; scope: Scope; f: (u: AdminUser, days: n
   { k: "onl", l: "Δέχεται ραντεβού online", scope: "business", f: (u) => u.biz_online },
   { k: "foto", l: "Έχει 3+ φωτογραφίες", scope: "business", f: (u) => u.biz_photos >= 3 },
   { k: "ypi", l: "Έχει υπηρεσίες με τιμές", scope: "business", f: (u) => u.biz_services > 0 },
-  { k: "rnt", l: "Έχει ραντεβού", scope: "all", f: (u) => u.bookings > 0 },
+  { k: "rnt", l: "Έχει ραντεβού", lr: { business: "Έχει δεχτεί ραντεβού", owner: "Έχει κλείσει ραντεβού" }, scope: "all", f: (u) => u.bookings > 0 },
 ];
 export const PCT: { k: string; l: string; scope: Scope; v: (u: AdminUser) => number }[] = [
   { k: "onb", l: "Συμπλήρωση onboarding", scope: "owner", v: (u) => u.onboarding },
@@ -84,11 +84,11 @@ export function filterQuery(f: UserFilter, o: Record<string, string> = {}, withS
   return s ? `?${s}` : "";
 }
 
-export const ynLabel = (l: string, days: number) => l.replace("{d}", `${days} ημέρες`);
+export const ynLabel = (x: { l: string; lr?: Record<string, string> }, days: number, role = "") => (x.lr?.[role] ?? x.l).replace("{d}", `${days} ημέρες`);
 
 export function describe(f: UserFilter) {
   const parts = [ROLES.find(([k]) => k === f.role)?.[1] ?? "Όλοι"];
-  for (const x of YN) if (f.yn[x.k]) parts.push(`${ynLabel(x.l, f.days)}: ${f.yn[x.k] === "nai" ? "Ναι" : "Όχι"}`);
+  for (const x of YN) if (f.yn[x.k]) parts.push(`${ynLabel(x, f.days, f.role)}: ${f.yn[x.k] === "nai" ? "Ναι" : "Όχι"}`);
   for (const x of PCT) if (f.pct[x.k]) parts.push(`${x.l}: ${PCT_OPTS.find(([k]) => k === f.pct[x.k])?.[1]}`);
   if (f.q) parts.push(`αναζήτηση «${f.q}»`);
   if (f.sel.length) parts.push(`${f.sel.length} επιλεγμένοι`);

@@ -62,7 +62,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           {!role ? <p className="meta">Διάλεξε «Οδηγοί» ή «Επιχειρήσεις» για τα φίλτρα onboarding, ωραρίου και σελίδας.</p> : null}
           <div className="um-fgrid">
             {yn.map((x) => (
-              <fieldset key={x.k} className="um-yn"><legend>{ynLabel(x.l, f.days)}</legend>
+              <fieldset key={x.k} className="um-yn"><legend>{ynLabel(x, f.days, role)}</legend>
                 <span className="um-seg">{([["", "Όλοι"], ["nai", "Ναι"], ["oxi", "Όχι"]] as const).map(([v, l]) => (
                   <label key={v}><input type="radio" name={x.k} value={v} defaultChecked={(f.yn[x.k] ?? "") === v} /><span>{l}</span></label>
                 ))}</span>
@@ -88,7 +88,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
 
       {nAct ? (
         <div className="chips um-active">
-          {YN.filter((x) => f.yn[x.k]).map((x) => <Link key={x.k} className="chip on" href={href({ [x.k]: "" })} aria-label={`Αφαίρεση φίλτρου ${ynLabel(x.l, f.days)}`}>{ynLabel(x.l, f.days)}: {f.yn[x.k] === "nai" ? "Ναι" : "Όχι"} ✕</Link>)}
+          {YN.filter((x) => f.yn[x.k]).map((x) => <Link key={x.k} className="chip on" href={href({ [x.k]: "" })} aria-label={`Αφαίρεση φίλτρου ${ynLabel(x, f.days, role)}`}>{ynLabel(x, f.days, role)}: {f.yn[x.k] === "nai" ? "Ναι" : "Όχι"} ✕</Link>)}
           {PCT.filter((x) => f.pct[x.k]).map((x) => <Link key={x.k} className="chip on" href={href({ [x.k]: "" })}>{x.l}: {PCT_OPTS.find(([k]) => k === f.pct[x.k])?.[1]} ✕</Link>)}
         </div>
       ) : null}
