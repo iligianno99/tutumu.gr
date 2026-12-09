@@ -5,6 +5,7 @@ import { SITE, ldJson } from "@/lib/site";
 import { getProfile, homeOf } from "@/lib/auth";
 import KteoTry from "@/components/KteoTry";
 import Icon from "@/components/Icon";
+import { GUIDES } from "@/lib/guides";
 import "./landing.css";
 
 /* Small inline icons (stroke follows currentColor). */
@@ -101,9 +102,9 @@ export default async function Home() {
       </section>
 
       <section className="lp-sec narrow lp-guide" aria-label="Χρήσιμα">
-        <Link href="/chrisima/teli-kykloforias-2027" className="lp-guide-a">
-          <span className="lp-guide-ic"><Icon n="receipt" s={22} /></span>
-          <span><b>Τέλη κυκλοφορίας 2027</b><small>Πόσα πληρώνεις και μέχρι πότε. Υπολόγισέ τα σε 10 δευτερόλεπτα.</small></span>
+        <Link href={`/chrisima/${GUIDES[0].slug}`} className="lp-guide-a">
+          <span className="lp-guide-ic"><Icon n={GUIDES[0].icon} s={22} /></span>
+          <span><small className="lp-guide-k">Νέος οδηγός</small><b>{GUIDES[0].title}</b><small>{GUIDES[0].desc}</small></span>
           <Icon n="chevron" s={20} />
         </Link>
       </section>

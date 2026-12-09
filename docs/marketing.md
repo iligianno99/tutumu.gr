@@ -14,7 +14,7 @@ channel, source and campaign show on `/diaxeirisi/statistika` → «Από πο�
   - 1 Instagram carousel (Friday, 19:30): 6 slides at 1080×1350, «link in bio».
   - 2 stories on FB and IG (Saturday 11:00 countdown or info; Tuesday 19:30 sign-up push): 1080×1920.
 - All of the week's pieces go to the owner once for approval, then they are scheduled in Meta Business Suite.
-- Point the Instagram bio link at the week's guide, with `utm_medium=bio`.
+- The Instagram bio link always points to the home page: `https://tutumu.gr/?utm_source=instagram&utm_medium=bio`. «Link in bio» posts lead there; the home page shows the newest guide (card under the KTEO box, from `GUIDES[0]`).
 
 ## UTM convention
 - `utm_source` = `facebook` | `instagram`
