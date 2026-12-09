@@ -31,6 +31,7 @@ export default function RoadTaxCalc({ signedIn }: { signedIn: boolean }) {
       {fuel !== "ev" && <>
         <fieldset className="rtc-g"><legend>Πρώτη ταξινόμηση</legend>
           <div className="rtc-seg col">{PERIODS.map(([k, l, s]) => <button type="button" key={k} className={period === k ? "on" : ""} aria-pressed={period === k} onClick={() => setPeriod(k)}><b>{l}</b><small>{s}</small></button>)}</div>
+          <p className="meta rtc-hint">Η ημερομηνία που πήρε για πρώτη φορά πινακίδες. Τη βρίσκεις στην άδεια κυκλοφορίας, πεδίο Β. Για μεταχειρισμένο από το εξωτερικό, κοίτα ποια κατηγορία γράφει το ειδοποιητήριο στο myCAR.</p>
         </fieldset>
         {period === "old" ? <div className="rtc-two">
           <div><label htmlFor="rt-y">Έτος ταξινόμησης</label><input id="rt-y" inputMode="numeric" maxLength={4} placeholder="π.χ. 2007" value={year} onChange={(e) => setYear(e.target.value.replace(/\D/g, ""))} /></div>
