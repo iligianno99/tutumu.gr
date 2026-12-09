@@ -36,7 +36,7 @@ function Sources({ c }: { c: Channels }) {
   return (
     <section className="panel">
       <h2>Από πού ήρθαν</h2>
-      <p className="meta">Το κανάλι μετράει από την πρώτη σελίδα κάθε επίσκεψης (referrer, utm, διαφημίσεις){c.since ? ` · καταγραφή από ${fmtDate(c.since)}` : " · η καταγραφή ξεκίνησε τώρα"}{c.untracked ? ` · ${c.untracked} παλαιότερες επισκέψεις χωρίς κανάλι` : ""}.</p>
+      <p className="meta">Επισκέψεις: το κανάλι της πρώτης σελίδας κάθε επίσκεψης (referrer, utm, διαφημίσεις). Εγγραφές: η πρώτη μη απευθείας επίσκεψη του χρήστη τις τελευταίες 30 μέρες, ακόμα κι αν γράφτηκε άλλη μέρα{c.since ? ` · καταγραφή από ${fmtDate(c.since)}` : " · η καταγραφή ξεκίνησε τώρα"}{c.untracked ? ` · ${c.untracked} παλαιότερες επισκέψεις χωρίς κανάλι` : ""}.</p>
       {c.channels.length ? <>
         <table className="adm-ch">
           <thead><tr><th>Κανάλι</th><th className="n">Επισκέψεις</th><th className="n">Εγγραφές</th></tr></thead>

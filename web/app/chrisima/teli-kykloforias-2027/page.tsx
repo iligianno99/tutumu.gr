@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import RoadTaxCalc from "@/components/RoadTaxCalc";
 import { getProfile } from "@/lib/auth";
 import { CC_TABLE, NEDC, WLTP } from "@/lib/roadTax";
 import { crumbs, ldJson, SITE } from "@/lib/site";
+import { coverOf, guide } from "@/lib/guides";
+import GuideSticky from "@/components/GuideSticky";
+import { EndCta, GuideHead, Related, Toc } from "../parts";
 import "../chrisima.css";
 
-const PATH = "/chrisima/teli-kykloforias-2027";
+const G = guide("teli-kykloforias-2027");
+const PATH = `/chrisima/${G.slug}`;
 const TITLE = "Τέλη κυκλοφορίας 2027: ποσά, προθεσμία, πληρωμή και υπολογιστής";
 const DESC = "Πόσα είναι τα τέλη κυκλοφορίας 2027 για το αυτοκίνητό σου, μέχρι πότε πληρώνονται (31/12/2026), πώς τα πληρώνεις από το myCAR και τι πρόστιμα έχει η καθυστέρηση.";
 
@@ -14,7 +17,8 @@ export const metadata: Metadata = {
   title: "Τέλη κυκλοφορίας 2027: ποσά, προθεσμία και υπολογιστής",
   description: DESC,
   alternates: { canonical: PATH },
-  openGraph: { title: TITLE, description: DESC, url: PATH, type: "article" },
+  openGraph: { title: TITLE, description: DESC, url: PATH, type: "article", publishedTime: G.published, modifiedTime: G.updated, images: [{ url: coverOf(G), width: 1200, height: 630, alt: G.title }] },
+  twitter: { card: "summary_large_image", images: [coverOf(G)] },
 };
 
 const FAQ: [string, string][] = [
@@ -28,6 +32,8 @@ const FAQ: [string, string][] = [
   ["Πώς βρίσκω τις εκπομπές CO₂;", "Στην άδεια κυκλοφορίας, στο πεδίο V.7 (g/km). Για αυτοκίνητα από το 2021 μετράει η τιμή WLTP."],
 ];
 
+const TOC: [string, string][] = [["prothesmia", "Μέχρι πότε πληρώνονται"], ["pliromi", "Πώς πληρώνεις"], ["ypologismos", "Πώς υπολογίζονται"], ["akinisia", "Αν δεν κυκλοφορείς"], ["erotiseis", "Συχνές ερωτήσεις"]];
+
 const n = (x: number) => x.toLocaleString("el-GR");
 const range = (t: [number, number][], i: number) => `${i ? n(t[i - 1][0] + 1) : 0}${t[i][0] === Infinity ? "+" : `–${n(t[i][0])}`}`;
 
@@ -35,15 +41,13 @@ export default async function Page() {
   const p = await getProfile();
   const ld = [
     crumbs([["Tutumu", "/"], ["Χρήσιμα", "/chrisima"], ["Τέλη κυκλοφορίας 2027", PATH]]),
-    { "@context": "https://schema.org", "@type": "Article", headline: TITLE, description: DESC, inLanguage: "el", url: `${SITE}${PATH}`, datePublished: "2026-12-09", dateModified: "2026-12-09", publisher: { "@type": "Organization", name: "Tutumu", url: SITE } },
+    { "@context": "https://schema.org", "@type": "Article", headline: TITLE, description: DESC, inLanguage: "el", url: `${SITE}${PATH}`, image: `${SITE}${coverOf(G)}`, datePublished: G.published, dateModified: G.updated, publisher: { "@type": "Organization", name: "Tutumu", url: SITE } },
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
   ];
   return (
     <main className="wrap gd">
       <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(ld)} />
-      <nav className="gd-crumb" aria-label="Διαδρομή"><Link href="/chrisima">Χρήσιμα</Link> › Τέλη κυκλοφορίας 2027</nav>
-      <h1>Τέλη κυκλοφορίας 2027</h1>
-      <p className="gd-lead">Πόσα πληρώνεις, μέχρι πότε και πώς. Βάλε τα στοιχεία του αυτοκινήτου σου και δες το ποσό.</p>
+      <GuideHead g={G} lead="Πόσα πληρώνεις, μέχρι πότε και πώς. Βάλε τα στοιχεία του αυτοκινήτου σου και δες το ποσό." />
       <div className="gd-keys">
         <div><b>31/12/2026</b><span>προθεσμία πληρωμής</span></div>
         <div><b>myCAR</b><span>ειδοποιητήριο και κωδικός RF</span></div>
@@ -52,7 +56,9 @@ export default async function Page() {
 
       <RoadTaxCalc signedIn={!!p} />
 
-      <h2>Μέχρι πότε πληρώνονται</h2>
+      <Toc items={TOC} />
+
+      <h2 id="prothesmia">Μέχρι πότε πληρώνονται</h2>
       <p>Τα τέλη κυκλοφορίας για το 2027 πληρώνονται <b>μέχρι τις 31 Δεκεμβρίου 2026</b>. Τα ειδοποιητήρια έχουν ήδη αναρτηθεί στο myCAR. Αν αργήσεις, το ποσό αυξάνεται:</p>
       <ul>
         <li><b>Ιανουάριος 2027:</b> +25%</li>
@@ -60,7 +66,7 @@ export default async function Page() {
         <li><b>Από 1 Μαρτίου 2027:</b> +100% (διπλάσιο)</li>
       </ul>
 
-      <h2>Πώς πληρώνεις</h2>
+      <h2 id="pliromi">Πώς πληρώνεις</h2>
       <ol>
         <li>Μπες στο <b>myCAR</b> της ΑΑΔΕ (από το gov.gr) με τους κωδικούς Taxisnet.</li>
         <li>Διάλεξε το όχημα και δες το ειδοποιητήριο με το ποσό και τον <b>κωδικό πληρωμής RF</b>.</li>
@@ -68,7 +74,7 @@ export default async function Page() {
       </ol>
       <p>Δεν χρειάζεται σήμα στο παρμπρίζ: η πληρωμή ελέγχεται ηλεκτρονικά από τις πινακίδες.</p>
 
-      <h2>Πώς υπολογίζονται</h2>
+      <h2 id="ypologismos">Πώς υπολογίζονται</h2>
       <p>Το ποσό εξαρτάται από την <b>πρώτη ταξινόμηση</b>, δηλαδή την ημερομηνία που το αυτοκίνητο πήρε για πρώτη φορά πινακίδες (άδεια κυκλοφορίας, πεδίο Β). Δεν μετράει το έτος κατασκευής ούτε πότε το αγόρασες εσύ.</p>
       <h3>Ταξινόμηση έως 31/10/2010: με βάση τον κυβισμό</h3>
       <div className="gd-tbl"><table>
@@ -88,18 +94,16 @@ export default async function Page() {
       </table></div>
       <p>Ηλεκτρικά και υδρογόνου: 0 €.</p>
 
-      <h2>Αν δεν κυκλοφορείς το αυτοκίνητο</h2>
+      <h2 id="akinisia">Αν δεν κυκλοφορείς το αυτοκίνητο</h2>
       <p>Αν δεν θα το χρησιμοποιήσεις το 2027, δήλωσε <b>ακινησία</b> και κατάθεσε τις πινακίδες <b>μέχρι τις 31/12/2026</b>. Έτσι δεν πληρώνεις τέλη για όσο διάστημα μένει σε ακινησία.</p>
 
-      <div className="gd-cta">
-        <h2>Μην το ξεχάσεις του χρόνου</h2>
-        <p>Το Tutumu σού θυμίζει τέλη κυκλοφορίας, ΚΤΕΟ, ασφάλεια και service πριν λήξουν. Δωρεάν.</p>
-        <Link className="btn yel" href={p ? "/garage" : "/eggrafi"}>{p ? "Πήγαινε στο γκαράζ μου" : "Φτιάξε δωρεάν λογαριασμό"}</Link>
-      </div>
+      <EndCta signedIn={!!p} />
 
-      <h2>Συχνές ερωτήσεις</h2>
+      <h2 id="erotiseis">Συχνές ερωτήσεις</h2>
       <div className="faq">{FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
 
+      <Related g={G} />
+      {!p && <GuideSticky />}
       <p className="gd-upd">Ενημερώθηκε 09/12/2026. Τα ποσά προκύπτουν από τους δημοσιευμένους πίνακες· το ποσό που ισχύει είναι αυτό στο ειδοποιητήριο του myCAR.</p>
     </main>
   );

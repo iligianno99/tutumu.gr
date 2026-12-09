@@ -2,12 +2,13 @@ import Link from "next/link";
 import { signUp } from "@/app/auth/actions";
 import { BUSINESS_TYPES } from "@/lib/auth";
 import Pending from "@/components/Pending";
+import SignUpSource from "@/components/SignUpSource";
 
 // `invite`: sign-up from a business's invitation; the form is prefilled and the invitation is accepted after sign-up.
 // `lead`: sign-up from a sales lead link; the business details are prefilled and the lead is linked to the new business.
 export default function SignUpForm({ business, next, invite, lead, pre, preBiz }: { business: boolean; next?: string; invite?: string; lead?: string; pre?: { name: string; email: string; phone: string }; preBiz?: { name: string; type: string; address: string } }) {
   return (
-    <form action={signUp}><Pending />
+    <form action={signUp}><Pending /><SignUpSource />
       <input type="hidden" name="role" value={business ? "business" : "owner"} />
       {next && <input type="hidden" name="next" value={next} />}
       {invite && <input type="hidden" name="prosklisi" value={invite} />}

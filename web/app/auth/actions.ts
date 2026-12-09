@@ -25,6 +25,16 @@ export async function signIn(form: FormData) {
   redirect(next || homeOf((p?.role as Role) ?? "owner"));
 }
 
+// The sign-up form's `src` field (lib/touch.ts), reduced to known keys and short strings.
+function touchFrom(raw: string) {
+  if (!raw || raw.length > 600) return null;
+  try {
+    const j = JSON.parse(raw);
+    const cut = (v: unknown, n: number) => (typeof v === "string" ? v.slice(0, n) : null);
+    return { c: cut(j.c, 20) ?? "direct", s: cut(j.s, 60), m: cut(j.m, 80), l: cut(j.l, 200), t: typeof j.t === "number" ? j.t : null };
+  } catch { return null; }
+}
+
 export async function signUp(form: FormData) {
   const business = str(form, "role") === "business";
   const invite = business ? "" : str(form, "prosklisi").replace(/[^0-9a-f]/g, "");
@@ -33,7 +43,9 @@ export async function signUp(form: FormData) {
   const password = String(form.get("password") ?? "");
   if (password.length < 8) back(path, "Ο κωδικός θέλει τουλάχιστον 8 χαρακτήρες.");
   if (!form.get("terms")) back(path, "Χρειάζεται να αποδεχτείς τους όρους χρήσης.");
-  const meta: Record<string, string | boolean> = { role: business ? "business" : "owner", name: str(form, "name"), phone: str(form, "phone") };
+  const meta: Record<string, string | boolean | object> = { role: business ? "business" : "owner", name: str(form, "name"), phone: str(form, "phone") };
+  const src = touchFrom(String(form.get("src") ?? ""));
+  if (src) meta.src = src; // first touch for the channels report (capture_signup_source trigger)
   if (business) {
     const type = str(form, "business_type");
     if (lead) meta.lead = lead; // links the sales lead when the business row is created (lead_claim_on_business)

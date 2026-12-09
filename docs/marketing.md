@@ -1,0 +1,32 @@
+# Content and social media
+
+Goal: more sign-ups at https://tutumu.gr/eggrafi. Every piece of content links to the site with UTM tags. Sign-ups per
+channel, source and campaign show on `/diaxeirisi/statistika` → «Από πού ήρθαν».
+
+## Weekly cadence
+- **Wednesday:** one new guide on the site under `/chrisima/<slug>`:
+  1. Add an entry to `web/lib/guides.ts`: slug, title, desc, icon, category (Προθεσμίες / Κόστη / Συντήρηση), dates, minutes.
+  2. Make the cover with `node web/scripts/guide-cover.cjs <slug> "<title>" "<pill>" "<subtitle>"`. It writes `web/public/chrisima/<slug>.jpg` (1200x630); the same image is the share image.
+  3. Add the page under `web/app/chrisima/<slug>/page.tsx`. Use `GuideHead`, `Toc`, `EndCta`, `Related` from `app/chrisima/parts.tsx` and `GuideSticky`; add FAQPage and Article JSON-LD and give each h2 an id.
+  The index, the sitemap and «Διάβασε επίσης» pick the guide up from `guides.ts`.
+- **Until the next Wednesday:** Facebook/Instagram posts on the same topic:
+  - 2 Facebook posts (Thursday and Sunday, 19:30): image, text and link.
+  - 1 Instagram carousel (Friday, 19:30): 6 slides at 1080×1350, «link in bio».
+  - 2 stories on FB and IG (Saturday 11:00 countdown or info; Tuesday 19:30 sign-up push): 1080×1920.
+- All of the week's pieces go to the owner once for approval, then they are scheduled in Meta Business Suite.
+- Point the Instagram bio link at the week's guide, with `utm_medium=bio`.
+
+## UTM convention
+- `utm_source` = `facebook` | `instagram`
+- `utm_medium` = `social` (feed post) | `carousel` | `story` | `bio`
+- `utm_campaign` = one name per guide (e.g. `teli2027`, `kteo`)
+
+## Visual style
+Indigo `#170A96`, yellow `#FFCC0D`, dark background `#0C0A1F`, radial gradient indigo → dark; bold system-ui type;
+tutumu logo top left; yellow pill for deadlines and tags.
+
+## Log
+| Week | Guide | Campaign |
+|---|---|---|
+| 09/12/2026 | Τέλη κυκλοφορίας 2027 | `teli2027` |
+| 16/12/2026 | ΚΤΕΟ (proposed) | `kteo` |
