@@ -93,14 +93,34 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   const s = data as Stats;
   const d = s.drivers, b = s.business;
 
-  const goals: { t: string; v: string; ok: boolean; warn: boolean; note: string }[] = [
-    { t: "Εγγραφές οδηγών", v: `${d.signed} / 30`, ok: d.signed >= 30, warn: d.signed >= 15, note: "στόχος 30 πραγματικοί οδηγοί" },
-    { t: "Έβαλαν αυτοκίνητο", v: `${pct(d.car, d.signed)}%`, ok: pct(d.car, d.signed) >= 70, warn: pct(d.car, d.signed) >= 50, note: "στόχος ≥ 70%" },
-    { t: "Μέσο σκορ φακέλου", v: `${d.avg_score ?? 0}`, ok: (d.avg_score ?? 0) >= 60, warn: (d.avg_score ?? 0) >= 40, note: "στόχος ≥ 60" },
-    { t: "ΚΤΕΟ & ασφάλεια", v: `${pct(d.kteo_ins, d.car)}%`, ok: pct(d.kteo_ins, d.car) >= 50, warn: pct(d.kteo_ins, d.car) >= 30, note: "στόχος ≥ 50% των αυτοκινήτων" },
-    { t: "Έγραψαν εργασία", v: `${pct(d.job, d.signed)}%`, ok: pct(d.job, d.signed) >= 30, warn: pct(d.job, d.signed) >= 15, note: "στόχος ≥ 30%" },
-    { t: "Επέστρεψαν σε 30 μέρες", v: d.old_enough ? `${pct(d.back30, d.old_enough)}%` : "—", ok: d.old_enough > 0 && pct(d.back30, d.old_enough) >= 40, warn: d.old_enough === 0 || pct(d.back30, d.old_enough) >= 20, note: d.old_enough ? `στόχος ≥ 40% · από ${d.old_enough} με 30+ μέρες` : "κανείς δεν έχει 30 μέρες ακόμα" },
-    { t: "Επισκέψεις → εγγραφή", v: `${pct(s.converted30, s.sessions30)}%`, ok: pct(s.converted30, s.sessions30) >= 10, warn: pct(s.converted30, s.sessions30) >= 5, note: "στόχος ≥ 10% · στην περίοδο" },
+  type Goal = { t: string; v: string; ok: boolean; warn: boolean; note: string };
+  const goal = (t: string, value: number, target: number, half: number, note: string, unit = "%", show?: string): Goal =>
+    ({ t, v: show ?? `${value}${unit}`, ok: value >= target, warn: value >= half, note });
+  const goalGroups: [string, Goal[]][] = [
+    ["Γενικά", [
+      goal("Επισκέψεις → εγγραφή", pct(s.converted30, s.sessions30), 10, 5, "στόχος ≥ 10% · στην περίοδο"),
+      goal("Ραντεβού", b.bookings, 10, 5, "στόχος ≥ 10 στην περίοδο", "", `${b.bookings} / 10`),
+      b.bookings ? goal("Ολοκληρώθηκαν ραντεβού", pct(b.completed, b.bookings), 70, 50, `στόχος ≥ 70% · ${b.no_show} δεν ήρθαν`)
+        : { t: "Ολοκληρώθηκαν ραντεβού", v: "—", ok: false, warn: true, note: "κανένα ραντεβού ακόμα" },
+    ]],
+    ["Χρήστες", [
+      goal("Εγγραφές οδηγών", d.signed, 30, 15, "στόχος 30 πραγματικοί οδηγοί", "", `${d.signed} / 30`),
+      goal("Έβαλαν αυτοκίνητο", pct(d.car, d.signed), 70, 50, "στόχος ≥ 70%"),
+      goal("Μέσο σκορ φακέλου", d.avg_score ?? 0, 60, 40, "στόχος ≥ 60", ""),
+      goal("ΚΤΕΟ & ασφάλεια", pct(d.kteo_ins, d.car), 50, 30, "στόχος ≥ 50% των αυτοκινήτων"),
+      goal("Έγραψαν εργασία", pct(d.job, d.signed), 30, 15, "στόχος ≥ 30%"),
+      d.old_enough ? goal("Επέστρεψαν σε 30 μέρες", pct(d.back30, d.old_enough), 40, 20, `στόχος ≥ 40% · από ${d.old_enough} με 30+ μέρες`)
+        : { t: "Επέστρεψαν σε 30 μέρες", v: "—", ok: false, warn: true, note: "κανείς δεν έχει 30 μέρες ακόμα" },
+    ]],
+    ["Επιχειρήσεις", [
+      goal("Ενεργές επιχειρήσεις", b.active_total, 10, 5, "στόχος 10 ενεργές σελίδες", "", `${b.active_total} / 10`),
+      b.active ? goal("Με υπηρεσίες και τιμές", pct(b.services, b.active), 70, 40, "στόχος ≥ 70% των νέων ενεργών")
+        : { t: "Με υπηρεσίες και τιμές", v: "—", ok: false, warn: true, note: "καμία νέα ενεργή στην περίοδο" },
+      b.views ? goal("Προβολές → επαφή", pct(b.contacts, b.views), 5, 2, `στόχος ≥ 5% · ${b.views} προβολές`)
+        : { t: "Προβολές → επαφή", v: "—", ok: false, warn: true, note: "καμία προβολή στην περίοδο" },
+      b.completed ? goal("Κριτικές μετά από ραντεβού", pct(b.reviews, b.completed), 30, 15, "στόχος ≥ 30% των ολοκληρωμένων")
+        : { t: "Κριτικές μετά από ραντεβού", v: "—", ok: false, warn: true, note: "κανένα ολοκληρωμένο ραντεβού ακόμα" },
+    ]],
   ];
   const weeks = Math.max(0, ...s.cohorts.map((c) => c.ret?.length ?? 0));
 
@@ -134,19 +154,24 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
 
       <section className="panel">
         <h2>Στόχοι επικύρωσης</h2>
-        <ul className="adm-goals">
-          {goals.map((g) => {
-            const st = g.ok ? "ok" : g.warn ? "warn" : "bad";
-            return (
-              <li key={g.t} className={`adm-g ${st}`}>
-                <span className="adm-dot" aria-hidden>{g.ok ? "✓" : g.warn ? "!" : "✕"}</span>
-                <div><b>{g.t}</b><small>{g.note}</small></div>
-                <strong>{g.v}</strong>
-                <span className="sr-only">{g.ok ? "πετυχαίνει" : g.warn ? "κοντά" : "μακριά"}</span>
-              </li>
-            );
-          })}
-        </ul>
+        {goalGroups.map(([title, gs]) => (
+          <div key={title} className="adm-gsec">
+            <h3>{title} <small>{gs.filter((g) => g.ok).length}/{gs.length} πετυχαίνουν</small></h3>
+            <ul className="adm-goals">
+              {gs.map((g) => {
+                const st = g.ok ? "ok" : g.warn ? "warn" : "bad";
+                return (
+                  <li key={g.t} className={`adm-g ${st}`}>
+                    <span className="adm-dot" aria-hidden>{g.ok ? "✓" : g.warn ? "!" : "✕"}</span>
+                    <div><b>{g.t}</b><small>{g.note}</small></div>
+                    <strong>{g.v}</strong>
+                    <span className="sr-only">{g.ok ? "πετυχαίνει" : g.warn ? "κοντά" : "μακριά"}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
         <p className="meta">Οι υπόλοιποι στόχοι (συνεντεύξεις, πληρωμή) σημειώνονται χειροκίνητα στο PM.</p>
       </section>
 

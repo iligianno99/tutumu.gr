@@ -123,3 +123,4 @@
 .um-seg input:checked+span{background:light-dark(var(--i),var(--y));color:light-dark(#fff,#111);font-weight:600}
 .um-seg input:focus-visible+span{outline:2px solid light-dark(var(--i),var(--y));outline-offset:-2px}
 @media(min-width:720px){.um-yn{border-bottom:0}}
+.adm-gsec+.adm-gsec{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.adm-gsec h3{margin:4px 0 8px;font-size:17px}.adm-gsec h3 small{font-weight:500;color:var(--mut);font-size:13px;margin-left:6px}
