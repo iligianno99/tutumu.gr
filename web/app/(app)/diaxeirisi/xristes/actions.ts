@@ -3,7 +3,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth";
-import { letter, sendEmail } from "@/lib/mail";
+import { letter, sendEmail, quota, unsubLink } from "@/lib/mail";
+import { type AdminUser, readFilter, applyFilter, filterQuery, describe } from "@/lib/adminUsers";
 import { SITE } from "@/lib/site";
 
 const s = (f: FormData, k: string, max: number) => String(f.get(k) ?? "").trim().slice(0, max);
@@ -12,6 +13,8 @@ const ERR: Record<string, string> = {
   "no channel": "Διάλεξε τουλάχιστον έναν τρόπο αποστολής.",
   "user has no email": "Ο χρήστης δεν έχει email.",
   "no such user": "Ο χρήστης δεν βρέθηκε.",
+  "no recipients": "Δεν υπάρχουν παραλήπτες.",
+  "too many": "Πολλοί παραλήπτες για μία αποστολή (έως 5.000).",
 };
 
 export async function sendUserMessage(f: FormData) {
@@ -45,4 +48,58 @@ export async function sendUserMessage(f: FormData) {
   }
   revalidatePath(path);
   redirect(`${path}?ok=${ok}`);
+}
+
+// Bulk: recomputes the recipients from the same filters the admin saw, checks the daily allowance, then sends.
+export async function sendBulk(f: FormData) {
+  await requireRole("admin");
+  const flt = readFilter({ q: s(f, "q", 100), rolos: s(f, "rolos", 20), omada: s(f, "omada", 40), test: s(f, "test", 1) });
+  const path = `/diaxeirisi/xristes/mazika${filterQuery(flt)}`;
+  const fail = (m: string): never => redirect(`${path}${path.includes("?") ? "&" : "?"}error=${encodeURIComponent(m)}`);
+  const subject = s(f, "subject", 200);
+  const body = s(f, "body", 4000);
+  const inapp = f.get("inapp") === "on";
+  const email = f.get("email") === "on";
+  let link = s(f, "link", 300);
+  if (link && !link.startsWith("/")) link = "";
+  if (f.get("confirm") !== "on") fail("Επιβεβαίωσε την αποστολή.");
+
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("admin_users");
+  const users = applyFilter((data ?? []) as AdminUser[], flt);
+  if (String(users.length) !== s(f, "expect", 10)) fail(`Οι παραλήπτες άλλαξαν (τώρα ${users.length}). Έλεγξε και στείλε ξανά.`);
+  if (email) {
+    const need = users.filter((u) => u.email && !u.news_opt_out).length;
+    const q = await quota();
+    if ("error" in q) fail(`Δεν βρέθηκε το όριο αποστολής: ${q.error}`);
+    else if (need > q.left) fail(`Θέλεις ${need} email αλλά σήμερα απομένουν ${q.left}. Στείλε σε λιγότερους ή αύριο.`);
+  }
+
+  const { data: res, error } = await supabase.rpc("admin_broadcast", {
+    p_users: users.map((u) => u.id), p_subject: subject, p_body: body, p_inapp: inapp, p_email: email, p_link: link, p_audience: describe(flt),
+  });
+  if (error || !res) {
+    const key = Object.keys(ERR).find((k) => error?.message.includes(k));
+    fail(key ? ERR[key] : "Δεν στάλθηκε. Δοκίμασε ξανά.");
+  }
+  const r = res as { id: string; recipients: number; emails: { m: string; email: string; name: string | null; t: string }[] };
+  let sent = 0, failed = 0;
+  const href = SITE + link;
+  const queue = [...r.emails];
+  const worker = async () => {
+    for (let x = queue.shift(); x; x = queue.shift()) {
+      const unsub = unsubLink(x.t);
+      const out = await sendEmail({
+        to: x.email, toName: x.name, subject, tags: ["admin-broadcast"], unsub,
+        html: letter({ name: x.name, body, cta: { label: "Άνοιξε το Tutumu", href }, unsub }),
+        text: `${x.name ? `Γεια σου ${x.name.split(" ")[0]},\n\n` : ""}${body}\n\n${href}\n\nΔεν θέλεις τέτοια email; ${unsub}`,
+      });
+      if (out.ok) sent++; else failed++;
+      await supabase.from("admin_messages").update(out.ok ? { email_status: "sent", provider_id: out.id } : { email_status: "failed", email_error: out.error }).eq("id", x.m);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(5, queue.length) }, worker));
+  if (r.emails.length) await supabase.from("admin_broadcasts").update({ sent, failed }).eq("id", r.id);
+  revalidatePath("/diaxeirisi/xristes", "layout");
+  redirect(`${path}${path.includes("?") ? "&" : "?"}ok=1&n=${r.recipients}${email ? `&e=${sent}&f=${failed}` : ""}`);
 }

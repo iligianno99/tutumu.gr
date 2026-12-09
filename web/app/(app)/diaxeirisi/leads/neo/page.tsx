@@ -18,7 +18,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   const { error } = await searchParams;
   return (
     <div className="narrow-m">
-      <Link href="/diaxeirisi/leads" className="back"><Icon n="back" s={18} /> Leads</Link>
+      <Link href="/diaxeirisi/leads" className="back"><Icon n="back" s={18} /> CRM</Link>
       <h1>Νέο lead</h1>
       <Notice error={error} />
       <form action={createLead} className="panel"><Pending />

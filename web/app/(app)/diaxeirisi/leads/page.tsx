@@ -11,7 +11,7 @@ import "../../garage.css";
 import "../../epixeirisi/biz.css";
 import "../admin.css";
 
-export const metadata: Metadata = { title: "Leads" };
+export const metadata: Metadata = { title: "CRM" };
 
 type SP = { q?: string; stadio?: string; p?: string; ok?: string; error?: string };
 const PERIODS: [string, string][] = [["", "Όλα"], ["30", "30 ημέρες"], ["90", "90 ημέρες"]];
@@ -48,7 +48,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
 
   return (
     <>
-      <div className="ld-top"><h1>Leads</h1><Link className="btn sm" href="/diaxeirisi/leads/neo"><Icon n="plus" s={18} /> Νέο lead</Link></div>
+      <div className="ld-top"><h1>CRM</h1><Link className="btn sm" href="/diaxeirisi/leads/neo"><Icon n="plus" s={18} /> Νέο lead</Link></div>
       <Notice error={sp.error} info={sp.ok ? OKS[sp.ok] ?? (/^\d+$/.test(sp.ok) ? `Προστέθηκαν ${sp.ok} leads.` : undefined) : undefined} />
 
       <section className="panel">

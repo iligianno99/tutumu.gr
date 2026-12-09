@@ -48,7 +48,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
   return (
     <div className="ld-d">
-      <Link href="/diaxeirisi/leads" className="back"><Icon n="back" s={18} /> Leads</Link>
+      <Link href="/diaxeirisi/leads" className="back"><Icon n="back" s={18} /> CRM</Link>
       <div className="ld-top"><h1>{l.name}</h1><span className={`ld-st s-${l.stage}`}>{STAGE_L[l.stage]}</span></div>
       <p className="meta">{[l.type, l.area, l.contact_name].filter(Boolean).join(" · ")}{l.source ? ` · πηγή: ${l.source}` : ""}</p>
       <Notice error={sp.error} info={sp.ok ? OKS[sp.ok] : undefined} />

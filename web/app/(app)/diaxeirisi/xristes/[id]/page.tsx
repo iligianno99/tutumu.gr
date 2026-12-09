@@ -6,25 +6,17 @@ import { createClient } from "@/lib/supabase/server";
 import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
 import { sendUserMessage } from "../actions";
+import { type AdminUser as U, ROLE_L, MSG_LINKS } from "@/lib/adminUsers";
+import MailQuota from "@/components/MailQuota";
 import "../../../garage.css";
 import "../../../epixeirisi/biz.css";
 import "../../admin.css";
 
 export const metadata: Metadata = { title: "Χρήστης", robots: { index: false } };
 
-type U = {
-  id: string; name: string | null; email: string | null; phone: string | null; role: string;
-  created_at: string; last_sign_in_at: string | null; logins: number; cars: number; jobs: number; bookings: number;
-  business: string | null; business_status: string | null; business_slug: string | null; test: boolean;
-};
 type M = { id: string; subject: string; body: string; link: string; inapp: boolean; email: boolean; email_to: string | null; email_status: string | null; email_error: string | null; created_at: string };
 
-const ROLE_L: Record<string, string> = { owner: "Οδηγός", business: "Επιχείρηση", admin: "Διαχειριστής" };
 const OKS: Record<string, string> = { inapp: "Η ειδοποίηση στάλθηκε.", email: "Το email στάλθηκε.", both: "Στάλθηκαν η ειδοποίηση και το email." };
-const LINKS: Record<string, [string, string][]> = {
-  owner: [["", "Χωρίς σύνδεσμο"], ["/garage", "Γκαράζ"], ["/garage/new", "Νέο αυτοκίνητο"], ["/epixeiriseis", "Επιχειρήσεις"], ["/rantevou", "Ραντεβού"], ["/logariasmos", "Λογαριασμός"]],
-  business: [["", "Χωρίς σύνδεσμο"], ["/epixeirisi", "Πίνακας"], ["/epixeirisi/stoixeia", "Στοιχεία σελίδας"], ["/epixeirisi/fotografies", "Φωτογραφίες"], ["/epixeirisi/orario", "Ωράριο"], ["/logariasmos", "Λογαριασμός"]],
-};
 const when = (s: string | null) => (s ? new Date(s).toLocaleString("el-GR", { timeZone: "Europe/Athens", day: "numeric", month: "short", year: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—");
 
 export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; ok?: string }> }) {
@@ -38,7 +30,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   ]);
   const u = ((users ?? []) as U[]).find((x) => x.id === id);
   if (!u) notFound();
-  const links = LINKS[u.role] ?? LINKS.owner;
+  const links = MSG_LINKS[u.role] ?? MSG_LINKS[""];
 
   return (
     <>
@@ -72,8 +64,10 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <label htmlFor="link">Σύνδεσμος στο μήνυμα</label>
           <select id="link" name="link">{links.map(([v, l]) => <option key={v} value={v}>{l}{v ? ` (${v})` : ""}</option>)}</select>
           <p className="meta">Η ειδοποίηση ανοίγει αυτή τη σελίδα· το email έχει κουμπί «Άνοιξε το Tutumu».</p>
+          {u.news_opt_out ? <p className="meta">🔕 Έχει ζητήσει να μη λαμβάνει ενημερωτικά email. Στείλε email μόνο για κάτι που αφορά τον λογαριασμό του.</p> : null}
           <button className="btn" style={{ marginTop: 12 }}>Αποστολή</button>
         </form>
+        <div style={{ marginTop: 16 }}><MailQuota need={1} /></div>
       </section>
 
       <section className="panel">

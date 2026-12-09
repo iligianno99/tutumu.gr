@@ -14,6 +14,15 @@ export async function saveMarketing(form: FormData) {
   redirect(error ? `/logariasmos?error=${encodeURIComponent("Δεν αποθηκεύτηκε. Δοκίμασε ξανά.")}` : `/logariasmos?ok=${on ? "mk-on" : "mk-off"}`);
 }
 
+export async function saveNews(form: FormData) {
+  const me = await getProfile();
+  if (!me) redirect("/eisodos");
+  const on = form.get("news") === "on";
+  const supabase = await createClient();
+  const { error } = await supabase.from("profiles").update({ news_opt_out: !on }).eq("id", me.id);
+  redirect(error ? `/logariasmos?error=${encodeURIComponent("Δεν αποθηκεύτηκε. Δοκίμασε ξανά.")}` : `/logariasmos?ok=${on ? "news-on" : "news-off"}`);
+}
+
 // Delete the account and everything in it. Photo files go first: the storage rules
 // only allow it while their car or job still exists.
 export async function deleteAccount(form: FormData) {

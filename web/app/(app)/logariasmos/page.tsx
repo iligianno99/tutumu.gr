@@ -6,7 +6,7 @@ import { signOut } from "@/app/auth/actions";
 import Icon from "@/components/Icon";
 import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
-import { deleteAccount, saveMarketing } from "./actions";
+import { deleteAccount, saveMarketing, saveNews } from "./actions";
 import { fmtDate } from "@/lib/cars";
 
 export const metadata: Metadata = { title: "Λογαριασμός" };
@@ -14,13 +14,15 @@ const ROLE = { owner: "Οδηγός", business: "Επιχείρηση", admin: "
 const OK: Record<string, string> = {
   "mk-on": "Θα λαμβάνεις προσφορές για τα αυτοκίνητά σου. Το πολύ 1 την εβδομάδα.",
   "mk-off": "Δεν θα λαμβάνεις προσφορές. Οι υπενθυμίσεις για τις λήξεις συνεχίζουν κανονικά.",
+  "news-on": "Θα λαμβάνεις τα νέα του Tutumu με email.",
+  "news-off": "Δεν θα λαμβάνεις τα νέα του Tutumu με email. Θα τα βλέπεις μόνο στις ειδοποιήσεις.",
 };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const p = (await getProfile())!;
   const sp = await searchParams;
   const supabase = await createClient();
-  const { data: mk } = await supabase.from("profiles").select("marketing_opt_in, marketing_opt_in_at").eq("id", p.id).single();
+  const { data: mk } = await supabase.from("profiles").select("marketing_opt_in, marketing_opt_in_at, news_opt_out").eq("id", p.id).single();
   const owner = p.role === "owner";
   return (
     <div className="acc">
@@ -50,6 +52,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
           <button className="btn sm">Αποθήκευση</button>
         </form>
       )}
+
+      <form action={saveNews} className="panel"><Pending />
+        <h2>Νέα του Tutumu</h2>
+        <label className="check">
+          <input type="checkbox" name="news" defaultChecked={!mk?.news_opt_out} />
+          <span>Θέλω να λαμβάνω με email τα νέα και τις ενημερώσεις του Tutumu</span>
+        </label>
+        <p className="meta">Χωρίς αυτό τις βλέπεις μόνο στις ειδοποιήσεις της εφαρμογής. Τα email για λήξεις και ραντεβού έρχονται πάντα.</p>
+        <button className="btn sm">Αποθήκευση</button>
+      </form>
 
       <section className="panel">
         <h2>Τα δεδομένα σου</h2>
