@@ -14,6 +14,7 @@ Platform for car owners and car businesses in Greece: digital service book, remi
 ## Workflow
 - Tutumu is mobile first. Read `docs/design.md` (UI/UX rules) before building or changing any page.
 - When a feature or a screen changes, update the landing page (`web/app/page.tsx` texts and `web/public/screens/*.webp`) in the same change, so it always shows the real app. Mark what is not built yet as «Σύντομα».
+- Social media (Facebook, Instagram, TikTok): before any social or content work, read the «Social media» section of the artifact «Tutumu · Project management» (https://claude.ai/artifact/WTVaj5SQJ1AT8EABSNxWXk): rules and the calendar of scheduled posts, shared with Claude in Chrome. Add a row there (JSON `soc.posts` in the page) for everything you schedule or publish.
 - Work on a `claude/...` branch, then fast-forward `main` to it and push as soon as the work is done and checked (the owner asked for every change to go to main). Pushing main deploys https://tutumu.gr (Vercel; tutumugr.vercel.app is the same deployment).
 
 ## Prototype conventions
