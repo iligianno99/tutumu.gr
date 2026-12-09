@@ -31,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <FormHints />
         <Analytics />
         <VisitTracker />
-        <footer>© Tutumu · <a href="/oroi">Όροι χρήσης</a> · <a href="/aporrito">Απόρρητο</a></footer>
+        <footer>© Tutumu · <a href="/chrisima">Χρήσιμα</a> · <a href="/oroi">Όροι χρήσης</a> · <a href="/aporrito">Απόρρητο</a></footer>
       </body>
     </html>
   );

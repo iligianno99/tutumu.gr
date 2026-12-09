@@ -1,0 +1,40 @@
+/* Public guides («Χρήσιμα») */
+.gd{max-width:760px}
+.gd-crumb{font-size:14px;color:var(--mut);margin:0 0 10px}.gd-crumb a{color:inherit}
+.gd-lead{font-size:18px;color:var(--mut);margin:0 0 18px}
+.gd h2{font-size:22px;margin:30px 0 8px}.gd h3{font-size:17px;margin:18px 0 6px}
+.gd p,.gd li{line-height:1.6}
+.gd-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 18px}
+.gd-keys div{background:var(--ys);border-radius:14px;padding:12px}.gd-keys b{display:block;font-size:18px}.gd-keys span{font-size:13px;color:var(--mut)}
+.gd-tbl{overflow-x:auto;margin:8px 0}
+.gd-tbl table{border-collapse:collapse;width:100%;font-size:15px;min-width:420px}
+.gd-tbl th,.gd-tbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}
+.gd-tbl th:first-child,.gd-tbl td:first-child{text-align:left}.gd-tbl thead th{font-size:13px;color:var(--mut);font-weight:600}
+.gd-cta{background:var(--i);color:#fff;border-radius:18px;padding:20px;margin:28px 0}.gd-cta h2{margin:0 0 6px;color:#fff}.gd-cta p{margin:0 0 14px;opacity:.9}
+.gd-upd{font-size:13px;color:var(--mut);margin-top:24px}
+.gd-list{display:grid;gap:12px;margin-top:16px}
+.gd-card{display:flex;gap:14px;align-items:flex-start;background:var(--card);border-radius:18px;padding:16px;text-decoration:none;color:inherit;border:1px solid var(--line)}
+.gd-card h2{font-size:19px;margin:0 0 4px}.gd-card p{margin:0;color:var(--mut)}
+.gd-ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--i);color:#fff}
+/* Calculator */
+.rtc h2{margin:0 0 10px;font-size:20px}
+.rtc-g{border:0;padding:0;margin:0 0 12px}.rtc-g legend{font-size:14px;color:var(--mut);margin-bottom:6px;padding:0}
+.rtc-seg{display:flex;flex-wrap:wrap;gap:6px}
+.rtc-seg button{flex:1 1 auto;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;text-align:center}
+.rtc-seg.col button{display:grid;text-align:left;flex-basis:100%}.rtc-seg small{font-weight:400;color:var(--mut);font-size:13px}
+.rtc-seg button.on{background:var(--i);border-color:var(--i);color:#fff}.rtc-seg button.on small{color:#fff;opacity:.85}
+.rtc-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rtc-two label{margin-top:0}
+.rtc input{font-size:18px}
+.rtc-res{display:grid;gap:2px;background:var(--bg);border-radius:14px;padding:14px;margin-top:14px;border:1px solid var(--line)}
+.rtc-amt{font-size:36px;line-height:1.1;color:var(--i)}
+@media(prefers-color-scheme:dark){.rtc-amt{color:var(--y)}}
+.rtc-late{margin-top:8px}.rtc-late summary{cursor:pointer;font-weight:700}
+.rtc-late ul{list-style:none;padding:0;margin:6px 0 0}.rtc-late li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.rtc-note{display:flex;gap:6px;align-items:flex-start;margin:10px 0 0}.rtc-note svg{flex:none;margin-top:2px}
+@media(max-width:520px){.gd-keys{grid-template-columns:1fr 1fr}.gd-keys div:last-child{grid-column:1/-1}.rtc-amt{font-size:32px}}
+.gd .faq details{border-bottom:1px solid var(--line);padding:4px 0}
+.gd .faq summary{cursor:pointer;list-style:none;font-weight:700;font-size:18px;padding:16px 36px 16px 0;position:relative}
+.gd .faq summary::-webkit-details-marker{display:none}
+.gd .faq summary::after{content:"+";position:absolute;right:6px;top:12px;font-size:26px;font-weight:400;color:var(--i)}
+.gd .faq details[open] summary::after{content:"−"}
+.gd .faq p{margin:0 0 18px;color:var(--mut);font-size:16px}

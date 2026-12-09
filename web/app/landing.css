@@ -98,3 +98,8 @@ html{scroll-behavior:smooth}section[id]{scroll-margin-top:8px}
 .try-msg svg{flex:none;margin-top:2px}
 .try .btn.full{margin-top:0}
 .try-note{margin:-4px 0 0;font-size:13px;color:var(--mut);text-align:center}
+/* Link to a public guide, under the KTEO try box */
+.lp-guide{padding-top:14px;padding-bottom:0}
+.lp-guide-a{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;text-decoration:none;color:inherit}
+.lp-guide-a>span:nth-child(2){flex:1;display:grid;gap:2px}.lp-guide-a small{color:var(--mut);font-size:14px}
+.lp-guide-ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--y);color:#170a96}

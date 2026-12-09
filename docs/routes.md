@@ -8,6 +8,8 @@ Only the public pages are indexed; everything behind login sends `noindex` and i
 | URL | Page |
 |---|---|
 | `/` | Home |
+| `/chrisima` | Public guides for drivers («Χρήσιμα»; list in `web/lib/guides.ts`) |
+| `/chrisima/[guide]` e.g. `/chrisima/teli-kykloforias-2027` | One guide (road tax 2027: calculator, deadline, payment, penalties, FAQ) |
 | `/epixeiriseis` | Directory (filters as query: `?perioxi=chalandri&typos=elastika&marka=vw&q=ladia`, not indexed with a query) |
 | `/epixeiriseis/[type]` e.g. `/epixeiriseis/elastika` | All businesses of a type |
 | `/epixeiriseis/[type]/[area]` e.g. `/epixeiriseis/synergeio/marousi` | Type in an area; generated only where at least one active business exists |

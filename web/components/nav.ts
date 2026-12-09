@@ -37,6 +37,7 @@ export const NAV: Record<Role, NavItem[]> = {
 // For visitors: sections of the landing page.
 export const PUBLIC_NAV: NavItem[] = [
   { href: "/epixeiriseis", label: "Κατάλογος", icon: "search" },
+  { href: "/chrisima", label: "Χρήσιμα", icon: "book" },
   { href: "/#ofeli", label: "Οφέλη", icon: "star" },
   { href: "/#pos", label: "Πώς δουλεύει", icon: "info" },
   { href: "/#epixeiriseis", label: "Για επιχειρήσεις", icon: "store" },
