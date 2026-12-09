@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { setBusinessStatus } from "./actions";
@@ -24,8 +25,8 @@ export default async function Page() {
         ))}
       </div>
       <div className="row" style={{ gap: 8, margin: "0 0 14px", flexWrap: "wrap" }}>
-        <a className="btn sm" href="/diaxeirisi/statistika">Στατιστικά & στόχοι</a>
-        <a className="btn ghost sm" href="/diaxeirisi/xristes">Όλοι οι χρήστες</a>
+        <Link className="btn sm" href="/diaxeirisi/statistika">Στατιστικά & στόχοι</Link>
+        <Link className="btn ghost sm" href="/diaxeirisi/xristes">Όλοι οι χρήστες</Link>
       </div>
       <div className="panel">
         <h2>Προς έγκριση</h2>
