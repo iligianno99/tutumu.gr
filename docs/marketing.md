@@ -19,6 +19,10 @@ channel, source and campaign show on `/diaxeirisi/statistika` → «Από πο�
 - All of the week's pieces go to the owner once for approval, then they are scheduled in Meta Business Suite.
 - The Instagram bio link is `https://tutumu.gr` and never changes (no utm: bio visits show as Social / instagram when the app sends the referrer, otherwise as Απευθείας). «Link in bio» posts lead there; the home page shows the newest guide (card under the KTEO box, from `GUIDES[0]`).
 
+## Reels (Μύθος ή αλήθεια)
+- Short vertical videos (15–20 s, 1080×1920 MP4, no sound: the owner adds music from Instagram's library). Text over the brand background; each answer is checked against sources first.
+- Made in the session (HTML scenes rendered frame by frame with Playwright, joined with ffmpeg). Saved to Google Drive in **Tutumu/Videos**, with a `<name> – λεζάντα.txt` next to it: caption, hashtags and the message for Claude in Chrome. The owner drags the video into Meta Business Suite → Reel; Claude in Chrome sets the caption and the schedule.
+
 ## UTM convention
 - `utm_source` = `facebook` | `instagram`
 - `utm_medium` = `social` (feed post) | `carousel` | `story`
