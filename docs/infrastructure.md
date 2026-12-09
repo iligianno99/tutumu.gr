@@ -12,7 +12,7 @@ We start from zero: no data is carried over from the FlutterFlow/Firebase versio
 | Files | Supabase Storage: car photos, receipts, business galleries |
 | Access rules | Row Level Security on every table |
 | Scheduled jobs | Supabase `pg_cron` + Edge Function for daily reminders |
-| Email | Resend (or Brevo) |
+| Email | Brevo (domain tutumu.gr, sender hello@tutumu.gr) |
 | UI | Tailwind + shadcn/ui |
 | Languages | next-intl, Greek first, English later |
 | Mobile | PWA first, Expo later on the same Supabase |
@@ -36,13 +36,14 @@ Until the domain moves, the existing Vercel project (tutumugr.vercel.app) serves
 Local: `cd web && cp .env.example .env.local` (fill in the two values), `npm install`, `npm run dev`.
 
 ### Email (reminders and notifications)
-The database writes every notification to `notifications`; the daily job `send_reminders()` (06:00 UTC) adds reminders 30 and 7 days before each due date and on the day. Every 10 minutes `send_email_notifications()` sends new email notifications through Resend and sets `sent_at`. It does nothing until these Vault secrets exist (Supabase → Project Settings → Vault, or the SQL editor):
+The database writes every notification to `notifications`; the daily job `send_reminders()` (06:00 UTC) adds reminders 30 and 7 days before each due date and on the day. Every 10 minutes `send_email_notifications()` and `send_invite_emails()` send new emails through Brevo (`brevo_send()`, via pg_net) and mark them sent. The domain tutumu.gr is authenticated in Brevo (brevo-code, DKIM `brevo1`/`brevo2._domainkey`, DMARC, one SPF with `include:spf.brevo.com`; DNS at ip.gr). Vault secrets:
 ```sql
-select vault.create_secret('re_…', 'resend_api_key');
-select vault.create_secret('Tutumu <noreply@tutumu.gr>', 'email_from');   -- a domain verified in Resend
+select vault.create_secret('xkeysib-…', 'brevo_api_key');                 -- set
+select vault.create_secret('hello@tutumu.gr', 'email_from');              -- optional, default hello@tutumu.gr (must be an active Brevo sender)
+select vault.create_secret('Tutumu', 'email_from_name');                  -- optional, default Tutumu
 select vault.create_secret('https://tutumu.gr', 'site_url');               -- optional
 ```
-Only notifications from the last 2 days are sent, so turning it on does not send old ones.
+Only notifications from the last 2 days (and from 09/12/2026, when Brevo was switched on) are sent, so old ones stay in-app only. The web app sends its own emails (admin messages) through `lib/mail.ts` with the same Brevo account.
 
 Domain: keep tutumu.gr on the FlutterFlow site until the new app is ready, then point DNS to Vercel.
 
