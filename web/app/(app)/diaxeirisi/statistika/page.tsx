@@ -7,6 +7,7 @@ import DateInput from "@/components/DateInput";
 import AdminChart, { METRICS, type Series } from "@/components/AdminChart";
 import { today, fmtDate } from "@/lib/cars";
 import { addDays } from "@/lib/bookings";
+import { channelLabel } from "@/lib/channels";
 import "../../garage.css";
 import "../../epixeirisi/biz.css";
 import "../admin.css";
@@ -21,6 +22,47 @@ type Stats = {
 
 const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);
 const ymd = (s: string) => new Date(s).toLocaleDateString("el-GR", { day: "numeric", month: "short" });
+
+type Channels = {
+  since: string | null; total: number; untracked: number;
+  channels: [string, number, number][]; sources: [string, string, number, number][];
+  campaigns: [string, string | null, number, number][]; landing: [string, number, number, number][];
+};
+
+// Where visitors came from (GA4-style channels): share of visits per channel, then sources, campaigns and landing pages.
+function Sources({ c }: { c: Channels }) {
+  const max = Math.max(1, ...c.channels.map((x) => x[1]));
+  const cr = (conv: number, n: number) => (conv ? `${conv} · ${pct(conv, n)}%` : "—");
+  return (
+    <section className="panel">
+      <h2>Από πού ήρθαν</h2>
+      <p className="meta">Το κανάλι μετράει από την πρώτη σελίδα κάθε επίσκεψης (referrer, utm, διαφημίσεις){c.since ? ` · καταγραφή από ${fmtDate(c.since)}` : " · η καταγραφή ξεκίνησε τώρα"}{c.untracked ? ` · ${c.untracked} παλαιότερες επισκέψεις χωρίς κανάλι` : ""}.</p>
+      {c.channels.length ? <>
+        <table className="adm-ch">
+          <thead><tr><th>Κανάλι</th><th className="n">Επισκέψεις</th><th className="n">Εγγραφές</th></tr></thead>
+          <tbody>{c.channels.map(([k, n, conv]) => (
+            <tr key={k}>
+              <td><span className="adm-ch-l">{channelLabel(k)}</span><span className="adm-ch-bar" style={{ width: `${(n / max) * 100}%` }} /></td>
+              <td className="n"><b>{n}</b> <small>{pct(n, c.total)}%</small></td>
+              <td className="n">{cr(conv, n)}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+        <div className="adm-ch-grid">
+          <div><h3>Πηγές</h3>
+            {c.sources.length ? <ul className="adm-ch-list">{c.sources.map(([src, ch, n, conv]) => <li key={src + ch}><span>{src}<small>{channelLabel(ch)}</small></span><b>{n}</b><small>{conv ? `${conv} εγγρ.` : ""}</small></li>)}</ul> : <p className="meta">Μόνο απευθείας επισκέψεις.</p>}
+          </div>
+          <div><h3>Σελίδες εισόδου</h3>
+            <ul className="adm-ch-list">{c.landing.map(([path, n, conv, srch]) => <li key={path}><span>{path}<small>{srch ? `${srch} από αναζήτηση` : " "}</small></span><b>{n}</b><small>{conv ? `${conv} εγγρ.` : ""}</small></li>)}</ul>
+          </div>
+          {c.campaigns.length ? <div><h3>Καμπάνιες (utm_campaign)</h3>
+            <ul className="adm-ch-list">{c.campaigns.map(([name, src, n, conv]) => <li key={name}><span>{name}<small>{src ?? ""}</small></span><b>{n}</b><small>{conv ? `${conv} εγγρ.` : ""}</small></li>)}</ul>
+          </div> : null}
+        </div>
+      </> : <p className="meta">Δεν υπάρχουν ακόμα επισκέψεις με κανάλι σε αυτή την περίοδο.</p>}
+    </section>
+  );
+}
 
 type Step = [string, number, number?];
 type Phase = { name: string; icon: IconName; tone: "a" | "b" | "c"; steps: Step[] };
@@ -74,9 +116,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   else if (preset) from = addDays(now, 1 - Number(preset));
   const rangeL = custom ? `${from ? fmtDate(from) : "αρχή"} – ${to ? fmtDate(to) : "σήμερα"}` : PRESETS.find(([k]) => k === preset)![1].replace("Όλα", "από την αρχή");
   const supabase = await createClient();
-  const [{ data, error }, { data: ser }] = await Promise.all([
+  const [{ data, error }, { data: ser }, { data: chs }] = await Promise.all([
     supabase.rpc("admin_stats", { p_from: from, p_to: to }),
     supabase.rpc("admin_series", { p_from: from, p_to: to }),
+    supabase.rpc("admin_channels", { p_from: from, p_to: to }),
   ]);
   const metric = (METRICS.find(([k]) => k === sp.m)?.[0] ?? "v");
   const chartHref = (m: string) => {
@@ -151,6 +194,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
       </div>
 
       {series ? <AdminChart data={series} metric={metric} href={chartHref} nowHour={nowHour} /> : null}
+
+      {chs ? <Sources c={chs as Channels} /> : null}
 
       <section className="panel">
         <h2>Στόχοι επικύρωσης</h2>
