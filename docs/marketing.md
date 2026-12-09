@@ -3,6 +3,9 @@
 Goal: more sign-ups at https://tutumu.gr/eggrafi. Every piece of content links to the site with UTM tags. Sign-ups per
 channel, source and campaign show on `/diaxeirisi/statistika` → «Από πού ήρθαν».
 
+## Rules (set by the owner)
+- **The Instagram bio link is always `https://tutumu.gr`.** Never change it and never suggest changing it, not even for a campaign. Instagram content says «link in bio» and the home page leads to the week's guide.
+
 ## Weekly cadence
 - **Wednesday:** one new guide on the site under `/chrisima/<slug>`:
   1. Add an entry to `web/lib/guides.ts`: slug, title, desc, icon, category (Προθεσμίες / Κόστη / Συντήρηση), dates, minutes.
