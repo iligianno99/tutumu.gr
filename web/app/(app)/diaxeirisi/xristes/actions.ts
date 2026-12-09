@@ -53,8 +53,10 @@ export async function sendUserMessage(f: FormData) {
 // Bulk: recomputes the recipients from the same filters the admin saw, checks the daily allowance, then sends.
 export async function sendBulk(f: FormData) {
   await requireRole("admin");
-  const flt = readFilter({ q: s(f, "q", 100), rolos: s(f, "rolos", 20), omada: s(f, "omada", 40), test: s(f, "test", 1) });
-  const path = `/diaxeirisi/xristes/mazika${filterQuery(flt)}`;
+  const sp: Record<string, string | string[]> = {};
+  for (const k of new Set(f.keys())) sp[k] = k === "u" ? f.getAll(k).map(String) : String(f.get(k) ?? "").slice(0, 120);
+  const flt = readFilter(sp);
+  const path = `/diaxeirisi/xristes/mazika${filterQuery(flt, {}, true)}`;
   const fail = (m: string): never => redirect(`${path}${path.includes("?") ? "&" : "?"}error=${encodeURIComponent(m)}`);
   const subject = s(f, "subject", 200);
   const body = s(f, "body", 4000);

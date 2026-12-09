@@ -18,10 +18,10 @@ export const maxDuration = 60;
 type B = { id: string; subject: string; audience: string; inapp: boolean; email: boolean; recipients: number; emails: number; sent: number; failed: number; created_at: string };
 const when = (s: string) => new Date(s).toLocaleString("el-GR", { timeZone: "Europe/Athens", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string; rolos?: string; omada?: string; test?: string; error?: string; ok?: string; n?: string; e?: string; f?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   await requireRole("admin");
   const sp = await searchParams;
-  const f = readFilter(sp);
+  const f = readFilter(await searchParams as Record<string, string | string[] | undefined>);
   const supabase = await createClient();
   const [{ data }, { data: past }] = await Promise.all([
     supabase.rpc("admin_users"),
@@ -50,7 +50,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
             {rows.length > 200 ? <p className="meta">…και {rows.length - 200} ακόμα</p> : null}
           </details>
         ) : null}
-        <p className="meta"><Link href={back}>Αλλαγή φίλτρων</Link></p>
+        <p className="meta"><Link href={back}>{f.sel.length ? "Αλλαγή επιλογής" : "Αλλαγή φίλτρων"}</Link></p>
       </section>
 
       <section className="panel">
@@ -61,10 +61,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
         <section className="panel">
           <h2>Μήνυμα</h2>
           <form action={sendBulk} className="um-form"><Pending />
-            {sp.q ? <input type="hidden" name="q" value={sp.q} /> : null}
-            {f.role ? <input type="hidden" name="rolos" value={f.role} /> : null}
-            {f.group ? <input type="hidden" name="omada" value={f.group} /> : null}
-            {f.test ? <input type="hidden" name="test" value="1" /> : null}
+            {[...new URLSearchParams(filterQuery(f, {}, true).slice(1))].map(([k, v], i) => <input key={i} type="hidden" name={k} value={v} />)}
             <input type="hidden" name="expect" value={rows.length} />
             <fieldset className="um-ch">
               <legend>Αποστολή ως</legend>
