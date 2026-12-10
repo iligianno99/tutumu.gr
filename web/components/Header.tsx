@@ -6,7 +6,7 @@ import Icon from "@/components/Icon";
 import DeskNav from "@/components/DeskNav";
 import MobileMenu from "@/components/MobileMenu";
 import TabBar from "@/components/TabBar";
-import { NAV, PUBLIC_NAV } from "@/components/nav";
+import { BIZ_CTA, NAV, PUBLIC_NAV } from "@/components/nav";
 import { createClient } from "@/lib/supabase/server";
 import Pending from "@/components/Pending";
 
@@ -36,7 +36,7 @@ export default async function Header() {
     <>
       <Link className="btn yel full" href="/eggrafi">Δωρεάν εγγραφή</Link>
       <Link className="btn ghost full" href="/eisodos"><Icon n="login" s={20} /> Είσοδος</Link>
-      <Link className="dr-biz" href="/eggrafi/epixeirisi"><Icon n="store" s={18} /> Εγγραφή επιχείρησης</Link>
+      <Link className="biz-cta full" href={BIZ_CTA.href}><Icon n="store" s={18} /> {BIZ_CTA.label}</Link>
     </>
   );
 
@@ -57,6 +57,7 @@ export default async function Header() {
             </>
           ) : (
             <>
+              <Link className="biz-cta" href={BIZ_CTA.href}><Icon n="store" s={16} /> {BIZ_CTA.label}</Link>
               <Link className="btn ghost sm" href="/eisodos">Είσοδος</Link>
               <Link className="btn yel sm" href="/eggrafi">Εγγραφή</Link>
             </>

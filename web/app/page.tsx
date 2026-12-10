@@ -152,7 +152,10 @@ export default async function Home() {
               <li><Ico n="check" s={16} /> Ραντεβού από τηλέφωνο και πρόσκληση στον πελάτη</li>
             </ul>
           </div>
-          {!p && <Link className="btn yel lg" href="/eggrafi/epixeirisi">Καταχώριση επιχείρησης</Link>}
+          <div className="bizband-cta">
+            <Link className="btn yel lg" href="/gia-epixeiriseis">Δες τι κερδίζεις</Link>
+            {!p && <Link className="btn ghost lg" href="/eggrafi/epixeirisi">Καταχώριση επιχείρησης</Link>}
+          </div>
         </div>
       </section>
 

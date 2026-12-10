@@ -20,7 +20,7 @@ Only the public pages are indexed; everything behind login sends `noindex` and i
 | `/neos-kodikos` | Set a new password after the reset link (signed in) |
 | `/auth/callback`, `/auth/confirm` | Technical: email links (confirmation, password reset) land here and redirect onward |
 | `/oroi`, `/aporrito` | Terms, privacy |
-| `/gia-epixeiriseis` | For businesses: what they get, plans and prices |
+| `/gia-epixeiriseis` | For businesses: what they get (built: benefits, 3 steps, FAQ; plans and prices later). Linked from the «Έχεις επιχείρηση;» button in the visitor header and drawer |
 | `/plus` | Tutumu Plus for drivers |
 | `/epalithefsi/[code]` | Verify a vehicle history report from its QR (not indexed) |
 

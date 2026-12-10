@@ -105,3 +105,4 @@ html{scroll-behavior:smooth}section[id]{scroll-margin-top:8px}
 .lp-guide-ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--y);color:#170a96}
 .lp-guide-k{font-weight:700;text-transform:uppercase;letter-spacing:.3px;font-size:11px!important;color:var(--i)!important}
 @media(prefers-color-scheme:dark){.lp-guide-k{color:var(--y)!important}}
+.bizband>.bizband-cta{flex:0 0 auto;display:grid;gap:10px}.bizband .btn.ghost{color:#fff}
