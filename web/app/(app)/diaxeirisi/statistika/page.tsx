@@ -20,7 +20,7 @@ type Stats = {
   cohorts: { w: string; n: number; ret: number[] | null }[];
 };
 
-// Visitors who saw more than one page and pages per visitor (admin_engagement, without admin visitors).
+// Visitors who saw more than one page and pages per visitor (admin_engagement; staff sessions are left out everywhere).
 type Engagement = { visitors: number; views: number; multi: number; avg_pages: number | null };
 
 const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);
@@ -190,14 +190,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
           </form>
         </details>
       </div>
-      <p className="meta">Περίοδος: <b>{rangeL}</b> · Ζωντανά, χωρίς δοκιμαστικούς λογαριασμούς · ενημέρωση {s.at}{s.visits_since ? ` · επισκέψεις από ${s.visits_since.slice(0, 10)}` : ""}</p>
+      <p className="meta">Περίοδος: <b>{rangeL}</b> · Ζωντανά, χωρίς δοκιμαστικούς λογαριασμούς και χωρίς τις επισκέψεις της ομάδας · ενημέρωση {s.at}{s.visits_since ? ` · επισκέψεις από ${s.visits_since.slice(0, 10)}` : ""}</p>
 
       <div className="crm-kpis">
         <div className="crm-kpi"><b>{s.sessions30}</b><span>επισκέπτες</span><small>{rangeL}</small></div>
         <div className="crm-kpi"><b>{d.signed}</b><span>νέοι οδηγοί</span><small>{d.total} συνολικά · +{d.signed7} σε 7 μέρες</small></div>
         <div className="crm-kpi"><b>{b.active}</b><span>νέες επιχειρήσεις</span><small>{b.active_total} ενεργές · {b.pending_total} προς έγκριση</small></div>
         <div className="crm-kpi"><b>{b.bookings}</b><span>ραντεβού</span><small>{b.completed} ολοκληρώθηκαν</small></div>
-        <div className="crm-kpi"><b>{e.multi} <small>({pct(e.multi, e.visitors)}%)</small></b><span>είδαν πάνω από 1 σελίδα</span><small>από {e.visitors} επισκέπτες · χωρίς διαχειριστές</small></div>
+        <div className="crm-kpi"><b>{e.multi} <small>({pct(e.multi, e.visitors)}%)</small></b><span>είδαν πάνω από 1 σελίδα</span><small>από {e.visitors} επισκέπτες</small></div>
         <div className="crm-kpi"><b>{e.avg_pages != null ? num(e.avg_pages) : "—"}</b><span>σελίδες ανά επισκέπτη</span><small>{e.views} προβολές σελίδων / {e.visitors} επισκέπτες</small></div>
       </div>
 
