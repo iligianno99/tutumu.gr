@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState, useTransition } from "react";
 import { emailHtml, emailSubject, fill, footerOf, unknownVars, type Tpl } from "@/lib/emailTemplates";
-import { sendTest } from "@/app/(app)/diaxeirisi/email/actions";
+import { sendTest } from "@/app/(app)/diaxeirisi/minimata/actions";
 
 type F = "subject" | "body" | "button";
 

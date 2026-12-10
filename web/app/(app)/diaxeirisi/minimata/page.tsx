@@ -1,0 +1,47 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { requireRole } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import { fmtDate } from "@/lib/cars";
+import { AUDIENCES, fill, TPL_COLS, type Tpl } from "@/lib/emailTemplates";
+import "../admin.css";
+
+export const metadata: Metadata = { title: "Μηνύματα" };
+
+export default async function Page() {
+  await requireRole("admin");
+  const supabase = await createClient();
+  const { data } = await supabase.from("email_templates").select(TPL_COLS).order("position");
+  const all = (data ?? []) as Tpl[];
+  return (
+    <>
+      <h1>Μηνύματα</h1>
+      <p className="meta">Τα αυτόματα μηνύματα του Tutumu (email και ειδοποιήσεις εφαρμογής). Ό,τι αλλάζεις εδώ ισχύει αμέσως, χωρίς αλλαγή κώδικα. Το ίδιο κείμενο εμφανίζεται και στις ειδοποιήσεις της εφαρμογής.</p>
+      {AUDIENCES.map(([a, title, note]) => {
+        const list = all.filter((t) => t.audience === a);
+        if (!list.length) return null;
+        return (
+          <section key={a}>
+            <h2 style={{ marginBottom: 2 }}>{title}</h2>
+            <p className="meta" style={{ marginTop: 0 }}>{note}</p>
+            <ul className="tpl-list">{list.map((t) => {
+              const changed = t.emoji !== t.def_emoji || t.subject !== t.def_subject || t.body !== t.def_body || t.button !== t.def_button;
+              return (
+                <li key={t.key}>
+                  <Link href={`/diaxeirisi/minimata/${t.key}`} className="tpl-row">
+                    <span className="tpl-t"><b>{t.label}</b><small>{t.about}</small><em>{t.emoji ? `${t.emoji} ` : ""}«{fill(t.subject, t.sample ?? {})}»</em></span>
+                    <span className="tpl-b">
+                      {t.email ? <span className="tpl-tag on">Email</span> : <span className="tpl-tag">Μόνο στην εφαρμογή</span>}
+                      {changed && <span className="tpl-tag ch" title={t.updated_at ? `Αλλαγή ${fmtDate(t.updated_at.slice(0, 10))}` : undefined}>Αλλαγμένο</span>}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}</ul>
+          </section>
+        );
+      })}
+      <p className="meta">Τα email σύνδεσης (επιβεβαίωση λογαριασμού, νέος κωδικός) τα στέλνει το Supabase και αλλάζουν από το Supabase → Authentication → Emails.</p>
+    </>
+  );
+}
