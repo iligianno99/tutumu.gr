@@ -25,11 +25,11 @@ export default async function Page() {
             <h2 style={{ marginBottom: 2 }}>{title}</h2>
             <p className="meta" style={{ marginTop: 0 }}>{note}</p>
             <ul className="tpl-list">{list.map((t) => {
-              const changed = t.subject !== t.def_subject || t.body !== t.def_body || t.button !== t.def_button;
+              const changed = t.emoji !== t.def_emoji || t.subject !== t.def_subject || t.body !== t.def_body || t.button !== t.def_button;
               return (
                 <li key={t.key}>
                   <Link href={`/diaxeirisi/email/${t.key}`} className="tpl-row">
-                    <span className="tpl-t"><b>{t.label}</b><small>{t.about}</small><em>«{fill(t.subject, t.sample ?? {})}»</em></span>
+                    <span className="tpl-t"><b>{t.label}</b><small>{t.about}</small><em>{t.emoji ? `${t.emoji} ` : ""}«{fill(t.subject, t.sample ?? {})}»</em></span>
                     <span className="tpl-b">
                       {t.email ? <span className="tpl-tag on">Email</span> : <span className="tpl-tag">Μόνο στην εφαρμογή</span>}
                       {changed && <span className="tpl-tag ch" title={t.updated_at ? `Αλλαγή ${fmtDate(t.updated_at.slice(0, 10))}` : undefined}>Αλλαγμένο</span>}

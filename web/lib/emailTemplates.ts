@@ -2,10 +2,10 @@
 // fill(), emailSubject() and emailHtml() mirror tpl_fill(), email_subject() and email_html(): keep them in step.
 export type Tpl = {
   key: string; audience: "driver" | "business" | "admin" | "customer"; position: number; label: string; about: string;
-  subject: string; body: string; button: string; vars: string[]; sample: Record<string, string>; email: boolean;
-  def_subject: string; def_body: string; def_button: string; updated_at: string | null;
+  subject: string; body: string; button: string; emoji: string; vars: string[]; sample: Record<string, string>; email: boolean;
+  def_subject: string; def_body: string; def_button: string; def_emoji: string; updated_at: string | null;
 };
-export const TPL_COLS = "key, audience, position, label, about, subject, body, button, vars, sample, email, def_subject, def_body, def_button, updated_at";
+export const TPL_COLS = "key, audience, position, label, about, subject, body, button, emoji, vars, sample, email, def_subject, def_body, def_button, def_emoji, updated_at";
 export const AUDIENCES: [Tpl["audience"], string, string][] = [
   ["driver", "Προς οδηγούς", "Στο email του οδηγού και στις ειδοποιήσεις της εφαρμογής."],
   ["business", "Προς επιχειρήσεις", "Στο email της επιχείρησης και στις ειδοποιήσεις της εφαρμογής."],
@@ -23,7 +23,7 @@ export function fill(t: string, v: Record<string, string>) {
 export const unknownVars = (t: string, vars: string[]) => [...new Set([...t.matchAll(/\{([^{}]+)\}/g)].map((m) => m[1]))].filter((k) => !vars.includes(k));
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-export const emailSubject = (s: string) => (/tutumu\.gr\s*$/i.test(s) ? s : `${s} - tutumu.gr`);
+export const emailSubject = (s: string, emoji = "") => (emoji ? `${emoji} ` : "") + (/tutumu\.gr\s*$/i.test(s) ? s : `${s} - tutumu.gr`);
 export function emailHtml(o: { subject: string; body: string; button: string; href: string; footer: string; site: string }) {
   return '<div style="font-family:system-ui,sans-serif;max-width:560px;margin:auto;padding:24px;color:#15132b">'
     + '<div style="background:#170a96;border-radius:14px 14px 0 0;padding:16px 20px;text-align:center">'

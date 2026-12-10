@@ -9,6 +9,7 @@ type F = "subject" | "body" | "button";
 export default function TemplateEditor({ t, site }: { t: Tpl; site: string }) {
   const [v, setV] = useState<Record<F, string>>({ subject: t.subject, body: t.body, button: t.button });
   const [email, setEmail] = useState(t.email);
+  const [emoji, setEmoji] = useState(t.emoji);
   const [focus, setFocus] = useState<F>("body");
   const [test, setTest] = useState<{ ok: boolean; msg: string } | null>(null);
   const [busy, start] = useTransition();
@@ -28,8 +29,12 @@ export default function TemplateEditor({ t, site }: { t: Tpl; site: string }) {
   return (
     <div className="tpl-ed">
       <div className="panel tpl-form">
-        <label htmlFor="tpl-s">Θέμα</label>
-        <input id="tpl-s" ref={refs.subject} name="subject" value={v.subject} required maxLength={200} onFocus={() => setFocus("subject")} onChange={(e) => setV({ ...v, subject: e.target.value })} />
+        <div className="tpl-sub">
+          <div><label htmlFor="tpl-e">Emoji</label><input id="tpl-e" name="emoji" value={emoji} maxLength={8} onChange={(e) => setEmoji(e.target.value.trim())} aria-describedby="tpl-eh" /></div>
+          <div><label htmlFor="tpl-s">Θέμα</label>
+        <input id="tpl-s" ref={refs.subject} name="subject" value={v.subject} required maxLength={200} onFocus={() => setFocus("subject")} onChange={(e) => setV({ ...v, subject: e.target.value })} /></div>
+        </div>
+        <p className="tpl-vh" id="tpl-eh">Το emoji μπαίνει μπροστά στο θέμα μόνο στο email. Στο τέλος μπαίνει αυτόματα « - tutumu.gr».</p>
         <label htmlFor="tpl-b">Κείμενο</label>
         <textarea id="tpl-b" ref={refs.body} name="body" value={v.body} required maxLength={3000} rows={6} onFocus={() => setFocus("body")} onChange={(e) => setV({ ...v, body: e.target.value })} />
         <label htmlFor="tpl-k">Κουμπί</label>
@@ -47,7 +52,7 @@ export default function TemplateEditor({ t, site }: { t: Tpl; site: string }) {
           <button className="btn" disabled={bad.length > 0}>Αποθήκευση</button>
           <button type="button" className="btn ghost" disabled={busy || bad.length > 0} onClick={() => start(async () => {
             setTest(null);
-            const r = await sendTest(t.key, v.subject, v.body, v.button);
+            const r = await sendTest(t.key, emoji, v.subject, v.body, v.button);
             setTest(r.ok ? { ok: true, msg: `Στάλθηκε δοκιμή στο ${r.to}.` } : { ok: false, msg: `Δεν στάλθηκε: ${r.error}` });
           })}>{busy ? "Στέλνεται…" : "Στείλε μου δοκιμή"}</button>
         </div>
@@ -55,7 +60,7 @@ export default function TemplateEditor({ t, site }: { t: Tpl; site: string }) {
       </div>
       <div className="tpl-prev">
         <p className="tpl-vh">Προεπισκόπηση με παράδειγμα</p>
-        {email && <p className="tpl-subj"><small>Θέμα email</small>{emailSubject(fill(v.subject, sample))}</p>}
+        {email && <p className="tpl-subj"><small>Θέμα email</small>{emailSubject(fill(v.subject, sample), emoji)}</p>}
         {t.audience !== "customer" && <div className="tpl-note"><b>Ειδοποίηση εφαρμογής</b><span>{fill(v.subject, sample)}</span><small>{fill(v.body, sample)}</small></div>}
         {email && <iframe title="Προεπισκόπηση email" className="tpl-frame" srcDoc={`<!doctype html><meta charset="utf-8"><body style="margin:0;background:#f4f3fa">${html}</body>`} />}
       </div>
