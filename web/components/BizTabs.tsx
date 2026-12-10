@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BIZ_PAGE } from "@/components/nav";
+import Icon from "@/components/Icon";
 
 // Sub-pages of "Η σελίδα μου" (what drivers see). Scrolls sideways on small screens.
 export default function BizTabs({ slug }: { slug: string }) {
@@ -10,7 +11,7 @@ export default function BizTabs({ slug }: { slug: string }) {
     <>
     <div className="biz-sec"><span>Η σελίδα μου</span><Link href={`/epixeiriseis/${slug}`}>Δες την όπως οι οδηγοί</Link></div>
     <nav className="biz-tabs" aria-label="Η σελίδα μου">
-      {BIZ_PAGE.map(([href, label]) => <Link key={href} href={href} className={path === href ? "on" : undefined} aria-current={path === href ? "page" : undefined}>{label}</Link>)}
+      {BIZ_PAGE.map(([href, label, icon]) => <Link key={href} href={href} className={path === href ? "on" : undefined} aria-current={path === href ? "page" : undefined}><Icon n={icon} s={17} />{label}</Link>)}
     </nav>
     </>
   );

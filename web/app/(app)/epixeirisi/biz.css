@@ -4,7 +4,7 @@
 .biz-logo.lg{width:84px;height:84px;border-radius:18px}
 .biz-tabs{display:flex;gap:6px;overflow-x:auto;margin:14px -4px 18px;padding:2px 4px;scrollbar-width:none}
 .biz-tabs::-webkit-scrollbar{display:none}
-.biz-tabs a{flex:none;padding:10px 14px;border-radius:99px;background:var(--card);text-decoration:none;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}
+.biz-tabs a{flex:none;padding:10px 14px;border-radius:99px;background:var(--card);text-decoration:none;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center;gap:6px}
 .biz-tabs a.on{background:var(--i);color:#fff}
 .biz-status{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:12px 14px;margin-bottom:16px}
 .biz-status p{margin:0}.biz-status svg{flex:none;margin-top:2px}

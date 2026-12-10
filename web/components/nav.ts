@@ -1,12 +1,12 @@
 import type { Role } from "@/lib/auth";
 import type { IconName } from "@/components/Icon";
 
-export type NavItem = { href: string; label: string; icon: IconName; also?: string[]; short?: string }; // also: other paths that belong to this item
+export type NavItem = { href: string; label: string; icon: IconName; also?: string[]; short?: string; squeeze?: boolean }; // short: tab bar label; squeeze: short label also in the desktop header under 1440px // also: other paths that belong to this item
 
 // "Η σελίδα μου": what drivers see about the business, edited in these sub-pages (tabs in components/BizTabs.tsx).
-export const BIZ_PAGE: [string, string][] = [
-  ["/epixeirisi/stoixeia", "Στοιχεία"], ["/epixeirisi/fotografies", "Φωτογραφίες"], ["/epixeirisi/ypiresies", "Υπηρεσίες"], ["/epixeirisi/prosfores", "Προσφορές"],
-  ["/epixeirisi/orario", "Ωράριο"], ["/epixeirisi/kritikes", "Κριτικές"],
+export const BIZ_PAGE: [string, string, IconName][] = [
+  ["/epixeirisi/stoixeia", "Στοιχεία", "info"], ["/epixeirisi/fotografies", "Φωτογραφίες", "camera"], ["/epixeirisi/ypiresies", "Υπηρεσίες", "wrench"],
+  ["/epixeirisi/prosfores", "Προσφορές", "spark"], ["/epixeirisi/orario", "Ωράριο", "clock"], ["/epixeirisi/kritikes", "Κριτικές", "star"],
 ];
 
 // Main menu per role (desktop header, mobile drawer and bottom tab bar).
@@ -41,7 +41,7 @@ export const PUBLIC_NAV: NavItem[] = [
   { href: "/#ofeli", label: "Οφέλη", icon: "star" },
   { href: "/#pos", label: "Πώς δουλεύει", icon: "info" },
   { href: "/epixeiriseis", label: "Βρες επιχειρήσεις", icon: "search" },
-  { href: "/chrisima", label: "Χρήσιμες πληροφορίες", icon: "book" },
+  { href: "/chrisima", label: "Χρήσιμες πληροφορίες", short: "Χρήσιμα", squeeze: true, icon: "book" },
 ];
 // Separate, highlighted link for business owners (header and drawer).
 export const BIZ_CTA = { href: "/gia-epixeiriseis", label: "Έχεις επιχείρηση;" };
