@@ -41,7 +41,7 @@ export default async function Page() {
           </section>
         );
       })}
-      <p className="meta">Τα email σύνδεσης (επιβεβαίωση λογαριασμού, νέος κωδικός) τα στέλνει το Supabase και αλλάζουν από το Supabase → Authentication → Emails.</p>
+      <p className="meta">Τα email σύνδεσης (π.χ. νέος κωδικός) τα στέλνει το Supabase μέσω Brevo, με το ίδιο σχέδιο. Αλλάζουν από το Supabase → Authentication → Emails → Templates.</p>
     </>
   );
 }
