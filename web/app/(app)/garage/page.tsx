@@ -3,7 +3,9 @@ import { vocative } from "@/lib/greek";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { getGarage } from "@/lib/garage";
-import { dueLabel, dueState, dueText, fmtDate, level } from "@/lib/cars";
+import { dueLabel, dueState, dueText, eur, fmtDate, jobLabel, kmFmt, today } from "@/lib/cars";
+import { athens, dayNum, minText, dayShort, type BookingStatus } from "@/lib/bookings";
+import { createClient } from "@/lib/supabase/server";
 import CarArt from "@/components/CarArt";
 import ScoreRing from "@/components/ScoreRing";
 import Icon from "@/components/Icon";
@@ -11,9 +13,15 @@ import "../garage.css";
 
 export const metadata: Metadata = { title: "Γκαράζ" };
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ ok?: string }> }) {
+const MAIN = ["kteo", "insurance", "road_tax", "emissions"];
+const STEPS = ["kteo", "insurance", "road_tax", "service", "tyres"]; // due kinds that have a wizard step
+type Bk = { id: string; starts_at: string; ends_at: string; slot_label: string; status: BookingStatus; car_id: string; businesses: { name: string; slug: string } | null; services: { name: string } | null };
+type Jb = { id: string; kind: string; title: string; done_on: string; cost: number; businesses: { name: string } | null };
+type Pr = { id: string; title: string; description: string; valid_until: string; businesses: { name: string; slug: string } | null };
+
+export default async function Page({ searchParams }: { searchParams: Promise<{ ok?: string; car?: string }> }) {
   const me = await requireRole("owner");
-  const { ok } = await searchParams;
+  const sp = await searchParams;
   const garage = await getGarage(me.id);
   const first = vocative(me.name.split(" ")[0] ?? "") || "οδηγέ";
 
@@ -31,56 +39,139 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
     </div>
   );
 
-  const upcoming = garage.flatMap((g) => g.dues.map((d) => ({ ...d, car: g.car }))).sort((a, b) => a.due_on.localeCompare(b.due_on)).slice(0, 4);
+  const car = garage.find((g) => g.car.id === sp.car) ?? garage[0];
+  const { car: c, dues, cover, missions: ms, score: sc } = car;
+  const supabase = await createClient();
+  const now = new Date().toISOString(), d0 = today();
+  const [{ data: bk }, { data: jobs }, { data: promos }, { count: toReview }] = await Promise.all([
+    supabase.from("bookings").select("id, starts_at, ends_at, slot_label, status, car_id, businesses(name, slug), services(name)")
+      .in("status", ["requested", "approved"]).gte("ends_at", now).order("starts_at").limit(4),
+    supabase.from("activities").select("id, kind, title, done_on, cost, businesses(name)").eq("car_id", c.id)
+      .order("done_on", { ascending: false }).order("created_at", { ascending: false }).limit(3),
+    supabase.from("promotions").select("id, title, description, valid_until, businesses!inner(name, slug, status)")
+      .eq("businesses.status", "active").gte("valid_until", d0)
+      .or(`brands.eq.{},brands.cs.{"${c.brand.replace(/"/g, "")}"}`).order("created_at", { ascending: false }).limit(3),
+    supabase.from("activities").select("id", { count: "exact", head: true }).not("business_id", "is", null).eq("reviewed", false),
+  ]);
+  const bookings = (bk ?? []) as unknown as Bk[];
+  const recent = (jobs ?? []) as unknown as Jb[];
+  const offers = (promos ?? []) as unknown as Pr[];
+  const next = ms.find((m) => !m.done);
+  const many = garage.length > 1;
+  // Soonest dates first, then the main ones still missing; four on the home page, the rest on the car page.
+  const set = [...dues].sort((a, b) => a.due_on.localeCompare(b.due_on)).map((d) => ({ kind: d.kind, due: d.due_on as string | null }));
+  const missing = MAIN.filter((k) => !dues.some((d) => d.kind === k)).map((k) => ({ kind: k, due: null as string | null }));
+  const all = [...set, ...missing];
+  const dates = all.slice(0, 4);
+
   return (
     <>
-      {ok === "deleted" && <p className="toast-msg">Το αυτοκίνητο διαγράφηκε.</p>}
-      <div className="g-head">
-        <div><h1>Το γκαράζ μου</h1><p className="meta">Γεια σου, {first}.</p></div>
-        <Link className="btn" href="/garage/new"><Icon n="plus" s={20} /> Αυτοκίνητο</Link>
-      </div>
-
-      {upcoming.length > 0 && (
-        <section className="g-up" aria-label="Επόμενες λήξεις">
-          {upcoming.map((d) => (
-            <Link key={d.car.id + d.kind} href={`/garage/${d.car.id}#lixeis`} className={`g-up-i st-${dueState(d.due_on)}`}>
-              <b>{dueLabel(d.kind)}</b><span>{d.car.brand} {d.car.model}</span><em>{dueText(d.due_on)}</em>
+      {sp.ok === "deleted" && <p className="toast-msg">Το αυτοκίνητο διαγράφηκε.</p>}
+      <p className="gh-hi">Γεια σου, {first}.</p>
+      {many && (
+        <nav className="gh-sw" aria-label="Τα αυτοκίνητά σου">
+          {garage.map((g) => (
+            <Link key={g.car.id} href={`/garage?car=${g.car.id}`} className={g.car.id === c.id ? "on" : undefined} aria-current={g.car.id === c.id ? "page" : undefined}>
+              <b>{g.car.brand} {g.car.model}</b><span>{g.car.plate}</span>
             </Link>
           ))}
-        </section>
+        </nav>
       )}
 
-      <div className="g-cars">
-        {garage.map(({ car, dues, cover, missions, score }) => {
-          const next = missions.find((m) => !m.done);
-          const soon = [...dues].sort((a, b) => a.due_on.localeCompare(b.due_on)).slice(0, 3);
-          return (
-            <article className="g-car" key={car.id}>
-              <Link href={`/garage/${car.id}`} className="g-car-top">
-                <div className="g-pic">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- signed URL from private storage */}
-                  {cover ? <img src={cover.url} alt="" /> : <CarArt color={car.color} />}
-                </div>
-                <div className="g-ring"><ScoreRing value={score} size={64} /></div>
-                <h2>{car.brand} {car.model}</h2>
-                <p className="meta"><span className="plate-s"><i>GR</i>{car.plate}</span> {car.year ?? ""}</p>
-                <p className={`lvl lvl-${level(score).tone}`}><Icon n="trophy" s={14} /> {level(score).name}</p>
-              </Link>
-              <ul className="g-dues">
-                {soon.length ? soon.map((d) => (
-                  <li key={d.kind} className={`st-${dueState(d.due_on)}`}><i /> {dueLabel(d.kind)}<span>{fmtDate(d.due_on)}</span><em>{dueText(d.due_on)}</em></li>
-                )) : <li className="muted">Δεν έχεις βάλει λήξεις ακόμα.</li>}
-              </ul>
-              {next && (
-                <Link className="g-mission" href={next.step === "photo" ? `/garage/${car.id}?foto=1` : `/garage/new?car=${car.id}&step=${next.step}`}>
-                  <Icon n="spark" s={18} /><span>Επόμενη αποστολή: <b>{next.label}</b></span><em>+{next.points}</em>
-                </Link>
-              )}
-            </article>
-          );
-        })}
-        <Link className="g-add" href="/garage/new"><Icon n="plus" s={28} /><b>Πρόσθεσε αυτοκίνητο</b><span>Δεύτερο αυτοκίνητο ή του σπιτιού</span></Link>
+      <div className="gh">
+        <section className="gh-car">
+          <Link href={`/garage/${c.id}`} className="gh-pic">
+            {/* eslint-disable-next-line @next/next/no-img-element -- signed URL from private storage */}
+            {cover ? <img src={cover.url} alt="" /> : <CarArt color={c.color} />}
+            <span className="gh-ring"><ScoreRing value={sc} size={56} /></span>
+          </Link>
+          <div className="gh-id">
+            <h1>{c.brand} {c.model}</h1>
+            <p className="meta"><span className="plate-s"><i>GR</i>{c.plate}</span>{c.year ? ` ${c.year}` : ""}{c.km ? ` · ${kmFmt(c.km)}` : ""}</p>
+          </div>
+          <div className="gh-act">
+            <Link className="btn yel" href="/epixeiriseis"><Icon n="cal" s={18} /> Κλείσε ραντεβού</Link>
+            <Link className="btn ghost" href={`/garage/${c.id}?nea=1#vivlio`}><Icon n="plus" s={18} /> Εργασία</Link>
+            <Link className="btn ghost" href={`/garage/${c.id}`}><Icon n="book" s={18} /> Βιβλίο</Link>
+          </div>
+
+          <div className="gh-bh gh-h"><h2>Ημερομηνίες</h2>{all.length > 4 && <Link href={`/garage/${c.id}#lixeis`}>Όλες ({all.length})</Link>}</div>
+          <ul className="gh-dates">
+            {dates.map(({ kind, due }) => due ? (
+              <li key={kind} className={`st-${dueState(due)}`}>
+                <Link href={`/garage/${c.id}#lixeis`}><span>{dueLabel(kind)}</span><b>{fmtDate(due)}</b><em>{dueText(due)}</em></Link>
+              </li>
+            ) : (
+              <li key={kind} className="st-none">
+                <Link href={STEPS.includes(kind) ? `/garage/new?car=${c.id}&step=${kind}` : `/garage/${c.id}#lixeis`}><span>{dueLabel(kind)}</span><b className="gh-miss"><Icon n="plus" s={14} /> Πρόσθεσε</b></Link>
+              </li>
+            ))}
+          </ul>
+          {next && (
+            <Link className="gh-mis" href={next.step === "photo" ? `/garage/${c.id}?foto=1` : `/garage/new?car=${c.id}&step=${next.step}`}>
+              <Icon n="spark" s={18} /><span>Συμπλήρωσε: <b>{next.label}</b></span><em>+{next.points}</em>
+            </Link>
+          )}
+        </section>
+
+        <div className="gh-side">
+          <section className="gh-box">
+            <div className="gh-bh"><h2>Ραντεβού</h2><Link href="/rantevou">Όλα</Link></div>
+            {bookings.length ? (
+              <ul className="gh-bk">{bookings.map((b) => {
+                const day = athens(b.starts_at).ymd;
+                return (
+                  <li key={b.id}>
+                    <Link href="/rantevou">
+                      <span className="gh-day"><small>{dayShort(day)}</small><b>{Number(day.slice(8))}</b><small>{dayNum(day).split(" ")[1]}</small></span>
+                      <span className="gh-bt"><b>{b.services?.name || "Ραντεβού"}</b><small>{b.businesses?.name} · {b.slot_label || minText(athens(b.starts_at).min)}{many && b.car_id !== c.id ? ` · ${garage.find((g) => g.car.id === b.car_id)?.car.plate ?? ""}` : ""}</small></span>
+                      <span className={`gh-st ${b.status}`}>{b.status === "approved" ? "Επιβεβαιώθηκε" : "Περιμένει"}</span>
+                    </Link>
+                  </li>
+                );
+              })}</ul>
+            ) : (
+              <p className="gh-empty">Δεν έχεις κλείσει ραντεβού. <Link href="/epixeiriseis">Βρες συνεργείο κοντά σου</Link></p>
+            )}
+            {!!toReview && <Link className="gh-rev" href="/rantevou"><Icon n="star" s={16} /> {toReview === 1 ? "Μία εργασία περιμένει" : `${toReview} εργασίες περιμένουν`} την κριτική σου</Link>}
+          </section>
+
+          <section className="gh-box">
+            <div className="gh-bh"><h2>Προσφορές για το {c.brand}</h2></div>
+            {offers.length ? (
+              <ul className="gh-of">{offers.map((o) => (
+                <li key={o.id}>
+                  <Link href={`/epixeiriseis/${o.businesses?.slug}`}>
+                    <Icon n="spark" s={18} />
+                    <span><b>{o.title}</b>{o.description && <small>{o.description}</small>}<small>{o.businesses?.name}{o.valid_until ? ` · έως ${fmtDate(o.valid_until)}` : ""}</small></span>
+                  </Link>
+                </li>
+              ))}</ul>
+            ) : (
+              <p className="gh-empty">Δεν υπάρχουν προσφορές για το {c.brand} αυτή τη στιγμή. Όταν μια επιχείρηση κάνει προσφορά για το αυτοκίνητό σου, θα τη βλέπεις εδώ.</p>
+            )}
+          </section>
+
+          <section className="gh-box">
+            <div className="gh-bh"><h2>Πρόσφατες εργασίες</h2><Link href={`/garage/${c.id}#vivlio`}>Βιβλίο service</Link></div>
+            {recent.length ? (
+              <ul className="gh-jobs">{recent.map((j) => (
+                <li key={j.id}>
+                  <Link href={`/garage/${c.id}#job-${j.id}`}>
+                    <Icon n="wrench" s={16} />
+                    <span><b>{j.title || jobLabel(j.kind)}</b><small>{fmtDate(j.done_on)}{j.businesses?.name ? ` · ${j.businesses.name}` : ""}</small></span>
+                    {j.cost > 0 && <em>{eur(j.cost)}</em>}
+                  </Link>
+                </li>
+              ))}</ul>
+            ) : (
+              <p className="gh-empty">Το βιβλίο service είναι άδειο. <Link href={`/garage/${c.id}?nea=1#vivlio`}>Γράψε την τελευταία εργασία</Link></p>
+            )}
+          </section>
+        </div>
       </div>
+
+      <p className="gh-more"><Link href="/garage/new"><Icon n="plus" s={14} /> {many ? "Πρόσθεσε αυτοκίνητο" : "Έχεις κι άλλο αυτοκίνητο;"}</Link></p>
     </>
   );
 }

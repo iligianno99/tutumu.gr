@@ -287,3 +287,37 @@ label.btn{display:inline-flex;font-size:inherit;color:inherit;margin:0}
 .rej-job{display:grid;gap:2px;background:var(--card);border-radius:12px;padding:10px 12px;margin:4px 0 10px}
 .rej-act{display:grid;gap:8px;margin-top:14px}
 .btn.danger{background:var(--r);color:#fff}
+/* Garage home: the driver's car first, then bookings, offers and recent jobs */
+.gh-hi{color:var(--mut);margin:0 0 8px}
+.gh-sw{display:flex;gap:8px;overflow-x:auto;margin:0 -4px 14px;padding:0 4px 4px}
+.gh-sw a{flex:0 0 auto;display:grid;text-decoration:none;background:var(--card);border-radius:14px;padding:8px 14px;font-size:14px;box-shadow:inset 0 0 0 1.5px transparent}
+.gh-sw a span{font-size:12px;color:var(--mut);letter-spacing:.04em}.gh-sw a.on{box-shadow:inset 0 0 0 2px light-dark(var(--i),var(--y))}
+.gh{display:grid;gap:16px}
+.gh-car{background:var(--card);border-radius:22px;overflow:hidden;padding:0 16px 16px}
+.gh-pic{position:relative;display:grid;place-items:center;margin:0 -16px;aspect-ratio:2/1;overflow:hidden;background:linear-gradient(160deg,light-dark(#ece9ff,#221d55),light-dark(#f8f7ff,#16133a))}
+.gh-pic img{width:100%;height:100%;object-fit:cover}.gh-pic svg{width:62%}
+.gh-ring{position:absolute;right:12px;top:12px;background:var(--bg);border-radius:50%;padding:3px;box-shadow:0 6px 16px rgba(0,0,0,.15)}
+.gh-id h1{margin:14px 0 4px;font-size:clamp(24px,5vw,30px)}.gh-id .meta{display:flex;gap:6px;align-items:center;margin:0}
+.gh-act{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 4px}.gh-act .btn{min-height:44px;padding:0 10px}.gh-act .btn.yel{grid-column:1/-1}
+.gh-h{margin:18px 0 8px}.gh-h h2{font-size:17px}
+.gh-dates{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gh-dates a{display:grid;gap:1px;text-decoration:none;color:inherit;background:var(--bg);border-radius:14px;padding:10px 12px;border-left:5px solid var(--st);height:100%}
+.gh-dates span{font-size:13px;color:var(--mut)}.gh-dates b{font-size:16px}.gh-dates em{font-style:normal;font-weight:700;font-size:13px;color:var(--st)}
+.gh-dates .gh-miss{display:inline-flex;align-items:center;gap:4px;font-size:14px;color:light-dark(var(--i),var(--y))}
+.gh-mis{display:flex;align-items:center;gap:8px;margin-top:12px;background:var(--i);color:#fff;text-decoration:none;padding:10px 14px;border-radius:14px;font-size:14px}
+.gh-mis span{flex:1}.gh-mis svg{color:var(--y);flex:none}.gh-mis em{font-style:normal;background:var(--y);color:#170a96;border-radius:99px;padding:2px 9px;font-weight:800}
+.gh-side{display:grid;gap:16px;align-content:start}
+.gh-box{background:var(--card);border-radius:20px;padding:14px 16px}
+.gh-bh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}.gh-bh h2{font-size:17px;margin:0}.gh-bh a{font-size:14px;font-weight:600;color:light-dark(var(--i),var(--y))}
+.gh-bk,.gh-of,.gh-jobs{list-style:none;padding:0;margin:0;display:grid}
+.gh-bk li+li,.gh-of li+li,.gh-jobs li+li{border-top:1px solid var(--line)}
+.gh-bk a,.gh-of a,.gh-jobs a{display:flex;align-items:center;gap:12px;padding:10px 0;text-decoration:none;color:inherit}
+.gh-day{flex:none;width:48px;display:grid;justify-items:center;background:var(--bg);border-radius:12px;padding:4px 0;line-height:1.1}.gh-day b{font-size:19px}.gh-day small{font-size:11px;color:var(--mut)}
+.gh-bt,.gh-of a>span,.gh-jobs a>span{flex:1;min-width:0;display:grid;gap:1px}.gh-bt small,.gh-of small,.gh-jobs small{color:var(--mut);font-size:13px}
+.gh-st{flex:none;font-size:12px;font-weight:700;border-radius:99px;padding:3px 8px}.gh-st.approved{background:#d9f2e3;color:#14572f}.gh-st.requested{background:var(--ys);color:light-dark(#7a5900,var(--y))}
+.gh-of svg{flex:none;color:light-dark(var(--i),var(--y))}.gh-jobs svg{flex:none;color:var(--mut)}.gh-jobs em{font-style:normal;font-weight:700;font-size:14px}
+.gh-empty{margin:4px 0 2px;color:var(--mut);font-size:14px}.gh-empty a{font-weight:600;color:light-dark(var(--i),var(--y))}
+.gh-rev{display:flex;align-items:center;gap:6px;margin-top:8px;background:var(--ys);border-radius:12px;padding:8px 12px;font-size:14px;font-weight:600;text-decoration:none;color:inherit}.gh-rev svg{color:#e0a800}
+.gh-more{text-align:center;margin:22px 0 6px;font-size:14px}.gh-more a{display:inline-flex;align-items:center;gap:4px;color:var(--mut)}
+@media(min-width:560px){.gh-act{grid-template-columns:auto auto auto;justify-content:start}.gh-act .btn.yel{grid-column:auto}.gh-dates{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+@media(min-width:900px){.gh-pic{aspect-ratio:16/9}.gh-pic svg{width:78%}.gh{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}}

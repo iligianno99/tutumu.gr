@@ -87,7 +87,7 @@ export default async function Home() {
               <li><Ico n="check" s={16} /> Έτοιμο σε 1 λεπτό</li>
             </ul>
           </div>
-          <Phone src="app-garage" priority alt="Το γκαράζ στην εφαρμογή Tutumu: λήξεις που πλησιάζουν και σκορ αυτοκινήτου" />
+          <Phone src="app-garage" priority alt="Το γκαράζ στην εφαρμογή Tutumu: το αυτοκίνητό σου, οι ημερομηνίες του, τα ραντεβού και οι προσφορές" />
         </div>
       </section>
 
