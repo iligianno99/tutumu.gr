@@ -3,7 +3,7 @@
 export const CHANNELS = {
   organic_search: "Οργανική αναζήτηση", direct: "Απευθείας", organic_social: "Social", referral: "Παραπομπές",
   ai: "AI βοηθοί", email: "Email", paid_search: "Διαφήμιση αναζήτησης", paid_social: "Διαφήμιση social",
-  display: "Display", video: "Video", sms: "SMS / Viber", other: "Άλλο",
+  display: "Display", video: "Video", sms: "SMS / Viber", other: "Άλλο", invite: "Πρόσκληση επιχείρησης",
 } as const;
 export type Channel = keyof typeof CHANNELS;
 export const channelLabel = (k: string) => CHANNELS[k as Channel] ?? k;

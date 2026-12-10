@@ -46,6 +46,7 @@ export async function signUp(form: FormData) {
   const meta: Record<string, string | boolean | object> = { role: business ? "business" : "owner", name: str(form, "name"), phone: str(form, "phone") };
   const src = touchFrom(String(form.get("src") ?? ""));
   if (src) meta.src = src; // first touch for the channels report (capture_signup_source trigger)
+  if (invite) meta.invite = invite; // credits the inviting business in the channels report (capture_signup_source)
   if (business) {
     const type = str(form, "business_type");
     if (lead) meta.lead = lead; // links the sales lead when the business row is created (lead_claim_on_business)
