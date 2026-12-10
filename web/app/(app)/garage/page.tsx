@@ -58,11 +58,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const offers = (promos ?? []) as unknown as Pr[];
   const next = ms.find((m) => !m.done);
   const many = garage.length > 1;
-  // Soonest dates first, then the main ones still missing; four on the home page, the rest on the car page.
+  // Soonest dates first, then the main ones still missing; six on the home page, the rest on the car page.
   const set = [...dues].sort((a, b) => a.due_on.localeCompare(b.due_on)).map((d) => ({ kind: d.kind, due: d.due_on as string | null }));
   const missing = MAIN.filter((k) => !dues.some((d) => d.kind === k)).map((k) => ({ kind: k, due: null as string | null }));
   const all = [...set, ...missing];
-  const dates = all.slice(0, 4);
+  const dates = all.slice(0, 6);
 
   return (
     <>
@@ -95,7 +95,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
             <Link className="btn ghost" href={`/garage/${c.id}#vivlio`}><Icon n="book" s={18} /> Βιβλίο service</Link>
           </div>
 
-          <div className="gh-bh gh-h"><h2>Ημερομηνίες</h2>{all.length > 4 && <Link href={`/garage/${c.id}#lixeis`}>Όλες ({all.length})</Link>}</div>
+          <div className="gh-bh gh-h"><h2>Ημερομηνίες</h2>{all.length > 6 && <Link href={`/garage/${c.id}#lixeis`}>Όλες ({all.length})</Link>}</div>
           <ul className="gh-dates">
             {dates.map(({ kind, due }) => due ? (
               <li key={kind} className={`st-${dueState(due)}`}>
