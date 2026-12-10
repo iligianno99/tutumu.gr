@@ -245,7 +245,7 @@ input.big-date{font-size:20px;font-weight:700;padding:14px}
 .crop-a{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.crop-a .btn{flex:1 1 200px;white-space:nowrap;padding:0 14px}
 .crop-prev{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:18px;display:block}
 .crop-a .btn{min-height:48px;margin:0}
-label.btn{display:inline-flex;font-size:inherit;color:inherit;margin:0}
+label.btn{display:inline-flex;font-size:inherit;color:#fff;margin:0}label.btn.ghost{color:inherit}label.btn.yel{color:#170a96}
 .crop-a .btn{font-size:16px}
 /* Missions: same size icon/points/arrow whatever the label length */
 .missions a,.missions li.done{min-height:44px}
