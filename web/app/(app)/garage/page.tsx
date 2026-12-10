@@ -8,12 +8,13 @@ import { athens, dayNum, minText, dayShort, type BookingStatus } from "@/lib/boo
 import { createClient } from "@/lib/supabase/server";
 import CarArt from "@/components/CarArt";
 import ScoreRing from "@/components/ScoreRing";
-import Icon from "@/components/Icon";
+import Icon, { type IconName } from "@/components/Icon";
 import "../garage.css";
 
 export const metadata: Metadata = { title: "Γκαράζ" };
 
 const MAIN = ["kteo", "insurance", "road_tax", "emissions"];
+const MISSION_ICON: Record<string, IconName> = { year: "cal", km: "gauge", kteo: "badge", insurance: "shield", road_tax: "receipt", service: "wrench", oil: "drop", tyres: "tyre", photo: "camera", firstjob: "book" };
 const STEPS = ["kteo", "insurance", "road_tax", "service", "tyres"]; // due kinds that have a wizard step
 type Bk = { id: string; starts_at: string; ends_at: string; slot_label: string; status: BookingStatus; car_id: string; businesses: { name: string; slug: string } | null; services: { name: string } | null };
 type Jb = { id: string; kind: string; title: string; done_on: string; cost: number; businesses: { name: string } | null };
@@ -83,7 +84,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
           <Link href={`/garage/${c.id}`} className="gh-pic">
             {/* eslint-disable-next-line @next/next/no-img-element -- signed URL from private storage */}
             {cover ? <img src={cover.url} alt="" /> : <CarArt color={c.color} />}
-            <span className="gh-ring"><ScoreRing value={sc} size={64} /></span>
+            {sc >= 100 && <span className="gh-ring"><ScoreRing value={sc} size={64} /></span>}
           </Link>
           <div className="gh-id">
             <h1>{c.brand} {c.model}</h1>
@@ -97,12 +98,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
 
           {todo.length > 0 && (
             <div className="gh-push">
-              <p className="gh-push-h"><b>Το προφίλ είναι {sc}%</b><span>Συμπλήρωσε {todo.length === 1 ? "ένα ακόμα στοιχείο" : `${todo.length} ακόμα στοιχεία`} για να φτάσεις στο 100% και να μη σου ξεφύγει καμία λήξη.</span></p>
-              <div className="gh-bar" role="progressbar" aria-valuenow={sc} aria-valuemin={0} aria-valuemax={100} aria-label="Πληρότητα προφίλ"><i style={{ width: `${sc}%` }} /></div>
+              <div className="gh-push-top">
+                <ScoreRing value={sc} size={56} />
+                <p className="gh-push-h"><b>Το όχημα είναι στο {sc}%</b><span>{todo.length === 1 ? "Ένα βήμα" : `${todo.length} βήματα`} για το 100%: δεν σου ξεφεύγει καμία λήξη και έχεις τον πλήρη έλεγχο του αυτοκινήτου σου.</span></p>
+              </div>
               <ul>{todo.slice(0, 3).map((m) => (
-                <li key={m.key}><Link href={m.step === "photo" ? `/garage/${c.id}?foto=1` : `/garage/new?car=${c.id}&step=${m.step}`}><Icon n="plus" s={16} /><span>{m.label}</span><em>+{m.points}</em></Link></li>
+                <li key={m.key}><Link href={m.step === "photo" ? `/garage/${c.id}?foto=1` : `/garage/new?car=${c.id}&step=${m.step}`}>
+                  <span className="gh-pi"><Icon n={MISSION_ICON[m.key] ?? "plus"} s={18} /></span><span>{m.label}</span><em>+{m.points}</em><Icon n="chevron" s={18} />
+                </Link></li>
               ))}</ul>
-              {todo.length > 3 && <Link className="gh-push-more" href={`/garage/${c.id}`}>και {todo.length - 3} ακόμα</Link>}
+              {todo.length > 3 && <Link className="gh-push-more" href={`/garage/${c.id}`}>και {todo.length - 3} ακόμα →</Link>}
             </div>
           )}
 
