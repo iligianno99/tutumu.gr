@@ -56,7 +56,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const bookings = (bk ?? []) as unknown as Bk[];
   const recent = (jobs ?? []) as unknown as Jb[];
   const offers = (promos ?? []) as unknown as Pr[];
-  const next = ms.find((m) => !m.done);
+  const todo = ms.filter((m) => !m.done);
   const many = garage.length > 1;
   // Soonest dates first, then the main ones still missing; six on the home page, the rest on the car page.
   const set = [...dues].sort((a, b) => a.due_on.localeCompare(b.due_on)).map((d) => ({ kind: d.kind, due: d.due_on as string | null }));
@@ -67,7 +67,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   return (
     <>
       {sp.ok === "deleted" && <p className="toast-msg">Το αυτοκίνητο διαγράφηκε.</p>}
-      <p className="gh-hi">Γεια σου, {first}.</p>
+      <p className="gh-hi">Γεια σου, {first}</p>
       {many && (
         <nav className="gh-sw" aria-label="Τα αυτοκίνητά σου">
           {garage.map((g) => (
@@ -95,6 +95,17 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
             <Link className="btn ghost" href={`/garage/${c.id}#vivlio`}><Icon n="book" s={18} /> Βιβλίο service</Link>
           </div>
 
+          {todo.length > 0 && (
+            <div className="gh-push">
+              <p className="gh-push-h"><b>Το προφίλ είναι {sc}%</b><span>Συμπλήρωσε {todo.length === 1 ? "ένα ακόμα στοιχείο" : `${todo.length} ακόμα στοιχεία`} για να φτάσεις στο 100% και να μη σου ξεφύγει καμία λήξη.</span></p>
+              <div className="gh-bar" role="progressbar" aria-valuenow={sc} aria-valuemin={0} aria-valuemax={100} aria-label="Πληρότητα προφίλ"><i style={{ width: `${sc}%` }} /></div>
+              <ul>{todo.slice(0, 3).map((m) => (
+                <li key={m.key}><Link href={m.step === "photo" ? `/garage/${c.id}?foto=1` : `/garage/new?car=${c.id}&step=${m.step}`}><Icon n="plus" s={16} /><span>{m.label}</span><em>+{m.points}</em></Link></li>
+              ))}</ul>
+              {todo.length > 3 && <Link className="gh-push-more" href={`/garage/${c.id}`}>και {todo.length - 3} ακόμα</Link>}
+            </div>
+          )}
+
           <div className="gh-bh gh-h"><h2>Ημερομηνίες</h2>{all.length > 6 && <Link href={`/garage/${c.id}#lixeis`}>Όλες ({all.length})</Link>}</div>
           <ul className="gh-dates">
             {dates.map(({ kind, due }) => due ? (
@@ -107,11 +118,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
               </li>
             ))}
           </ul>
-          {next && (
-            <Link className="gh-mis" href={next.step === "photo" ? `/garage/${c.id}?foto=1` : `/garage/new?car=${c.id}&step=${next.step}`}>
-              <Icon n="spark" s={18} /><span>Συμπλήρωσε: <b>{next.label}</b></span><em>+{next.points}</em>
-            </Link>
-          )}
         </section>
 
         <div className="gh-side">
