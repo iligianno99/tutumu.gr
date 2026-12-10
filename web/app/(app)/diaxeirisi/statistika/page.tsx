@@ -52,6 +52,20 @@ function NorthStar({ g }: { g: Growth }) {
   );
 }
 
+// One headline number: coloured icon, label, big value, optional percentage chip and a line of context.
+function Kpi({ icon, tone, label, value, sub, pctOf, pctLabel }: { icon: IconName; tone: "v" | "pv" | "s" | "b"; label: string; value: number | string; sub: string; pctOf?: [number, number]; pctLabel?: string }) {
+  return (
+    <div className={`kp-c m-${tone}`}>
+      <span className="kp-ic" aria-hidden><Icon n={icon} s={20} /></span>
+      <div className="kp-t">
+        <span className="kp-l">{label}</span>
+        <b className="kp-n">{value}{pctOf && pctOf[1] > 0 ? <em className="kp-p">{pct(pctOf[0], pctOf[1])}%{pctLabel ? ` ${pctLabel}` : ""}</em> : null}</b>
+        <small>{sub}</small>
+      </div>
+    </div>
+  );
+}
+
 const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);
 const ymd = (s: string) => new Date(s).toLocaleDateString("el-GR", { day: "numeric", month: "short" });
 
@@ -215,13 +229,21 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
       </div>
       <p className="meta">Περίοδος: <b>{rangeL}</b> · Ζωντανά, χωρίς δοκιμαστικούς λογαριασμούς και χωρίς τις επισκέψεις της ομάδας · ενημέρωση {s.at}{s.visits_since ? ` · επισκέψεις από ${s.visits_since.slice(0, 10)}` : ""}</p>
 
-      <div className="crm-kpis">
-        <div className="crm-kpi"><b>{s.sessions30}</b><span>επισκέπτες</span><small>{rangeL}</small></div>
-        <div className="crm-kpi"><b>{d.signed}</b><span>νέοι οδηγοί</span><small>{d.total} συνολικά · +{d.signed7} σε 7 μέρες</small></div>
-        <div className="crm-kpi"><b>{b.active}</b><span>νέες επιχειρήσεις</span><small>{b.active_total} ενεργές · {b.pending_total} προς έγκριση</small></div>
-        <div className="crm-kpi"><b>{b.bookings}</b><span>ραντεβού</span><small>{b.completed} ολοκληρώθηκαν</small></div>
-        <div className="crm-kpi"><b>{e.multi} <small>({pct(e.multi, e.visitors)}%)</small></b><span>είδαν πάνω από 1 σελίδα</span><small>από {e.visitors} επισκέπτες</small></div>
-        <div className="crm-kpi"><b>{e.avg_pages != null ? num(e.avg_pages) : "—"}</b><span>σελίδες ανά επισκέπτη</span><small>{e.views} προβολές σελίδων / {e.visitors} επισκέπτες</small></div>
+      <div className="kp-wrap">
+        <section aria-labelledby="kp-site"><h2 id="kp-site" className="kp-h">Επισκέψεις στο site</h2>
+          <div className="kp">
+            <Kpi icon="globe" tone="v" label="Επισκέπτες" value={s.sessions30} sub={rangeL} />
+            <Kpi icon="spark" tone="pv" label="Είδαν 2+ σελίδες" value={e.multi} pctOf={[e.multi, e.visitors]} sub={`από ${e.visitors} επισκέπτες`} />
+            <Kpi icon="book" tone="pv" label="Σελίδες ανά επισκέπτη" value={e.avg_pages != null ? num(e.avg_pages) : "—"} sub={`${e.views} προβολές σελίδων`} />
+          </div>
+        </section>
+        <section aria-labelledby="kp-users"><h2 id="kp-users" className="kp-h">Χρήστες και ραντεβού</h2>
+          <div className="kp">
+            <Kpi icon="car" tone="s" label="Νέοι οδηγοί" value={d.signed} sub={`${d.total} συνολικά · +${d.signed7} σε 7 μέρες`} />
+            <Kpi icon="store" tone="s" label="Νέες επιχειρήσεις" value={b.active} sub={`${b.active_total} ενεργές · ${b.pending_total} προς έγκριση`} />
+            <Kpi icon="cal" tone="b" label="Ραντεβού" value={b.bookings} pctOf={b.bookings ? [b.completed, b.bookings] : undefined} sub={`${b.completed} ολοκληρώθηκαν`} />
+          </div>
+        </section>
       </div>
 
       {series ? <AdminChart data={series} nowHour={nowHour} /> : null}
