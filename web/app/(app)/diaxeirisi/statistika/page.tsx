@@ -23,6 +23,35 @@ type Stats = {
 // Visitors who saw more than one page and pages per visitor (admin_engagement; staff sessions are left out everywhere).
 type Engagement = { visitors: number; views: number; multi: number; avg_pages: number | null };
 
+// Growth (admin_growth): North Star now and per week, due reminders sent → clicked → came back in 3 days, business invitations.
+type Growth = {
+  north_star: number; drivers: number; weekly: [string, number][];
+  reminders: { sent: number; clicked: number; back3: number; days_since: string | null };
+  invites: { created: number; emailed: number; claimed: number; active: number;
+    by_business: { name: string; slug: string; created: number; emailed: number; claimed: number; active: number }[] };
+};
+
+function NorthStar({ g }: { g: Growth }) {
+  const first = g.weekly.findIndex(([, n]) => n > 0);
+  const wk = first < 0 ? g.weekly.slice(-4) : g.weekly.slice(Math.max(0, Math.min(first, g.weekly.length - 4)));
+  const max = Math.max(1, ...wk.map(([, n]) => n));
+  const prev = wk.length > 1 ? wk[wk.length - 2][1] : 0, diff = g.north_star - prev;
+  return (
+    <section className="panel ns">
+      <div className="ns-top">
+        <span className="ns-ic"><Icon n="bell" s={22} /></span>
+        <div><small>North Star</small><h2>Οδηγοί που παίρνουν υπενθυμίσεις</h2></div>
+      </div>
+      <p className="ns-n"><b>{g.north_star}</b><span>από {g.drivers} οδηγούς · {pct(g.north_star, g.drivers)}%</span>
+        <em className={diff > 0 ? "up" : diff < 0 ? "down" : ""}>{diff > 0 ? `+${diff}` : diff} από την προηγούμενη εβδομάδα</em></p>
+      <ol className="ns-bars" aria-label="Ανά εβδομάδα">
+        {wk.map(([w, n]) => <li key={w}><span style={{ height: `${Math.max(4, (n / max) * 100)}%` }} /><b>{n}</b><small>{ymd(w)}</small></li>)}
+      </ol>
+      <p className="meta">Οδηγοί με τουλάχιστον ένα αυτοκίνητο με ημερομηνία που στέλνει υπενθύμιση (ΚΤΕΟ, ασφάλεια, τέλη, service, λάδια… όχι ληγμένη πάνω από 7 μέρες). Πρέπει να ανεβαίνει κάθε εβδομάδα. Η τιμή κάθε εβδομάδας είναι στο τέλος της (Κυριακή).</p>
+    </section>
+  );
+}
+
 const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);
 const ymd = (s: string) => new Date(s).toLocaleDateString("el-GR", { day: "numeric", month: "short" });
 
@@ -119,11 +148,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   else if (preset) from = addDays(now, 1 - Number(preset));
   const rangeL = custom ? `${from ? fmtDate(from) : "αρχή"} – ${to ? fmtDate(to) : "σήμερα"}` : PRESETS.find(([k]) => k === preset)![1].replace("Όλα", "από την αρχή");
   const supabase = await createClient();
-  const [{ data, error }, { data: ser }, { data: chs }, { data: eng }] = await Promise.all([
+  const [{ data, error }, { data: ser }, { data: chs }, { data: eng }, { data: gr }] = await Promise.all([
     supabase.rpc("admin_stats", { p_from: from, p_to: to }),
     supabase.rpc("admin_series", { p_from: from, p_to: to }),
     supabase.rpc("admin_channels", { p_from: from, p_to: to }),
     supabase.rpc("admin_engagement", { p_from: from, p_to: to }),
+    supabase.rpc("admin_growth", { p_from: from, p_to: to }),
   ]);
   const metric = (METRICS.find(([k]) => k === sp.m)?.[0] ?? "v");
   const chartHref = (m: string) => {
@@ -139,6 +169,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   if (error || !data) return <><h1>Στατιστικά</h1><p className="meta">Δεν φορτώθηκαν τα στατιστικά.</p></>;
   const s = data as Stats;
   const d = s.drivers, b = s.business;
+  const g = gr as Growth | null;
   const e = (eng ?? { visitors: 0, views: 0, multi: 0, avg_pages: null }) as Engagement;
   const num = (n: number) => n.toLocaleString("el-GR", { maximumFractionDigits: 1 });
 
@@ -203,7 +234,36 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
 
       {series ? <AdminChart data={series} metric={metric} href={chartHref} nowHour={nowHour} /> : null}
 
+      {g ? <NorthStar g={g} /> : null}
+
       {chs ? <Sources c={chs as Channels} /> : null}
+
+      {g ? <section className="panel">
+        <h2>Υπενθυμίσεις</h2>
+        <p className="meta">Email υπενθύμισης λήξης που στάλθηκαν στην περίοδο. «Πάτησαν»: το κουμπί του email. «Μπήκαν σε 3 μέρες»: χρησιμοποίησαν την εφαρμογή συνδεδεμένοι από τη μέρα που στάλθηκε έως 3 μέρες μετά (καταγραφή από {g.reminders.days_since ? fmtDate(g.reminders.days_since) : "σήμερα"}).</p>
+        <Funnel phases={[
+          { name: "Υπενθυμίσεις", icon: "bell", tone: "a", steps: [["Στάλθηκαν", g.reminders.sent], ["Πάτησαν το κουμπί", g.reminders.clicked, g.reminders.sent], ["Μπήκαν σε 3 μέρες", g.reminders.back3, g.reminders.sent]] },
+        ]} />
+      </section> : null}
+
+      {g ? <section className="panel">
+        <h2>Οδηγοί από επιχειρήσεις</h2>
+        <p className="meta">Προσκλήσεις που έφτιαξαν οι επιχειρήσεις στην περίοδο, για πελάτες χωρίς λογαριασμό. «Ενεργοί»: αποδέχτηκαν και παίρνουν υπενθυμίσεις (North Star).</p>
+        <Funnel phases={[
+          { name: "Προσκλήσεις", icon: "users", tone: "b", steps: [["Δημιουργήθηκαν", g.invites.created], ["Στάλθηκαν με email", g.invites.emailed, g.invites.created], ["Αποδέχτηκαν", g.invites.claimed, g.invites.created], ["Ενεργοί", g.invites.active, g.invites.claimed]] },
+        ]} />
+        {g.invites.by_business.length ? (
+          <div className="adm-coh-w">
+            <table className="adm-coh">
+              <thead><tr><th>Επιχείρηση</th><th className="n">Προσκλ.</th><th className="n">Email</th><th className="n">Αποδοχή</th><th className="n">Ενεργοί</th></tr></thead>
+              <tbody>{g.invites.by_business.map((x) => (
+                <tr key={x.slug}><td><Link href={`/epixeiriseis/${x.slug}`}>{x.name}</Link></td><td className="n">{x.created}</td><td className="n">{x.emailed}</td>
+                  <td className="n">{x.claimed} <small>({pct(x.claimed, x.created)}%)</small></td><td className="n">{x.active}</td></tr>
+              ))}</tbody>
+            </table>
+          </div>
+        ) : <p className="meta">Καμία πρόσκληση στην περίοδο.</p>}
+      </section> : null}
 
       <section className="panel">
         <h2>Στόχοι επικύρωσης</h2>
