@@ -126,6 +126,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
     supabase.rpc("admin_activity", { p_from: from, p_to: to }),
   ]);
   const series = ser as Series | null;
+  // «Σύσταση φίλου»: the source is a ref code; show who shared the link.
+  const ch = chs as Channels | null;
+  if (ch) await Promise.all(ch.sources.map(async (x) => {
+    if (x[1] !== "friend" || !x[0]) return;
+    const { data: who } = await supabase.rpc("ref_owner", { p_code: x[0] });
+    if (who) x[0] = `${who} (${x[0]})`;
+  }));
   const nowHour = series?.grain === "hour" && series.to === now
     ? Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Athens", hour: "2-digit", hourCycle: "h23" }).format(new Date())) : null;
   if (error || !data) return <><h1>Στατιστικά</h1><p className="meta">Δεν φορτώθηκαν τα στατιστικά.</p></>;
@@ -207,7 +214,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
       {g ? <NorthStar g={g} /> : null}
       {ac ? <ActiveDrivers a={ac as Activity} /> : null}
 
-      {chs ? <Sources c={chs as Channels} /> : null}
+      {ch ? <Sources c={ch} /> : null}
 
       {g ? <section className="panel">
         <h2>Υπενθυμίσεις και προσκλήσεις</h2>

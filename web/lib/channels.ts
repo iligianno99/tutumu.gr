@@ -3,7 +3,7 @@
 export const CHANNELS = {
   organic_search: "Οργανική αναζήτηση", direct: "Απευθείας", organic_social: "Social", referral: "Παραπομπές",
   ai: "AI βοηθοί", email: "Email", paid_search: "Διαφήμιση αναζήτησης", paid_social: "Διαφήμιση social",
-  display: "Display", video: "Video", sms: "SMS / Viber", other: "Άλλο", invite: "Πρόσκληση επιχείρησης",
+  display: "Display", video: "Video", sms: "SMS / Viber", other: "Άλλο", invite: "Πρόσκληση επιχείρησης", friend: "Σύσταση φίλου",
 } as const;
 export type Channel = keyof typeof CHANNELS;
 export const channelLabel = (k: string) => CHANNELS[k as Channel] ?? k;
@@ -26,6 +26,9 @@ const short = (h: string) => NAMES.find(([re]) => re.test(h))?.[1] ?? h.replace(
 /** Channel and source from the referrer and the landing page's query string. */
 export function classify(referrer: string, query: string): { channel: Channel; source: string | null; campaign: string | null } {
   const q = new URLSearchParams(query.slice(0, 1000));
+  // A friend's share link (?ref=<profiles.ref_code>): the code is the source.
+  const ref = (q.get("ref") ?? "").toLowerCase();
+  if (/^[0-9a-f]{8}$/.test(ref)) return { channel: "friend", source: ref, campaign: null };
   let host = "";
   try { const u = new URL(referrer); host = u.protocol === "android-app:" ? u.hostname || u.pathname.replace(/^\/\//, "").split("/")[0] : u.hostname; } catch {}
   host = host.toLowerCase();

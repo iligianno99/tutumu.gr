@@ -22,7 +22,13 @@ export async function signIn(form: FormData) {
   const { data, error } = await supabase.auth.signInWithPassword({ email: str(form, "email"), password: String(form.get("password") ?? "") });
   if (error) back("/eisodos", greek(error.message), next ? `&next=${encodeURIComponent(next)}` : "");
   const { data: p } = await supabase.from("profiles").select("role").eq("id", data.user!.id).single();
-  redirect(next || homeOf((p?.role as Role) ?? "owner"));
+  const role = (p?.role as Role) ?? "owner";
+  // A driver without a car goes straight to the quick add-car flow.
+  if (!next && role === "owner") {
+    const { count } = await supabase.from("cars").select("id", { count: "exact", head: true }).eq("owner_id", data.user!.id);
+    if (!count) redirect("/garage/new");
+  }
+  redirect(next || homeOf(role));
 }
 
 // The sign-up form's `src` field (lib/touch.ts), reduced to known keys and short strings.
@@ -69,7 +75,7 @@ export async function signUp(form: FormData) {
     const { data: car } = await supabase.rpc("claim_invite", { p_token: invite });
     redirect(car ? `/garage/${car}?ok=invite` : `/prosklisi/${invite}`);
   }
-  redirect(business ? "/epixeirisi" : safeNext(str(form, "next")) || "/garage");
+  redirect(business ? "/epixeirisi" : safeNext(str(form, "next")) || "/garage/new"); // new driver: add the car first
 }
 
 // «Συνέχεια με Google»: drivers only (businesses need the sign-up form). The first touch waits in a short cookie

@@ -12,6 +12,7 @@ import ImageCropper from "@/components/ImageCropper";
 import PlateInput from "@/components/PlateInput";
 import { KTEO_KEY } from "@/components/KteoTry";
 import CarArt from "@/components/CarArt";
+import ShareFriend from "@/components/ShareFriend";
 import { DUE_KINDS, dueHint, addMonths, daysUntil, dueText, fmtDate, level, today } from "@/lib/cars";
 import { shrink } from "@/lib/resize";
 import { createCar, updateBasics, saveKm, saveDue, saveLast, uploadCarPhoto } from "@/app/(app)/garage/actions";
@@ -42,8 +43,8 @@ const PRAISE: Record<string, string> = {
 
 export type WizardCar = { id: string; brand: string; model: string; year: number | null; plate: string; km: number; color: string; photo?: string };
 
-export default function CarWizard({ car: initialCar, done: initialDone, start, only }: {
-  car: WizardCar | null; done: string[]; start: string; only: boolean;
+export default function CarWizard({ car: initialCar, done: initialDone, start, only, share }: {
+  car: WizardCar | null; done: string[]; start: string; only: boolean; share?: string;
 }) {
   const [car, setCar] = useState<WizardCar | null>(initialCar);
   const [done, setDone] = useState<Set<string>>(new Set(initialDone));
@@ -85,7 +86,7 @@ export default function CarWizard({ car: initialCar, done: initialDone, start, o
   const skip = () => { setErr(""); advance(done); };
   const back = () => { setErr(""); if (i > 0) setI(i - 1); };
 
-  if (finished && car) return <Finish car={car} pts={pts} done={done} quick={!more}
+  if (finished && car) return <Finish car={car} pts={pts} done={done} quick={!more} share={share}
     onMore={() => { setMore(true); setFinished(false); setGain(null); setI(QUICK); }} />;
 
   return (
@@ -240,7 +241,7 @@ const shift = (d: string, days: number) => { const [y, m, dd] = d.split("-").map
 const MONTHS = ["Ιανουάριος", "Φεβρουάριος", "Μάρτιος", "Απρίλιος", "Μάιος", "Ιούνιος", "Ιούλιος", "Αύγουστος", "Σεπτέμβριος", "Οκτώβριος", "Νοέμβριος", "Δεκέμβριος"];
 const monthName = (d: string) => `${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
 
-function Finish({ car, pts, done, quick, onMore }: { car: WizardCar; pts: number; done: Set<string>; quick: boolean; onMore: () => void }) {
+function Finish({ car, pts, done, quick, onMore, share }: { car: WizardCar; pts: number; done: Set<string>; quick: boolean; onMore: () => void; share?: string }) {
   const lv = level(pts);
   const set = DUE_KINDS.filter((d) => done.has(d.kind)).map((d) => d.label);
   const name = [car.brand, car.model].filter(Boolean).join(" ");
@@ -263,6 +264,7 @@ function Finish({ car, pts, done, quick, onMore }: { car: WizardCar; pts: number
           <Link className="btn ghost lg full" href="/garage/new">Πρόσθεσε κι άλλο αυτοκίνητο</Link>
         </>}
       </div>
+      {share && set.length > 0 && <ShareFriend link={share} />}
     </div>
   );
 }

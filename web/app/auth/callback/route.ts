@@ -22,7 +22,11 @@ export async function GET(request: NextRequest) {
       }
       if (next !== "/garage") return NextResponse.redirect(origin + next);
       const { data: p } = await supabase.from("profiles").select("role").eq("id", me!.id).single();
-      const home = p?.role === "business" ? "/epixeirisi" : p?.role === "admin" ? "/diaxeirisi" : "/garage";
+      let home = p?.role === "business" ? "/epixeirisi" : p?.role === "admin" ? "/diaxeirisi" : "/garage";
+      if (home === "/garage") { // a driver without a car goes straight to the quick add-car flow
+        const { count } = await supabase.from("cars").select("id", { count: "exact", head: true }).eq("owner_id", me!.id);
+        if (!count) home = "/garage/new";
+      }
       return NextResponse.redirect(origin + home);
     }
   }

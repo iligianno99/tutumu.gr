@@ -351,3 +351,8 @@ label.btn{display:inline-flex;font-size:inherit;color:inherit;margin:0}
 .bpk-sel button{display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:99px;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}
 .bpk-hits{display:flex;flex-wrap:wrap;gap:6px}.bpk-hits .chip{display:inline-flex;align-items:center;gap:4px;padding:6px 10px}
 .bpk-n{margin:0}
+/* Share with a friend (components/ShareFriend) */
+.sf{text-align:left;background:var(--card);border-radius:18px;padding:16px;margin:18px 0 0;display:grid;gap:4px}
+.sf h2{margin:4px 0 0;font-size:18px}.sf .meta{margin:0}
+.sf-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--y);color:#170a96}
+.sf-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}

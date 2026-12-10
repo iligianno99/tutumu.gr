@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { requireRole } from "@/lib/auth";
 import { getCar } from "@/lib/garage";
 import CarWizard from "@/components/CarWizard";
+import { createClient } from "@/lib/supabase/server";
+import { SITE } from "@/lib/site";
 import "../../garage.css";
 
 export const metadata: Metadata = { title: "Νέο αυτοκίνητο" };
@@ -11,6 +13,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   const me = await requireRole("owner");
   const { car: carId, step } = await searchParams;
   const c = carId ? await getCar(carId, me.id) : null;
+  const { data: rc } = await (await createClient()).from("profiles").select("ref_code").eq("id", me.id).single();
   return (
     <div className="wz-wrap">
       <CarWizard
@@ -18,6 +21,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
         done={c ? c.missions.filter((m) => m.done).map((m) => m.key) : []}
         start={c ? step ?? c.missions.find((m) => !m.done)?.step ?? "basics" : "basics"}
         only={!!c}
+        share={rc?.ref_code ? `${SITE}/?ref=${rc.ref_code}` : undefined}
       />
     </div>
   );

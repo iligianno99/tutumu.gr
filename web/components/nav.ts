@@ -19,7 +19,7 @@ export const NAV: Record<Role, NavItem[]> = {
     { href: "/logariasmos", label: "Λογαριασμός", icon: "user" },
   ],
   business: [
-    { href: "/epixeirisi", label: "Πίνακας", icon: "chart" },
+    { href: "/epixeirisi", label: "Πίνακας ελέγχου", short: "Πίνακας", icon: "chart" },
     { href: "/epixeirisi/rantevou", label: "Ραντεβού", icon: "cal" },
     { href: "/epixeirisi/pelates", label: "Πελάτες", icon: "users" },
     { href: "/epixeirisi/stoixeia", label: "Η σελίδα μου", icon: "store", also: BIZ_PAGE.map(([h]) => h) },
