@@ -124,7 +124,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       </section>
 
       <section id="lixeis" className="c-sec">
-        <h2>Λήξεις</h2>
+        <h2>Ημερομηνίες</h2>
         <ul className="dues">{DUE_KINDS.map((d) => dueRow(d.kind, d.label, d.hint))}</ul>
       </section>
 
