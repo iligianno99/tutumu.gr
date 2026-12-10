@@ -76,10 +76,10 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset }: 
         <form onSubmit={search} className="ne-find">
           <label htmlFor="ne-q"><span className="ne-n">1</span> Πελάτης</label>
           <div className="ne-row">
-            <input id="ne-q" value={q} onChange={(e) => { setQ(e.target.value); setFound(undefined); }} placeholder="Πινακίδα, κινητό ή email" inputMode={isEmail ? "email" : "text"} autoComplete="off" required />
+            <input id="ne-q" value={q} onChange={(e) => { setQ(e.target.value); setFound(undefined); }} placeholder="Πινακίδα (ελληνικά), κινητό ή email" inputMode={isEmail ? "email" : "text"} autoComplete="off" required />
             <button className="btn"><Icon n="search" s={18} /> Αναζήτηση</button>
           </div>
-          <p className="meta">Γράψε ολόκληρη την πινακίδα (π.χ. ΙΚΧ 1234), το κινητό ή το email. Με την πινακίδα βρίσκεις κατευθείαν το αυτοκίνητο και τον οδηγό.</p>
+          <p className="meta">Γράψε ολόκληρη την πινακίδα <b>με ελληνικά γράμματα</b> (π.χ. ΙΚΧ1234), ή το κινητό ή το email. Με την πινακίδα βρίσκεις κατευθείαν το αυτοκίνητο και τον οδηγό.</p>
           {found === undefined && (
             <div className="ne-new">
               <p><b>Νέος πελάτης;</b> Αν δεν έχει λογαριασμό στο Tutumu, τον φτιάχνεις εσύ: όνομα, κινητό ή email και αυτοκίνητο. Του στέλνουμε πρόσκληση να δει το ραντεβού και το βιβλίο service.</p>

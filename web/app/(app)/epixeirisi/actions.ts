@@ -6,7 +6,6 @@ import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth";
 import { BIZ_TYPES } from "@/lib/biz";
 import { BRANDS } from "@/lib/cars";
-import { isPlate, maskPlate } from "@/lib/plate";
 
 type Result = { ok: true } | { ok: false; error: string };
 const txt = (f: FormData, k: string, max = 200) => String(f.get(k) ?? "").trim().slice(0, max);
@@ -233,9 +232,8 @@ export async function findDriver(q: string): Promise<{ ok: true; driver: FoundDr
   const supabase = await createClient();
   const query = String(q ?? "").trim().slice(0, 120);
   if (!query) return { ok: false, error: "Γράψε κινητό, email ή πινακίδα." };
-  // A plate typed in Latin or Greek letters, with or without the space, becomes "ΙΚΧ 1234".
-  const plate = !query.includes("@") && /[a-zα-ω]/i.test(query) ? maskPlate(query) : "";
-  const { data, error } = await supabase.rpc("find_driver", { p_query: isPlate(plate) ? plate : query });
+  // The database also takes plates with a space or in Latin look-alike letters (norm_plate).
+  const { data, error } = await supabase.rpc("find_driver", { p_query: query });
   if (error) return { ok: false, error: dbErr(error.message) };
   return { ok: true, driver: (data as FoundDriver | null) ?? null };
 }

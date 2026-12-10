@@ -7,9 +7,9 @@ import Icon from "@/components/Icon";
 import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
 import ScoreRing from "@/components/ScoreRing";
-import Stars from "@/components/Stars";
+import BizStats from "@/components/BizStats";
 import { createClient } from "@/lib/supabase/server";
-import { addDays, athens, bookingWhen, dayLong, minText, stars1 } from "@/lib/bookings";
+import { addDays, athens, bookingWhen, dayLong, minText } from "@/lib/bookings";
 import { today } from "@/lib/cars";
 import { setBookingStatus } from "./actions";
 import "../garage.css";
@@ -17,7 +17,6 @@ import "./biz.css";
 
 export const metadata: Metadata = { title: "Πίνακας επιχείρησης" };
 
-const STATS: [string, string][] = [["views", "προβολές σελίδας"], ["call", "κλήσεις"], ["viber", "Viber"], ["whatsapp", "WhatsApp"], ["map", "οδηγίες χάρτη"], ["email", "email"], ["web", "επισκέψεις site"]];
 const OK: Record<string, string> = {
   approved: "Το ραντεβού επιβεβαιώθηκε. Ο πελάτης πήρε ειδοποίηση.",
   declined: "Το αίτημα απορρίφθηκε. Ο πελάτης πήρε ειδοποίηση.",
@@ -32,7 +31,7 @@ type Row = {
   invites: { id: string; name: string; phone: string; brand: string; model: string; plate: string } | null;
 };
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string; per?: string; apo?: string; eos?: string }> }) {
   const me = await requireRole("business");
   const [data, sp] = await Promise.all([getMyBusiness(me.id), searchParams]);
   if (!data) return <><h1>Πίνακας</h1><p className="meta">Δεν βρέθηκε επιχείρηση σε αυτόν τον λογαριασμό. Γράψε μας για να τη συνδέσουμε.</p></>;
@@ -163,13 +162,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         <Link className="btn ghost" href="/epixeirisi/stoixeia"><Icon n="edit" s={18} /> Επεξεργασία σελίδας</Link>
       </div>
 
-      <h2>Τι έκαναν οι οδηγοί στη σελίδα σου</h2>
-      <div className="biz-stats">
-        <Link href="/epixeirisi/kritikes"><b>{biz.review_count ? stars1(Number(biz.rating)) : "–"}</b>
-          <span>{biz.review_count ? <Stars value={Number(biz.rating)} count={biz.review_count} s={12} /> : "κριτικές"}</span></Link>
-        {STATS.map(([k, l]) => <div key={k}><b>{biz.stats?.[k] ?? 0}</b><span>{l}</span></div>)}
-      </div>
-      {!live && <p className="meta">Οι αριθμοί αρχίζουν να μετράνε μόλις εγκριθεί η σελίδα.</p>}
+      <BizStats sp={sp} rating={Number(biz.rating)} reviewCount={biz.review_count} />
+      {!live && <p className="meta">Οι προβολές και οι επαφές αρχίζουν να μετράνε μόλις εγκριθεί η σελίδα.</p>}
     </>
   );
 }
