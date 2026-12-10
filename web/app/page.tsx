@@ -51,7 +51,7 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 const LD = {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "Organization", "@id": `${SITE}/#org`, name: "Tutumu", url: SITE, logo: `${SITE}/icon.png`, areaServed: "GR" },
+    { "@type": "Organization", "@id": `${SITE}/#org`, name: "Tutumu", url: SITE, logo: { "@type": "ImageObject", url: `${SITE}/logo.png`, width: 512, height: 512 }, areaServed: "GR" },
     { "@type": "WebSite", "@id": `${SITE}/#site`, name: "Tutumu", url: SITE, inLanguage: "el", publisher: { "@id": `${SITE}/#org` },
       potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${SITE}/epixeiriseis?q={q}` }, "query-input": "required name=q" } },
     { "@type": "WebApplication", name: "Tutumu", url: SITE, applicationCategory: "LifestyleApplication", operatingSystem: "Web, iOS, Android",
