@@ -5,6 +5,7 @@ import Link from "next/link";
 import Icon, { type IconName } from "@/components/Icon";
 import DateInput from "@/components/DateInput";
 import AdminChart, { type Series } from "@/components/AdminChart";
+import { Kpi, NorthStar, ActiveDrivers, pct, ymd, type Growth, type Activity } from "../growth";
 import { today, fmtDate } from "@/lib/cars";
 import { addDays } from "@/lib/bookings";
 import { channelLabel } from "@/lib/channels";
@@ -22,52 +23,6 @@ type Stats = {
 
 // Visitors who saw more than one page and pages per visitor (admin_engagement; staff sessions are left out everywhere).
 type Engagement = { visitors: number; views: number; multi: number; avg_pages: number | null };
-
-// Growth (admin_growth): North Star now and per week, due reminders sent → clicked → came back in 3 days, business invitations.
-type Growth = {
-  north_star: number; drivers: number; weekly: [string, number][];
-  reminders: { sent: number; clicked: number; back3: number; days_since: string | null };
-  invites: { created: number; emailed: number; claimed: number; active: number;
-    by_business: { name: string; slug: string; created: number; emailed: number; claimed: number; active: number }[] };
-};
-
-function NorthStar({ g }: { g: Growth }) {
-  const first = g.weekly.findIndex(([, n]) => n > 0);
-  const wk = first < 0 ? g.weekly.slice(-4) : g.weekly.slice(Math.max(0, Math.min(first, g.weekly.length - 4)));
-  const max = Math.max(1, ...wk.map(([, n]) => n));
-  const prev = wk.length > 1 ? wk[wk.length - 2][1] : 0, diff = g.north_star - prev;
-  return (
-    <section className="panel ns">
-      <div className="ns-top">
-        <span className="ns-ic"><Icon n="bell" s={22} /></span>
-        <div><small>North Star</small><h2>Οδηγοί που παίρνουν υπενθυμίσεις</h2></div>
-      </div>
-      <p className="ns-n"><b>{g.north_star}</b><span>από {g.drivers} οδηγούς · {pct(g.north_star, g.drivers)}%</span>
-        <em className={diff > 0 ? "up" : diff < 0 ? "down" : ""}>{diff > 0 ? `+${diff}` : diff} από την προηγούμενη εβδομάδα</em></p>
-      <ol className="ns-bars" aria-label="Ανά εβδομάδα">
-        {wk.map(([w, n]) => <li key={w}><span style={{ height: `${Math.max(4, (n / max) * 100)}%` }} /><b>{n}</b><small>{ymd(w)}</small></li>)}
-      </ol>
-      <p className="meta">Οδηγοί με τουλάχιστον ένα αυτοκίνητο με ημερομηνία που στέλνει υπενθύμιση (ΚΤΕΟ, ασφάλεια, τέλη, service, λάδια… όχι ληγμένη πάνω από 7 μέρες). Πρέπει να ανεβαίνει κάθε εβδομάδα. Η τιμή κάθε εβδομάδας είναι στο τέλος της (Κυριακή).</p>
-    </section>
-  );
-}
-
-// One headline number: coloured icon, label, big value, optional percentage chip and a line of context.
-function Kpi({ icon, tone, label, value, sub, pctOf, pctLabel }: { icon: IconName; tone: "v" | "pv" | "s" | "b"; label: string; value: number | string; sub: string; pctOf?: [number, number]; pctLabel?: string }) {
-  return (
-    <div className={`kp-c m-${tone}`}>
-      <span className="kp-ic" aria-hidden><Icon n={icon} s={20} /></span>
-      <div className="kp-t">
-        <span className="kp-l">{label}</span>
-        <b className="kp-n">{value}{pctOf && pctOf[1] > 0 ? <em className="kp-p">{pct(pctOf[0], pctOf[1])}%{pctLabel ? ` ${pctLabel}` : ""}</em> : null}</b>
-        <small>{sub}</small>
-      </div>
-    </div>
-  );
-}
-
-const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);
-const ymd = (s: string) => new Date(s).toLocaleDateString("el-GR", { day: "numeric", month: "short" });
 
 type Channels = {
   since: string | null; total: number; untracked: number;
@@ -162,12 +117,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   else if (preset) from = addDays(now, 1 - Number(preset));
   const rangeL = custom ? `${from ? fmtDate(from) : "αρχή"} – ${to ? fmtDate(to) : "σήμερα"}` : PRESETS.find(([k]) => k === preset)![1].replace("Όλα", "από την αρχή");
   const supabase = await createClient();
-  const [{ data, error }, { data: ser }, { data: chs }, { data: eng }, { data: gr }] = await Promise.all([
+  const [{ data, error }, { data: ser }, { data: chs }, { data: eng }, { data: gr }, { data: ac }] = await Promise.all([
     supabase.rpc("admin_stats", { p_from: from, p_to: to }),
     supabase.rpc("admin_series", { p_from: from, p_to: to }),
     supabase.rpc("admin_channels", { p_from: from, p_to: to }),
     supabase.rpc("admin_engagement", { p_from: from, p_to: to }),
     supabase.rpc("admin_growth", { p_from: from, p_to: to }),
+    supabase.rpc("admin_activity", { p_from: from, p_to: to }),
   ]);
   const series = ser as Series | null;
   const nowHour = series?.grain === "hour" && series.to === now
@@ -249,6 +205,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
       {series ? <AdminChart data={series} nowHour={nowHour} /> : null}
 
       {g ? <NorthStar g={g} /> : null}
+      {ac ? <ActiveDrivers a={ac as Activity} /> : null}
 
       {chs ? <Sources c={chs as Channels} /> : null}
 

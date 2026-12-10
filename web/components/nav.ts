@@ -1,7 +1,7 @@
 import type { Role } from "@/lib/auth";
 import type { IconName } from "@/components/Icon";
 
-export type NavItem = { href: string; label: string; icon: IconName; also?: string[] }; // also: other paths that belong to this item
+export type NavItem = { href: string; label: string; icon: IconName; also?: string[]; short?: string }; // also: other paths that belong to this item
 
 // "Η σελίδα μου": what drivers see about the business, edited in these sub-pages (tabs in components/BizTabs.tsx).
 export const BIZ_PAGE: [string, string][] = [
@@ -25,7 +25,7 @@ export const NAV: Record<Role, NavItem[]> = {
     { href: "/logariasmos", label: "Λογαριασμός", icon: "user" },
   ],
   admin: [
-    { href: "/diaxeirisi", label: "Πίνακας", icon: "gauge" },
+    { href: "/diaxeirisi", label: "Πίνακας ελέγχου", short: "Πίνακας", icon: "gauge" },
     { href: "/diaxeirisi/statistika", label: "Στατιστικά", icon: "chart" },
     { href: "/diaxeirisi/xristes", label: "Χρήστες", icon: "users" },
     { href: "/diaxeirisi/leads", label: "CRM", icon: "trophy" },

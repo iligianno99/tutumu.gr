@@ -13,7 +13,7 @@ export default function TabBar({ items }: { items: NavItem[] }) {
       {items.map((i) => (
         <Link key={i.href} href={i.href} className={i.href === active ? "on" : ""} aria-current={i.href === active ? "page" : undefined}>
           <span className="tb-ic"><Icon n={i.icon} s={22} /></span>
-          <span>{i.label}</span>
+          <span>{i.short ?? i.label}</span>
         </Link>
       ))}
     </nav>
