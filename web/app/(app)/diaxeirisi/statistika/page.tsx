@@ -97,30 +97,30 @@ function Sources({ c }: { c: Channels }) {
 }
 
 type Step = [string, number, number?];
-type Phase = { name: string; icon: IconName; tone: "a" | "b" | "c"; steps: Step[] };
+type Phase = { name: string; icon: IconName; tone: "a" | "b" | "c"; steps: Step[]; tag?: string };
 
 function Funnel({ phases }: { phases: Phase[] }) {
   let n = 0;
   return (
     <div className="st">
-      {phases.map((ph, pi) => (
+      {phases.map((ph, pi) => (n = ph.tag ? 0 : n,
         <section key={ph.name} className={`st-ph t-${ph.tone}`} aria-label={`Φάση ${pi + 1}: ${ph.name}`}>
-          <header className="st-h"><span className="st-ic"><Icon n={ph.icon} s={18} /></span><div><small>Φάση {pi + 1}</small><b>{ph.name}</b></div></header>
+          <header className="st-h"><span className="st-ic"><Icon n={ph.icon} s={18} /></span><div><small>{ph.tag ?? `Φάση ${pi + 1}`}</small><b>{ph.name}</b></div></header>
           <ol>
             {ph.steps.map(([label, v, of]) => {
               n += 1;
-              const base = of !== undefined;
+              const base = of !== undefined, none = base && !of;
               const p = base ? pct(v, of!) : 100;
               const done = base ? v > 0 && v >= of! : v > 0;
               return (
-                <li key={label} className={`st-s${done ? " done" : ""}${base && p < 30 ? " low" : ""}`}>
+                <li key={label} className={`st-s${done ? " done" : ""}${base && !none && p < 30 ? " low" : ""}`}>
                   <span className="st-dot" style={{ ["--p" as string]: `${p}%` }} aria-hidden><span>{done ? "✓" : n}</span></span>
                   <div className="st-b">
-                    <div className="st-t"><span className="st-l">{label}</span>{base ? <strong>{p}%</strong> : <strong>{v}</strong>}</div>
+                    <div className="st-t"><span className="st-l">{label}</span>{base ? <strong>{none ? "—" : `${p}%`}</strong> : <strong>{v}</strong>}</div>
                     {base ? (
                       <>
                         <div className="st-bar" aria-hidden><i style={{ width: `${Math.min(100, p)}%` }} /></div>
-                        <small className="st-m">{v} από {of}{p < 30 ? " · χαμηλό" : ""}</small>
+                        <small className="st-m">{none ? "τίποτα ακόμα" : `${v} από ${of}${p < 30 ? " · χαμηλό" : ""}`}</small>
                       </>
                     ) : <small className="st-m">σημείο εκκίνησης</small>}
                   </div>
@@ -231,18 +231,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
       {chs ? <Sources c={chs as Channels} /> : null}
 
       {g ? <section className="panel">
-        <h2>Υπενθυμίσεις</h2>
-        <p className="meta">Email υπενθύμισης λήξης που στάλθηκαν στην περίοδο. «Πάτησαν»: το κουμπί του email. «Μπήκαν σε 3 μέρες»: χρησιμοποίησαν την εφαρμογή συνδεδεμένοι από τη μέρα που στάλθηκε έως 3 μέρες μετά (καταγραφή από {g.reminders.days_since ? fmtDate(g.reminders.days_since) : "σήμερα"}).</p>
+        <h2>Υπενθυμίσεις και προσκλήσεις</h2>
+        <p className="meta"><b>Υπενθυμίσεις:</b> email λήξης που στάλθηκαν στην περίοδο → πάτησαν το κουμπί → μπήκαν συνδεδεμένοι έως 3 μέρες μετά (καταγραφή από {g.reminders.days_since ? fmtDate(g.reminders.days_since) : "σήμερα"}). <b>Προσκλήσεις:</b> όσες έφτιαξαν οι επιχειρήσεις για πελάτες χωρίς λογαριασμό· «Ενεργοί» = αποδέχτηκαν και παίρνουν υπενθυμίσεις.</p>
         <Funnel phases={[
-          { name: "Υπενθυμίσεις", icon: "bell", tone: "a", steps: [["Στάλθηκαν", g.reminders.sent], ["Πάτησαν το κουμπί", g.reminders.clicked, g.reminders.sent], ["Μπήκαν σε 3 μέρες", g.reminders.back3, g.reminders.sent]] },
-        ]} />
-      </section> : null}
-
-      {g ? <section className="panel">
-        <h2>Οδηγοί από επιχειρήσεις</h2>
-        <p className="meta">Προσκλήσεις που έφτιαξαν οι επιχειρήσεις στην περίοδο, για πελάτες χωρίς λογαριασμό. «Ενεργοί»: αποδέχτηκαν και παίρνουν υπενθυμίσεις (North Star).</p>
-        <Funnel phases={[
-          { name: "Προσκλήσεις", icon: "users", tone: "b", steps: [["Δημιουργήθηκαν", g.invites.created], ["Στάλθηκαν με email", g.invites.emailed, g.invites.created], ["Αποδέχτηκαν", g.invites.claimed, g.invites.created], ["Ενεργοί", g.invites.active, g.invites.claimed]] },
+          { name: "Υπενθυμίσεις", tag: "Επιστροφή οδηγών", icon: "bell", tone: "a", steps: [["Στάλθηκαν", g.reminders.sent], ["Πάτησαν το κουμπί", g.reminders.clicked, g.reminders.sent], ["Μπήκαν σε 3 μέρες", g.reminders.back3, g.reminders.sent]] },
+          { name: "Προσκλήσεις", tag: "Οδηγοί από επιχειρήσεις", icon: "users", tone: "b", steps: [["Δημιουργήθηκαν", g.invites.created], ["Στάλθηκαν με email", g.invites.emailed, g.invites.created], ["Αποδέχτηκαν", g.invites.claimed, g.invites.created], ["Ενεργοί", g.invites.active, g.invites.claimed]] },
         ]} />
         {g.invites.by_business.length ? (
           <div className="adm-coh-w">
@@ -254,7 +247,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
               ))}</tbody>
             </table>
           </div>
-        ) : <p className="meta">Καμία πρόσκληση στην περίοδο.</p>}
+        ) : null}
       </section> : null}
 
       <section className="panel">
