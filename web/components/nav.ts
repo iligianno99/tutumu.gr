@@ -14,7 +14,7 @@ export const NAV: Record<Role, NavItem[]> = {
   owner: [
     { href: "/garage", label: "Γκαράζ", icon: "car" },
     { href: "/rantevou", label: "Ραντεβού", icon: "cal" },
-    { href: "/epixeiriseis", label: "Αναζήτηση", icon: "search" },
+    { href: "/epixeiriseis", label: "Επιχειρήσεις", icon: "store" },
     { href: "/logariasmos", label: "Λογαριασμός", icon: "user" },
   ],
   business: [

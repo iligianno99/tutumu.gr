@@ -92,7 +92,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
           <div className="gh-act">
             <Link className="btn yel" href="/epixeiriseis"><Icon n="cal" s={18} /> Κλείσε ραντεβού</Link>
             <Link className="btn ghost" href={`/garage/${c.id}?nea=1#vivlio`}><Icon n="plus" s={18} /> Εργασία</Link>
-            <Link className="btn ghost" href={`/garage/${c.id}`}><Icon n="book" s={18} /> Βιβλίο</Link>
+            <Link className="btn ghost" href={`/garage/${c.id}#vivlio`}><Icon n="book" s={18} /> Βιβλίο service</Link>
           </div>
 
           <div className="gh-bh gh-h"><h2>Ημερομηνίες</h2>{all.length > 4 && <Link href={`/garage/${c.id}#lixeis`}>Όλες ({all.length})</Link>}</div>
