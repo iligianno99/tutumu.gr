@@ -19,7 +19,7 @@ textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(
 
 /* Score ring and levels */
 .ring{position:relative;flex:none}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring>svg{width:100%!important;height:100%;display:block;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:9}
 .ring-bg{stroke:light-dark(#e9e7f5,#2a2650)}
 .ring-fg{stroke-linecap:round;transition:stroke-dashoffset .8s ease}
@@ -53,7 +53,7 @@ textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(
 .g-car-top{display:block;position:relative;text-decoration:none;padding:0 16px 10px}
 .g-pic{margin:0 -16px 10px;aspect-ratio:16/9;background:linear-gradient(160deg,light-dark(#ece9ff,#221d55),light-dark(#f8f7ff,#16133a));display:grid;place-items:center;overflow:hidden}
 .g-pic img{width:100%;height:100%;object-fit:cover}
-.g-pic svg{width:78%}
+.g-pic>svg{width:78%}
 .g-ring{position:absolute;right:12px;top:12px;background:var(--bg);border-radius:50%;padding:4px;box-shadow:0 6px 16px rgba(0,0,0,.15)}
 .g-car h2{margin:0 0 4px;font-size:20px}
 .g-car .meta{display:flex;gap:8px;align-items:center;margin:0 0 8px}
@@ -77,7 +77,7 @@ textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(
 /* ---------- Car page ---------- */
 .c-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center;margin-bottom:18px}
 .c-pic{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:16/10;background:linear-gradient(160deg,light-dark(#ece9ff,#221d55),light-dark(#f8f7ff,#16133a));display:grid;place-items:center}
-.c-pic img{width:100%;height:100%;object-fit:cover}.c-pic svg{width:80%}
+.c-pic img{width:100%;height:100%;object-fit:cover}.c-pic>svg{width:80%}
 .c-cam{position:absolute!important;right:12px;bottom:12px;box-shadow:0 6px 16px rgba(0,0,0,.2)}
 .c-info h1{margin:0 0 8px}.c-info p{margin:0 0 8px}
 .c-score{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;border-radius:22px;padding:18px;margin-bottom:22px;background:var(--card)}
@@ -295,7 +295,7 @@ label.btn{display:inline-flex;font-size:inherit;color:inherit;margin:0}
 .gh{display:grid;gap:16px}
 .gh-car{background:var(--card);border-radius:22px;overflow:hidden;padding:0 16px 16px}
 .gh-pic{position:relative;display:grid;place-items:center;margin:0 -16px;aspect-ratio:2/1;overflow:hidden;background:linear-gradient(160deg,light-dark(#ece9ff,#221d55),light-dark(#f8f7ff,#16133a))}
-.gh-pic img{width:100%;height:100%;object-fit:cover}.gh-pic svg{width:62%}
+.gh-pic img{width:100%;height:100%;object-fit:cover}.gh-pic>svg{width:62%}
 .gh-ring{position:absolute;right:12px;top:12px;background:var(--bg);border-radius:50%;padding:3px;box-shadow:0 6px 16px rgba(0,0,0,.15)}
 .gh-id h1{margin:14px 0 4px;font-size:clamp(24px,5vw,30px)}.gh-id .meta{display:flex;gap:6px;align-items:center;margin:0}
 .gh-act{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 4px}.gh-act .btn{min-height:44px;padding:0 10px}.gh-act .btn.yel{grid-column:1/-1}
