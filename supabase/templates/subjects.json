@@ -1,0 +1,8 @@
+{
+ "recovery": "🔑 Νέος κωδικός για το Tutumu - tutumu.gr",
+ "confirmation": "👋 Επιβεβαίωσε το email σου - tutumu.gr",
+ "email_change": "✉️ Επιβεβαίωσε το νέο σου email - tutumu.gr",
+ "magic_link": "🔐 Σύνδεση στο Tutumu - tutumu.gr",
+ "invite": "🎉 Σε προσκάλεσαν στο Tutumu - tutumu.gr",
+ "reauthentication": "🔐 Ο κωδικός επιβεβαίωσης: {{ .Token }} - tutumu.gr"
+}
