@@ -333,3 +333,21 @@ label.btn{display:inline-flex;font-size:inherit;color:inherit;margin:0}
 .gh-push li span{flex:1}.gh-push li > a > svg{color:var(--mut);flex:none}
 .gh-push li em{font-style:normal;background:var(--y);color:#170a96;border-radius:99px;padding:2px 9px;font-weight:800;font-size:13px}
 .gh-push-more{display:inline-block;margin-top:10px;color:#fff;font-size:14px;font-weight:600}
+
+/* Offers (business «Προσφορές» page and the public business page) */
+.of-list{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
+.of-list li{display:flex;gap:12px;align-items:flex-start;background:var(--ys);border:1.5px solid color-mix(in srgb,var(--y) 60%,transparent);border-radius:14px;padding:12px}
+.of-list li.past{background:var(--card);border-color:var(--line);opacity:.75}
+.of-ic{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:10px;background:var(--y);color:#170a96}
+.of-list li.past .of-ic{background:var(--line);color:var(--mut)}
+.of-t{flex:1;min-width:0;display:grid;gap:2px}.of-t b{font-size:16px}.of-t span{font-size:14px}
+.of-t small{display:flex;align-items:center;gap:4px;color:var(--mut);font-size:13px}
+.of-list .btn{align-self:center}
+.of-h{font-size:16px;margin:18px 0 4px;color:var(--mut)}
+.of-note{display:flex;gap:6px;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px}
+.bpk{display:grid;gap:8px;margin-bottom:6px}
+.bpk-sel{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.bpk-sel li{display:inline-flex;align-items:center;gap:4px;background:var(--i);color:#fff;border-radius:99px;padding:4px 6px 4px 12px;font-weight:700;font-size:14px}
+.bpk-sel button{display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:99px;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}
+.bpk-hits{display:flex;flex-wrap:wrap;gap:6px}.bpk-hits .chip{display:inline-flex;align-items:center;gap:4px;padding:6px 10px}
+.bpk-n{margin:0}

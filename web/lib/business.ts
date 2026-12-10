@@ -26,14 +26,17 @@ export async function getBusinessBySlug(slug: string) {
   const supabase = await createClient();
   const { data: b } = await supabase.from("businesses").select(BIZ_COLS).eq("slug", slug).maybeSingle();
   if (!b) return null;
-  const [{ data: photos }, { data: services }] = await Promise.all([
+  const d0 = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Athens" }).format(new Date());
+  const [{ data: photos }, { data: services }, { data: promos }] = await Promise.all([
     supabase.from("photos").select("id, path, position").eq("business_id", b.id).order("position"),
     supabase.from("services").select("*").eq("business_id", b.id).order("position").order("created_at"),
+    supabase.from("promotions").select("id, title, description, brands, valid_until").eq("business_id", b.id).gte("valid_until", d0).order("valid_until"),
   ]);
   return {
     biz: b as Business,
     photos: (photos ?? []).map((p) => ({ ...p, url: bizImg(p.path) })) as BizPhoto[],
     services: (services ?? []) as Service[],
+    promos: (promos ?? []) as { id: string; title: string; description: string; brands: string[]; valid_until: string }[],
   };
 }
 

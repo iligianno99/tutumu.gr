@@ -59,7 +59,7 @@ export default async function Page({ params, searchParams }: P & SP) {
 
   const d = await getBusinessBySlug(slug);
   if (!d) notFound();
-  const { biz: b, photos, services } = d;
+  const { biz: b, photos, services, promos } = d;
   const [reviews, me] = await Promise.all([getReviews(b.id), getProfile()]);
   const canBook = b.status === "active" && b.booking_mode !== "none";
   const wins = b.booking_mode === "windows" ? b.booking_windows ?? [] : [];
@@ -133,6 +133,19 @@ export default async function Page({ params, searchParams }: P & SP) {
 
       <div className="bp-grid">
         <div>
+          {promos.length > 0 && (
+            <section className="c-sec" id="prosfores">
+              <h2>Προσφορές</h2>
+              <ul className="of-list pub">{promos.map((o) => (
+                <li key={o.id}>
+                  <span className="of-ic" aria-hidden><Icon n="spark" s={18} /></span>
+                  <div className="of-t"><b>{o.title}</b>{o.description && <span>{o.description}</span>}
+                    <small><Icon n="car" s={14} /> {o.brands.length ? o.brands.join(", ") : "Όλες οι μάρκες"} · έως {fmtDate(o.valid_until)}</small></div>
+                  {canBook && <Link className="btn sm" href={`${here}?rantevou=1#rantevou`} scroll={false}>Ραντεβού</Link>}
+                </li>
+              ))}</ul>
+            </section>
+          )}
           {b.description && <section className="c-sec"><h2>Σχετικά</h2><p className="bp-desc">{b.description}</p></section>}
 
           <section className="c-sec">

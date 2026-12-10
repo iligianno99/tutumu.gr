@@ -152,7 +152,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
             {offers.length ? (
               <ul className="gh-of">{offers.map((o) => (
                 <li key={o.id}>
-                  <Link href={`/epixeiriseis/${o.businesses?.slug}`}>
+                  <Link href={`/epixeiriseis/${o.businesses?.slug}#prosfores`}>
                     <Icon n="spark" s={18} />
                     <span><b>{o.title}</b>{o.description && <small>{o.description}</small>}<small>{o.businesses?.name}{o.valid_until ? ` · έως ${fmtDate(o.valid_until)}` : ""}</small></span>
                   </Link>

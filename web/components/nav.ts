@@ -5,7 +5,7 @@ export type NavItem = { href: string; label: string; icon: IconName; also?: stri
 
 // "Η σελίδα μου": what drivers see about the business, edited in these sub-pages (tabs in components/BizTabs.tsx).
 export const BIZ_PAGE: [string, string][] = [
-  ["/epixeirisi/stoixeia", "Στοιχεία"], ["/epixeirisi/fotografies", "Φωτογραφίες"], ["/epixeirisi/ypiresies", "Υπηρεσίες"],
+  ["/epixeirisi/stoixeia", "Στοιχεία"], ["/epixeirisi/fotografies", "Φωτογραφίες"], ["/epixeirisi/ypiresies", "Υπηρεσίες"], ["/epixeirisi/prosfores", "Προσφορές"],
   ["/epixeirisi/orario", "Ωράριο"], ["/epixeirisi/kritikes", "Κριτικές"],
 ];
 

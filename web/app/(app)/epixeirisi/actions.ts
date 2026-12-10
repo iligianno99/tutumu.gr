@@ -149,6 +149,43 @@ export async function deleteService(form: FormData) {
   redirect("/epixeirisi/ypiresies?ok=del");
 }
 
+// ---------- offers ----------
+const MAX_OFFERS = 10;
+const addDaysYmd = (d: string, n: number) => { const t = new Date(`${d}T12:00:00Z`); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+
+// An offer for drivers: title, details, car brands (none = all) and the last day it is valid (today up to 6 months ahead).
+export async function savePromo(form: FormData) {
+  const { supabase, biz } = await myBiz();
+  const id = txt(form, "id", 40);
+  const back = (e: string) => redirect(`/epixeirisi/prosfores?${id ? `edit=${id}&` : "nea=1&"}error=${encodeURIComponent(e)}`);
+  const title = txt(form, "title", 80), description = txt(form, "description", 300);
+  const brands = [...new Set(form.getAll("brands").map(String).filter((b) => BRANDS.includes(b)))].sort((a, b) => a.localeCompare(b, "el"));
+  const until = txt(form, "valid_until", 10);
+  const d0 = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Athens" }).format(new Date());
+  if (!title) back("Γράψε τον τίτλο της προσφοράς.");
+  if (form.get("specific") === "1" && !brands.length) back("Διάλεξε τουλάχιστον μία μάρκα ή «Όλες οι μάρκες».");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(until) || until < d0) back("Η ημερομηνία λήξης πρέπει να είναι σήμερα ή αργότερα.");
+  if (until > addDaysYmd(d0, 183)) back("Η προσφορά μπορεί να ισχύει έως 6 μήνες.");
+  const row = { title, description, brands, valid_until: until };
+  let error;
+  if (id) ({ error } = await supabase.from("promotions").update(row).eq("id", id).eq("business_id", biz.id));
+  else {
+    const { count } = await supabase.from("promotions").select("id", { count: "exact", head: true }).eq("business_id", biz.id).gte("valid_until", d0);
+    if ((count ?? 0) >= MAX_OFFERS) back(`Μπορείς να έχεις έως ${MAX_OFFERS} ενεργές προσφορές.`);
+    ({ error } = await supabase.from("promotions").insert({ ...row, business_id: biz.id }));
+  }
+  if (error) back("Δεν αποθηκεύτηκε. Δοκίμασε ξανά.");
+  refresh(biz.slug);
+  redirect(`/epixeirisi/prosfores?ok=${id ? "edit" : "new"}`);
+}
+
+export async function deletePromo(form: FormData) {
+  const { supabase, biz } = await myBiz();
+  await supabase.from("promotions").delete().eq("id", String(form.get("id"))).eq("business_id", biz.id);
+  refresh(biz.slug);
+  redirect("/epixeirisi/prosfores?ok=del");
+}
+
 // ---------- hours ----------
 export async function saveHours(form: FormData) {
   const { supabase, biz } = await myBiz();
