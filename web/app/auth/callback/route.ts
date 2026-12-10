@@ -1,8 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/auth";
+import { visitFp } from "@/lib/visits";
 
-// Links in Supabase emails (confirm sign-up, reset password) come back here with a one-time code.
+// Links in Supabase emails (confirm sign-up, reset password) and «Συνέχεια με Google» come back here with a one-time code.
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
   const code = searchParams.get("code");
@@ -11,9 +12,16 @@ export async function GET(request: NextRequest) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
+      const { data: { user: me } } = await supabase.auth.getUser();
+      // A brand-new account from Google: credit its first touch and the visit (email sign-ups do this in signUp).
+      if (me && Date.now() - new Date(me.created_at).getTime() < 10 * 60_000 && me.app_metadata?.provider === "google") {
+        const raw = request.cookies.get("tt_src")?.value;
+        if (raw) { try { await supabase.rpc("set_signup_source", { p: JSON.parse(raw) }); } catch { /* attribution never blocks sign-in */ } }
+        const fp = await visitFp();
+        if (fp) await supabase.rpc("visit_converted", { p_fp: fp });
+      }
       if (next !== "/garage") return NextResponse.redirect(origin + next);
-      const { data: { user } } = await supabase.auth.getUser();
-      const { data: p } = await supabase.from("profiles").select("role").eq("id", user!.id).single();
+      const { data: p } = await supabase.from("profiles").select("role").eq("id", me!.id).single();
       const home = p?.role === "business" ? "/epixeirisi" : p?.role === "admin" ? "/diaxeirisi" : "/garage";
       return NextResponse.redirect(origin + home);
     }

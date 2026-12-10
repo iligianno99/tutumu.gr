@@ -1,6 +1,6 @@
 "use server";
 import { visitFp } from "@/lib/visits";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { BUSINESS_TYPES, greek, homeOf, safeNext, type Role } from "@/lib/auth";
@@ -70,6 +70,22 @@ export async function signUp(form: FormData) {
     redirect(car ? `/garage/${car}?ok=invite` : `/prosklisi/${invite}`);
   }
   redirect(business ? "/epixeirisi" : safeNext(str(form, "next")) || "/garage");
+}
+
+// «Συνέχεια με Google»: drivers only (businesses need the sign-up form). The first touch waits in a short cookie
+// until /auth/callback, which sends it with set_signup_source() for a brand-new account.
+export async function signInGoogle(form: FormData) {
+  const next = safeNext(str(form, "next"));
+  const from = str(form, "from") === "eggrafi" ? "/eggrafi" : "/eisodos";
+  const src = touchFrom(String(form.get("src") ?? ""));
+  if (src) (await cookies()).set("tt_src", JSON.stringify(src), { httpOnly: true, secure: true, sameSite: "lax", maxAge: 900, path: "/auth" });
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${await siteUrl()}/auth/callback${next ? `?next=${encodeURIComponent(next)}` : ""}`, queryParams: { prompt: "select_account" } },
+  });
+  if (error || !data.url) back(from, "Η σύνδεση με Google δεν είναι διαθέσιμη τώρα. Δοκίμασε με email.");
+  redirect(data.url!);
 }
 
 export async function forgotPassword(form: FormData) {
