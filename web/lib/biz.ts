@@ -7,6 +7,7 @@ export const BIZ_TYPES = [
   { name: "Φανοποιείο", slug: "fanopoieio", plural: "Φανοποιεία", icon: "car" },
   { name: "Car detailing", slug: "detailing", plural: "Car detailing", icon: "star" },
   { name: "Πλυντήριο", slug: "plyntirio", plural: "Πλυντήρια", icon: "drop" },
+  { name: "Ηχοσυστήματα", slug: "ichosystimata", plural: "Ηχοσυστήματα", icon: "speaker" },
 ] as const;
 export type BizType = (typeof BIZ_TYPES)[number];
 export const typeBySlug = (s: string) => BIZ_TYPES.find((t) => t.slug === s);

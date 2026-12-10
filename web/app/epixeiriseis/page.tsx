@@ -22,5 +22,5 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   const sp = await searchParams;
   const f = { q: sp.q?.slice(0, 80), type: typeBySlug(sp.typos ?? "") ? sp.typos : undefined, area: sp.perioxi?.slice(0, 60), brand: sp.marka?.slice(0, 40) };
   const [list, areas] = await Promise.all([listBusinesses(f), listAreas()]);
-  return <main className="wrap"><Directory list={list} areas={areas} f={f} title="Επιχειρήσεις αυτοκινήτου" intro="Συνεργεία, ελαστικά, ηλεκτρολογεία, φανοποιεία, πλυντήρια και detailing κοντά σου, με τιμές και ωράριο." /></main>;
+  return <main className="wrap"><Directory list={list} areas={areas} f={f} title="Επιχειρήσεις αυτοκινήτου" intro="Συνεργεία, ελαστικά, ηλεκτρολογεία, φανοποιεία, πλυντήρια, ηχοσυστήματα και detailing κοντά σου, με τιμές και ωράριο." /></main>;
 }

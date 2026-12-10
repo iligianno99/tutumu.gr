@@ -7,7 +7,7 @@ export type Profile = { id: string; role: Role; name: string; phone: string; ema
 
 export const homeOf = (role: Role) => (role === "business" ? "/epixeirisi" : role === "admin" ? "/diaxeirisi" : "/garage");
 
-export const BUSINESS_TYPES = ["Γενικό συνεργείο", "Car detailing", "Ηλεκτρολογείο", "Ελαστικά", "Πλυντήριο", "Φανοποιείο"];
+export const BUSINESS_TYPES = ["Γενικό συνεργείο", "Car detailing", "Ηλεκτρολογείο", "Ελαστικά", "Πλυντήριο", "Φανοποιείο", "Ηχοσυστήματα"];
 
 // The signed-in user's profile, or null. Cached per request (header, menus and page share one lookup).
 export const getProfile = cache(async (): Promise<Profile | null> => {

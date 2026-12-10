@@ -40,7 +40,7 @@ export const JOB_KINDS: [string, string][] = [
   ["road_tax", "Πληρωμή τελών κυκλοφορίας"], ["tyres", "Αλλαγή ελαστικών"], ["battery", "Αλλαγή μπαταρίας"], ["wipers", "Αλλαγή υαλοκαθαριστήρων"],
   ["emissions", "Ανανέωση κάρτας καυσαερίων"], ["brakes", "Αλλαγή τακακιών / δισκόπλακων"], ["diag", "Διαγνωστικός έλεγχος"],
   ["ac", "Service κλιματισμού"], ["align", "Ζυγοστάθμιση / ευθυγράμμιση"], ["body", "Φανοποιία / βαφή"], ["wash", "Πλύσιμο"],
-  ["detailing", "Detailing"], ["repair", "Επισκευή βλάβης"], ["custom", "Άλλη εργασία"],
+  ["detailing", "Detailing"], ["audio", "Εγκατάσταση ηχοσυστήματος / πολυμέσων"], ["repair", "Επισκευή βλάβης"], ["custom", "Άλλη εργασία"],
 ];
 export const jobLabel = (kind: string) => JOB_KINDS.find(([k]) => k === kind)?.[1] ?? kind;
 // Months after which a job's due date comes round again (mirrors job_kinds.months in the database).
