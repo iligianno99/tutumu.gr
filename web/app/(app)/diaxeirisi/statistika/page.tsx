@@ -20,6 +20,9 @@ type Stats = {
   cohorts: { w: string; n: number; ret: number[] | null }[];
 };
 
+// Visitors who saw more than one page and pages per visitor (admin_engagement, without admin visitors).
+type Engagement = { visitors: number; views: number; multi: number; avg_pages: number | null };
+
 const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);
 const ymd = (s: string) => new Date(s).toLocaleDateString("el-GR", { day: "numeric", month: "short" });
 
@@ -116,10 +119,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   else if (preset) from = addDays(now, 1 - Number(preset));
   const rangeL = custom ? `${from ? fmtDate(from) : "αρχή"} – ${to ? fmtDate(to) : "σήμερα"}` : PRESETS.find(([k]) => k === preset)![1].replace("Όλα", "από την αρχή");
   const supabase = await createClient();
-  const [{ data, error }, { data: ser }, { data: chs }] = await Promise.all([
+  const [{ data, error }, { data: ser }, { data: chs }, { data: eng }] = await Promise.all([
     supabase.rpc("admin_stats", { p_from: from, p_to: to }),
     supabase.rpc("admin_series", { p_from: from, p_to: to }),
     supabase.rpc("admin_channels", { p_from: from, p_to: to }),
+    supabase.rpc("admin_engagement", { p_from: from, p_to: to }),
   ]);
   const metric = (METRICS.find(([k]) => k === sp.m)?.[0] ?? "v");
   const chartHref = (m: string) => {
@@ -135,6 +139,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   if (error || !data) return <><h1>Στατιστικά</h1><p className="meta">Δεν φορτώθηκαν τα στατιστικά.</p></>;
   const s = data as Stats;
   const d = s.drivers, b = s.business;
+  const e = (eng ?? { visitors: 0, views: 0, multi: 0, avg_pages: null }) as Engagement;
+  const num = (n: number) => n.toLocaleString("el-GR", { maximumFractionDigits: 1 });
 
   type Goal = { t: string; v: string; ok: boolean; warn: boolean; note: string };
   const goal = (t: string, value: number, target: number, half: number, note: string, unit = "%", show?: string): Goal =>
@@ -191,6 +197,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
         <div className="crm-kpi"><b>{d.signed}</b><span>νέοι οδηγοί</span><small>{d.total} συνολικά · +{d.signed7} σε 7 μέρες</small></div>
         <div className="crm-kpi"><b>{b.active}</b><span>νέες επιχειρήσεις</span><small>{b.active_total} ενεργές · {b.pending_total} προς έγκριση</small></div>
         <div className="crm-kpi"><b>{b.bookings}</b><span>ραντεβού</span><small>{b.completed} ολοκληρώθηκαν</small></div>
+        <div className="crm-kpi"><b>{e.multi} <small>({pct(e.multi, e.visitors)}%)</small></b><span>είδαν πάνω από 1 σελίδα</span><small>από {e.visitors} επισκέπτες · χωρίς διαχειριστές</small></div>
+        <div className="crm-kpi"><b>{e.avg_pages != null ? num(e.avg_pages) : "—"}</b><span>σελίδες ανά επισκέπτη</span><small>{e.views} προβολές σελίδων / {e.visitors} επισκέπτες</small></div>
       </div>
 
       {series ? <AdminChart data={series} metric={metric} href={chartHref} nowHour={nowHour} /> : null}
