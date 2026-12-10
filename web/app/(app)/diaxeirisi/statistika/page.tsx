@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import Icon, { type IconName } from "@/components/Icon";
 import DateInput from "@/components/DateInput";
-import AdminChart, { METRICS, type Series } from "@/components/AdminChart";
+import AdminChart, { type Series } from "@/components/AdminChart";
 import { today, fmtDate } from "@/lib/cars";
 import { addDays } from "@/lib/bookings";
 import { channelLabel } from "@/lib/channels";
@@ -155,14 +155,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
     supabase.rpc("admin_engagement", { p_from: from, p_to: to }),
     supabase.rpc("admin_growth", { p_from: from, p_to: to }),
   ]);
-  const metric = (METRICS.find(([k]) => k === sp.m)?.[0] ?? "v");
-  const chartHref = (m: string) => {
-    const q = new URLSearchParams();
-    if (custom) { if (from) q.set("apo", from); if (to) q.set("eos", to); } else if (preset) q.set("p", preset);
-    if (m !== "v") q.set("m", m);
-    const qs = q.toString();
-    return `/diaxeirisi/statistika${qs ? `?${qs}` : ""}`;
-  };
   const series = ser as Series | null;
   const nowHour = series?.grain === "hour" && series.to === now
     ? Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Athens", hour: "2-digit", hourCycle: "h23" }).format(new Date())) : null;
@@ -232,7 +224,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
         <div className="crm-kpi"><b>{e.avg_pages != null ? num(e.avg_pages) : "—"}</b><span>σελίδες ανά επισκέπτη</span><small>{e.views} προβολές σελίδων / {e.visitors} επισκέπτες</small></div>
       </div>
 
-      {series ? <AdminChart data={series} metric={metric} href={chartHref} nowHour={nowHour} /> : null}
+      {series ? <AdminChart data={series} nowHour={nowHour} /> : null}
 
       {g ? <NorthStar g={g} /> : null}
 

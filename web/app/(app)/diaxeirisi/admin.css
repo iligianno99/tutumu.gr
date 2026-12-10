@@ -26,7 +26,15 @@
 .ch-cols{position:absolute;inset:0;display:flex;align-items:flex-end}
 .ch-c{position:relative;flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;outline:none;cursor:default}
 .ch-c:hover,.ch-c:focus-visible{background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:4px}
-.ch-b{position:relative;width:calc(100% - 2px);max-width:24px;min-height:3px;background:light-dark(var(--i),var(--y));border-radius:4px 4px 0 0}
+.ch{--c-v:light-dark(#257de0,#338ced);--c-pv:light-dark(#f47230,#e76624);--c-s:light-dark(#00b894,#00a888);--c-b:light-dark(#f2a600,#d28e05)}
+.m-v{--c:var(--c-v)}.m-pv{--c:var(--c-pv)}.m-s{--c:var(--c-s)}.m-b{--c:var(--c-b)}
+.ch-leg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.ch-k{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 12px;border-radius:99px;border:1.5px solid var(--line);background:transparent;color:var(--mut);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.ch-k i{width:12px;height:12px;border-radius:3px;border:2px solid var(--c);background:transparent}.ch-k b{color:var(--ink);font-variant-numeric:tabular-nums}
+.ch-k.on{color:var(--ink);border-color:var(--c)}.ch-k.on i{background:var(--c)}.ch-k:not(.on) b{color:var(--mut);font-weight:600}
+.ch-g{display:flex;align-items:flex-end;justify-content:center;gap:2px;width:calc(100% - 4px);max-width:56px;height:100%}
+.ch-b{flex:1;max-width:14px;background:var(--c);border-radius:4px 4px 0 0}
+.ch-tr{display:flex;align-items:center;gap:6px}.ch-tr i{width:8px;height:8px;border-radius:2px;background:var(--c)}
 .ch-b em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-style:normal;font-size:12px;font-weight:800;color:var(--ink);padding-bottom:2px}
 .ch-c.fut{background:repeating-linear-gradient(135deg,transparent 0 4px,color-mix(in srgb,var(--line) 60%,transparent) 4px 5px)}
 .ch-x{position:absolute;top:100%;left:50%;transform:translateX(-50%);font-size:11px;color:var(--mut);padding-top:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
