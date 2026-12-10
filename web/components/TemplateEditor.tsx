@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState, useTransition } from "react";
-import { emailHtml, fill, footerOf, unknownVars, type Tpl } from "@/lib/emailTemplates";
+import { emailHtml, emailSubject, fill, footerOf, unknownVars, type Tpl } from "@/lib/emailTemplates";
 import { sendTest } from "@/app/(app)/diaxeirisi/email/actions";
 
 type F = "subject" | "body" | "button";
@@ -23,7 +23,7 @@ export default function TemplateEditor({ t, site }: { t: Tpl; site: string }) {
     requestAnimationFrame(() => { el?.focus(); el?.setSelectionRange(a + tok.length, a + tok.length); });
   };
   const bad = unknownVars(`${v.subject} ${v.body} ${v.button}`, t.vars);
-  const html = emailHtml({ subject: fill(v.subject, sample), body: fill(v.body, sample), button: fill(v.button, sample), href: site, footer: footerOf(t, sample) });
+  const html = emailHtml({ subject: fill(v.subject, sample), body: fill(v.body, sample), button: fill(v.button, sample), href: site, site, footer: footerOf(t, sample) });
 
   return (
     <div className="tpl-ed">
@@ -55,6 +55,7 @@ export default function TemplateEditor({ t, site }: { t: Tpl; site: string }) {
       </div>
       <div className="tpl-prev">
         <p className="tpl-vh">Προεπισκόπηση με παράδειγμα</p>
+        {email && <p className="tpl-subj"><small>Θέμα email</small>{emailSubject(fill(v.subject, sample))}</p>}
         {t.audience !== "customer" && <div className="tpl-note"><b>Ειδοποίηση εφαρμογής</b><span>{fill(v.subject, sample)}</span><small>{fill(v.body, sample)}</small></div>}
         {email && <iframe title="Προεπισκόπηση email" className="tpl-frame" srcDoc={`<!doctype html><meta charset="utf-8"><body style="margin:0;background:#f4f3fa">${html}</body>`} />}
       </div>

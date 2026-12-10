@@ -1,5 +1,6 @@
 import "server-only";
 import { SITE } from "@/lib/site";
+import { emailSubject } from "@/lib/emailTemplates";
 
 // Email through Brevo (transactional API). Key in BREVO_API_KEY (Vercel).
 // Sender: MAIL_FROM ("Όνομα <email>") or else the first active sender in Brevo, preferring one @tutumu.gr.
@@ -31,11 +32,11 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 export function letter(o: { name?: string | null; body: string; cta?: { label: string; href: string } | null; footer?: string; unsub?: string }) {
   const paras = o.body.trim().split(/\n\s*\n/).map((p) => `<p style="margin:0 0 14px">${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
   const hi = o.name ? `<p style="margin:0 0 14px">Γεια σου ${esc(o.name.split(" ")[0])},</p>` : "";
-  const cta = o.cta ? `<p style="margin:22px 0"><a href="${esc(o.cta.href)}" style="background:#170a96;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:700;display:inline-block">${esc(o.cta.label)}</a></p>` : "";
+  const cta = o.cta ? `<p style="margin:22px 0;text-align:center"><a href="${esc(o.cta.href)}" style="background:#170a96;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:700;display:inline-block">${esc(o.cta.label)}</a></p>` : "";
   return `<!doctype html><html lang="el"><body style="margin:0;background:#f4f4f8;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1a1a2e">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:16px;overflow:hidden">
-<tr><td style="background:#170a96;padding:18px 24px;color:#fff;font-size:22px;font-weight:800">tutumu<span style="color:#ffcc0d">.</span></td></tr>
+<tr><td align="center" style="background:#170a96;padding:18px 24px;text-align:center"><img src="${SITE}/email-logo.png" width="147" height="33" alt="tutumu" style="display:inline-block;border:0;color:#fff;font-size:22px;font-weight:800"></td></tr>
 <tr><td style="padding:24px;font-size:16px;line-height:1.55">${hi}${paras}${cta}</td></tr>
 <tr><td style="padding:16px 24px;border-top:1px solid #eee;font-size:12px;color:#777">${esc(o.footer ?? "Λαμβάνεις αυτό το μήνυμα επειδή έχεις λογαριασμό στο Tutumu.")}<br><a href="${SITE}" style="color:#170a96">${SITE.replace(/^https?:\/\//, "")}</a>${o.unsub ? ` · <a href="${esc(o.unsub)}" style="color:#777">Δεν θέλω τέτοια email</a>` : ""}</td></tr>
 </table></td></tr></table></body></html>`;
@@ -51,7 +52,7 @@ export async function sendEmail(o: { to: string; toName?: string | null; subject
       body: JSON.stringify({
         sender: from, replyTo: { email: from.email, name: from.name },
         to: [{ email: o.to, ...(o.toName ? { name: o.toName } : {}) }],
-        subject: o.subject, htmlContent: o.html, textContent: o.text, tags: o.tags,
+        subject: emailSubject(o.subject), htmlContent: o.html, textContent: o.text, tags: o.tags,
         headers: {
           // Brevo reads the sandbox switch from the message headers, not the HTTP request.
           ...(process.env.BREVO_SANDBOX === "1" ? { "X-Sib-Sandbox": "drop" } : {}),

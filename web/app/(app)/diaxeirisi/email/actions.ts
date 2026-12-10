@@ -46,6 +46,6 @@ export async function sendTest(key: string, subject: string, body: string, butto
   if (!to) return { ok: false, error: "Δεν βρέθηκε διεύθυνση διαχειριστή." };
   const v = t.sample ?? {};
   const s = fill(String(subject).slice(0, 200), v), b = fill(String(body).slice(0, 3000), v), btn = fill(String(button).slice(0, 40), v);
-  const r = await sendEmail({ to: String(to), subject: `[Δοκιμή] ${s}`, text: `${b}\n\n${SITE}`, html: emailHtml({ subject: s, body: b, button: btn, href: SITE, footer: footerOf(t, v) }), tags: ["template-test"] });
+  const r = await sendEmail({ to: String(to), subject: `[Δοκιμή] ${s}`, text: `${b}\n\n${SITE}`, html: emailHtml({ subject: s, body: b, button: btn, href: SITE, site: SITE, footer: footerOf(t, v) }), tags: ["template-test"] });
   return r.ok ? { ok: true, to: String(to) } : { ok: false, error: r.error };
 }
