@@ -141,7 +141,7 @@ export default async function Page({ params, searchParams }: P & SP) {
               <ul className="svc-list pub">{services.map((s) => (
                 <li key={s.id}><div className="svc-t"><b>{s.name}</b><span className="meta">{jobLabel(s.kind)} · περίπου {durText(s.duration_min)}{s.at_customer ? " · στον χώρο σου" : ""}</span></div>
                   <em>{Number(s.price) > 0 ? `από ${eur(Number(s.price))}` : "Κατόπιν εκτίμησης"}</em>
-                  {canBook && <Link className="btn ghost sm" href={`${here}?rantevou=1&y=${s.id}#rantevou`} scroll={false}>Κλείσε</Link>}</li>
+                  {canBook && <Link className="btn ghost sm" href={`${here}?rantevou=1&y=${s.id}#rantevou`} scroll={false}>Ραντεβού</Link>}</li>
               ))}</ul>
             ) : <p className="meta">Η επιχείρηση δεν έχει βάλει ακόμα υπηρεσίες. Πάρε τηλέφωνο για τιμή.</p>}
           </section>
