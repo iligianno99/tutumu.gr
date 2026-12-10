@@ -49,7 +49,7 @@ export async function signUp(form: FormData) {
   if (business) {
     const type = str(form, "business_type");
     if (lead) meta.lead = lead; // links the sales lead when the business row is created (lead_claim_on_business)
-    Object.assign(meta, { business_name: str(form, "business_name"), business_type: BUSINESS_TYPES.includes(type) ? type : BUSINESS_TYPES[0], address: str(form, "address") });
+    Object.assign(meta, { business_name: str(form, "business_name"), business_type: BUSINESS_TYPES.includes(type) ? type : BUSINESS_TYPES[0], address: str(form, "address"), area: str(form, "area").slice(0, 60) });
     if (!meta.business_name || !meta.address) back(path, "Συμπλήρωσε επωνυμία και διεύθυνση.");
   } else {
     meta.marketing = form.get("marketing") === "on";

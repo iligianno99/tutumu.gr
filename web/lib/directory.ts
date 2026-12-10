@@ -40,3 +40,9 @@ export async function listAreas(typeSlug?: string) {
 
 // Lower case, no accents: for search that ignores τόνους.
 export const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+
+// Areas businesses already use (for the «Περιοχή» suggestions); works signed out too.
+export async function getAreas(): Promise<string[]> {
+  const { data } = await (await createClient()).rpc("business_areas");
+  return ((data ?? []) as { name: string }[]).map((a) => a.name.trim()).filter(Boolean);
+}

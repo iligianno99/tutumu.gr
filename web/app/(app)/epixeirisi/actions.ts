@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth";
 import { BIZ_TYPES } from "@/lib/biz";
 import { BRANDS } from "@/lib/cars";
+import { isPlate, maskPlate } from "@/lib/plate";
 
 type Result = { ok: true } | { ok: false; error: string };
 const txt = (f: FormData, k: string, max = 200) => String(f.get(k) ?? "").trim().slice(0, max);
@@ -189,11 +190,13 @@ const BOOK_TO: Record<string, string> = { approved: "ok=approved", cancelled: "o
 export async function setBookingStatus(form: FormData) {
   const { supabase } = await myBiz();
   const status = txt(form, "status", 20), tab = txt(form, "tab", 20) || "nea";
-  if (!BOOK_TO[status]) redirect(`/epixeirisi/rantevou?katastasi=${tab}`);
+  // From the dashboard, come back to it.
+  const base = txt(form, "from", 20) === "pinakas" ? "/epixeirisi?" : `/epixeirisi/rantevou?katastasi=${tab}&`;
+  if (!BOOK_TO[status]) redirect(base);
   const { error } = await supabase.from("bookings").update({ status }).eq("id", txt(form, "id", 40));
-  if (error) redirect(`/epixeirisi/rantevou?katastasi=${tab}&error=${encodeURIComponent(dbErr(error.message))}`);
+  if (error) redirect(`${base}error=${encodeURIComponent(dbErr(error.message))}`);
   revalidatePath("/epixeirisi", "layout");
-  redirect(`/epixeirisi/rantevou?katastasi=${tab}&${BOOK_TO[status]}`);
+  redirect(`${base}${BOOK_TO[status]}`);
 }
 
 // Complete an approved booking: the job goes into the driver's service book and they are asked for a review.
@@ -222,15 +225,17 @@ export async function replyReview(form: FormData) {
 }
 
 // ---------- bookings and jobs for customers ----------
-export type FoundDriver = { id: string; name: string; cars: { id: string; brand: string; model: string; plate: string; year: number | null; km: number }[] };
+export type FoundDriver = { id: string; name: string; by_plate?: boolean; cars: { id: string; brand: string; model: string; plate: string; year: number | null; km: number }[] };
 
-// Exact email or mobile; limited per day in the database.
+// Exact email, mobile or plate; limited per day in the database.
 export async function findDriver(q: string): Promise<{ ok: true; driver: FoundDriver | null } | { ok: false; error: string }> {
   await requireRole("business");
   const supabase = await createClient();
   const query = String(q ?? "").trim().slice(0, 120);
-  if (!query) return { ok: false, error: "Γράψε email ή κινητό." };
-  const { data, error } = await supabase.rpc("find_driver", { p_query: query });
+  if (!query) return { ok: false, error: "Γράψε κινητό, email ή πινακίδα." };
+  // A plate typed in Latin or Greek letters, with or without the space, becomes "ΙΚΧ 1234".
+  const plate = !query.includes("@") && /[a-zα-ω]/i.test(query) ? maskPlate(query) : "";
+  const { data, error } = await supabase.rpc("find_driver", { p_query: isPlate(plate) ? plate : query });
   if (error) return { ok: false, error: dbErr(error.message) };
   return { ok: true, driver: (data as FoundDriver | null) ?? null };
 }

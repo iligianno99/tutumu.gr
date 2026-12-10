@@ -188,3 +188,9 @@ footer{border-top:1px solid var(--line);padding:18px max(4vw,16px);color:var(--m
 .inv-card{background:var(--card);border-radius:14px;padding:12px 14px;margin:14px 0}.inv-card p{margin:2px 0}
 .inv-why{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:10px}.inv-why li{display:flex;gap:10px;align-items:flex-start}.inv-why svg{flex:none;color:light-dark(var(--i),var(--y));margin-top:2px}
 .win-pick{display:grid;gap:8px}.win-pick button{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1.5px solid var(--line);background:var(--bg);color:inherit;border-radius:12px;padding:12px 14px;font:inherit;cursor:pointer;text-align:left}.win-pick button b{font-size:16px}.win-pick button span{color:var(--mut)}.win-pick button.on{border-color:var(--i);background:var(--i);color:#fff}.win-pick button.on span{color:#dcd9ff}.win-pick button:disabled{opacity:.45;cursor:not-allowed}
+/* Area field with suggestions (AreaInput) */
+.area-in{position:relative}
+.area-list{position:absolute;z-index:30;left:0;right:0;top:calc(100% - 8px);list-style:none;margin:0;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 30px rgba(0,0,0,.18);max-height:280px;overflow-y:auto}
+.area-list li{display:flex;gap:8px;align-items:center;padding:11px 10px;border-radius:10px;cursor:pointer;font-weight:600}
+.area-list li svg{color:var(--mut);flex:none}
+.area-list li:hover,.area-list li.on{background:var(--card)}

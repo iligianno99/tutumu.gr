@@ -145,3 +145,25 @@
 @media(max-width:520px){.ph-cover{aspect-ratio:16/9}.ph-steps a{flex-direction:column;text-align:center;gap:4px;padding:10px 6px}
   .ph-items li{flex-wrap:wrap}.ph-id .ph-logo{width:72px;height:72px}}
 .ph-del{background:var(--bg);color:var(--r);width:40px;height:40px}
+/* Dashboard agenda */
+.biz-head>div{flex:1;min-width:0}.biz-new{flex:none}
+@media(max-width:520px){.biz-new span{display:none}.biz-new{width:44px;padding:0;justify-content:center}}
+.biz-head+.biz-done,.biz-head~.biz-status{margin-top:14px}
+.biz-stats a{background:var(--card);border-radius:14px;padding:10px 12px;display:grid;text-decoration:none;color:inherit}
+.ag{margin:18px 0 6px}
+.ag-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.ag-h h2{margin:0 0 8px;display:flex;align-items:center;gap:8px;font-size:20px}
+.ag-h h2 small{font-weight:500;font-size:14px}.ag-h>a{font-size:14px;font-weight:700}
+.ag-n{min-width:24px;height:24px;padding:0 7px;border-radius:99px;display:inline-grid;place-items:center;font-size:13px;font-weight:800;background:var(--card);color:var(--ink);box-sizing:border-box}
+.ag-n.hot{background:var(--y);color:#170a96}
+.ag-list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.ag-list li{display:grid;grid-template-columns:76px 1fr auto;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:12px 14px}
+.ag-list li.past{opacity:.75}
+.ag-list li.ag-req{grid-template-columns:1fr auto;border:2px solid var(--y)}
+.ag-req .ag-when{grid-column:1/-1;font-weight:800}
+.ag-t{display:grid;line-height:1.2;border-right:1px solid var(--line);padding-right:10px}.ag-t b{font-size:18px}.ag-t small{font-size:12px;color:var(--mut);white-space:nowrap}
+.ag-b{min-width:0}.ag-b p{margin:0 0 2px}.ag-b .meta{font-size:14px}
+.ag-act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.ag-act form{margin:0}
+.ag-day h3{font-size:15px;margin:12px 0 6px;color:var(--mut);font-weight:700}.ag-day h3::first-letter{text-transform:uppercase}
+.ag-empty{display:flex;gap:8px;align-items:center;background:var(--card);border-radius:14px;padding:12px 14px;color:var(--mut);margin:0}.ag-empty svg{flex:none}
+@media(max-width:620px){.ag-list li{grid-template-columns:64px 1fr}.ag-act{grid-column:1/-1;justify-content:flex-start}.ag-act>*{flex:1 1 0}.ag-act .btn{width:100%;padding:0 10px;white-space:nowrap}
+  .ag-list li.ag-req{grid-template-columns:1fr}}

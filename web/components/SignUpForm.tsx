@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { signUp } from "@/app/auth/actions";
 import { BUSINESS_TYPES } from "@/lib/auth";
+import AreaInput from "@/components/AreaInput";
 import Pending from "@/components/Pending";
 import SignUpSource from "@/components/SignUpSource";
 
 // `invite`: sign-up from a business's invitation; the form is prefilled and the invitation is accepted after sign-up.
 // `lead`: sign-up from a sales lead link; the business details are prefilled and the lead is linked to the new business.
-export default function SignUpForm({ business, next, invite, lead, pre, preBiz }: { business: boolean; next?: string; invite?: string; lead?: string; pre?: { name: string; email: string; phone: string }; preBiz?: { name: string; type: string; address: string } }) {
+export default function SignUpForm({ business, next, invite, lead, pre, preBiz, areas = [] }: { business: boolean; next?: string; invite?: string; lead?: string; pre?: { name: string; email: string; phone: string }; preBiz?: { name: string; type: string; address: string }; areas?: string[] }) {
   return (
     <form action={signUp}><Pending /><SignUpSource />
       <input type="hidden" name="role" value={business ? "business" : "owner"} />
@@ -21,6 +22,8 @@ export default function SignUpForm({ business, next, invite, lead, pre, preBiz }
           <select id="business_type" name="business_type" defaultValue={preBiz?.type && BUSINESS_TYPES.includes(preBiz.type) ? preBiz.type : undefined}>{BUSINESS_TYPES.map((t) => <option key={t}>{t}</option>)}</select>
           <label htmlFor="address">Διεύθυνση</label>
           <input id="address" name="address" required placeholder="π.χ. Αγ. Παρασκευής 112, Χαλάνδρι 152 34" defaultValue={preBiz?.address} />
+          <label htmlFor="area">Περιοχή <span className="opt">έτσι σε βρίσκουν στην αναζήτηση</span></label>
+          <AreaInput areas={areas} />
         </>
       ) : null}
       <label htmlFor="name">{business ? "Όνομα υπεύθυνου" : "Ονοματεπώνυμο"}</label>

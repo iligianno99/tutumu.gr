@@ -5,7 +5,9 @@ import { BIZ_TYPES } from "@/lib/biz";
 import { BRANDS } from "@/lib/cars";
 
 const ABC = [...BRANDS].sort((a, b) => a.localeCompare(b, "el"));
+import AreaInput from "@/components/AreaInput";
 import BizTabs from "@/components/BizTabs";
+import { getAreas } from "@/lib/directory";
 import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
 import { saveDetails } from "../actions";
@@ -17,7 +19,7 @@ export const metadata: Metadata = { title: "Στοιχεία επιχείρησ�
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const me = await requireRole("business");
-  const [data, sp] = await Promise.all([getMyBusiness(me.id), searchParams]);
+  const [data, sp, areas] = await Promise.all([getMyBusiness(me.id), searchParams, getAreas()]);
   if (!data) redirect("/epixeirisi");
   const b = data.biz;
   return (
@@ -56,7 +58,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         <label htmlFor="address">Διεύθυνση</label>
         <input id="address" name="address" defaultValue={b.address} required maxLength={160} placeholder="π.χ. Αγ. Παρασκευής 112, Χαλάνδρι 152 34" autoComplete="street-address" />
         <label htmlFor="area">Περιοχή <span className="opt">έτσι σε βρίσκουν στην αναζήτηση</span></label>
-        <input id="area" name="area" defaultValue={b.area} required maxLength={60} placeholder="π.χ. Χαλάνδρι" />
+        <AreaInput areas={areas} defaultValue={b.area} />
         <div className="two">
           <div><label htmlFor="mobile">Κινητό</label><input id="mobile" name="mobile" type="tel" inputMode="tel" defaultValue={b.mobile} maxLength={20} placeholder="69…" /></div>
           <div><label htmlFor="phone">Σταθερό <span className="opt">προαιρετικό</span></label><input id="phone" name="phone" type="tel" inputMode="tel" defaultValue={b.phone} maxLength={20} placeholder="21…" /></div>

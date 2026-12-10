@@ -5,6 +5,7 @@ import { useState } from "react";
 import BrandSelect from "@/components/BrandSelect";
 import DateInput from "@/components/DateInput";
 import Icon from "@/components/Icon";
+import { isPlate, maskPlate } from "@/lib/plate";
 import Loader from "@/components/Loader";
 import PlateInput from "@/components/PlateInput";
 import { addEntry, findDriver, type FoundDriver } from "@/app/(app)/epixeirisi/actions";
@@ -37,6 +38,7 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset }: 
   const dayWins = day && wmode ? dayWindows(hours.booking_windows ?? [], day, busy, now) : [];
   const win = dayWins.find((w) => `${w.start}-${w.end}` === time);
   const isEmail = q.includes("@");
+  const plateQ = !isEmail && /[a-zα-ω]/i.test(q) && isPlate(maskPlate(q)) ? maskPlate(q) : "";
 
   async function search(e?: React.FormEvent) {
     e?.preventDefault();
@@ -74,10 +76,10 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset }: 
         <form onSubmit={search} className="ne-find">
           <label htmlFor="ne-q"><span className="ne-n">1</span> Πελάτης</label>
           <div className="ne-row">
-            <input id="ne-q" value={q} onChange={(e) => { setQ(e.target.value); setFound(undefined); }} placeholder="Email ή κινητό" inputMode={isEmail ? "email" : "text"} autoComplete="off" required />
+            <input id="ne-q" value={q} onChange={(e) => { setQ(e.target.value); setFound(undefined); }} placeholder="Πινακίδα, κινητό ή email" inputMode={isEmail ? "email" : "text"} autoComplete="off" required />
             <button className="btn"><Icon n="search" s={18} /> Αναζήτηση</button>
           </div>
-          <p className="meta">Ψάξε με ολόκληρο το email ή το κινητό του. Αν έχει λογαριασμό, διαλέγεις ένα από τα αυτοκίνητά του.</p>
+          <p className="meta">Γράψε ολόκληρη την πινακίδα (π.χ. ΙΚΧ 1234), το κινητό ή το email. Με την πινακίδα βρίσκεις κατευθείαν το αυτοκίνητο και τον οδηγό.</p>
           {found === undefined && (
             <div className="ne-new">
               <p><b>Νέος πελάτης;</b> Αν δεν έχει λογαριασμό στο Tutumu, τον φτιάχνεις εσύ: όνομα, κινητό ή email και αυτοκίνητο. Του στέλνουμε πρόσκληση να δει το ραντεβού και το βιβλίο service.</p>
@@ -94,7 +96,7 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset }: 
           {found ? (
             <>
               <input type="hidden" name="owner" value={found.id} />
-              <p className="ne-who"><Icon n="user" s={18} /> <b>{found.name || "Οδηγός"}</b> <span className="meta">έχει λογαριασμό στο Tutumu</span></p>
+              <p className="ne-who"><Icon n="user" s={18} /> <b>{found.name || "Οδηγός"}</b> <span className="meta">{found.by_plate ? "ιδιοκτήτης του αυτοκινήτου, έχει λογαριασμό στο Tutumu" : "έχει λογαριασμό στο Tutumu"}</span></p>
               <label><span className="ne-n">2</span> Αυτοκίνητο</label>
               <div className="ne-cars">
                 {found.cars.map((c) => (
@@ -102,16 +104,16 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset }: 
                     <b>{c.brand} {c.model}</b><span className="meta">{c.plate}{c.year ? ` · ${c.year}` : ""}</span></label>
                 ))}
               </div>
-              <p className="meta">Δεν είναι εδώ το αυτοκίνητο; Το προσθέτει ο ίδιος ο οδηγός στο γκαράζ του.</p>
+              {!found.by_plate && <p className="meta">Δεν είναι εδώ το αυτοκίνητο; Το προσθέτει ο ίδιος ο οδηγός στο γκαράζ του.</p>}
             </>
           ) : (
             <>
-              <div className="ne-none"><Icon n="info" s={18} /><p><b>{q.trim() ? "Δεν βρέθηκε λογαριασμός. " : ""}Φτιάξε τον πελάτη εδώ.</b> Πέρασε τα στοιχεία του και το αυτοκίνητο· θα του στείλουμε πρόσκληση να δει το ραντεβού και το βιβλίο service.</p></div>
+              <div className="ne-none"><Icon n="info" s={18} /><p><b>{plateQ ? `Η πινακίδα ${plateQ} δεν είναι σε λογαριασμό. ` : q.trim() ? "Δεν βρέθηκε λογαριασμός. " : ""}Φτιάξε τον πελάτη εδώ.</b> Πέρασε τα στοιχεία του και το αυτοκίνητο· θα του στείλουμε πρόσκληση να δει το ραντεβού και το βιβλίο service.</p></div>
               <label htmlFor="ne-name">Όνομα πελάτη</label>
               <input id="ne-name" name="name" required maxLength={80} placeholder="π.χ. Γιώργος Παπαδόπουλος" />
               <div className="two">
                 <div><label htmlFor="ne-email">Email</label><input id="ne-email" name="email" type="email" maxLength={120} defaultValue={isEmail ? q.trim() : ""} placeholder="προαιρετικό αν δώσεις κινητό" /></div>
-                <div><label htmlFor="ne-phone">Κινητό</label><input id="ne-phone" name="phone" inputMode="tel" maxLength={20} defaultValue={isEmail ? "" : q.trim()} placeholder="69…" /></div>
+                <div><label htmlFor="ne-phone">Κινητό</label><input id="ne-phone" name="phone" inputMode="tel" maxLength={20} defaultValue={isEmail || plateQ ? "" : q.trim()} placeholder="69…" /></div>
               </div>
               <label><span className="ne-n">2</span> Αυτοκίνητο</label>
             </>
@@ -124,7 +126,7 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset }: 
                 <div><label htmlFor="model">Μοντέλο</label><input id="model" name="model" required maxLength={60} placeholder="π.χ. Yaris" /></div>
               </div>
               <div className="two">
-                <div><label htmlFor="plate">Πινακίδα</label><PlateInput /></div>
+                <div><label htmlFor="plate">Πινακίδα</label><PlateInput defaultValue={plateQ} /></div>
                 <div><label htmlFor="year">Χρονολογία <span className="opt">προαιρετικό</span></label><input id="year" name="year" inputMode="numeric" maxLength={4} placeholder="2018" /></div>
               </div>
             </div>
