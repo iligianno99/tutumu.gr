@@ -83,7 +83,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
           <Link href={`/garage/${c.id}`} className="gh-pic">
             {/* eslint-disable-next-line @next/next/no-img-element -- signed URL from private storage */}
             {cover ? <img src={cover.url} alt="" /> : <CarArt color={c.color} />}
-            <span className="gh-ring"><ScoreRing value={sc} size={56} /></span>
+            <span className="gh-ring"><ScoreRing value={sc} size={64} /></span>
           </Link>
           <div className="gh-id">
             <h1>{c.brand} {c.model}</h1>

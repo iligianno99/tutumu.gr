@@ -9,7 +9,7 @@ export default function ScoreRing({ value, size = 76, label = true }: { value: n
         <circle cx="50" cy="50" r={r} className="ring-bg" />
         <circle cx="50" cy="50" r={r} className="ring-fg" strokeDasharray={c} strokeDashoffset={c * (1 - value / 100)} />
       </svg>
-      {label && <b style={{ fontSize: size * 0.26 }}>{value}<small>%</small></b>}
+      {label && <b style={{ fontSize: size * (value >= 100 ? 0.22 : 0.26), letterSpacing: value >= 100 ? "-.02em" : undefined }}>{value}<small>%</small></b>}
     </div>
   );
 }
