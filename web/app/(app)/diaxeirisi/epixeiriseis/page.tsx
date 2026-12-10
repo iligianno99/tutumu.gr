@@ -38,8 +38,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
             </div>
             <div className="row" style={{ marginTop: 10 }}>
               <Link className="btn ghost sm" href={`/epixeiriseis/${b.slug}`} target="_blank">Δες τη σελίδα</Link>
-              {st !== "active" && <form action={setBusinessStatus}><Pending /><input type="hidden" name="id" value={b.id} /><input type="hidden" name="status" value="active" /><button className="btn sm">Έγκριση</button></form>}
-              {st !== "rejected" && <form action={setBusinessStatus}><Pending /><input type="hidden" name="id" value={b.id} /><input type="hidden" name="status" value="rejected" /><button className="btn ghost sm">{st === "active" ? "Απόσυρση" : "Απόρριψη"}</button></form>}
+              {st !== "active" && <form action={setBusinessStatus}><Pending /><input type="hidden" name="id" value={b.id} /><input type="hidden" name="status" value="active" /><button className="btn sm ok">Έγκριση</button></form>}
+              {st !== "rejected" && <form action={setBusinessStatus}><Pending /><input type="hidden" name="id" value={b.id} /><input type="hidden" name="status" value="rejected" /><button className="btn sm no">{st === "active" ? "Απόσυρση" : "Απόρριψη"}</button></form>}
             </div>
           </li>
         ))}</ul>

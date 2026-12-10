@@ -55,7 +55,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
   const finDay = finish ? athens(finish.starts_at).ymd : "";
   const back = `/epixeirisi/rantevou?katastasi=${tab}`;
 
-  const act = (b: Row, status: string, label: string, cls = "btn ghost sm") => (
+  const act = (b: Row, status: string, label: React.ReactNode, cls = "btn ghost sm") => (
     <form action={setBookingStatus}><Pending />
       <input type="hidden" name="id" value={b.id} /><input type="hidden" name="status" value={status} /><input type="hidden" name="tab" value={tab} />
       <button className={cls}>{label}</button></form>
@@ -94,11 +94,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
                 {b.note && <p className="j-c">«{b.note}»</p>}
                 {tab === "istoriko" && <span className={`bk-st ${STATUS[b.status].tone}`}>{STATUS[b.status].label}</span>}
                 <div className="row bk-act">
-                  {b.status === "requested" && <>{act(b, "approved", "Επιβεβαίωση", "btn sm")}{act(b, "cancelled", "Απόρριψη")}</>}
+                  {b.status === "requested" && <>{act(b, "approved", <><Icon n="check" s={16} /> Επιβεβαίωση</>, "btn sm ok")}{act(b, "cancelled", <><Icon n="x" s={16} /> Απόρριψη</>, "btn sm no")}</>}
                   {b.status === "approved" && (
                     <>
-                      <Link className="btn sm" href={`/epixeirisi/rantevou?katastasi=epomena&oloklirosi=${b.id}`} scroll={false}><Icon n="check" s={16} /> Ολοκλήρωση</Link>
-                      {past ? act(b, "no_show", "Δεν ήρθε") : act(b, "cancelled", "Ακύρωση")}
+                      <Link className="btn sm ok" href={`/epixeirisi/rantevou?katastasi=epomena&oloklirosi=${b.id}`} scroll={false}><Icon n="check" s={16} /> Ολοκλήρωση</Link>
+                      {past ? act(b, "no_show", "Δεν ήρθε", "btn sm warn") : act(b, "cancelled", "Ακύρωση", "btn sm no")}
                     </>
                   )}
                   {b.status === "completed" && jobId && carHref && <Link className="btn sm" href={`${carHref}${carHref.includes("?") ? "&" : "?"}ergasia=${jobId}#job-${jobId}`}><Icon n="book" s={16} /> Δες την εργασία</Link>}
@@ -150,7 +150,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
               <textarea id="comment" name="comment" rows={4} maxLength={1000} placeholder="π.χ. Λάδια 5W-30, φίλτρο λαδιού και αέρα. Τα τακάκια μπροστά θέλουν αλλαγή σε ~5.000 km." />
               <label className="check imp-check"><input type="checkbox" name="important" />
                 <span><b>Σημαντική εργασία</b><small>π.χ. ιμάντας χρονισμού, συμπλέκτης, φρένα, μηχανή. Τη βλέπουν και άλλα συνεργεία που θα εξυπηρετήσουν το αυτοκίνητο.</small></span></label>
-              <button className="btn full lg">Ολοκλήρωση και καταγραφή εργασίας</button>
+              <button className="btn full lg ok">Ολοκλήρωση και καταγραφή εργασίας</button>
               <p className="meta center">Έγιναν κι άλλες εργασίες; Μετά πρόσθεσέ τες από «Νέα καταχώριση» → Εργασία.</p>
             </form>
           </div>

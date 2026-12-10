@@ -49,7 +49,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           {me?.role === "owner" ? (
             <form action={acceptInvite}><Pending />
               <input type="hidden" name="token" value={token} />
-              <button className="btn full lg">Αποδοχή: βάλε το στο γκαράζ μου</button>
+              <button className="btn full lg ok">Αποδοχή: βάλε το στο γκαράζ μου</button>
               <p className="meta center">Αν έχεις ήδη αυτό το αυτοκίνητο στο γκαράζ σου, οι εργασίες μπαίνουν σε αυτό.</p>
             </form>
           ) : me ? (

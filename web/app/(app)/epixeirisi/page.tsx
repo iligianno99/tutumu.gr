@@ -55,7 +55,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const byDay = next.reduce<Record<string, Row[]>>((m, b) => { (m[athens(b.starts_at).ymd] ??= []).push(b); return m; }, {});
   const live = biz.status === "active";
 
-  const act = (b: Row, status: string, label: string, cls = "btn ghost sm") => (
+  const act = (b: Row, status: string, label: React.ReactNode, cls = "btn ghost sm") => (
     <form action={setBookingStatus}><Pending />
       <input type="hidden" name="id" value={b.id} /><input type="hidden" name="status" value={status} /><input type="hidden" name="from" value="pinakas" />
       <button className={cls}>{label}</button></form>
@@ -121,7 +121,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
             <li key={b.id} className="ag-req">
               <div className="ag-when">{bookingWhen(b)}</div>
               {body(b)}
-              <div className="ag-act">{act(b, "approved", "Επιβεβαίωση", "btn sm")}{act(b, "cancelled", "Απόρριψη")}{tel(b)}</div>
+              <div className="ag-act">{act(b, "approved", <><Icon n="check" s={16} /> Επιβεβαίωση</>, "btn sm ok")}{act(b, "cancelled", <><Icon n="x" s={16} /> Απόρριψη</>, "btn sm no")}{tel(b)}</div>
             </li>
           ))}</ul>
         ) : <p className="ag-empty"><Icon n="check" s={18} /> Κανένα αίτημα σε αναμονή.</p>}
@@ -135,8 +135,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
               <div className="ag-t">{time(b)}</div>
               {body(b)}
               <div className="ag-act">
-                <Link className="btn sm" href={`/epixeirisi/rantevou?katastasi=epomena&oloklirosi=${b.id}`} scroll={false}><Icon n="check" s={16} /> Ολοκλήρωση</Link>
-                {b.ends_at < now ? act(b, "no_show", "Δεν ήρθε") : tel(b)}
+                <Link className="btn sm ok" href={`/epixeirisi/rantevou?katastasi=epomena&oloklirosi=${b.id}`} scroll={false}><Icon n="check" s={16} /> Ολοκλήρωση</Link>
+                {b.ends_at < now ? act(b, "no_show", "Δεν ήρθε", "btn sm warn") : tel(b)}
               </div>
             </li>
           ))}</ul>
