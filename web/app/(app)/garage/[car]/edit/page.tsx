@@ -29,7 +29,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <input type="hidden" name="car" value={car.id} />
         <div className="two">
           <div><label htmlFor="brand">Μάρκα</label><BrandSelect name="brand" value={car.brand} /></div>
-          <div><label htmlFor="model">Μοντέλο</label><input id="model" name="model" defaultValue={car.model} required /></div>
+          <div><label htmlFor="model">Μοντέλο <span className="opt">προαιρετικό</span></label><input id="model" name="model" defaultValue={car.model} /></div>
         </div>
         <div className="two">
           <div><label htmlFor="plate">Πινακίδα</label><PlateInput defaultValue={car.plate} /></div>

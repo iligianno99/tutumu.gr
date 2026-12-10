@@ -18,15 +18,17 @@ import { createCar, updateBasics, saveKm, saveDue, saveLast, uploadCarPhoto } fr
 
 type Step = { key: string; icon: IconName; title: string; sub: string; missions: [string, number][] };
 const STEPS: Step[] = [
-  { key: "basics", icon: "car", title: "Ποιο είναι το αυτοκίνητό σου;", sub: "Ξεκίνα με τα βασικά. Τα υπόλοιπα παίρνουν από ένα λεπτό το καθένα.", missions: [["basics", 10], ["year", 5]] },
-  { key: "km", icon: "gauge", title: "Πόσα χιλιόμετρα έχει;", sub: "Τα βλέπεις στο καντράν. Μια στρογγυλή τιμή αρκεί.", missions: [["km", 5]] },
+  { key: "basics", icon: "car", title: "Ποιο είναι το αυτοκίνητό σου;", sub: "Πινακίδα και μάρκα αρκούν. Μετά ΚΤΕΟ και ασφάλεια, και είσαι έτοιμος.", missions: [["basics", 10], ["year", 5]] },
   { key: "kteo", icon: "badge", title: "Πότε λήγει το ΚΤΕΟ;", sub: dueHint("kteo"), missions: [["kteo", 15]] },
   { key: "insurance", icon: "shield", title: "Πότε λήγει η ασφάλεια;", sub: dueHint("insurance"), missions: [["insurance", 15]] },
+  { key: "km", icon: "gauge", title: "Πόσα χιλιόμετρα έχει;", sub: "Τα βλέπεις στο καντράν. Μια στρογγυλή τιμή αρκεί.", missions: [["km", 5]] },
   { key: "road_tax", icon: "receipt", title: "Τέλη κυκλοφορίας", sub: "Πληρώνονται κάθε χρόνο, έως τις 31 Δεκεμβρίου.", missions: [["road_tax", 10]] },
   { key: "service", icon: "wrench", title: "Πότε έκανες το τελευταίο service;", sub: "Από αυτό υπολογίζουμε πότε έρχεται το επόμενο.", missions: [["service", 10], ["oil", 5], ["firstjob", 10]] },
   { key: "tyres", icon: "tyre", title: "Πότε άλλαξες ελαστικά;", sub: "Η τελευταία φορά που μπήκαν καινούργια.", missions: [["tyres", 5]] },
   { key: "photo", icon: "camera", title: "Βάλε μια φωτογραφία", sub: "Για να το αναγνωρίζεις αμέσως στο γκαράζ σου.", missions: [["photo", 10]] },
 ];
+// A new car asks only these first (plate, brand, KTEO, insurance); the rest is optional afterwards.
+const QUICK = 3;
 const PRAISE: Record<string, string> = {
   basics: "Καλωσόρισες στο γκαράζ!",
   km: "Ωραία! Τα χιλιόμετρα βοηθούν να υπολογίζουμε το επόμενο service.",
@@ -50,6 +52,8 @@ export default function CarWizard({ car: initialCar, done: initialDone, start, o
   const [err, setErr] = useState("");
   const [gain, setGain] = useState<{ pts: number; msg: string; k: number } | null>(null);
   const [finished, setFinished] = useState(false);
+  const [more, setMore] = useState(only);
+  const total = more ? STEPS.length : QUICK;
 
   const pts = STEPS.flatMap((s) => s.missions).filter(([m]) => done.has(m)).reduce((a, [, p]) => a + p, 0);
   const step = STEPS[i];
@@ -57,6 +61,7 @@ export default function CarWizard({ car: initialCar, done: initialDone, start, o
 
   // Next step not yet done (from a mission link) or simply the next one (fresh car).
   function advance(nextDone: Set<string>) {
+    if (!more && i + 1 >= QUICK) { setFinished(true); return; }
     for (let j = i + 1; j < STEPS.length; j++) {
       if (!only || STEPS[j].missions.some(([m]) => !nextDone.has(m))) { setI(j); return; }
     }
@@ -80,26 +85,27 @@ export default function CarWizard({ car: initialCar, done: initialDone, start, o
   const skip = () => { setErr(""); advance(done); };
   const back = () => { setErr(""); if (i > 0) setI(i - 1); };
 
-  if (finished && car) return <Finish car={car} pts={pts} done={done} />;
+  if (finished && car) return <Finish car={car} pts={pts} done={done} quick={!more}
+    onMore={() => { setMore(true); setFinished(false); setGain(null); setI(QUICK); }} />;
 
   return (
     <div className="wz">
       {busy && <Loader />}
       <div className="wz-top">
         {i > 0 && car ? <button className="ibtn dark" onClick={back} aria-label="Πίσω"><Icon n="back" /></button> : <Link className="ibtn dark" href="/garage" aria-label="Ακύρωση"><Icon n="x" /></Link>}
-        <div className="wz-bar" aria-label={`Βήμα ${i + 1} από ${STEPS.length}`}>
-          {STEPS.map((s, j) => <span key={s.key} className={j < i ? "on" : j === i ? "cur" : ""} />)}
+        <div className="wz-bar" aria-label={`Βήμα ${i + 1} από ${total}`}>
+          {STEPS.slice(0, total).map((s, j) => <span key={s.key} className={j < i ? "on" : j === i ? "cur" : ""} />)}
         </div>
         <span className="pts" aria-live="polite"><Icon n="trophy" s={16} /> {pts}
           {gain && <em key={gain.k} className="pts-up">+{gain.pts}</em>}
         </span>
       </div>
       {gain && <p key={gain.k} className="wz-praise"><Icon n="spark" s={18} /> {gain.msg}</p>}
-      {car && i > 0 && <p className="wz-car"><CarArt color={car.color} className="wz-mini" /> {car.brand} {car.model} · {car.plate}</p>}
+      {car && i > 0 && <p className="wz-car"><CarArt color={car.color} className="wz-mini" /> {[car.brand, car.model].filter(Boolean).join(" ")} · {car.plate}</p>}
 
       <div className="wz-card">
         <span className="wz-ic"><Icon n={step.icon} s={28} /></span>
-        <p className="wz-step">Βήμα {i + 1} από {STEPS.length}</p>
+        <p className="wz-step">Βήμα {i + 1} από {total}</p>
         <h1>{step.title}</h1>
         <p className="meta">{step.sub}</p>
         {err && <p className="err">{err}</p>}
@@ -144,16 +150,16 @@ function StepBody({ step, car, reward, onSave, onSkip }: {
   const skipBtn = onSkip && <button type="button" className="link-btn" onClick={onSkip}>Δεν ξέρω, αργότερα</button>;
 
   if (step === "basics") return (
-    <form className="wz-f" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); onSave({ brand, model: String(f.get("model")), year: String(f.get("year") ?? ""), plate: String(f.get("plate")) }); }}>
+    <form className="wz-f" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); onSave({ brand, model: String(f.get("model") ?? ""), year: String(f.get("year") ?? ""), plate: String(f.get("plate")) }); }}>
+      <label htmlFor="plate">Πινακίδα</label>
+      <PlateInput defaultValue={car?.plate} />
       <label htmlFor="brand">Μάρκα</label>
       <BrandSelect value={brand} onChange={setBrand} />
-      <label htmlFor="model">Μοντέλο</label>
-      <input id="model" name="model" defaultValue={car?.model} placeholder="π.χ. Golf 1.4 TSI" required />
       <div className="two">
-        <div><label htmlFor="year">Χρονολογία <span className="opt">προαιρετικό</span><span className="pts" title="Παίρνεις 5 πόντους στο προφίλ του αυτοκινήτου αν τη συμπληρώσεις">+5 πόντοι</span></label>
+        <div><label htmlFor="model">Μοντέλο <span className="opt">προαιρετικό</span></label>
+          <input id="model" name="model" defaultValue={car?.model} placeholder="π.χ. Golf" /></div>
+        <div><label htmlFor="year">Χρονολογία <span className="opt">προαιρετικό</span><span className="pts" title="Παίρνεις 5 πόντους στο προφίλ του αυτοκινήτου αν τη συμπληρώσεις">+5</span></label>
           <input id="year" name="year" type="number" inputMode="numeric" min={1950} max={y + 1} defaultValue={car?.year ?? ""} placeholder={String(y - 6)} /></div>
-        <div><label htmlFor="plate">Πινακίδα</label>
-          <PlateInput defaultValue={car?.plate} /></div>
       </div>
       {save(car ? "Συνέχεια" : "Ξεκινάμε")}
     </form>
@@ -234,20 +240,28 @@ const shift = (d: string, days: number) => { const [y, m, dd] = d.split("-").map
 const MONTHS = ["Ιανουάριος", "Φεβρουάριος", "Μάρτιος", "Απρίλιος", "Μάιος", "Ιούνιος", "Ιούλιος", "Αύγουστος", "Σεπτέμβριος", "Οκτώβριος", "Νοέμβριος", "Δεκέμβριος"];
 const monthName = (d: string) => `${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
 
-function Finish({ car, pts, done }: { car: WizardCar; pts: number; done: Set<string> }) {
+function Finish({ car, pts, done, quick, onMore }: { car: WizardCar; pts: number; done: Set<string>; quick: boolean; onMore: () => void }) {
   const lv = level(pts);
   const set = DUE_KINDS.filter((d) => done.has(d.kind)).map((d) => d.label);
+  const name = [car.brand, car.model].filter(Boolean).join(" ");
+  const left = STEPS.slice(QUICK).flatMap((s) => s.missions).filter(([m]) => !done.has(m)).reduce((a, [, p]) => a + p, 0);
   return (
     <div className="wz wz-done">
       <Confetti />
       <ScoreRing value={pts} size={150} />
       <p className={`lvl lvl-${lv.tone}`}><Icon n="trophy" s={16} /> {lv.name}</p>
-      <h1>{pts >= 100 ? "Πλήρες προφίλ! Είσαι πρωταθλητής." : `Το ${car.brand} ${car.model} μπήκε στο γκαράζ!`}</h1>
+      <h1>{pts >= 100 ? "Πλήρες προφίλ! Είσαι πρωταθλητής." : `Το ${name} μπήκε στο γκαράζ!`}</h1>
       <p className="meta">{set.length ? `Θα σου θυμίζουμε: ${set.join(", ")}.` : "Πρόσθεσε τις λήξεις για να σου στέλνουμε υπενθυμίσεις."}
-        {pts < 100 && ` Μαζεύεις ακόμα ${100 - pts} πόντους συμπληρώνοντας ό,τι λείπει.`}</p>
+        {quick && left > 0 ? " Χιλιόμετρα, τέλη, service, ελαστικά και φωτογραφία τα βάζεις τώρα ή όποτε θέλεις από το γκαράζ."
+          : pts < 100 ? ` Μαζεύεις ακόμα ${100 - pts} πόντους συμπληρώνοντας ό,τι λείπει.` : ""}</p>
       <div className="wz-actions">
-        <Link className="btn lg full" href={`/garage/${car.id}`}>Δες το αυτοκίνητο</Link>
-        <Link className="btn ghost lg full" href="/garage/new">Πρόσθεσε κι άλλο αυτοκίνητο</Link>
+        {quick ? <>
+          <Link className="btn lg full" href={`/garage?car=${car.id}`}>Πήγαινε στο γκαράζ</Link>
+          {left > 0 && <button type="button" className="btn ghost lg full" onClick={onMore}>Συμπλήρωσε κι άλλα <span className="rw">+{left}</span></button>}
+        </> : <>
+          <Link className="btn lg full" href={`/garage/${car.id}`}>Δες το αυτοκίνητο</Link>
+          <Link className="btn ghost lg full" href="/garage/new">Πρόσθεσε κι άλλο αυτοκίνητο</Link>
+        </>}
       </div>
     </div>
   );

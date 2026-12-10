@@ -21,7 +21,7 @@ export async function createCar(input: { brand: string; model: string; year: str
   const me = await requireRole("owner");
   const brand = input.brand.trim(), model = input.model.trim(), plate = plateOf(input.plate);
   const year = input.year ? Number(input.year) : null;
-  if (!brand || !model) return fail("Συμπλήρωσε μάρκα και μοντέλο.");
+  if (!brand) return fail("Διάλεξε μάρκα.");
   if (!isPlate(plate)) return fail(PLATE_ERROR);
   if (year !== null && (!Number.isInteger(year) || year < 1950 || year > new Date().getFullYear() + 1)) return fail("Η χρονολογία δεν είναι σωστή.");
   const supabase = await createClient();
@@ -35,7 +35,7 @@ export async function updateBasics(carId: string, input: { brand: string; model:
   await requireRole("owner");
   const brand = input.brand.trim(), model = input.model.trim(), plate = plateOf(input.plate);
   const year = input.year ? Number(input.year) : null;
-  if (!brand || !model) return fail("Συμπλήρωσε μάρκα και μοντέλο.");
+  if (!brand) return fail("Διάλεξε μάρκα.");
   if (!isPlate(plate)) return fail(PLATE_ERROR);
   const supabase = await createClient();
   const { error } = await supabase.from("cars").update({ brand, model, year, plate }).eq("id", carId);
@@ -196,7 +196,7 @@ export async function updateCar(form: FormData) {
   const back = (e: string) => redirect(`/garage/${carId}/edit?error=${encodeURIComponent(e)}`);
   const brand = String(form.get("brand") ?? "").trim(), model = String(form.get("model") ?? "").trim(), plate = plateOf(form.get("plate"));
   const year = form.get("year") ? Number(form.get("year")) : null, km = Number(form.get("km") || 0);
-  if (!brand || !model) back("Συμπλήρωσε μάρκα και μοντέλο.");
+  if (!brand) back("Διάλεξε μάρκα.");
   if (!isPlate(plate)) back(PLATE_ERROR);
   if (year !== null && (!Number.isInteger(year) || year < 1950 || year > new Date().getFullYear() + 1)) back("Η χρονολογία δεν είναι σωστή.");
   if (!Number.isInteger(km) || km < 0) back("Τα χιλιόμετρα δεν είναι σωστά.");

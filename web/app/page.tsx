@@ -132,7 +132,7 @@ export default async function Home() {
         <h2 className="sec-h">Ξεκινάς σε 3 βήματα</h2>
         <ol className="steps">
           <li><span>1</span><h3>Κάνε εγγραφή</h3><p>Με email, δωρεάν. Χωρίς κάρτα.</p></li>
-          <li><span>2</span><h3>Πρόσθεσε το αυτοκίνητο</h3><p>Μάρκα, μοντέλο και πότε λήγουν ΚΤΕΟ και ασφάλεια.</p></li>
+          <li><span>2</span><h3>Πρόσθεσε το αυτοκίνητο</h3><p>Πινακίδα, μάρκα και πότε λήγουν ΚΤΕΟ και ασφάλεια. Ένα λεπτό.</p></li>
           <li><span>3</span><h3>Ξέχασέ το</h3><p>Σου θυμίζουμε εμείς και κλείνεις ραντεβού όταν χρειαστεί.</p></li>
         </ol>
         {!p && <div className="center"><Link className="btn lg" href="/eggrafi">Δημιούργησε λογαριασμό</Link></div>}
