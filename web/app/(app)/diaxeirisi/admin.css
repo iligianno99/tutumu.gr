@@ -204,3 +204,4 @@
 .td.hot{--c:light-dark(#c62828,#ef5350)}.td.do{--c:light-dark(#b45309,#f2a600)}.td.grow{--c:light-dark(#257de0,#338ced)}
 .todo-ok{display:flex;gap:8px;align-items:center;color:var(--mut)}
 .adm-links{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.adm-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.adm-top h1{margin-right:auto}.adm-top .btn{display:inline-flex;align-items:center;gap:6px}

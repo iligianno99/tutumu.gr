@@ -53,7 +53,10 @@ export default async function Page() {
 
   return (
     <>
-      <h1>Πίνακας ελέγχου</h1>
+      <div className="adm-top">
+        <h1>Πίνακας ελέγχου</h1>
+        <a className="btn ghost sm" href="https://claude.ai/artifact/WTVaj5SQJ1AT8EABSNxWXk" target="_blank" rel="noopener"><Icon n="book" s={16} /> Project management</a>
+      </div>
       <div className="kp-wrap">
         <div className="kp k4">
           <Kpi icon="car" tone="s" label="Οδηγοί" value={drivers.length} sub={`+${new7} σε 7 μέρες`} />
