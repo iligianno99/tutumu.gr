@@ -163,10 +163,12 @@ footer{border-top:1px solid var(--line);padding:18px max(4vw,16px);color:var(--m
 .bk-st{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;background:var(--card);color:var(--mut)}
 .bk-st.wait{background:light-dark(#fff4d6,#3a2e0a);color:light-dark(#7a5800,#ffd866)}
 .bk-st.ok{background:light-dark(#d9f2dc,#123a1d);color:light-dark(#1d5a2c,#7fe09a)}
-.bk-st.done{background:light-dark(#e4e1ff,#221c5c);color:light-dark(#170a96,#c9c4ff)}
+.bk-st.done{background:light-dark(#1f8a3b,#1f8a3b);color:#fff}
+.bk-st.off{background:light-dark(#fde2e2,#4a1414);color:light-dark(#a11d1d,#ff9a9a)}
+.bk-st.warn{background:light-dark(#ffe7d1,#4a2a0c);color:light-dark(#8a4300,#ffb36b)}
 .bk-list,.rv-todo,.rv-list{list-style:none;padding:0;margin:10px 0;display:grid;gap:10px}
 .bk{display:flex;gap:12px;background:var(--card);border-radius:16px;padding:14px}
-.bk.bk-off{opacity:.7}
+.bk.bk-off .bk-when{opacity:.7}
 .bk-b{flex:1;min-width:0}.bk-b p{margin:0 0 3px}
 .bk-when{font-weight:800;font-size:17px}
 .bk-act{margin-top:10px;gap:8px}.bk-act form{margin:0}

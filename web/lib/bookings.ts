@@ -8,7 +8,7 @@ export const STATUS: Record<BookingStatus, { label: string; tone: string }> = {
   approved: { label: "Επιβεβαιώθηκε", tone: "ok" },
   completed: { label: "Ολοκληρώθηκε", tone: "done" },
   cancelled: { label: "Ακυρώθηκε", tone: "off" },
-  no_show: { label: "Δεν προσήλθε", tone: "off" },
+  no_show: { label: "Δεν προσήλθε", tone: "warn" },
 };
 
 export type Review = {

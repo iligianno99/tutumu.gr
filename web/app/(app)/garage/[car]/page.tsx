@@ -119,7 +119,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       </section>
 
       <section id="stoixeia" className="c-sec">
-        <div className="c-sec-h"><h2>Στοιχεία</h2><Link className="btn ghost sm" href={`/garage/${car.id}/stoixeia`}><Icon n="edit" s={16} /> {specsSet ? "Επεξεργασία" : "Προσθήκη"}</Link></div>
+        <div className="c-sec-h"><h2>Επιπλέον στοιχεία</h2><Link className="btn ghost sm" href={`/garage/${car.id}/stoixeia`}><Icon n="edit" s={16} /> {specsSet ? "Επεξεργασία" : "Προσθήκη"}</Link></div>
         <div className="specs">{specs.map(([k, ic, v]) => (
           <Link key={k} href={`/garage/${car.id}/stoixeia`} className={`sp${v ? "" : " empty"}`}>
             <span className="sp-i"><Icon n={ic} s={20} /></span>

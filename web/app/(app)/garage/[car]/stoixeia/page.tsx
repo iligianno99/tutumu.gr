@@ -9,7 +9,7 @@ import Pending from "@/components/Pending";
 import { updateSpecs } from "../../actions";
 import "../../../garage.css";
 
-export const metadata: Metadata = { title: "Στοιχεία αυτοκινήτου" };
+export const metadata: Metadata = { title: "Επιπλέον στοιχεία αυτοκινήτου" };
 
 export default async function Page({ params, searchParams }: { params: Promise<{ car: string }>; searchParams: Promise<{ error?: string }> }) {
   const me = await requireRole("owner");
@@ -20,7 +20,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   return (
     <div className="narrow-f">
       <Link href={`/garage/${car.id}#stoixeia`} className="back"><Icon n="back" s={18} /> {car.brand} {car.model}</Link>
-      <h1>Στοιχεία</h1>
+      <h1>Επιπλέον στοιχεία</h1>
       <p className="meta">Για να τα έχεις πρόχειρα στο συνεργείο ή στο βενζινάδικο. Τα γράφει το βιβλιαράκι και η άδεια κυκλοφορίας. Όλα προαιρετικά.</p>
       <Notice error={error} />
       <form action={updateSpecs} className="panel"><Pending />

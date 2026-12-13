@@ -31,7 +31,7 @@ SEO on public pages: server-rendered, title + description per page, LocalBusines
 ## Driver
 `/garage`, `/garage/new`, `/garage/[car]`, `/garage/[car]/edit`, `/garage/[car]/stoixeia`, `/rantevou`, `/eidopoiiseis`, `/logariasmos`
 
-Built: `/garage` (cars with score and next due dates), `/garage/new` (step-by-step wizard with points; `?car=…&step=…` fills in what an existing car is missing), `/garage/[car]` (score and missions, due dates, service book; `?nea=1` opens the add-job modal), `/garage/[car]/edit` (brand, model, plate, year, km, fuel, colour), `/garage/[car]/stoixeia` (engine cc and hp, oil, tyres and pressures, VIN; shown as icon tiles in «Στοιχεία» on the car page), `/eidopoiiseis`, `/rantevou` (upcoming and past bookings, cancel; jobs to review; `?kritiki=<job>` opens the review modal).
+Built: `/garage` (cars with score and next due dates), `/garage/new` (step-by-step wizard with points; `?car=…&step=…` fills in what an existing car is missing), `/garage/[car]` (score and missions, due dates, service book; `?nea=1` opens the add-job modal), `/garage/[car]/edit` («Βασικά στοιχεία»: brand, model, plate, year, km, fuel, colour), `/garage/[car]/stoixeia` (engine cc and hp, oil, tyres and pressures, VIN; «Επιπλέον στοιχεία», `updateSpecs`; shown as icon tiles on the car page), `/eidopoiiseis`, `/rantevou` (upcoming and past bookings, cancel; jobs to review; `?kritiki=<job>` opens the review modal).
 
 Later: `/garage/[car]/istoriko` (history report PDF for a sale), `/aitimata` (my quote requests and answers). `/logariasmos` also holds marketing consent and the Plus subscription.
 
