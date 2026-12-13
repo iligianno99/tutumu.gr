@@ -36,4 +36,4 @@ tutumu logo top left; yellow pill for deadlines and tags.
 | Week | Guide | Campaign |
 |---|---|---|
 | 09/12/2026 | Τέλη κυκλοφορίας 2027 | `teli2027` |
-| 16/12/2026 | ΚΤΕΟ (proposed) | `kteo` |
+| 13/12/2026 | Ταξίδι για τις γιορτές | `taxidi-giortes` |
