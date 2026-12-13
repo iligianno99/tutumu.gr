@@ -3,7 +3,7 @@ import { vocative } from "@/lib/greek";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { getGarage } from "@/lib/garage";
-import { dueLabel, dueState, dueText, eur, fmtDate, jobLabel, kmFmt, today } from "@/lib/cars";
+import { DUE_ICON, dueLabel, dueState, dueText, eur, fmtDate, jobLabel, kmFmt, today } from "@/lib/cars";
 import { athens, dayNum, minText, dayShort, type BookingStatus } from "@/lib/bookings";
 import { createClient } from "@/lib/supabase/server";
 import CarArt from "@/components/CarArt";
@@ -115,11 +115,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
           <ul className="gh-dates">
             {dates.map(({ kind, due }) => due ? (
               <li key={kind} className={`st-${dueState(due)}`}>
-                <Link href={`/garage/${c.id}#lixeis`}><span>{dueLabel(kind)}</span><b>{fmtDate(due)}</b><em>{dueText(due)}</em></Link>
+                <Link href={`/garage/${c.id}#lixeis`}><span><Icon n={DUE_ICON[kind] ?? "cal"} s={15} /> {dueLabel(kind)}</span><b>{fmtDate(due)}</b><em>{dueText(due)}</em></Link>
               </li>
             ) : (
               <li key={kind} className="st-none">
-                <Link href={STEPS.includes(kind) ? `/garage/new?car=${c.id}&step=${kind}` : `/garage/${c.id}#lixeis`}><span>{dueLabel(kind)}</span><b className="gh-miss"><Icon n="plus" s={14} /> Πρόσθεσε</b></Link>
+                <Link href={STEPS.includes(kind) ? `/garage/new?car=${c.id}&step=${kind}` : `/garage/${c.id}#lixeis`}><span><Icon n={DUE_ICON[kind] ?? "cal"} s={15} /> {dueLabel(kind)}</span><b className="gh-miss"><Icon n="plus" s={14} /> Προσθήκη</b></Link>
               </li>
             ))}
           </ul>

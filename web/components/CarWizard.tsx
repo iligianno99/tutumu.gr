@@ -201,8 +201,10 @@ function StepBody({ step, car, reward, onSave, onSkip }: {
     const months = step === "service" ? 12 : 36;
     return (
       <form className="wz-f" onSubmit={(e) => { e.preventDefault(); onSave(step === "service" ? { month: val, oil } : val); }}>
-        <DateInput month className="big-date" value={val} onChange={setVal} max={t.slice(0, 7)} min={`${y - 8}-01`} required aria-label="Μήνας" />
-        {val && <p className="preview"><Icon n="cal" s={16} /> Επόμενο{step === "service" ? " service" : "ς έλεγχος/αλλαγή"}: {monthName(addMonths(val + "-01", months))}</p>}
+        {step === "service"
+          ? <DateInput className="big-date" value={val} onChange={setVal} max={t} min={`${y - 8}-01-01`} required aria-label="Ημερομηνία" />
+          : <DateInput month className="big-date" value={val} onChange={setVal} max={t.slice(0, 7)} min={`${y - 8}-01`} required aria-label="Μήνας" />}
+        {val && <p className="preview"><Icon n="cal" s={16} /> Επόμενο{step === "service" ? ` service: ${fmtDate(addMonths(val, months))}` : `ς έλεγχος/αλλαγή: ${monthName(addMonths(val + "-01", months))}`}</p>}
         {step === "service" && <label className="check"><input type="checkbox" checked={oil} onChange={(e) => setOil(e.target.checked)} /> Άλλαξα και λάδια τότε <span className="pts" title="Παίρνεις 5 πόντους στο προφίλ του αυτοκινήτου">+5 πόντοι</span></label>}
         {save()}{skipBtn}
       </form>
@@ -253,7 +255,7 @@ function Finish({ car, pts, done, quick, onMore, share }: { car: WizardCar; pts:
       <p className={`lvl lvl-${lv.tone}`}><Icon n="trophy" s={16} /> {lv.name}</p>
       <h1>{pts >= 100 ? "Πλήρες προφίλ! Είσαι πρωταθλητής." : `Το ${name} μπήκε στο γκαράζ!`}</h1>
       <p className="meta">{set.length ? `Θα σου θυμίζουμε: ${set.join(", ")}.` : "Πρόσθεσε τις λήξεις για να σου στέλνουμε υπενθυμίσεις."}
-        {quick && left > 0 ? " Χιλιόμετρα, τέλη, service, ελαστικά και φωτογραφία τα βάζεις τώρα ή όποτε θέλεις από το γκαράζ."
+        {quick && left > 0 ? " Τέλη κυκλοφορίας, ελαστικά και φωτογραφία τα βάζεις τώρα ή όποτε θέλεις από το γκαράζ."
           : pts < 100 ? ` Μαζεύεις ακόμα ${100 - pts} πόντους συμπληρώνοντας ό,τι λείπει.` : ""}</p>
       <div className="wz-actions">
         {quick ? <>

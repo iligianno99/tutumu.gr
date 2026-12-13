@@ -4,12 +4,13 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { allowedKinds, getBusy, getMyBusiness } from "@/lib/business";
-import { getCustomer } from "@/lib/customers";
 import { STATUS, bookingWhen, type BookingStatus } from "@/lib/bookings";
 import { JOB_KINDS, eur, fmtDate, jobLabel, kmFmt } from "@/lib/cars";
 import CopyLink from "@/components/CopyLink";
 import Icon from "@/components/Icon";
 import NewEntry from "@/components/NewEntry";
+import DriverTrust from "@/components/DriverTrust";
+import { getCustomer, getTrust } from "@/lib/customers";
 import "../../../garage.css";
 import "../../biz.css";
 
@@ -31,6 +32,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const c = await getCustomer(data.biz.id, key);
   if (!c) notFound();
   const here = `/epixeirisi/pelates/${key}`;
+  const trust = c.kind === "driver" ? (await getTrust([key]))[key] : undefined;
   const name = c.profile?.name || c.invite?.name || "Οδηγός";
   const phone = c.profile?.phone || c.invite?.phone || "";
   const email = c.invite?.email || ""; // a registered driver's email is never shown to businesses
@@ -57,6 +59,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <span className="dr-av"><Icon n="user" s={22} /></span>
         <div><h1>{name}</h1>{c.invite && <span className="tag-inv">{c.invite.claimed_at ? "αποδέχτηκε την πρόσκληση" : "χωρίς λογαριασμό"}</span>}</div>
       </div>
+      <DriverTrust t={trust} full />
       <div className="row cust-act">
         {phone && <a className="btn ghost sm" href={`tel:${phone}`}><Icon n="phone" s={16} /> {phone}</a>}
         {email && <a className="btn ghost sm" href={`mailto:${email}`}><Icon n="mail" s={16} /> Email</a>}

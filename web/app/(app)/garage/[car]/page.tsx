@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { getCar } from "@/lib/garage";
-import { DUE_KINDS, dueLabel, dueState, dueText, eur, fmtDate, jobLabel, kmFmt, level, today } from "@/lib/cars";
+import { DUE_KINDS, dueLabel, dueState, dueText, eur, fmtDate, jobLabel, kmFmt, level, today, DUE_ICON } from "@/lib/cars";
 import CarArt from "@/components/CarArt";
 import ScoreRing from "@/components/ScoreRing";
 import Confetti from "@/components/Confetti";
@@ -18,7 +18,6 @@ import "../../garage.css";
 
 export const metadata: Metadata = { title: "Αυτοκίνητο" };
 
-const DUE_ICON: Record<string, IconName> = { kteo: "badge", insurance: "shield", road_tax: "receipt", service: "wrench", oil: "drop", tyres: "tyre", battery: "spark", wipers: "drop", emissions: "spark" };
 const POINTS: Record<string, number> = { kteo: 15, insurance: 15, road_tax: 10, service: 10, oil: 5, tyres: 5 };
 
 type SP = { foto?: string; aporripsi?: string; ok?: string; kind?: string; next?: string; first?: string; nea?: string; job?: string; error?: string };
@@ -59,7 +58,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <summary>
             <span className="d-ic"><Icon n={DUE_ICON[k]} s={20} /></span>
             <span className="d-t"><b>{label}</b>{d ? <small>{fmtDate(d.due_on)}{k === "insurance" && car.insurance_no ? ` · ${car.insurance_no}` : ""}</small> : <small>Δεν έχει μπει</small>}</span>
-            {d ? <em className="d-chip">{dueText(d.due_on)}</em> : <em className="d-add">Πρόσθεσε{pts ? ` +${pts}` : ""}</em>}
+            {d ? <em className="d-chip">{dueText(d.due_on)}</em> : <em className="d-add">Προσθήκη{pts ? ` +${pts}` : ""}</em>}
           </summary>
           <form action={saveDueForm} className="d-form"><Pending />
             <input type="hidden" name="car" value={car.id} /><input type="hidden" name="kind" value={k} />

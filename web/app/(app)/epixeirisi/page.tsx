@@ -7,6 +7,8 @@ import Icon from "@/components/Icon";
 import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
 import ScoreRing from "@/components/ScoreRing";
+import DriverTrust from "@/components/DriverTrust";
+import { getTrust } from "@/lib/customers";
 import BizStats from "@/components/BizStats";
 import { createClient } from "@/lib/supabase/server";
 import { addDays, athens, bookingWhen, dayLong, minText } from "@/lib/bookings";
@@ -54,6 +56,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const later = approved.filter((b) => athens(b.starts_at).ymd > last).length;
   const byDay = next.reduce<Record<string, Row[]>>((m, b) => { (m[athens(b.starts_at).ymd] ??= []).push(b); return m; }, {});
   const live = biz.status === "active";
+  const trust = await getTrust(requests.slice(0, 3).map((b) => (b.invites ? null : b.owner_id)));
 
   const act = (b: Row, status: string, label: React.ReactNode, cls = "btn ghost sm") => (
     <form action={setBookingStatus}><Pending />
@@ -73,6 +76,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         {car(b) && <p className="meta">{car(b)}</p>}
         <p className="meta">{c ? <Link href={c}>{who(b)}</Link> : who(b)}{phone(b) ? ` · ${phone(b)}` : ""}</p>
         {b.note && <p className="j-c">«{b.note}»</p>}
+        {b.status === "requested" && b.owner_id && <DriverTrust t={trust[b.owner_id]} />}
       </div>
     );
   };

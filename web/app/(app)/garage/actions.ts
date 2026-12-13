@@ -62,9 +62,10 @@ export async function saveDue(carId: string, kind: string, dueOn: string): Promi
 // "When did you last do X?": recorded as a job in the service book; the database then sets the next due date.
 export async function saveLast(carId: string, kind: "service" | "tyres", month: string, alsoOil: boolean): Promise<Result> {
   await requireRole("owner");
-  if (!/^\d{4}-\d{2}$/.test(month)) return fail("Διάλεξε μήνα.");
-  let doneOn = month + "-01";
-  if (doneOn > today()) return fail("Ο μήνας δεν μπορεί να είναι στο μέλλον.");
+  // service sends a full date (YYYY-MM-DD), tyres a month (YYYY-MM)
+  if (!/^\d{4}-\d{2}(-\d{2})?$/.test(month)) return fail(kind === "service" ? "Διάλεξε ημερομηνία." : "Διάλεξε μήνα.");
+  let doneOn = month.length === 10 ? month : month + "-01";
+  if (doneOn > today()) return fail("Η ημερομηνία δεν μπορεί να είναι στο μέλλον.");
   if (month === today().slice(0, 7)) doneOn = today();
   const supabase = await createClient();
   const rows: { car_id: string; kind: string; title: string; done_on: string; km: number }[] = [{ car_id: carId, kind, title: kind === "service" ? "Τακτικό service" : "Αλλαγή ελαστικών", done_on: doneOn, km: 0 }];

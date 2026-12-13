@@ -1,3 +1,4 @@
+import type { IconName } from "@/components/Icon";
 // Cars, due dates and the gamified "car profile" score.
 
 export type Car = {
@@ -33,6 +34,8 @@ export const DUE_KINDS: { kind: string; label: string; hint: string }[] = [
   { kind: "battery", label: "Μπαταρία", hint: "Συνήθως κάθε 4–5 χρόνια." },
   { kind: "wipers", label: "Υαλοκαθαριστήρες", hint: "Κάθε χρόνο, πριν τον χειμώνα." },
 ];
+// Icon per due date, the same on the garage home and the car page.
+export const DUE_ICON: Record<string, IconName> = { kteo: "badge", insurance: "shield", road_tax: "receipt", service: "wrench", oil: "drop", tyres: "tyre", battery: "bolt", wipers: "drop", emissions: "spark" };
 export const dueHint = (kind: string) => DUE_KINDS.find((d) => d.kind === kind)?.hint ?? "";
 export const dueLabel = (kind: string) => DUE_KINDS.find((d) => d.kind === kind)?.label ?? kind;
 

@@ -17,7 +17,7 @@ export default function ShareFriend({ link }: { link: string }) {
     <section className="sf">
       <span className="sf-ic" aria-hidden><Icon n="users" s={22} /></span>
       <h2>Έχει κι άλλος στο σπίτι αυτοκίνητο;</h2>
-      <p className="meta">Στείλε του το Tutumu να μη χάσει κι αυτός ΚΤΕΟ ή ασφάλεια.</p>
+      <p className="meta">Στείλε του το Tutumu για να οργανώσει κι αυτός τη συντήρηση του αυτοκινήτου του.</p>
       <div className="sf-b">
         <a className="btn sm" href={`viber://forward?text=${t}`}><Icon n="chat" s={16} /> Viber</a>
         <a className="btn sm" href={`https://wa.me/?text=${t}`} target="_blank" rel="noreferrer"><Icon n="chat" s={16} /> WhatsApp</a>

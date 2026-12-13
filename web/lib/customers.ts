@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import type { Trust } from "@/lib/bookings";
 
 // A business's customers: drivers it has served (bookings or jobs) and people it invited who have no account yet.
 export type CustomerCar = { id: string; brand: string; model: string; plate: string; year: number | null; km: number; owner_id: string };
@@ -99,4 +100,13 @@ export async function getCustomer(bizId: string, key: string) {
   ]);
   return { kind: "driver" as const, invite: null, profile: profile as { id: string; name: string; phone: string }, cars: cars as CustomerCar[],
     bookings: (bookings ?? []) as unknown as HistoryBooking[], jobs: (jobs ?? []) as unknown as HistoryJob[] };
+}
+
+// Reliability of the given drivers (only customers of the caller's business come back).
+export async function getTrust(ids: (string | null | undefined)[]): Promise<Record<string, Trust>> {
+  const list = [...new Set(ids.filter((x): x is string => !!x))];
+  if (!list.length) return {};
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("driver_trust", { p_owners: list });
+  return Object.fromEntries(((data ?? []) as Trust[]).map((t) => [t.owner_id, t]));
 }

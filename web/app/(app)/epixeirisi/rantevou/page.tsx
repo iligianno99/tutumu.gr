@@ -9,6 +9,8 @@ import { JOB_KINDS, jobLabel, kmFmt, today } from "@/lib/cars";
 import DateInput from "@/components/DateInput";
 import Icon from "@/components/Icon";
 import NewEntry from "@/components/NewEntry";
+import DriverTrust from "@/components/DriverTrust";
+import { getTrust } from "@/lib/customers";
 import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
 import { completeBooking, setBookingStatus } from "../actions";
@@ -47,6 +49,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
   const istoriko = all.filter((b) => !nea.includes(b) && !epomena.includes(b)).reverse();
   const tab = TABS.some(([k]) => k === sp.katastasi) ? sp.katastasi! : nea.length ? "nea" : "epomena";
   const list = tab === "nea" ? nea : tab === "epomena" ? epomena : istoriko;
+  const trust = await getTrust(list.filter((b) => b.status === "requested" || b.status === "approved").map((b) => (b.invites ? null : b.owner_id)));
   const finish = sp.oloklirosi ? epomena.find((b) => b.id === sp.oloklirosi) : undefined;
   const count: Record<string, number> = { nea: nea.length, epomena: epomena.length, istoriko: istoriko.length };
   const adding = sp.nea === "1" && data.biz.status === "active";
@@ -92,6 +95,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
                   <p className="meta"><Link href={`/epixeirisi/pelates/i-${b.invites.id}`}>{b.invites.name}</Link>{b.invites.phone ? ` · ${b.invites.phone}` : ""} · <span className="tag-inv">χωρίς λογαριασμό</span></p>
                 ) : <p className="meta">{cust ? <Link href={cust}>{b.profiles?.name || "Πελάτης"}</Link> : b.profiles?.name}{b.profiles?.phone ? ` · ${b.profiles.phone}` : ""}</p>}
                 {b.note && <p className="j-c">«{b.note}»</p>}
+                {b.owner_id && !b.invites && <DriverTrust t={trust[b.owner_id]} />}
                 {tab === "istoriko" && <span className={`bk-st ${STATUS[b.status].tone}`}>{STATUS[b.status].label}</span>}
                 <div className="row bk-act">
                   {b.status === "requested" && <>{act(b, "approved", <><Icon n="check" s={16} /> Επιβεβαίωση</>, "btn sm ok")}{act(b, "cancelled", <><Icon n="x" s={16} /> Απόρριψη</>, "btn sm no")}</>}

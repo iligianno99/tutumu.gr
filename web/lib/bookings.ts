@@ -91,3 +91,12 @@ export function daySlots(b: Hours, ymd: string, dur: number, busy: Busy[], now: 
   }
   return out;
 }
+
+// Driver reliability, from driver_trust() (counts over all businesses). Shown to businesses next to a customer.
+export type Trust = { owner_id: string; booked: number; completed: number; no_show: number; driver_cancel: number; late_cancel: number; biz_cancel: number; upcoming: number; since: string | null };
+export function trustLevel(t: Trust): { tone: "new" | "ok" | "mid" | "bad"; label: string } {
+  const judged = t.completed + t.no_show + t.late_cancel; // what the driver was responsible for
+  if (judged < 2) return { tone: "new", label: "Νέος πελάτης" };
+  const r = t.completed / judged;
+  return r >= 0.85 ? { tone: "ok", label: "Αξιόπιστος" } : r >= 0.6 ? { tone: "mid", label: "Κάποιες απουσίες" } : { tone: "bad", label: "Πολλές απουσίες" };
+}
