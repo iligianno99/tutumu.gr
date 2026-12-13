@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth";
-import { DUE_KINDS, JOB_KINDS, today } from "@/lib/cars";
+import { DUE_KINDS, JOB_KINDS, addMonths, today } from "@/lib/cars";
 
 type Result = { ok: true; id?: string } | { ok: false; error: string };
 const fail = (error: string): Result => ({ ok: false, error });
@@ -57,6 +57,17 @@ export async function saveDue(carId: string, kind: string, dueOn: string): Promi
   const { error } = await supabase.from("car_due_dates").upsert({ car_id: carId, kind, due_on: dueOn });
   revalidatePath(`/garage/${carId}`);
   return error ? fail("Δεν αποθηκεύτηκε.") : { ok: true };
+}
+
+// First KTEO of a private car: due 4 years after the first registration (then every 2 years).
+export async function saveFirstKteo(carId: string, reg: string): Promise<Result> {
+  await requireRole("owner");
+  if (!isDate(reg) || reg > today()) return fail("Γράψε την ημερομηνία πρώτης άδειας κυκλοφορίας.");
+  if (reg < addMonths(today(), -48)) return fail("Το αυτοκίνητο είναι πάνω από 4 χρόνια: έχει ήδη κάνει ΚΤΕΟ. Γράψε πότε λήγει.");
+  const supabase = await createClient();
+  const { error: e1 } = await supabase.from("cars").update({ first_reg: reg }).eq("id", carId);
+  if (e1) return fail("Δεν αποθηκεύτηκε.");
+  return saveDue(carId, "kteo", addMonths(reg, 48));
 }
 
 // "When did you last do X?": recorded as a job in the service book; the database then sets the next due date.

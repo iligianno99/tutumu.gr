@@ -362,3 +362,9 @@ label.btn{display:inline-flex;font-size:inherit;color:inherit;margin:0}
 .sf-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .kteo-m{border:1px solid var(--line);border-radius:12px;padding:8px 12px 10px;margin:14px 0 0}.kteo-m legend{font-weight:700;padding:0 4px}.kteo-m .check{margin:6px 0 0}
 .due-prev{background:color-mix(in srgb,var(--y) 14%,transparent);border-radius:12px;padding:8px 12px;margin:14px 0 4px}.due-prev p{display:flex;gap:8px;align-items:flex-start;margin:4px 0;font-size:14px}.due-prev svg{flex:none;margin-top:2px}
+
+/* wizard: two-choice switch (KTEO: done before / first one) */
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--bg)}
+.seg2 button{border:0;border-radius:10px;padding:10px 8px;font:inherit;font-weight:700;font-size:14px;background:transparent;color:var(--mut);cursor:pointer}
+.seg2 button.on{background:var(--i);color:#fff}
+.wz-l{font-weight:700;font-size:14px;margin-top:4px}

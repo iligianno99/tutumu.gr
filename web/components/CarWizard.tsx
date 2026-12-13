@@ -15,7 +15,7 @@ import CarArt from "@/components/CarArt";
 import ShareFriend from "@/components/ShareFriend";
 import { DUE_KINDS, dueHint, addMonths, daysUntil, dueText, fmtDate, level, today } from "@/lib/cars";
 import { shrink } from "@/lib/resize";
-import { createCar, updateBasics, saveKm, saveDue, saveLast, uploadCarPhoto } from "@/app/(app)/garage/actions";
+import { createCar, updateBasics, saveKm, saveDue, saveFirstKteo, saveLast, uploadCarPhoto } from "@/app/(app)/garage/actions";
 
 type Step = { key: string; icon: IconName; title: string; sub: string; missions: [string, number][] };
 const STEPS: Step[] = [
@@ -122,6 +122,7 @@ export default function CarWizard({ car: initialCar, done: initialDone, start, o
             }
             const id = car!.id;
             if (step.key === "km") return run(() => saveKm(id, payload as number), ["km"]);
+            if (step.key === "kteo" && typeof payload === "object" && payload && "reg" in payload) return run(() => saveFirstKteo(id, (payload as { reg: string }).reg), ["kteo"]);
             if (["kteo", "insurance", "road_tax"].includes(step.key)) return run(() => saveDue(id, step.key, payload as string), [step.key]);
             if (step.key === "service") {
               const { month, oil } = payload as { month: string; oil: boolean };
@@ -141,9 +142,10 @@ function StepBody({ step, car, reward, onSave, onSkip }: {
   const [brand, setBrand] = useState(car?.brand ?? "");
   const [val, setVal] = useState("");
   const [oil, setOil] = useState(true);
+  const [firstK, setFirstK] = useState(!!car?.year && car.year >= Number(today().slice(0, 4)) - 3); // car under 4 years: probably no KTEO yet
   const [raw, setRaw] = useState("");
   // A KTEO date picked on the home page before sign-up (components/KteoTry.tsx).
-  useEffect(() => { if (step === "kteo") { const d = localStorage.getItem(KTEO_KEY); if (d) setVal(d); } }, [step]);
+  useEffect(() => { if (step === "kteo") { const d = localStorage.getItem(KTEO_KEY); if (d) { setFirstK(false); setVal(d); } } }, [step]);
   const t = today(), y = +t.slice(0, 4), m = +t.slice(5, 7);
   const save = (label = "Αποθήκευση") => (
     <button className="btn full lg" type="submit">{label}{reward > 0 && <span className="rw">+{reward}</span>}</button>
@@ -173,8 +175,29 @@ function StepBody({ step, car, reward, onSave, onSkip }: {
     </form>
   );
 
+  // Private cars: first KTEO 4 years after the first registration, then every 2 years.
+  if (step === "kteo" && firstK) {
+    const due = val ? addMonths(val, 48) : "";
+    return (
+      <form className="wz-f" onSubmit={(e) => { e.preventDefault(); localStorage.removeItem(KTEO_KEY); onSave({ reg: val }); }}>
+        <div className="seg2" role="radiogroup" aria-label="Έχει κάνει ΚΤΕΟ;">
+          <button type="button" role="radio" aria-checked="false" onClick={() => { setFirstK(false); setVal(""); }}>Έχει κάνει ΚΤΕΟ</button>
+          <button type="button" role="radio" aria-checked="true" className="on">Πρώτο ΚΤΕΟ</button>
+        </div>
+        <label className="wz-l" htmlFor="first_reg">Πρώτη άδεια κυκλοφορίας</label>
+        <DateInput id="first_reg" className="big-date" value={val} onChange={setVal} min={addMonths(t, -48)} max={t} required aria-label="Πρώτη άδεια κυκλοφορίας" />
+        <p className="meta">Γράφεται στην άδεια κυκλοφορίας. Τα Ι.Χ. κάνουν το πρώτο ΚΤΕΟ 4 χρόνια μετά και μετά κάθε 2 χρόνια.</p>
+        {due && <p className="preview"><Icon n="badge" s={16} /> Πρώτο ΚΤΕΟ έως {fmtDate(due)}</p>}
+        {save()}{skipBtn}
+      </form>
+    );
+  }
   if (step === "kteo" || step === "insurance") return (
     <form className="wz-f" onSubmit={(e) => { e.preventDefault(); if (step === "kteo") localStorage.removeItem(KTEO_KEY); onSave(val); }}>
+      {step === "kteo" && <div className="seg2" role="radiogroup" aria-label="Έχει κάνει ΚΤΕΟ;">
+        <button type="button" role="radio" aria-checked="true" className="on">Έχει κάνει ΚΤΕΟ</button>
+        <button type="button" role="radio" aria-checked="false" onClick={() => { setFirstK(true); setVal(""); }}>Πρώτο ΚΤΕΟ</button>
+      </div>}
       <DateInput className="big-date" value={val} onChange={setVal} min={addMonths(t, -12)} max={addMonths(t, 60)} required aria-label="Ημερομηνία λήξης" />
       {val && <p className={"preview" + (daysUntil(val) < 0 ? " warn" : "")}><Icon n="bell" s={16} /> {daysUntil(val) > 30
         ? `Θα σου θυμίσουμε στις ${fmtDate(shift(val, -30))} και στις ${fmtDate(shift(val, -7))}.`
