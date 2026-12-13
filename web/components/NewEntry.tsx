@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import BrandSelect from "@/components/BrandSelect";
 import DateInput from "@/components/DateInput";
+import { KTEO_MONTHS } from "@/components/JobForm";
 import Icon from "@/components/Icon";
 import { isPlate, maskPlate } from "@/lib/plate";
 import Loader from "@/components/Loader";
@@ -29,6 +30,8 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset }: 
   const noBook = hours.booking_mode === "none", wmode = hours.booking_mode === "windows";
   const [type, setType] = useState<"booking" | "job">(noBook ? "job" : "booking");
   const [svc, setSvc] = useState(services[0]?.id ?? "");
+  const [jk, setJk] = useState(kinds[0]?.[0] ?? "");
+  const [kteoM, setKteoM] = useState(24);
   const dur = services.find((s) => s.id === svc)?.duration_min ?? 60;
   const days = bookDays(hours);
   const hasFree = (d: string) => (hours.booking_mode === "windows" ? dayWindows(hours.booking_windows ?? [], d, busy, now) : daySlots(hours, d, dur, busy, now)).some((x) => x.free);
@@ -185,7 +188,7 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset }: 
               {(!services.length || !svc) && (
                 <>
                   <label htmlFor="job_kind">Είδος εργασίας</label>
-                  <select id="job_kind" name="job_kind">{kinds.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+                  <select id="job_kind" name="job_kind" value={jk} onChange={(e) => setJk(e.target.value)}>{kinds.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
                   <label htmlFor="title">Περιγραφή <span className="opt">προαιρετικό</span></label>
                   <input id="title" name="title" maxLength={120} placeholder="π.χ. Αλλαγή τακακιών μπροστά" />
                 </>
@@ -194,6 +197,12 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset }: 
                 <div><label htmlFor="done_on">Ημερομηνία</label><DateInput id="done_on" name="done_on" defaultValue={today()} max={today()} required /></div>
                 <div><label htmlFor="km">Χιλιόμετρα</label><input id="km" name="km" inputMode="numeric" maxLength={9} placeholder="85000" /></div>
               </div>
+              {((services.length && svc ? services.find((x) => x.id === svc)?.kind : jk) === "kteo") && (
+                <fieldset className="kteo-m">
+                  <legend>Πότε είναι το επόμενο ΚΤΕΟ;</legend>
+                  {KTEO_MONTHS.map(([n, l]) => <label key={n} className="check"><input type="radio" name="next_months" value={n} checked={kteoM === n} onChange={() => setKteoM(n)} /> <span>{l}</span></label>)}
+                </fieldset>
+              )}
               <label htmlFor="cost">Κόστος (€)</label>
               <input id="cost" name="cost" inputMode="decimal" maxLength={12} placeholder="0,00" />
               <label htmlFor="comment">Τι έγινε <span className="opt">το βλέπει ο πελάτης στο βιβλίο service</span></label>

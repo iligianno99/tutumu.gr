@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { getCar } from "@/lib/garage";
-import { DUE_KINDS, dueLabel, dueState, dueText, eur, fmtDate, jobLabel, kmFmt, level, today, DUE_ICON } from "@/lib/cars";
+import { DUE_KINDS, dueLabel, dueState, dueText, eur, fmtDate, jobLabel, kmFmt, level, today, DUE_ICON, nextServiceKm } from "@/lib/cars";
 import CarArt from "@/components/CarArt";
 import ScoreRing from "@/components/ScoreRing";
 import Confetti from "@/components/Confetti";
@@ -46,6 +46,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     ["Αριθμός πλαισίου", "badge", car.vin],
   ];
   const specsSet = specs.filter(([, , v]) => v).length;
+  const nk = nextServiceKm(car, jobs);
 
   const toast = sp.ok === "job" ? `Μπήκε στο βιβλίο service!${sp.next && sp.kind ? ` Επόμενη ${dueLabel(sp.kind).toLowerCase()}: ${fmtDate(sp.next)}.` : ""}`
     : sp.ok === "due" ? `${dueLabel(sp.kind ?? "")}: αποθηκεύτηκε. Θα σου θυμίσουμε έγκαιρα.` : sp.ok === "photo" ? "Η φωτογραφία αποθηκεύτηκε." : sp.ok === "car" ? "Τα στοιχεία αποθηκεύτηκαν." : sp.ok === "specs" ? "Τα στοιχεία αποθηκεύτηκαν." : sp.ok === "jobedit" ? "Η εργασία αποθηκεύτηκε." : sp.ok === "invite" ? "Το αυτοκίνητο μπήκε στο γκαράζ σου μαζί με ό,τι κατέγραψε η επιχείρηση." : sp.ok === "rejected" ? "Η εργασία αφαιρέθηκε και η επιχείρηση ενημερώθηκε." : "";
@@ -57,7 +58,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <details>
           <summary>
             <span className="d-ic"><Icon n={DUE_ICON[k]} s={20} /></span>
-            <span className="d-t"><b>{label}</b>{d ? <small>{fmtDate(d.due_on)}{k === "insurance" && car.insurance_no ? ` · ${car.insurance_no}` : ""}</small> : <small>Δεν έχει μπει</small>}</span>
+            <span className="d-t"><b>{label}</b>{d ? <small>{fmtDate(d.due_on)}{k === "insurance" && car.insurance_no ? ` · ${car.insurance_no}` : ""}{k === "service" && nk ? ` ή στα ${kmFmt(nk)}` : ""}</small> : <small>Δεν έχει μπει</small>}</span>
             {d ? <em className="d-chip">{dueText(d.due_on)}</em> : <em className="d-add">Προσθήκη{pts ? ` +${pts}` : ""}</em>}
           </summary>
           <form action={saveDueForm} className="d-form"><Pending />

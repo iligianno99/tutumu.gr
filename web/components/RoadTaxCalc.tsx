@@ -13,6 +13,9 @@ const PERIODS: [Period, string, string][] = [
 const FUELS: [Fuel, string][] = [["ice", "Βενζίνη / Πετρέλαιο / Αέριο"], ["hybrid", "Υβριδικό"], ["ev", "Ηλεκτρικό"]];
 const LATE: [string, number][] = [["Ιανουάριο 2027", 0.25], ["Φεβρουάριο 2027", 0.5], ["Από 1 Μαρτίου 2027", 1]];
 
+// "Remind me": kept in the browser; when the driver adds a car (CarWizard) the road tax due date and cc are filled in.
+export const ROADTAX_KEY = "tutumu-roadtax";
+
 export default function RoadTaxCalc({ signedIn }: { signedIn: boolean }) {
   const [period, setPeriod] = useState<Period>("wltp");
   const [fuel, setFuel] = useState<Fuel>("ice");
@@ -53,7 +56,10 @@ export default function RoadTaxCalc({ signedIn }: { signedIn: boolean }) {
         </> : <span className="meta">Συμπλήρωσε τα στοιχεία για να δεις το ποσό.</span>}
       </div>
       <p className="meta rtc-note"><Icon n="info" s={16} /> Εκτίμηση από τους δημοσιευμένους πίνακες. Το ποσό που ισχύει είναι αυτό στο ειδοποιητήριο του myCAR.</p>
-      <Link className="btn yel full" href={signedIn ? "/garage" : "/eggrafi"}><Icon n="bell" s={18} /> Θύμισέ μου κάθε χρόνο, δωρεάν</Link>
+      <Link className="btn yel full" href={signedIn ? "/garage/new" : "/eggrafi"}
+        onClick={() => localStorage.setItem(ROADTAX_KEY, JSON.stringify({ due: `${new Date().getFullYear()}-12-31`, cc: period === "old" ? num(cc) ?? null : null }))}>
+        <Icon n="bell" s={18} /> Θύμισέ μου κάθε χρόνο, δωρεάν</Link>
+      <p className="meta rtc-note">Κάνεις εγγραφή, προσθέτεις το αυτοκίνητο και η λήξη 31/12 μπαίνει μόνη της. Σου θυμίζουμε 30 και 7 μέρες πριν, κάθε χρόνο.</p>
     </div>
   );
 }

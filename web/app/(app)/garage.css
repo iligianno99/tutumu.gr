@@ -382,3 +382,4 @@ label.btn{display:inline-flex;font-size:inherit;color:inherit;margin:0}
 .dues details[open],.dues details[open] summary{height:auto}
 @media(max-width:699px){.dues .d-t b{font-size:14px;overflow-wrap:normal;hyphens:auto}}
 .dues{grid-auto-flow:row dense}
+.wz-km{display:grid;gap:4px}.wz-km label{font-weight:700;font-size:14px}

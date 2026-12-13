@@ -4,7 +4,7 @@ import { missions, score, type Car, type Due, type Job } from "@/lib/cars";
 
 export type Photo = { id: string; car_id: string | null; activity_id: string | null; path: string; url: string };
 
-const CAR_COLS = "id, brand, model, year, plate, color, fuel, km, vin, created_at, oil, tyres, tyre_front, tyre_rear, insurance_no, cc, hp";
+const CAR_COLS = "id, brand, model, year, plate, color, fuel, km, vin, created_at, oil, tyres, tyre_front, tyre_rear, insurance_no, cc, hp, service_every_km";
 
 // Signed URLs for files in the private media bucket (valid for an hour).
 async function sign(rows: Omit<Photo, "url">[]): Promise<Photo[]> {

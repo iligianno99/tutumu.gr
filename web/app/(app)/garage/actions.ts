@@ -59,6 +59,15 @@ export async function saveDue(carId: string, kind: string, dueOn: string): Promi
   return error ? fail("Δεν αποθηκεύτηκε.") : { ok: true };
 }
 
+// Engine cc only (from the road tax calculator).
+export async function saveCc(carId: string, cc: number): Promise<Result> {
+  await requireRole("owner");
+  if (!Number.isInteger(cc) || cc < 50 || cc > 10000) return fail("Τα κυβικά δεν είναι σωστά.");
+  const supabase = await createClient();
+  const { error } = await supabase.from("cars").update({ cc }).eq("id", carId);
+  return error ? fail("Δεν αποθηκεύτηκε.") : { ok: true };
+}
+
 // First KTEO of a private car: due 4 years after the first registration (then every 2 years).
 export async function saveFirstKteo(carId: string, reg: string): Promise<Result> {
   await requireRole("owner");
@@ -71,7 +80,7 @@ export async function saveFirstKteo(carId: string, reg: string): Promise<Result>
 }
 
 // "When did you last do X?": recorded as a job in the service book; the database then sets the next due date.
-export async function saveLast(carId: string, kind: "service" | "tyres", month: string, alsoOil: boolean): Promise<Result> {
+export async function saveLast(carId: string, kind: "service" | "tyres", month: string, alsoOil: boolean, km = 0): Promise<Result> {
   await requireRole("owner");
   // service sends a full date (YYYY-MM-DD), tyres a month (YYYY-MM)
   if (!/^\d{4}-\d{2}(-\d{2})?$/.test(month)) return fail(kind === "service" ? "Διάλεξε ημερομηνία." : "Διάλεξε μήνα.");
@@ -79,8 +88,9 @@ export async function saveLast(carId: string, kind: "service" | "tyres", month: 
   if (doneOn > today()) return fail("Η ημερομηνία δεν μπορεί να είναι στο μέλλον.");
   if (month === today().slice(0, 7)) doneOn = today();
   const supabase = await createClient();
-  const rows: { car_id: string; kind: string; title: string; done_on: string; km: number }[] = [{ car_id: carId, kind, title: kind === "service" ? "Τακτικό service" : "Αλλαγή ελαστικών", done_on: doneOn, km: 0 }];
-  if (kind === "service" && alsoOil) rows.push({ car_id: carId, kind: "oil", title: "Αλλαγή λαδιών και φίλτρων", done_on: doneOn, km: 0 });
+  const k = Number.isInteger(km) && km > 0 && km < 2_000_000 ? km : 0;
+  const rows: { car_id: string; kind: string; title: string; done_on: string; km: number }[] = [{ car_id: carId, kind, title: kind === "service" ? "Τακτικό service" : "Αλλαγή ελαστικών", done_on: doneOn, km: k }];
+  if (kind === "service" && alsoOil) rows.push({ car_id: carId, kind: "oil", title: "Αλλαγή λαδιών και φίλτρων", done_on: doneOn, km: k });
   const { error } = await supabase.from("activities").insert(rows);
   revalidatePath(`/garage/${carId}`);
   return error ? fail("Δεν αποθηκεύτηκε.") : { ok: true };
@@ -229,12 +239,13 @@ export async function updateSpecs(form: FormData) {
   const carId = String(form.get("car"));
   const back = (e: string) => redirect(`/garage/${carId}/stoixeia?error=${encodeURIComponent(e)}`);
   const int = (k: string) => { const v = String(form.get(k) ?? "").replace(/\D/g, ""); return v ? Number(v) : null; };
-  const cc = int("cc"), hp = int("hp");
+  const cc = int("cc"), hp = int("hp"), every = int("service_every_km");
+  if (every !== null && (every < 3000 || every > 60000)) back("Το service κάθε πόσα km: από 3.000 έως 60.000.");
   if (cc !== null && (cc < 50 || cc > 10000)) back("Τα κυβικά δεν είναι σωστά (π.χ. 1.400).");
   if (hp !== null && (hp < 1 || hp > 2000)) back("Οι ίπποι δεν είναι σωστοί (π.χ. 90).");
   const supabase = await createClient();
   const { error } = await supabase.from("cars").update({
-    cc, hp, vin: String(form.get("vin") ?? "").toUpperCase().trim().slice(0, 17),
+    cc, hp, ...(every !== null ? { service_every_km: every } : {}), vin: String(form.get("vin") ?? "").toUpperCase().trim().slice(0, 17),
     oil: txt(form, "oil", 40), tyres: txt(form, "tyres", 40), tyre_front: txt(form, "tyre_front", 10), tyre_rear: txt(form, "tyre_rear", 10),
   }).eq("id", carId);
   if (error) back("Δεν αποθηκεύτηκε.");

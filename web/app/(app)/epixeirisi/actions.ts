@@ -245,6 +245,7 @@ export async function completeBooking(form: FormData) {
   const { error } = await supabase.rpc("complete_booking", {
     p_booking: id, p_kind: txt(form, "kind", 30), p_title: txt(form, "title", 120), p_done_on: /^\d{4}-\d\d-\d\d$/.test(doneOn) ? doneOn : null,
     p_km: km, p_cost: Math.round(cost * 100) / 100, p_comment: txt(form, "comment", 1000), p_important: form.get("important") === "on",
+    p_next_months: [12, 24].includes(Number(form.get("next_months"))) ? Number(form.get("next_months")) : null,
   });
   if (error) redirect(`/epixeirisi/rantevou?katastasi=epomena&oloklirosi=${id}&error=${encodeURIComponent(dbErr(error.message))}`);
   revalidatePath("/epixeirisi", "layout");
@@ -293,7 +294,7 @@ export async function addEntry(form: FormData): Promise<{ ok: true; href: string
     ends_at: type === "booking" && until ? `${day} ${until}:00 Europe/Athens` : "",
     job_kind: txt(form, "job_kind", 20), title: txt(form, "title", 120), done_on: txt(form, "done_on", 10),
     km: num("km").split(".")[0], cost: num("cost"), comment: txt(form, "comment", 1000), important: form.get("important") === "on",
-    summary: txt(form, "summary", 300),
+    summary: txt(form, "summary", 300), next_months: txt(form, "next_months", 2),
   };
   if (p.car === "new") p.car = "";
   const { data, error } = await supabase.rpc("business_add_entry", { p });

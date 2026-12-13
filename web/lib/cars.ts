@@ -5,7 +5,7 @@ export type Car = {
   id: string; brand: string; model: string; year: number | null; plate: string; color: string;
   fuel: string; km: number; vin: string; created_at: string;
   oil: string; tyres: string; tyre_front: string; tyre_rear: string; insurance_no: string;
-  cc?: number | null; hp?: number | null;
+  cc?: number | null; hp?: number | null; service_every_km?: number;
 };
 export type Due = { car_id: string; kind: string; due_on: string };
 export type Job = {
@@ -36,6 +36,11 @@ export const DUE_KINDS: { kind: string; label: string; hint: string }[] = [
 ];
 // Icon per due date, the same on the garage home and the car page.
 export const DUE_ICON: Record<string, IconName> = { kteo: "badge", insurance: "shield", road_tax: "receipt", service: "wrench", oil: "drop", tyres: "tyre", battery: "bolt", wipers: "drop", emissions: "spark" };
+// km of the next service: last service job with km + the car's interval (mirrors next_service_km() in the database).
+export function nextServiceKm(car: Pick<Car, "service_every_km">, jobs: { kind: string; km: number; done_on: string }[]): number | null {
+  const last = jobs.filter((j) => j.kind === "service" && j.km > 0).sort((a, b) => b.done_on.localeCompare(a.done_on) || b.km - a.km)[0];
+  return last ? last.km + (car.service_every_km ?? 15000) : null;
+}
 export const dueHint = (kind: string) => DUE_KINDS.find((d) => d.kind === kind)?.hint ?? "";
 export const dueLabel = (kind: string) => DUE_KINDS.find((d) => d.kind === kind)?.label ?? kind;
 

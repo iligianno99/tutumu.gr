@@ -6,10 +6,10 @@ import { allowedKinds, getBusy, getMyBusiness } from "@/lib/business";
 import { createClient } from "@/lib/supabase/server";
 import { STATUS, bookingWhen, athens, type BookingStatus } from "@/lib/bookings";
 import { JOB_KINDS, jobLabel, kmFmt, today } from "@/lib/cars";
-import DateInput from "@/components/DateInput";
 import Icon from "@/components/Icon";
 import NewEntry from "@/components/NewEntry";
 import DriverTrust from "@/components/DriverTrust";
+import FinishKind from "@/components/FinishKind";
 import { getTrust } from "@/lib/customers";
 import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
@@ -138,11 +138,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
             <Notice error={sp.error} />
             <form action={completeBooking} className="job-f"><Pending />
               <input type="hidden" name="id" value={finish.id} />
-              <div className="two">
-                <div><label htmlFor="kind">Είδος εργασίας</label>
-                  <select id="kind" name="kind" defaultValue={finish.services?.kind ?? finKinds[0]?.[0]}>{finKinds.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
-                <div><label htmlFor="done_on">Ημερομηνία</label><DateInput id="done_on" name="done_on" defaultValue={finDay > today() ? today() : finDay} max={today()} required /></div>
-              </div>
+              <FinishKind kinds={finKinds} kind={finish.services?.kind ?? finKinds[0]?.[0] ?? "custom"} day={finDay > today() ? today() : finDay} max={today()} />
               <label htmlFor="title">Περιγραφή εργασίας</label>
               <input id="title" name="title" maxLength={120} defaultValue={finish.services?.name ?? jobLabel(finish.services?.kind ?? finKinds[0]?.[0] ?? "custom")} placeholder="π.χ. Service 60.000 km" required />
               <div className="two">

@@ -11,11 +11,12 @@ import DateInput from "@/components/DateInput";
 import ImageCropper from "@/components/ImageCropper";
 import PlateInput from "@/components/PlateInput";
 import { KTEO_KEY } from "@/components/KteoTry";
+import { ROADTAX_KEY } from "@/components/RoadTaxCalc";
 import CarArt from "@/components/CarArt";
 import ShareFriend from "@/components/ShareFriend";
 import { DUE_KINDS, dueHint, addMonths, daysUntil, dueText, fmtDate, level, today } from "@/lib/cars";
 import { shrink } from "@/lib/resize";
-import { createCar, updateBasics, saveKm, saveDue, saveFirstKteo, saveLast, uploadCarPhoto } from "@/app/(app)/garage/actions";
+import { createCar, updateBasics, saveKm, saveCc, saveDue, saveFirstKteo, saveLast, uploadCarPhoto } from "@/app/(app)/garage/actions";
 
 type Step = { key: string; icon: IconName; title: string; sub: string; missions: [string, number][] };
 const STEPS: Step[] = [
@@ -116,17 +117,24 @@ export default function CarWizard({ car: initialCar, done: initialDone, start, o
               const b = payload as { brand: string; model: string; year: string; plate: string };
               return run(async () => {
                 const r = car ? await updateBasics(car.id, b) : await createCar(b);
+                if (r.ok && !car && r.id) {
+                  // From the road tax calculator's «Θύμισέ μου»: fill the road tax date (and cc) at once.
+                  try {
+                    const rt = JSON.parse(localStorage.getItem(ROADTAX_KEY) ?? "null") as { due: string; cc: number | null } | null;
+                    if (rt?.due) { localStorage.removeItem(ROADTAX_KEY); await saveDue(r.id, "road_tax", rt.due); if (rt.cc) await saveCc(r.id, rt.cc); }
+                  } catch { /* ignore a bad value */ }
+                }
                 if (r.ok) setCar({ ...(car ?? { id: r.id!, km: 0, color: "#c7322b" }), brand: b.brand.trim(), model: b.model.trim(), year: b.year ? +b.year : null, plate: b.plate.toUpperCase().trim() });
                 return r;
-              }, b.year ? ["basics", "year"] : ["basics"]);
+              }, [...(b.year ? ["basics", "year"] : ["basics"]), ...(!car && typeof window !== "undefined" && localStorage.getItem(ROADTAX_KEY) ? ["road_tax"] : [])]);
             }
             const id = car!.id;
             if (step.key === "km") return run(() => saveKm(id, payload as number), ["km"]);
             if (step.key === "kteo" && typeof payload === "object" && payload && "reg" in payload) return run(() => saveFirstKteo(id, (payload as { reg: string }).reg), ["kteo"]);
             if (["kteo", "insurance", "road_tax"].includes(step.key)) return run(() => saveDue(id, step.key, payload as string), [step.key]);
             if (step.key === "service") {
-              const { month, oil } = payload as { month: string; oil: boolean };
-              return run(() => saveLast(id, "service", month, oil), oil ? ["service", "oil", "firstjob"] : ["service", "firstjob"]);
+              const { month, oil, km } = payload as { month: string; oil: boolean; km: number };
+              return run(() => saveLast(id, "service", month, oil, km), oil ? ["service", "oil", "firstjob"] : ["service", "firstjob"]);
             }
             if (step.key === "tyres") return run(() => saveLast(id, "tyres", payload as string, false), ["tyres", "firstjob"]);
             if (step.key === "photo") return run(() => uploadCarPhoto(payload as FormData), ["photo"]);
@@ -142,6 +150,7 @@ function StepBody({ step, car, reward, onSave, onSkip }: {
   const [brand, setBrand] = useState(car?.brand ?? "");
   const [val, setVal] = useState("");
   const [oil, setOil] = useState(true);
+  const [skm, setSkm] = useState("");
   const [firstK, setFirstK] = useState(!!car?.year && car.year >= Number(today().slice(0, 4)) - 3); // car under 4 years: probably no KTEO yet
   const [raw, setRaw] = useState("");
   // A KTEO date picked on the home page before sign-up (components/KteoTry.tsx).
@@ -223,11 +232,13 @@ function StepBody({ step, car, reward, onSave, onSkip }: {
   if (step === "service" || step === "tyres") {
     const months = step === "service" ? 12 : 36;
     return (
-      <form className="wz-f" onSubmit={(e) => { e.preventDefault(); onSave(step === "service" ? { month: val, oil } : val); }}>
+      <form className="wz-f" onSubmit={(e) => { e.preventDefault(); onSave(step === "service" ? { month: val, oil, km: Number(skm.replace(/\D/g, "")) || 0 } : val); }}>
         {step === "service"
           ? <DateInput className="big-date" value={val} onChange={setVal} max={t} min={`${y - 8}-01-01`} required aria-label="Ημερομηνία" />
           : <DateInput month className="big-date" value={val} onChange={setVal} max={t.slice(0, 7)} min={`${y - 8}-01`} required aria-label="Μήνας" />}
-        {val && <p className="preview"><Icon n="cal" s={16} /> Επόμενο{step === "service" ? ` service: ${fmtDate(addMonths(val, months))}` : `ς έλεγχος/αλλαγή: ${monthName(addMonths(val + "-01", months))}`}</p>}
+        {step === "service" && <div className="wz-km"><label htmlFor="skm">Χιλιόμετρα τότε <span className="opt">προαιρετικό</span></label>
+          <input id="skm" inputMode="numeric" value={skm} onChange={(e) => setSkm(e.target.value.replace(/\D/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, "."))} placeholder={car?.km ? String(Math.max(0, car.km - 10000)) : "75.000"} /></div>}
+        {val && <p className="preview"><Icon n="cal" s={16} /> Επόμενο{step === "service" ? ` service: ${fmtDate(addMonths(val, months))}${skm ? ` ή στα ${(Number(skm.replace(/\D/g, "")) + 15000).toLocaleString("el-GR")} km, ό,τι έρθει πρώτο` : ""}` : `ς έλεγχος/αλλαγή: ${monthName(addMonths(val + "-01", months))}`}</p>}
         {step === "service" && <label className="check"><input type="checkbox" checked={oil} onChange={(e) => setOil(e.target.checked)} /> Άλλαξα και λάδια τότε <span className="pts" title="Παίρνεις 5 πόντους στο προφίλ του αυτοκινήτου">+5 πόντοι</span></label>}
         {save()}{skipBtn}
       </form>
