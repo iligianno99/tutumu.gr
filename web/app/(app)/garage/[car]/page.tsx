@@ -38,15 +38,18 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const rejectJob = sp.aporripsi ? jobs.find((j) => j.id === sp.aporripsi && !isMine(j) && !j.reviewed) : undefined;
   const editJob = sp.job ? jobs.find((j) => j.id === sp.job && isMine(j)) : undefined;
   const important = jobs.filter((j) => j.important).length;
-  const specs = ([
-    ["Κινητήρας", [car.cc ? `${car.cc.toLocaleString("el-GR")} cc` : "", car.hp ? `${car.hp} hp` : ""].filter(Boolean).join(" · ")],
-    ["Λάδι κινητήρα", car.oil], ["Ελαστικά", car.tyres],
-    ["Πίεση ελαστικών", car.tyre_front || car.tyre_rear ? `μπροστά ${car.tyre_front || "—"} · πίσω ${car.tyre_rear || "—"} PSI` : ""],
-["Αριθμός πλαισίου", car.vin],
-  ] as [string, string][]).filter(([, v]) => v);
+  const specs: [string, IconName, string][] = [
+    ["Κυβικά", "engine", car.cc ? `${car.cc.toLocaleString("el-GR")} cc` : ""],
+    ["Ίπποι", "bolt", car.hp ? `${car.hp} hp` : ""],
+    ["Λάδι κινητήρα", "drop", car.oil],
+    ["Ελαστικά", "tyre", car.tyres],
+    ["Πίεση ελαστικών", "gauge", car.tyre_front || car.tyre_rear ? `${car.tyre_front || "—"} / ${car.tyre_rear || "—"} PSI` : ""],
+    ["Αριθμός πλαισίου", "badge", car.vin],
+  ];
+  const specsSet = specs.filter(([, , v]) => v).length;
 
   const toast = sp.ok === "job" ? `Μπήκε στο βιβλίο service!${sp.next && sp.kind ? ` Επόμενη ${dueLabel(sp.kind).toLowerCase()}: ${fmtDate(sp.next)}.` : ""}`
-    : sp.ok === "due" ? `${dueLabel(sp.kind ?? "")}: αποθηκεύτηκε. Θα σου θυμίσουμε έγκαιρα.` : sp.ok === "photo" ? "Η φωτογραφία αποθηκεύτηκε." : sp.ok === "car" ? "Τα στοιχεία αποθηκεύτηκαν." : sp.ok === "jobedit" ? "Η εργασία αποθηκεύτηκε." : sp.ok === "invite" ? "Το αυτοκίνητο μπήκε στο γκαράζ σου μαζί με ό,τι κατέγραψε η επιχείρηση." : sp.ok === "rejected" ? "Η εργασία αφαιρέθηκε και η επιχείρηση ενημερώθηκε." : "";
+    : sp.ok === "due" ? `${dueLabel(sp.kind ?? "")}: αποθηκεύτηκε. Θα σου θυμίσουμε έγκαιρα.` : sp.ok === "photo" ? "Η φωτογραφία αποθηκεύτηκε." : sp.ok === "car" ? "Τα στοιχεία αποθηκεύτηκαν." : sp.ok === "specs" ? "Τα στοιχεία αποθηκεύτηκαν." : sp.ok === "jobedit" ? "Η εργασία αποθηκεύτηκε." : sp.ok === "invite" ? "Το αυτοκίνητο μπήκε στο γκαράζ σου μαζί με ό,τι κατέγραψε η επιχείρηση." : sp.ok === "rejected" ? "Η εργασία αφαιρέθηκε και η επιχείρηση ενημερώθηκε." : "";
 
   const dueRow = (k: string, label: string, hint: string) => {
     const d = dueOf(k), pts = POINTS[k];
@@ -115,13 +118,14 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         )}
       </section>
 
-      <section className="c-sec">
-        <div className="c-sec-h"><h2>Στοιχεία</h2><Link className="btn ghost sm" href={`/garage/${car.id}/edit#stoixeia`}><Icon n="edit" s={16} /> {specs.length ? "Αλλαγή" : "Πρόσθεσε"}</Link></div>
-        {specs.length ? (
-          <dl className="specs">{specs.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-        ) : (
-          <p className="meta">Γράψε λάδι και ελαστικά, για να τα έχεις πρόχειρα στο συνεργείο ή στο βενζινάδικο.</p>
-        )}
+      <section id="stoixeia" className="c-sec">
+        <div className="c-sec-h"><h2>Στοιχεία</h2><Link className="btn ghost sm" href={`/garage/${car.id}/stoixeia`}><Icon n="edit" s={16} /> {specsSet ? "Αλλαγή" : "Πρόσθεσε"}</Link></div>
+        <div className="specs">{specs.map(([k, ic, v]) => (
+          <Link key={k} href={`/garage/${car.id}/stoixeia`} className={`sp${v ? "" : " empty"}`}>
+            <span className="sp-i"><Icon n={ic} s={20} /></span>
+            <span><small>{k}</small><b>{v || "Πρόσθεσε"}</b></span>
+          </Link>
+        ))}</div>
       </section>
 
       <section id="lixeis" className="c-sec">

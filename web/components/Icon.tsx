@@ -38,6 +38,8 @@ const P = {
   globe: <><circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20" /></>,
   euro: <path d="M18 7a7 7 0 1 0 0 10M4 10h10M4 14h10" />,
   speaker: <><rect x="5" y="2" width="14" height="20" rx="2" /><circle cx="12" cy="14" r="4" /><circle cx="12" cy="6" r="1" /></>,
+  engine: <><path d="M4 10h2V8h3V6h6v2h2l2 3h2v5h-2l-2 2h-8l-2-2H6v-2H4z" /><path d="M11 10l-1 3h3l-1 3" /></>,
+  bolt: <path d="M13 2 4 14h7l-1 8 9-12h-7z" />,
   clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
 };
 export type IconName = keyof typeof P;

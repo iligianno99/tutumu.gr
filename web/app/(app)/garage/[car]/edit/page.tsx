@@ -24,6 +24,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     <div className="narrow-f">
       <Link href={`/garage/${car.id}`} className="back"><Icon n="back" s={18} /> {car.brand} {car.model}</Link>
       <h1>Επεξεργασία</h1>
+      <p className="meta">Λάδι, ελαστικά, κυβικά και ίπποι αλλάζουν από τα <Link href={`/garage/${car.id}/stoixeia`}>Στοιχεία</Link>.</p>
       <Notice error={error} />
       <form action={updateCar} className="panel"><Pending />
         <input type="hidden" name="car" value={car.id} />
@@ -43,23 +44,6 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <div className="swatches">{COLORS.map(([hex, name]) => (
           <label key={hex} title={name}><input type="radio" name="color" value={hex} defaultChecked={car.color === hex} /><span style={{ background: hex }} /><small>{name}</small></label>
         ))}</div>
-        <label htmlFor="vin">Αριθμός πλαισίου (VIN) <span className="opt">προαιρετικό</span></label>
-        <input id="vin" name="vin" defaultValue={car.vin} maxLength={17} autoCapitalize="characters" />
-
-        <h2 id="stoixeia" className="f-sec">Στοιχεία για το συνεργείο <span className="opt">προαιρετικά</span></h2>
-        <p className="meta">Θα τα βρίσκεις στη σελίδα του αυτοκινήτου όταν σε ρωτήσουν στο συνεργείο ή στο βενζινάδικο. Τα γράφει και το βιβλιαράκι του αυτοκινήτου.</p>
-        <div className="two">
-          <div><label htmlFor="cc">Κυβικά (cc)</label><input id="cc" name="cc" defaultValue={car.cc ?? ""} inputMode="numeric" maxLength={5} placeholder="π.χ. 1400" /></div>
-          <div><label htmlFor="hp">Ίπποι (hp)</label><input id="hp" name="hp" defaultValue={car.hp ?? ""} inputMode="numeric" maxLength={4} placeholder="π.χ. 90" /></div>
-        </div>
-        <div className="two">
-          <div><label htmlFor="oil">Λάδι κινητήρα</label><input id="oil" name="oil" defaultValue={car.oil} maxLength={40} placeholder="π.χ. 5W-30" /></div>
-          <div><label htmlFor="tyres">Μέγεθος ελαστικών</label><input id="tyres" name="tyres" defaultValue={car.tyres} maxLength={40} placeholder="π.χ. 205/55 R16" /></div>
-        </div>
-        <div className="two">
-          <div><label htmlFor="tyre_front">Πίεση μπροστά (PSI)</label><input id="tyre_front" name="tyre_front" defaultValue={car.tyre_front} inputMode="numeric" maxLength={10} placeholder="π.χ. 30" /></div>
-          <div><label htmlFor="tyre_rear">Πίεση πίσω (PSI)</label><input id="tyre_rear" name="tyre_rear" defaultValue={car.tyre_rear} inputMode="numeric" maxLength={10} placeholder="π.χ. 32" /></div>
-        </div>
         <button className="btn full lg" style={{ marginTop: 16 }}>Αποθήκευση</button>
       </form>
 
