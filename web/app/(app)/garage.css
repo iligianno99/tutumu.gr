@@ -356,3 +356,5 @@ label.btn{display:inline-flex;font-size:inherit;color:inherit;margin:0}
 .sf h2{margin:4px 0 0;font-size:18px}.sf .meta{margin:0}
 .sf-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--y);color:#170a96}
 .sf-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.kteo-m{border:1px solid var(--line);border-radius:12px;padding:8px 12px 10px;margin:14px 0 0}.kteo-m legend{font-weight:700;padding:0 4px}.kteo-m .check{margin:6px 0 0}
+.due-prev{background:color-mix(in srgb,var(--y) 14%,transparent);border-radius:12px;padding:8px 12px;margin:14px 0 4px}.due-prev p{display:flex;gap:8px;align-items:flex-start;margin:4px 0;font-size:14px}.due-prev svg{flex:none;margin-top:2px}

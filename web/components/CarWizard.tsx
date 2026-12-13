@@ -19,11 +19,11 @@ import { createCar, updateBasics, saveKm, saveDue, saveLast, uploadCarPhoto } fr
 
 type Step = { key: string; icon: IconName; title: string; sub: string; missions: [string, number][] };
 const STEPS: Step[] = [
-  { key: "basics", icon: "car", title: "Ποιο είναι το αυτοκίνητό σου;", sub: "Πινακίδα και μάρκα αρκούν. Μετά ΚΤΕΟ, ασφάλεια, χιλιόμετρα και service, και είσαι έτοιμος.", missions: [["basics", 10], ["year", 5]] },
-  { key: "kteo", icon: "badge", title: "Πότε λήγει το ΚΤΕΟ;", sub: dueHint("kteo"), missions: [["kteo", 15]] },
-  { key: "insurance", icon: "shield", title: "Πότε λήγει η ασφάλεια;", sub: dueHint("insurance"), missions: [["insurance", 15]] },
+  { key: "basics", icon: "car", title: "Ποιο είναι το αυτοκίνητό σου;", sub: "Πινακίδα και μάρκα αρκούν. Μετά χιλιόμετρα, service, ΚΤΕΟ και ασφάλεια, και είσαι έτοιμος.", missions: [["basics", 10], ["year", 5]] },
   { key: "km", icon: "gauge", title: "Πόσα χιλιόμετρα έχει;", sub: "Τα βλέπεις στο καντράν. Μια στρογγυλή τιμή αρκεί.", missions: [["km", 5]] },
   { key: "service", icon: "wrench", title: "Πότε έκανες το τελευταίο service;", sub: "Από αυτό υπολογίζουμε πότε έρχεται το επόμενο.", missions: [["service", 10], ["oil", 5], ["firstjob", 10]] },
+  { key: "kteo", icon: "badge", title: "Πότε λήγει το ΚΤΕΟ;", sub: dueHint("kteo"), missions: [["kteo", 15]] },
+  { key: "insurance", icon: "shield", title: "Πότε λήγει η ασφάλεια;", sub: dueHint("insurance"), missions: [["insurance", 15]] },
   { key: "road_tax", icon: "receipt", title: "Τέλη κυκλοφορίας", sub: "Πληρώνονται κάθε χρόνο, έως τις 31 Δεκεμβρίου.", missions: [["road_tax", 10]] },
   { key: "tyres", icon: "tyre", title: "Πότε άλλαξες ελαστικά;", sub: "Η τελευταία φορά που μπήκαν καινούργια.", missions: [["tyres", 5]] },
   { key: "photo", icon: "camera", title: "Βάλε μια φωτογραφία", sub: "Για να το αναγνωρίζεις αμέσως στο γκαράζ σου.", missions: [["photo", 10]] },

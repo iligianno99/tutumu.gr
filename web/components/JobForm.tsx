@@ -5,16 +5,35 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Icon from "@/components/Icon";
 import Loader from "@/components/Loader";
-import { JOB_KINDS, today, type Job } from "@/lib/cars";
+import { JOB_KINDS, JOB_MONTHS, addMonths, dueLabel, fmtDate, today, type Due, type Job } from "@/lib/cars";
 import { shrink } from "@/lib/resize";
 import { addJob, updateJob } from "@/app/(app)/garage/actions";
 
 const MAX_PHOTOS = 6;
 
 // Add a job to the service book, or edit one (`job` given). Photos are shrunk here before they are sent.
-export default function JobForm({ carId, km, first, job, photos = [] }: {
-  carId: string; km: number; first: boolean; job?: Job; photos?: { id: string; url: string }[];
+export const KTEO_MONTHS: [number, string][] = [[24, "Σε 2 χρόνια: Ι.Χ. ή μοτοσυκλέτα"], [12, "Σε 1 χρόνο: ταξί, φορτηγό ή επαγγελματικό"]];
+
+// What a job does to the car's due dates: mirrors advance_due_dates() in the database
+// (done date + months; service also moves oil; a later date already set is kept).
+export function dueChanges(kind: string, doneOn: string, dues: Due[], kteoMonths = 24) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(doneOn)) return [];
+  const m = kind === "kteo" ? kteoMonths : JOB_MONTHS[kind];
+  const list: [string, number][] = m ? [[kind, m]] : [];
+  if (kind === "service") list.push(["oil", 12]);
+  return list.map(([k, n]) => {
+    const next = addMonths(doneOn, n), cur = dues.find((d) => d.kind === k)?.due_on ?? null;
+    return { kind: k, label: dueLabel(k), cur, next, keep: !!cur && cur >= next };
+  });
+}
+
+export default function JobForm({ carId, km, first, job, photos = [], dues = [] }: {
+  carId: string; km: number; first: boolean; job?: Job; photos?: { id: string; url: string }[]; dues?: Due[];
 }) {
+  const [kind, setKind] = useState(job?.kind ?? "service");
+  const [doneOn, setDoneOn] = useState(job?.done_on ?? today());
+  const [kteoM, setKteoM] = useState(job?.next_months ?? 24);
+  const changes = dueChanges(kind, doneOn, dues, kteoM);
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -55,11 +74,11 @@ export default function JobForm({ carId, km, first, job, photos = [] }: {
       {job && <input type="hidden" name="id" value={job.id} />}
       {err && <p className="err">{err}</p>}
       <label htmlFor="kind">Εργασία</label>
-      <select id="kind" name="kind" defaultValue={job?.kind ?? "service"}>{JOB_KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+      <select id="kind" name="kind" value={kind} onChange={(e) => setKind(e.target.value)}>{JOB_KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
       <label htmlFor="title">Περιγραφή <span className="opt">προαιρετικό</span></label>
       <input id="title" name="title" defaultValue={job?.title} placeholder="π.χ. Λάδια 5W-30, φίλτρο αέρα" />
       <div className="two">
-        <div><label htmlFor="done_on">Ημερομηνία</label><DateInput id="done_on" name="done_on" defaultValue={job?.done_on ?? today()} max={today()} required /></div>
+        <div><label htmlFor="done_on">Ημερομηνία</label><DateInput id="done_on" name="done_on" defaultValue={job?.done_on ?? today()} onChange={setDoneOn} max={today()} required /></div>
         <div><label htmlFor="km">Χιλιόμετρα</label><input id="km" name="km" type="number" inputMode="numeric" min={0} defaultValue={job?.km || ""} placeholder={km ? String(km) : "85000"} /></div>
       </div>
       <div className="two">
@@ -84,6 +103,17 @@ export default function JobForm({ carId, km, first, job, photos = [] }: {
           })}
         </div>
       )}
+      {kind === "kteo" && (
+        <fieldset className="kteo-m">
+          <legend>Πότε είναι το επόμενο ΚΤΕΟ;</legend>
+          {KTEO_MONTHS.map(([n, l]) => <label key={n} className="check"><input type="radio" name="next_months" value={n} checked={kteoM === n} onChange={() => setKteoM(n)} /> <span>{l}</span></label>)}
+        </fieldset>
+      )}
+      <div className="due-prev" aria-live="polite">
+        {changes.length ? changes.map((c) => (
+          <p key={c.kind}><Icon n="cal" s={16} /> <span><b>{c.label}:</b> {c.keep ? <>μένει {fmtDate(c.cur!)} (είναι πιο μετά από {fmtDate(c.next)})</> : c.cur ? <>η λήξη αλλάζει από {fmtDate(c.cur)} σε <b>{fmtDate(c.next)}</b></> : <>νέα λήξη <b>{fmtDate(c.next)}</b></>}</span></p>
+        )) : <p className="meta">Αυτή η εργασία δεν αλλάζει καμία λήξη.</p>}
+      </div>
       <label htmlFor="comment">Σημειώσεις <span className="opt">προαιρετικό</span></label>
       <textarea id="comment" name="comment" rows={2} defaultValue={job?.owner_comment} placeholder="π.χ. Συνεργείο, εγγύηση, τι να προσέξω" />
       <label className="check imp-check"><input type="checkbox" name="important" defaultChecked={job?.important} />

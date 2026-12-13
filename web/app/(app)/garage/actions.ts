@@ -132,7 +132,10 @@ function jobFields(form: FormData) {
   if (!isJobKind(kind)) return "Διάλεξε εργασία.";
   if (!isDate(doneOn) || doneOn > today()) return "Η ημερομηνία δεν μπορεί να είναι στο μέλλον.";
   if (!Number.isFinite(km) || km < 0 || !Number.isFinite(cost) || cost < 0) return "Έλεγξε χιλιόμετρα και κόστος.";
+  const nm = Number(form.get("next_months") || 0);
+  if (kind === "kteo" && ![12, 24].includes(nm)) return "Διάλεξε σε πόσους μήνες είναι το επόμενο ΚΤΕΟ.";
   return {
+    next_months: kind === "kteo" ? nm : null,
     kind, done_on: doneOn, km: Math.round(km), cost, title: title || JOB_KINDS.find(([k]) => k === kind)![1],
     owner_comment: String(form.get("comment") ?? "").trim(), important: form.get("important") === "on",
   };
@@ -200,11 +203,15 @@ export async function updateCar(form: FormData) {
   if (!isPlate(plate)) back(PLATE_ERROR);
   if (year !== null && (!Number.isInteger(year) || year < 1950 || year > new Date().getFullYear() + 1)) back("Η χρονολογία δεν είναι σωστή.");
   if (!Number.isInteger(km) || km < 0) back("Τα χιλιόμετρα δεν είναι σωστά.");
+  const int = (k: string) => { const v = String(form.get(k) ?? "").replace(/\D/g, ""); return v ? Number(v) : null; };
+  const cc = int("cc"), hp = int("hp");
+  if (cc !== null && (cc < 50 || cc > 10000)) back("Τα κυβικά δεν είναι σωστά (π.χ. 1.400).");
+  if (hp !== null && (hp < 1 || hp > 2000)) back("Οι ίπποι δεν είναι σωστοί (π.χ. 90).");
   const supabase = await createClient();
   const { error } = await supabase.from("cars").update({
     brand, model, year, plate, km, color: String(form.get("color") || "#c7322b"), fuel: String(form.get("fuel") || "Βενζίνη"),
     vin: String(form.get("vin") ?? "").toUpperCase().trim(),
-    oil: txt(form, "oil", 40), tyres: txt(form, "tyres", 40), tyre_front: txt(form, "tyre_front", 10), tyre_rear: txt(form, "tyre_rear", 10),
+    oil: txt(form, "oil", 40), tyres: txt(form, "tyres", 40), tyre_front: txt(form, "tyre_front", 10), tyre_rear: txt(form, "tyre_rear", 10), cc, hp,
   }).eq("id", carId);
   if (error) back("Δεν αποθηκεύτηκε.");
   redirect(`/garage/${carId}?ok=car`);

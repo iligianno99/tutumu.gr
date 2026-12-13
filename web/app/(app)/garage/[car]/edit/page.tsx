@@ -49,6 +49,10 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <h2 id="stoixeia" className="f-sec">Στοιχεία για το συνεργείο <span className="opt">προαιρετικά</span></h2>
         <p className="meta">Θα τα βρίσκεις στη σελίδα του αυτοκινήτου όταν σε ρωτήσουν στο συνεργείο ή στο βενζινάδικο. Τα γράφει και το βιβλιαράκι του αυτοκινήτου.</p>
         <div className="two">
+          <div><label htmlFor="cc">Κυβικά (cc)</label><input id="cc" name="cc" defaultValue={car.cc ?? ""} inputMode="numeric" maxLength={5} placeholder="π.χ. 1400" /></div>
+          <div><label htmlFor="hp">Ίπποι (hp)</label><input id="hp" name="hp" defaultValue={car.hp ?? ""} inputMode="numeric" maxLength={4} placeholder="π.χ. 90" /></div>
+        </div>
+        <div className="two">
           <div><label htmlFor="oil">Λάδι κινητήρα</label><input id="oil" name="oil" defaultValue={car.oil} maxLength={40} placeholder="π.χ. 5W-30" /></div>
           <div><label htmlFor="tyres">Μέγεθος ελαστικών</label><input id="tyres" name="tyres" defaultValue={car.tyres} maxLength={40} placeholder="π.χ. 205/55 R16" /></div>
         </div>

@@ -7,7 +7,7 @@ export async function GET() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.redirect(new URL("/eisodos", process.env.NEXT_PUBLIC_SITE_URL || "https://tutumugr.vercel.app"));
   const { data: profile } = await supabase.from("profiles").select("name, email, phone, role, marketing_opt_in, marketing_opt_in_at, created_at").eq("id", user.id).single();
-  const { data: cars } = await supabase.from("cars").select("id, brand, model, year, plate, color, fuel, km, vin, oil, tyres, tyre_front, tyre_rear, insurance_no, created_at").eq("owner_id", user.id).order("created_at");
+  const { data: cars } = await supabase.from("cars").select("id, brand, model, year, plate, color, fuel, km, vin, oil, tyres, tyre_front, tyre_rear, insurance_no, cc, hp, created_at").eq("owner_id", user.id).order("created_at");
   const ids = (cars ?? []).map((c) => c.id);
   const [{ data: dues }, { data: jobs }, { data: notes }] = await Promise.all([
     ids.length ? supabase.from("car_due_dates").select("car_id, kind, due_on").in("car_id", ids) : Promise.resolve({ data: [] }),

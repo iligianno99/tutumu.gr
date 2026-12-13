@@ -4,11 +4,13 @@ export type Car = {
   id: string; brand: string; model: string; year: number | null; plate: string; color: string;
   fuel: string; km: number; vin: string; created_at: string;
   oil: string; tyres: string; tyre_front: string; tyre_rear: string; insurance_no: string;
+  cc?: number | null; hp?: number | null;
 };
 export type Due = { car_id: string; kind: string; due_on: string };
 export type Job = {
   id: string; car_id: string; kind: string; title: string; done_on: string; km: number; cost: number;
   owner_comment: string; business_comment: string; business_id: string | null; created_by: string | null; important: boolean;
+  next_months?: number | null;
   reviewed?: boolean; businesses?: { name: string; slug: string } | null;
 };
 
@@ -52,8 +54,9 @@ const utc = (d: string) => { const [y, m, dd] = d.split("-").map(Number); return
 export const daysUntil = (d: string) => Math.round((utc(d) - utc(today())) / 86400000);
 export const fmtDate = (d: string) => { const [y, m, dd] = d.split("-"); return `${dd}/${m}/${y}`; }; // ΗΗ/ΜΜ/ΕΕΕΕ
 export const addMonths = (d: string, n: number) => {
-  const [y, m, dd] = d.split("-").map(Number); const t = new Date(Date.UTC(y, m - 1 + n, dd));
-  return t.toISOString().slice(0, 10); // UTC date maths only, no time zone involved
+  const [y, m, dd] = d.split("-").map(Number);
+  const last = new Date(Date.UTC(y, m + n, 0)).getUTCDate(); // like Postgres: 31/01 + 1 month = 28/02
+  return new Date(Date.UTC(y, m - 1 + n, Math.min(dd, last))).toISOString().slice(0, 10); // UTC date maths only
 };
 export const eur = (n: number) => new Intl.NumberFormat("el-GR", { style: "currency", currency: "EUR" }).format(n);
 export const kmFmt = (n: number) => new Intl.NumberFormat("el-GR").format(n) + " km";

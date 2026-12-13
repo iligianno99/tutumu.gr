@@ -39,6 +39,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const editJob = sp.job ? jobs.find((j) => j.id === sp.job && isMine(j)) : undefined;
   const important = jobs.filter((j) => j.important).length;
   const specs = ([
+    ["Κινητήρας", [car.cc ? `${car.cc.toLocaleString("el-GR")} cc` : "", car.hp ? `${car.hp} hp` : ""].filter(Boolean).join(" · ")],
     ["Λάδι κινητήρα", car.oil], ["Ελαστικά", car.tyres],
     ["Πίεση ελαστικών", car.tyre_front || car.tyre_rear ? `μπροστά ${car.tyre_front || "—"} · πίσω ${car.tyre_rear || "—"} PSI` : ""],
 ["Αριθμός πλαισίου", car.vin],
@@ -191,7 +192,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <Link href={`/garage/${car.id}#vivlio`} className="modal-bg" aria-label="Κλείσιμο" scroll={false} />
           <div className="modal-c">
             <div className="modal-h"><h2 id="nea-h">Νέα εργασία</h2><Link className="ibtn dark" href={`/garage/${car.id}#vivlio`} aria-label="Κλείσιμο" scroll={false}><Icon n="x" /></Link></div>
-            <JobForm carId={car.id} km={car.km} first={jobs.length === 0} />
+            <JobForm carId={car.id} km={car.km} first={jobs.length === 0} dues={dues} />
           </div>
         </div>
       )}
@@ -218,7 +219,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <Link href={`/garage/${car.id}#job-${editJob.id}`} className="modal-bg" aria-label="Κλείσιμο" scroll={false} />
           <div className="modal-c">
             <div className="modal-h"><h2 id="edit-h">Επεξεργασία εργασίας</h2><Link className="ibtn dark" href={`/garage/${car.id}#job-${editJob.id}`} aria-label="Κλείσιμο" scroll={false}><Icon n="x" /></Link></div>
-            <JobForm carId={car.id} km={car.km} first={false} job={editJob} photos={photos.filter((p) => p.activity_id === editJob.id)} />
+            <JobForm carId={car.id} km={car.km} first={false} dues={dues} job={editJob} photos={photos.filter((p) => p.activity_id === editJob.id)} />
           </div>
         </div>
       )}
