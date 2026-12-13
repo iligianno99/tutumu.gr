@@ -368,3 +368,17 @@ label.btn{display:inline-flex;font-size:inherit;color:inherit;margin:0}
 .seg2 button{border:0;border-radius:10px;padding:10px 8px;font:inherit;font-weight:700;font-size:14px;background:transparent;color:var(--mut);cursor:pointer}
 .seg2 button.on{background:var(--i);color:#fff}
 .wz-l{font-weight:700;font-size:14px;margin-top:4px}
+
+/* car page due dates as tiles: 2 per row on phones, 3 from 700px; an open tile spans the row for its form */
+.dues{grid-template-columns:1fr 1fr}
+.dues>li:has(details[open]){grid-column:1/-1}
+.dues details{height:100%}
+.dues summary{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"ic chip" "t t";align-items:start;gap:8px;padding:12px;height:100%;box-sizing:border-box}
+.dues .d-ic{grid-area:ic;width:34px;height:34px;border-radius:10px}
+.dues .d-t{grid-area:t;gap:2px;min-width:0}.dues .d-t b{font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.dues .d-chip,.dues .d-add{grid-area:chip;justify-self:end;align-self:center}
+.dues details[open] summary{grid-template-columns:auto 1fr auto;grid-template-areas:"ic t chip";align-items:center}
+@media(min-width:700px){.dues{grid-template-columns:repeat(3,1fr)}}
+.dues details[open],.dues details[open] summary{height:auto}
+@media(max-width:699px){.dues .d-t b{font-size:14px;overflow-wrap:normal;hyphens:auto}}
+.dues{grid-auto-flow:row dense}
