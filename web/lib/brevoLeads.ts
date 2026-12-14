@@ -34,8 +34,9 @@ export async function syncLeadsFromBrevo(supabase: SupabaseClient): Promise<Brev
     out.checked++;
     const s = c.statistics ?? {};
     const opened = (s.opened?.length ?? 0) > 0, clicked = (s.clicked?.length ?? 0) > 0;
-    const unsub = !!c.emailBlacklisted || (s.unsubscriptions?.userUnsubscription?.length ?? 0) > 0;
     const bounced = (s.hardBounces?.length ?? 0) > 0;
+    // Brevo also blocks an address after a hard bounce: that is a bad address, not an unsubscribe.
+    const unsub = (s.unsubscriptions?.userUnsubscription?.length ?? 0) > 0 || (!!c.emailBlacklisted && !bounced);
     if (opened) out.opened++;
     if (clicked) out.clicked++;
     const upd: Record<string, unknown> = {};
