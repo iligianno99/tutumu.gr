@@ -17,7 +17,7 @@ export type Stage = (typeof STAGES)[number]["k"] | "lost";
 export const STAGE_L: Record<string, string> = Object.fromEntries([...STAGES, LOST].map((s) => [s.k, s.l]));
 export const STAGE_ICON: Record<string, IconName> = { new: "spark", contacted: "chat", demo: "eye", signed: "userplus", active: "check", paying: "euro", lost: "x" };
 export const KIND_ICON: Record<string, IconName> = { call: "phone", email: "mail", viber: "chat", whatsapp: "chat", sms: "chat", meeting: "users", note: "note", stage: "flag", system: "info" };
-export const SOURCE_ICON: Record<string, IconName> = { "Google Maps": "map", "Σύσταση": "users", "Επίσκεψη": "pin", "Τηλέφωνο": "phone", "Facebook/Instagram": "globe", "Εκδήλωση": "star", "Άλλο": "tag" };
+export const SOURCE_ICON: Record<string, IconName> = { "Google Maps": "map", "Κατάλογος online": "list", "Σύσταση": "users", "Επίσκεψη": "pin", "Τηλέφωνο": "phone", "Facebook/Instagram": "globe", "Εκδήλωση": "star", "Άλλο": "tag" };
 export const stageIx = (s: string) => STAGES.findIndex((x) => x.k === s);
 /** Open = still in the pipeline (not paying, not lost): must always have a next action with a date. */
 export const isOpen = (s: string) => !["paying", "lost"].includes(s);
@@ -55,7 +55,7 @@ export const PLATFORMS: [string, string][] = [
 export const PLATFORM_L: Record<string, string> = Object.fromEntries(PLATFORMS);
 export const platformsText = (l: Pick<Lead, "platforms" | "platforms_other">) =>
   (l.platforms ?? []).map((k) => (k === "other" && l.platforms_other ? l.platforms_other : PLATFORM_L[k] ?? k)).join(", ");
-export const SOURCES = ["Google Maps", "Σύσταση", "Επίσκεψη", "Τηλέφωνο", "Facebook/Instagram", "Εκδήλωση", "Άλλο"];
+export const SOURCES = ["Google Maps", "Κατάλογος online", "Σύσταση", "Επίσκεψη", "Τηλέφωνο", "Facebook/Instagram", "Εκδήλωση", "Άλλο"];
 
 export type Lead = {
   id: string; name: string; type: string | null; area: string | null; address: string | null; contact_name: string | null;
@@ -141,4 +141,24 @@ export function bySource(rows: Lead[]) {
     const c = conversions(ls);
     return { source, ...c, live: Math.round((c.active / (c.n || 1)) * 100) };
   }).sort((a, b) => b.active - a.active || b.signed - a.signed || b.n - a.n);
+}
+
+/** Area from a Greek address like "Λ. Πεντέλης 12, Χαλάνδρι 152 32": the last part, without the postcode. */
+export function areaFromAddress(a: string | null | undefined) {
+  const parts = (a ?? "").split(",").map((x) => x.replace(/(Τ\.\s?Κ\.?|ΤΚ|TK)\s*:?/g, "").replace(/\d{3}\s?\d{2}/g, "").replace(/\d+/g, "").trim()).filter((x) => x.length > 2);
+  const last = parts.length > 1 ? parts[parts.length - 1] : "";
+  return /^(ελλάδα|ελλαδα|greece|αττική|αττικη)$/i.test(last) && parts.length > 2 ? parts[parts.length - 2] : last;
+}
+
+/** Spread first contacts over working days: `perDay` leads a day from `start` (YYYY-MM-DD), skipping weekends. */
+export function spreadDates(n: number, start: string, perDay: number) {
+  const out: string[] = [];
+  const d = new Date(`${start}T12:00:00Z`);
+  const skip = () => { while ([0, 6].includes(d.getUTCDay())) d.setUTCDate(d.getUTCDate() + 1); };
+  skip();
+  for (let i = 0; i < n; i++) {
+    if (i && i % Math.max(1, perDay) === 0) { d.setUTCDate(d.getUTCDate() + 1); skip(); }
+    out.push(d.toISOString().slice(0, 10));
+  }
+  return out;
 }

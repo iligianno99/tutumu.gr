@@ -293,3 +293,14 @@
 .ld-plat{margin-top:12px}.ld-plat .chip svg{display:none}.ld-plat .chip:has(input:checked) svg{display:block}
 .ld-plat-o{margin-top:6px;display:none}.ld-plat:has(input[value=other]:checked) .ld-plat-o{display:block}
 .ld-plchips{margin-top:-2px}
+
+/* File import */
+.fi{display:grid;gap:8px}
+.fi-drop{position:relative;display:grid;justify-items:center;text-align:center;gap:4px;border:2px dashed var(--line);border-radius:14px;padding:22px 12px;cursor:pointer;color:light-dark(var(--i),var(--y));background:var(--bg)}
+.fi-drop:hover,.fi-drop:focus-within{border-color:light-dark(var(--i),var(--y))}.fi-drop b{color:var(--ink)}
+.fi-drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.fi-map{display:grid;grid-template-columns:1fr;gap:8px}@media(min-width:620px){.fi-map{grid-template-columns:1fr 1fr}}
+.fi-f{display:grid;gap:4px;margin:0}.fi-f select{width:100%}
+.fi-sum{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px}.fi-sum li{margin:0}
+.fi-tbl td{max-width:180px;overflow:hidden;text-overflow:ellipsis}.fi-skip td{color:var(--mut);text-decoration:line-through}.fi-skip td:last-child{text-decoration:none;color:var(--r);font-weight:600}
+.fi .ld-h3{margin:14px 0 2px}

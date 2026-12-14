@@ -32,7 +32,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
       </form>
 
       <details className="panel ld-import">
-        <summary><Icon n="list" s={17} /> <b>Εισαγωγή πολλών από λίστα</b></summary>
+        <summary><Icon n="list" s={17} /> <b>Επικόλληση πολλών από λίστα</b></summary>
+        <p className="meta">Έχεις αρχείο Excel ή CSV; <Link href="/diaxeirisi/leads/eisagogi">Εισαγωγή από Excel</Link>, με αντιστοίχιση στηλών και προεπισκόπηση.</p>
         <form action={importLeads}><Pending />
           <p className="meta">Μία επιχείρηση ανά γραμμή, με τη σειρά: <b>Όνομα; Είδος; Περιοχή; Τηλέφωνο; Email; Υπεύθυνος</b>. Χωρίζεις με ελληνικό ερωτηματικό (;), κόμμα ή tab (αντιγραφή από Excel). Μόνο το όνομα είναι υποχρεωτικό. Έως 500 γραμμές.</p>
           <label htmlFor="rows">Γραμμές</label>

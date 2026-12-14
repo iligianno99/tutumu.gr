@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth";
-import { STAGES, KINDS, CONSENT, LOST_L, PLATFORM_L, isOpen, nameKey, phoneKey } from "@/lib/leads";
+import { STAGES, KINDS, CONSENT, LOST_L, PLATFORM_L, isOpen, nameKey, phoneKey, spreadDates, SOURCES } from "@/lib/leads";
 import { addDays } from "@/lib/bookings";
 import { today } from "@/lib/cars";
 
@@ -207,4 +207,48 @@ export async function setNext(f: FormData) {
   await supabase.from("leads").update({ next_at, next_action: next_action ?? "Επικοινωνία" }).eq("id", id);
   revalidatePath("/diaxeirisi/leads", "layout");
   redirect("/diaxeirisi/leads?ok=next");
+}
+
+export type ImportRow = { name: string; type?: string; area?: string; address?: string; phone?: string; email?: string; website?: string; contact_name?: string; notes?: string };
+
+/** Which rows of a file already exist in the CRM (or earlier in the same file), by phone or name. */
+export async function checkImport(keys: { n: string; p: string }[]) {
+  await requireRole("admin");
+  const supabase = await createClient();
+  const { data } = await supabase.from("leads").select("name, phone").limit(20000);
+  const names = new Set((data ?? []).map((e) => nameKey(e.name))), phones = new Set((data ?? []).map((e) => phoneKey(e.phone)).filter((p) => p.length >= 8));
+  return keys.slice(0, 5000).map(({ n, p }) => {
+    const nk = nameKey(n), pk = phoneKey(p);
+    const dup = (!!nk && names.has(nk)) || (pk.length >= 8 && phones.has(pk));
+    if (nk) names.add(nk); if (pk.length >= 8) phones.add(pk);
+    return dup;
+  });
+}
+
+/** Import mapped rows from an Excel/CSV file: skips duplicates, sets source/platforms for all and spreads first contacts over working days. */
+export async function importFile(p: { rows: ImportRow[]; source: string; platforms: string[]; platforms_other: string; next_action: string; start: string; perDay: number }) {
+  await requireRole("admin");
+  const cut = (v: unknown, n: number) => { const t = String(v ?? "").trim().slice(0, n); return t || null; };
+  const source = SOURCES.includes(p.source) ? p.source : null;
+  const platforms = [...new Set((p.platforms ?? []).filter((k) => k in PLATFORM_L))];
+  const platforms_other = platforms.includes("other") ? cut(p.platforms_other, 160) : null;
+  const start = /^\d{4}-\d{2}-\d{2}$/.test(p.start) && p.start >= today() ? p.start : today();
+  const perDay = Math.min(200, Math.max(1, Math.round(Number(p.perDay) || 15)));
+  const rows = (p.rows ?? []).slice(0, 5000).map((r) => ({
+    name: cut(r.name, 160), type: cut(r.type, 80), area: cut(r.area, 80), address: cut(r.address, 300), phone: cut(r.phone, 30),
+    email: cut(r.email, 160)?.toLowerCase() ?? null, website: cut(r.website, 300), contact_name: cut(r.contact_name, 120), notes: cut(r.notes, 4000),
+  })).filter((r) => r.name);
+  const dup = await checkImport(rows.map((r) => ({ n: r.name!, p: r.phone ?? "" })));
+  const fresh = rows.filter((_, i) => !dup[i]);
+  if (!fresh.length) return { ok: false, error: "Όλες οι γραμμές υπάρχουν ήδη στο CRM ή δεν έχουν όνομα." };
+  const dates = spreadDates(fresh.length, start, perDay);
+  const next_action = cut(p.next_action, 200) ?? "Πρώτη επαφή";
+  const supabase = await createClient();
+  for (let i = 0; i < fresh.length; i += 500) {
+    const chunk = fresh.slice(i, i + 500).map((r, j) => ({ ...r, source, platforms, platforms_other, next_action, next_at: dates[i + j] }));
+    const { error } = await supabase.from("leads").insert(chunk);
+    if (error) return { ok: false, error: `Η εισαγωγή σταμάτησε στη γραμμή ${i + 1}: ${error.message}`, added: i };
+  }
+  revalidatePath("/diaxeirisi/leads", "layout");
+  return { ok: true, added: fresh.length, skipped: rows.length - fresh.length + ((p.rows ?? []).length - rows.length), last: dates[dates.length - 1] };
 }
