@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import Icon from "@/components/Icon";
 import { moveStage } from "./actions";
+import { StageBadge } from "./Bits";
 
-export type BoardCard = { id: string; name: string; meta: string; next: string; nextTone: string; days: number; ageTone: string; noNext: boolean; stage: string };
+export type BoardCard = { id: string; name: string; type: string; area: string; next: string; nextTone: string; days: number; ageTone: string; noNext: boolean; stage: string };
 type Col = { k: string; l: string; max: number };
 
 // Pipeline board: one column per stage. Drag a card to another column (desktop) or tap → (phone).
@@ -36,19 +38,19 @@ export default function LeadBoard({ cols, cards }: { cols: Col[]; cards: BoardCa
           <section key={col.k} role="listitem" aria-label={col.l} className={`lb-col${over === col.k ? " over" : ""}`}
             onDragOver={(e) => { e.preventDefault(); setOver(col.k); }} onDragLeave={() => setOver("")}
             onDrop={(e) => { e.preventDefault(); setOver(""); const id = e.dataTransfer.getData("text/plain"); const c = cards.find((x) => x.id === id); if (c && stageOf(c) !== col.k) move(id, col.k); }}>
-            <h3><span className={`ld-st s-${col.k}`}>{col.l}</span> <small>{list.length}</small></h3>
+            <h3><StageBadge k={col.k} /> <small>{list.length}</small></h3>
             {list.map((c) => (
-              <article key={c.id} className="lb-card" draggable onDragStart={(e) => e.dataTransfer.setData("text/plain", c.id)}>
+              <article key={c.id} className={`lb-card${c.noNext ? " nonext" : ""}`} draggable onDragStart={(e) => e.dataTransfer.setData("text/plain", c.id)}>
                 <Link href={`/diaxeirisi/leads/${c.id}`}><b>{c.name}</b></Link>
-                {c.meta ? <span className="meta">{c.meta}</span> : null}
-                {c.noNext ? <span className="ld-nonext">Χωρίς επόμενο βήμα</span> : <span className={`ld-next${c.nextTone ? ` ${c.nextTone}` : ""}`}>{c.next}</span>}
+                {c.type || c.area ? <span className="ld-facts">{c.type ? <span className="ld-fact"><Icon n="store" s={13} />{c.type}</span> : null}{c.area ? <span className="ld-fact"><Icon n="pin" s={13} />{c.area}</span> : null}</span> : null}
+                {c.noNext ? <span className="ld-nonext"><Icon n="alert" s={13} /> Χωρίς επόμενο βήμα</span> : <span className={`ld-next${c.nextTone ? ` ${c.nextTone}` : ""}`}><Icon n="cal" s={13} /> {c.next}</span>}
                 <div className="lb-f">
-                  <span className={`ld-age${c.ageTone ? ` ${c.ageTone}` : ""}`}>{c.days === 0 ? "σήμερα εδώ" : `${c.days} ${c.days === 1 ? "μέρα" : "μέρες"} εδώ`}</span>
-                  {next ? <button type="button" className="lb-mv" onClick={() => move(c.id, next.k)} aria-label={`Μετακίνηση σε ${next.l}`}>{next.l} →</button> : null}
+                  <span className={`ld-age${c.ageTone ? ` ${c.ageTone}` : ""}`}><Icon n="clock" s={13} /> {c.days === 0 ? "σήμερα εδώ" : `${c.days} ${c.days === 1 ? "μέρα" : "μέρες"} εδώ`}</span>
+                  {next ? <button type="button" className="lb-mv" onClick={() => move(c.id, next.k)} aria-label={`Μετακίνηση σε ${next.l}`}>{next.l} <Icon n="arrow" s={14} /></button> : null}
                 </div>
               </article>
             ))}
-            {!list.length ? <p className="lb-empty">Σύρε εδώ</p> : null}
+            {!list.length ? <p className="lb-empty"><Icon n="kanban" s={20} /><br />Σύρε εδώ</p> : null}
           </section>
         );
       })}

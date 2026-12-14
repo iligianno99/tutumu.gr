@@ -1,5 +1,6 @@
 import { SITE } from "@/lib/site";
 import { intl } from "@/lib/biz";
+import type { IconName } from "@/components/Icon";
 
 // Sales leads (admin). Stages in order; "lost" sits outside the line.
 // `max`: days a lead may sit in the stage before it shows as stuck (orange; red at twice that).
@@ -14,6 +15,9 @@ export const STAGES = [
 export const LOST = { k: "lost", l: "Χάθηκε", d: "Δεν ενδιαφέρεται" } as const;
 export type Stage = (typeof STAGES)[number]["k"] | "lost";
 export const STAGE_L: Record<string, string> = Object.fromEntries([...STAGES, LOST].map((s) => [s.k, s.l]));
+export const STAGE_ICON: Record<string, IconName> = { new: "spark", contacted: "chat", demo: "eye", signed: "userplus", active: "check", paying: "euro", lost: "x" };
+export const KIND_ICON: Record<string, IconName> = { call: "phone", email: "mail", viber: "chat", whatsapp: "chat", sms: "chat", meeting: "users", note: "note", stage: "flag", system: "info" };
+export const SOURCE_ICON: Record<string, IconName> = { "Google Maps": "map", "Σύσταση": "users", "Επίσκεψη": "pin", "Τηλέφωνο": "phone", "Facebook/Instagram": "globe", "Εκδήλωση": "star", "Άλλο": "tag" };
 export const stageIx = (s: string) => STAGES.findIndex((x) => x.k === s);
 /** Open = still in the pipeline (not paying, not lost): must always have a next action with a date. */
 export const isOpen = (s: string) => !["paying", "lost"].includes(s);

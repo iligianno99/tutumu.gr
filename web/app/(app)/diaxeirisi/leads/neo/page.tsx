@@ -28,18 +28,18 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
       <Notice error={error} />
       <form action={createLead} className="panel"><Pending />
         <LeadFields areas={areas} />
-        <button className="btn full" style={{ marginTop: 14 }}>Αποθήκευση</button>
+        <button className="btn full" style={{ marginTop: 14 }}><Icon n="check" s={18} /> Αποθήκευση</button>
       </form>
 
       <details className="panel ld-import">
-        <summary><b>Εισαγωγή πολλών από λίστα</b></summary>
+        <summary><Icon n="list" s={17} /> <b>Εισαγωγή πολλών από λίστα</b></summary>
         <form action={importLeads}><Pending />
           <p className="meta">Μία επιχείρηση ανά γραμμή, με τη σειρά: <b>Όνομα; Είδος; Περιοχή; Τηλέφωνο; Email; Υπεύθυνος</b>. Χωρίζεις με ελληνικό ερωτηματικό (;), κόμμα ή tab (αντιγραφή από Excel). Μόνο το όνομα είναι υποχρεωτικό. Έως 500 γραμμές.</p>
           <label htmlFor="rows">Γραμμές</label>
           <textarea id="rows" name="rows" rows={8} required placeholder={"Συνεργείο Παπαδόπουλος; Γενικό συνεργείο; Χαλάνδρι; 6912345678; info@example.gr; Γιώργος\nΕλαστικά Νίκος; Ελαστικά; Μαρούσι; 2106000000"} />
           <label htmlFor="isource">Πηγή για όλα</label>
           <select id="isource" name="source"><option value="">—</option>{SOURCES.map((s) => <option key={s}>{s}</option>)}</select>
-          <button className="btn full" style={{ marginTop: 14 }}>Εισαγωγή</button>
+          <button className="btn full" style={{ marginTop: 14 }}><Icon n="plus" s={18} /> Εισαγωγή</button>
         </form>
       </details>
     </div>
