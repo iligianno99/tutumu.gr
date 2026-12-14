@@ -195,18 +195,18 @@ export async function quickOutcome(f: FormData) {
     await supabase.from("leads").update({ next_at: o === "week" ? addDays(now, 7) : nextWorkday(now) }).eq("id", id);
   } else return;
   revalidatePath("/diaxeirisi/leads", "layout");
-  redirect(`/diaxeirisi/leads?ok=${o}`);
+  redirect(`/diaxeirisi/leads?v=simera&ok=${o}`);
 }
 
 /** Set the next action of a lead from the lists (for leads that have none). */
 export async function setNext(f: FormData) {
   await requireRole("admin");
   const id = s(f, "id", 40), next_at = ymd(s(f, "next_at")), next_action = orNull(s(f, "next_action", 200));
-  if (!next_at) back("/diaxeirisi/leads", NO_NEXT);
+  if (!next_at) back("/diaxeirisi/leads?v=simera", NO_NEXT);
   const supabase = await createClient();
   await supabase.from("leads").update({ next_at, next_action: next_action ?? "Επικοινωνία" }).eq("id", id);
   revalidatePath("/diaxeirisi/leads", "layout");
-  redirect("/diaxeirisi/leads?ok=next");
+  redirect("/diaxeirisi/leads?v=simera&ok=next");
 }
 
 export type ImportRow = { name: string; type?: string; area?: string; address?: string; phone?: string; email?: string; website?: string; contact_name?: string; notes?: string };

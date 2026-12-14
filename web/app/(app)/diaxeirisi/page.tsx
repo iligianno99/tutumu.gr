@@ -44,7 +44,7 @@ export default async function Page() {
   const all: Todo[] = [
     { n: pend.length, icon: "store", tone: "hot", t: "Επιχειρήσεις προς έγκριση", d: "Έλεγξε τα στοιχεία και ενεργοποίησε τη σελίδα", href: "#egkrisi" },
     { n: stale.data?.length ?? 0, icon: "cal", tone: "hot", t: "Ραντεβού χωρίς απάντηση πάνω από 24 ώρες", d: `${staleBiz} επιχειρήσεις δεν απάντησαν · πάρε τηλέφωνο`, href: "/diaxeirisi/epixeiriseis" },
-    { n: leads.count ?? 0, icon: "phone", tone: "do", t: "Επαφές CRM για σήμερα", d: "Επόμενες ενέργειες που λήγουν σήμερα ή έχουν καθυστερήσει", href: "/diaxeirisi/leads" },
+    { n: leads.count ?? 0, icon: "phone", tone: "do", t: "Επαφές CRM για σήμερα", d: "Επόμενες ενέργειες που λήγουν σήμερα ή έχουν καθυστερήσει", href: "/diaxeirisi/leads?v=simera" },
     { n: drivers.filter((u) => u.cars === 0).length, icon: "car", tone: "grow", t: "Οδηγοί χωρίς αυτοκίνητο", d: "Στείλε τους υπενθύμιση να βάλουν το αυτοκίνητο", href: "/diaxeirisi/xristes?rolos=owner&aut=oxi" },
     { n: drivers.filter((u) => u.cars > 0 && !(u.has_kteo || u.has_insurance)).length, icon: "bell", tone: "grow", t: "Αυτοκίνητα χωρίς ΚΤΕΟ ή ασφάλεια", d: "Δεν παίρνουν υπενθυμίσεις: δεν μετράνε στο North Star", href: "/diaxeirisi/xristes?rolos=owner&aut=nai&kteo=oxi" },
     { n: live.filter((u) => u.biz_complete < 100).length, icon: "store", tone: "grow", t: "Ενεργές σελίδες που δεν είναι πλήρεις", d: "Λείπουν φωτογραφίες, υπηρεσίες ή ωράριο", href: "/diaxeirisi/xristes?rolos=business&sel=nai&plir=lt100" },

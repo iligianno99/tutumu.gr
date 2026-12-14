@@ -23,7 +23,7 @@ import "../admin.css";
 export const metadata: Metadata = { title: "CRM" };
 
 type SP = { pl?: string; v?: string; q?: string; stadio?: string; p?: string; ok?: string; error?: string; ola?: string; th?: string };
-const VIEWS: [string, string, IconName][] = [["simera", "Σήμερα", "sun"], ["pipeline", "Pipeline", "kanban"], ["lista", "Λίστα", "list"], ["perioxes", "Περιοχές", "map"], ["anafores", "Αναφορές", "chart"]];
+const VIEWS: [string, string, IconName][] = [["pipeline", "Pipeline", "kanban"], ["simera", "Σήμερα", "sun"], ["lista", "Λίστα", "list"], ["perioxes", "Περιοχές", "map"], ["anafores", "Αναφορές", "chart"]];
 const PERIODS: [string, string][] = [["", "Όλα"], ["30", "30 ημέρες"], ["90", "90 ημέρες"]];
 const OKS: Record<string, string> = {
   deleted: "Το lead διαγράφηκε.", noanswer: "Καταγράφηκε: δεν απάντησε. Ξανά την επόμενη εργάσιμη.", tomorrow: "Μετατέθηκε για την επόμενη εργάσιμη.",
@@ -37,7 +37,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   await requireRole("admin");
   const sp = await searchParams;
   const now = today(), ms = Date.now();
-  const view = VIEWS.some(([k]) => k === sp.v) ? sp.v! : "simera";
+  const view = VIEWS.some(([k]) => k === sp.v) ? sp.v! : "pipeline";
   const supabase = await createClient();
   const { data } = await supabase.from("leads").select(LEAD_COLS).order("created_at", { ascending: false }).limit(2000);
   const all = (data ?? []) as Lead[];
@@ -64,7 +64,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
       <Notice error={sp.error} info={okMsg} />
       <nav className="ld-tabs" aria-label="Προβολή">
         {VIEWS.map(([k, l, ic]) => (
-          <Link key={k} href={k === "simera" ? "/diaxeirisi/leads" : `/diaxeirisi/leads?v=${k}`} className={view === k ? "on" : ""} aria-current={view === k ? "page" : undefined}>
+          <Link key={k} href={k === "pipeline" ? "/diaxeirisi/leads" : `/diaxeirisi/leads?v=${k}`} className={view === k ? "on" : ""} aria-current={view === k ? "page" : undefined}>
             <Icon n={ic} s={17} /> {l}{k === "simera" && due.length + noNext.length ? <small>{due.length + noNext.length}</small> : null}
           </Link>
         ))}
