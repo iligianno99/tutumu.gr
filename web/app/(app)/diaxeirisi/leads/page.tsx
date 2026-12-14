@@ -22,7 +22,7 @@ import "../admin.css";
 
 export const metadata: Metadata = { title: "CRM" };
 
-type SP = { pl?: string; v?: string; q?: string; stadio?: string; p?: string; ok?: string; error?: string; ola?: string; th?: string };
+type SP = { pl?: string; v?: string; q?: string; stadio?: string; p?: string; ok?: string; error?: string; ola?: string; th?: string; c?: string };
 const VIEWS: [string, string, IconName][] = [["pipeline", "Pipeline", "kanban"], ["simera", "Σήμερα", "sun"], ["lista", "Λίστα", "list"], ["perioxes", "Περιοχές", "map"], ["anafores", "Αναφορές", "chart"]];
 const PERIODS: [string, string][] = [["", "Όλα"], ["30", "30 ημέρες"], ["90", "90 ημέρες"]];
 const OKS: Record<string, string> = {
@@ -57,11 +57,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     </span>) : null;
   const Comp = ({ l }: { l: Lead }) => l.platforms?.length ? <span className="ld-comp"><Icon n="store" s={13} /> Σε: {platformsText(l)}</span> : null;
   const bv = /^brevo_(\d+)_(\d+)_(\d+)_(\d+)_(\d+)_(\d+)_(\d+)$/.exec(sp.ok ?? "");
-  const okMsg = bv ? `Brevo: ελέγχθηκαν ${bv[1]} · άνοιξαν ${bv[2]} · πάτησαν ${bv[3]}. Έγιναν Κανονικό ${bv[4]}, Ζεστό ${bv[5]}${+bv[6] ? `, διαγράφηκαν ${bv[6]}` : ""}${+bv[7] ? `, γύρισαν πίσω ${bv[7]}` : ""}.` : sp.ok ? OKS[sp.ok] ?? (/^batch_\d+$/.test(sp.ok) ? `Ξεκίνησαν ${sp.ok.slice(6)} leads: είναι παρακάτω, για σήμερα.` : undefined) ?? (/^\d+(_\d+)?$/.test(sp.ok) ? `Προστέθηκαν ${sp.ok.split("_")[0]} leads.${sp.ok.includes("_") ? ` Παραλείφθηκαν ${sp.ok.split("_")[1]} που υπήρχαν ήδη.` : ""}` : undefined) : undefined;
+  const okMsg = bv ? `Brevo${sp.c ? ` «${sp.c}»` : ""}: ελέγχθηκαν ${bv[1]} · άνοιξαν ${bv[2]} · πάτησαν ${bv[3]}. Έγιναν Κανονικό ${bv[4]}, Ζεστό ${bv[5]}${+bv[6] ? `, διαγράφηκαν ${bv[6]}` : ""}${+bv[7] ? `, γύρισαν πίσω ${bv[7]}` : ""}.` : sp.ok ? OKS[sp.ok] ?? (/^batch_\d+$/.test(sp.ok) ? `Ξεκίνησαν ${sp.ok.slice(6)} leads: είναι παρακάτω, για σήμερα.` : undefined) ?? (/^\d+(_\d+)?$/.test(sp.ok) ? `Προστέθηκαν ${sp.ok.split("_")[0]} leads.${sp.ok.includes("_") ? ` Παραλείφθηκαν ${sp.ok.split("_")[1]} που υπήρχαν ήδη.` : ""}` : undefined) : undefined;
 
   return (
     <>
-      <div className="ld-top"><h1>CRM</h1><div className="row" style={{ gap: 8, flexWrap: "wrap" }}><form action={syncBrevo} style={{ margin: 0 }}><Pending /><button className="btn ghost sm" title="Όσοι άνοιξαν το email γίνονται Κανονικό, όσοι πάτησαν το link Ζεστό"><Icon n="mail" s={18} /> Ενημέρωση από Brevo</button></form><Link className="btn ghost sm" href="/diaxeirisi/leads/eisagogi"><Icon n="list" s={18} /> Εισαγωγή</Link><Link className="btn sm" href="/diaxeirisi/leads/neo"><Icon n="plus" s={18} /> Νέο lead</Link></div></div>
+      <div className="ld-top"><h1>CRM</h1><div className="row" style={{ gap: 8, flexWrap: "wrap" }}><form action={syncBrevo} style={{ margin: 0 }}><Pending /><button className="btn ghost sm" title="Από την πιο πρόσφατη καμπάνια: όσοι άνοιξαν γίνονται Κανονικό, όσοι πάτησαν το link Ζεστό"><Icon n="redo" s={18} /> Συγχρονισμός Brevo</button></form><Link className="btn ghost sm" href="/diaxeirisi/leads/eisagogi"><Icon n="list" s={18} /> Εισαγωγή</Link><Link className="btn sm" href="/diaxeirisi/leads/neo"><Icon n="plus" s={18} /> Νέο lead</Link></div></div>
       <Notice error={sp.error} info={okMsg} />
       <nav className="ld-tabs" aria-label="Προβολή">
         {VIEWS.map(([k, l, ic]) => (

@@ -285,5 +285,5 @@ export async function syncBrevo() {
   const r = await syncLeadsFromBrevo(supabase);
   revalidatePath("/diaxeirisi/leads", "layout");
   if (r.error) back("/diaxeirisi/leads", `Το Brevo δεν απάντησε: ${r.error}`);
-  redirect(`/diaxeirisi/leads?ok=brevo_${r.checked}_${r.opened}_${r.clicked}_${r.warmed}_${r.hot}_${r.unsub}_${r.bounced}`);
+  redirect(`/diaxeirisi/leads?c=${encodeURIComponent(r.campaign ?? "")}&ok=brevo_${r.checked}_${r.opened}_${r.clicked}_${r.warmed}_${r.hot}_${r.unsub}_${r.bounced}`);
 }
