@@ -1,11 +1,12 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import Image from "next/image";
-import { SITE, ldJson } from "@/lib/site";
+import { SITE, SOCIAL, ldJson } from "@/lib/site";
 import { getProfile, homeOf } from "@/lib/auth";
 import KteoTry from "@/components/KteoTry";
 import Icon from "@/components/Icon";
 import { GUIDES } from "@/lib/guides";
+import { HOME_FAQ as FAQ } from "@/lib/faq";
 import "./landing.css";
 
 /* Small inline icons (stroke follows currentColor). */
@@ -39,19 +40,15 @@ const BENEFITS: Benefit[] = [
   { pic: <Phone src="app-history" alt="Βιβλίο service με εργασίες, χιλιόμετρα και κόστος" />, ic: "book" as const, t: "Το βιβλίο service σου, πάντα μαζί σου", d: "Κάθε εργασία με ημερομηνία, χιλιόμετρα, κόστος και φωτογραφίες, και οι σημαντικές (ιμάντας, συμπλέκτης, φρένα) ξεχωρίζουν. Όταν πουλάς, δείχνεις ιστορικό που ο αγοραστής μπορεί να επαληθεύσει.", pts: ["Μπαίνει αυτόματα από τα συνεργεία", "Ξέρεις πόσα ξοδεύεις τον χρόνο", "Καλύτερη τιμή στη μεταπώληση"] },
 ];
 
-const FAQ = [
-  ["Είναι δωρεάν;", "Ναι. Για τους οδηγούς η εγγραφή, το γκαράζ, οι υπενθυμίσεις, ο κατάλογος και τα ραντεβού είναι δωρεάν. Δεν ζητάμε κάρτα."],
-  ["Ποιος βλέπει τα στοιχεία μου;", "Μόνο εσύ και οι επιχειρήσεις που σε εξυπηρετούν (ραντεβού ή εργασία στο αυτοκίνητό σου). Μια επιχείρηση σε βρίσκει μόνο αν ξέρει ολόκληρο το κινητό ή το email σου, και βλέπει μόνο το μικρό σου όνομα και τα αυτοκίνητα. Αν δεις εργασία που δεν αναγνωρίζεις, την αφαιρείς με ένα πάτημα. Δεν πουλάμε και δεν δίνουμε στοιχεία σε τρίτους. Προσφορές λαμβάνεις μόνο αν το επιλέξεις, και η επιχείρηση δεν βλέπει ποτέ το email σου. Από τον λογαριασμό σου κατεβάζεις ή διαγράφεις τα δεδομένα σου όποτε θέλεις."],
-  ["Πώς έρχονται οι υπενθυμίσεις;", "Με email και ειδοποίηση, 30 και 7 μέρες πριν από κάθε λήξη. Ρυθμίζεις ποιες θέλεις από τον λογαριασμό σου."],
-  ["Έχω επιχείρηση. Τι κερδίζω;", "Δωρεάν σελίδα στον κατάλογο που βρίσκουν οι οδηγοί της περιοχής σου, με υπηρεσίες, τιμές, ωράριο και φωτογραφίες. Διαλέγεις πώς κλείνουν ραντεβού: σε συγκεκριμένη ώρα, σε χρονικά παράθυρα που ορίζεις εσύ (π.χ. πρωί, μεσημέρι, απόγευμα) ή καθόλου online, και κάθε ολοκληρωμένη εργασία μπαίνει στο βιβλίο service του πελάτη. Κριτικές γράφουν μόνο πελάτες σου, και μπορείς να απαντάς. Η σελίδα δημοσιεύεται μόλις την ελέγξουμε. Περνάς κι εσύ ραντεβού ή εργασίες για πελάτες που σε πήραν τηλέφωνο: τους βρίσκεις με κινητό ή email, κι αν δεν έχουν λογαριασμό τους στέλνεις πρόσκληση με Viber, WhatsApp, SMS ή email. Στους Πελάτες έχεις ένα μικρό CRM: λίστα με φίλτρα και αναζήτηση, ραντεβού, εργασίες και τζίρο ανά πελάτη, και το ιστορικό κάθε αυτοκινήτου."],
-];
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const LD = {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "Organization", "@id": `${SITE}/#org`, name: "Tutumu", url: SITE, logo: { "@type": "ImageObject", url: `${SITE}/logo.png`, width: 512, height: 512 }, areaServed: "GR" },
+    { "@type": "Organization", "@id": `${SITE}/#org`, name: "Tutumu", url: SITE, logo: { "@type": "ImageObject", url: `${SITE}/logo.png`, width: 512, height: 512 }, areaServed: "GR", sameAs: Object.values(SOCIAL),
+      description: "Ελληνική εφαρμογή για οδηγούς και επιχειρήσεις αυτοκινήτου: υπενθυμίσεις για ΚΤΕΟ, ασφάλεια και service, ψηφιακό βιβλίο service, κατάλογος συνεργείων με επιβεβαιωμένες κριτικές και ραντεβού online.",
+      knowsAbout: ["ΚΤΕΟ", "Ασφάλεια αυτοκινήτου", "Τέλη κυκλοφορίας", "Service αυτοκινήτου", "Συνεργεία αυτοκινήτων", "Κάρτα καυσαερίων"] },
     { "@type": "WebSite", "@id": `${SITE}/#site`, name: "Tutumu", url: SITE, inLanguage: "el", publisher: { "@id": `${SITE}/#org` },
       potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${SITE}/epixeiriseis?q={q}` }, "query-input": "required name=q" } },
     { "@type": "WebApplication", name: "Tutumu", url: SITE, applicationCategory: "LifestyleApplication", operatingSystem: "Web, iOS, Android",

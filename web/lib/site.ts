@@ -9,3 +9,6 @@ export const crumbs = (items: [string, string][]) => ({
   "@context": "https://schema.org", "@type": "BreadcrumbList",
   itemListElement: items.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: `${SITE}${path}` })),
 });
+
+/** Tutumu's own social profiles (Organization sameAs, /llms.txt). */
+export const SOCIAL = { Facebook: "https://www.facebook.com/tutumuappgr", Instagram: "https://www.instagram.com/tutumu.gr/", TikTok: "https://www.tiktok.com/@tutumu.gr" };

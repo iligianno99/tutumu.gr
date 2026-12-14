@@ -25,7 +25,7 @@ Only the public pages are indexed; everything behind login sends `noindex` and i
 | `/epalithefsi/[code]` | Verify a vehicle history report from its QR (not indexed) |
 
 Type slugs: `synergeio`, `detailing`, `ilektrologeio`, `elastika`, `plyntirio`, `fanopoieio`. Business slugs must never equal a type slug.
-Built: `/epixeiriseis` (search, type, area, brand), `/epixeiriseis/[type]`, `/epixeiriseis/[type]/[area]`, `/epixeiriseis/[business]` (only active businesses; the owner sees a preview while pending; reviews; `?rantevou=1` opens the booking modal, `&y=<service>` picks a service), `sitemap.xml`, `robots.txt`.
+Built: `/epixeiriseis` (search, type, area, brand), `/epixeiriseis/[type]`, `/epixeiriseis/[type]/[area]`, `/epixeiriseis/[business]` (only active businesses; the owner sees a preview while pending; reviews; `?rantevou=1` opens the booking modal, `&y=<service>` picks a service), `sitemap.xml`, `robots.txt`, `llms.txt` (map of the public site for AI search).
 SEO on public pages: server-rendered, title + description per page, LocalBusiness JSON-LD on business pages, `sitemap.xml` built from active businesses and type/area pages, canonical URLs.
 
 ## Driver
