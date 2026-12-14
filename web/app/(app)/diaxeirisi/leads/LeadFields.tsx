@@ -9,7 +9,7 @@ import DupCheck from "./DupCheck";
 // and folds the rest under «Περισσότερα στοιχεία»; it also checks for duplicates while typing.
 export default function LeadFields({ l, areas = [] }: { l?: Lead; areas?: string[] }) {
   const quick = !l;
-  const needNext = !l || isOpen(l.stage);
+  const needNext = !l || (isOpen(l.stage) && l.stage !== "new");
   const essentials = (
     <>
       <label className="ld-lbl" htmlFor="name"><Icon n="store" s={15} /> Επωνυμία επιχείρησης</label>

@@ -21,6 +21,8 @@ export const SOURCE_ICON: Record<string, IconName> = { "Google Maps": "map", "Κ
 export const stageIx = (s: string) => STAGES.findIndex((x) => x.k === s);
 /** Open = still in the pipeline (not paying, not lost): must always have a next action with a date. */
 export const isOpen = (s: string) => !["paying", "lost"].includes(s);
+/** A new lead nobody has started on yet (e.g. a bulk import): it needs no next step and never counts as stuck. */
+export const isPool = (l: { stage: string; next_at?: string | null }) => l.stage === "new" && !l.next_at;
 
 export const LOST_REASONS: [string, string][] = [
   ["not_interested", "Δεν ενδιαφέρεται"], ["price", "Τιμή / κόστος"], ["time", "Δεν έχει χρόνο"], ["other_tool", "Έχει άλλο πρόγραμμα"],
@@ -32,9 +34,9 @@ export const RECONTACT: [string, string][] = [["30", "Σε 1 μήνα"], ["90", 
 const DAY = 86400000;
 export const daysSince = (iso: string, now = Date.now()) => Math.max(0, Math.floor((now - new Date(iso).getTime()) / DAY));
 /** Days in the current stage and how stuck that is: "" | "warn" | "late". */
-export function aging(l: Pick<Lead, "stage" | "stage_changed_at">, now = Date.now()) {
+export function aging(l: Pick<Lead, "stage" | "stage_changed_at"> & { next_at?: string | null }, now = Date.now()) {
   const days = daysSince(l.stage_changed_at, now);
-  const max = STAGES.find((x) => x.k === l.stage)?.max ?? 0;
+  const max = isPool(l) ? 0 : STAGES.find((x) => x.k === l.stage)?.max ?? 0;
   return { days, tone: !max ? "" : days >= max * 2 ? "late" : days >= max ? "warn" : "" };
 }
 

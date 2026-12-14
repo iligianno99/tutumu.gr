@@ -7,7 +7,7 @@ import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
 import DateInput from "@/components/DateInput";
 import {
-  LEAD_COLS, LOST, LOST_REASONS, PLATFORMS, SOURCE_ICON, platformsText, STAGES, STAGE_ICON, aging, areaKey, bySource, contactLinks, conversions, isOpen, mapsLink, routeLink, stageStats,
+  LEAD_COLS, LOST, LOST_REASONS, PLATFORMS, SOURCE_ICON, platformsText, STAGES, STAGE_ICON, aging, areaKey, bySource, contactLinks, conversions, isOpen, isPool, mapsLink, routeLink, stageStats,
   type Lead, type StageEvent,
 } from "@/lib/leads";
 import { addDays } from "@/lib/bookings";
@@ -43,11 +43,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   const all = (data ?? []) as Lead[];
   const open = all.filter((l) => isOpen(l.stage));
   const due = all.filter((l) => l.next_at && l.next_at <= now && l.stage !== "paying").sort((a, b) => a.next_at!.localeCompare(b.next_at!) || a.created_at.localeCompare(b.created_at));
-  const noNext = open.filter((l) => !l.next_at);
+  const noNext = open.filter((l) => !l.next_at && !isPool(l));
 
   const nextText = (l: Lead) => `${l.next_action || "Επόμενη ενέργεια"}${l.next_at ? ` · ${l.next_at === now ? "σήμερα" : fmtDate(l.next_at)}` : ""}`;
   const nextTone = (l: Lead) => (l.next_at && l.next_at < now ? "late" : l.next_at === now ? "today" : "");
-  const Next = ({ l }: { l: Lead }) => isOpen(l.stage) && !l.next_at ? <span className="ld-nonext">Χωρίς επόμενο βήμα</span>
+  const Next = ({ l }: { l: Lead }) => isPool(l) ? null : isOpen(l.stage) && !l.next_at ? <span className="ld-nonext">Χωρίς επόμενο βήμα</span>
     : l.next_at || l.next_action ? <span className={`ld-next ${nextTone(l)}`}><Icon n="cal" s={14} /> {nextText(l)}</span> : null;
   const Age = ({ l }: { l: Lead }) => { if (!isOpen(l.stage)) return null; const a = aging(l, ms); return <span className={`ld-age ${a.tone}`}><Icon n="clock" s={13} /> {a.days ? `${dd(a.days)} εδώ` : "σήμερα εδώ"}</span>; };
   const Facts = ({ l, phone = false }: { l: Lead; phone?: boolean }) => (l.type || l.area || l.contact_name || (phone && l.phone)) ? (
@@ -148,7 +148,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   function Board() {
     const cards: BoardCard[] = open.map((l) => {
       const a = aging(l, ms);
-      return { id: l.id, name: l.name, type: l.type ?? "", area: l.area ?? "", comp: platformsText(l), next: nextText(l), nextTone: nextTone(l), days: a.days, ageTone: a.tone, noNext: !l.next_at, stage: l.stage };
+      return { id: l.id, name: l.name, type: l.type ?? "", area: l.area ?? "", comp: platformsText(l), next: nextText(l), nextTone: nextTone(l), days: a.days, ageTone: a.tone, noNext: isOpen(l.stage) && !l.next_at && !isPool(l), stage: l.stage };
     });
     const cols = STAGES.filter((s) => s.k !== "paying").map(({ k, l, max }) => ({ k, l, max }));
     const paying = all.filter((l) => l.stage === "paying"), lost = all.filter((l) => l.stage === "lost");
@@ -169,7 +169,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     const stage = [...STAGES.map((s) => s.k), "lost", "open", "nonext"].includes(sp.stadio ?? "") ? sp.stadio! : "";
     const counts: Record<string, number> = Object.fromEntries([...STAGES, LOST].map((s) => [s.k, all.filter((l) => l.stage === s.k).length]));
     const pl = sp.pl === "any" || PLATFORMS.some(([k]) => k === sp.pl) ? sp.pl! : "";
-    const rows = all.filter((l) => (!pl || (pl === "any" ? l.platforms?.length : l.platforms?.includes(pl))) && (!stage || (stage === "open" ? isOpen(l.stage) : stage === "nonext" ? isOpen(l.stage) && !l.next_at : l.stage === stage))
+    const rows = all.filter((l) => (!pl || (pl === "any" ? l.platforms?.length : l.platforms?.includes(pl))) && (!stage || (stage === "open" ? isOpen(l.stage) : stage === "nonext" ? isOpen(l.stage) && !l.next_at && !isPool(l) : l.stage === stage))
       && (!q || [l.name, l.area, l.contact_name, l.phone, l.email, l.type].some((v) => v?.toLowerCase().includes(q))));
     const href = (st: string, p = pl) => `/diaxeirisi/leads?v=lista${st ? `&stadio=${st}` : ""}${p ? `&pl=${p}` : ""}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
     const inComp = all.filter((l) => l.platforms?.length).length;

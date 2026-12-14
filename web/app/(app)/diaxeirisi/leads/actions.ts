@@ -82,7 +82,7 @@ export async function updateLead(f: FormData) {
   if (!row.name) back(`/diaxeirisi/leads/${id}?edit=1`, "Συμπλήρωσε το όνομα της επιχείρησης.");
   const supabase = await createClient();
   const { data: cur } = await supabase.from("leads").select("stage").eq("id", id).single();
-  if (cur && isOpen(cur.stage) && !row.next_at) back(`/diaxeirisi/leads/${id}?edit=1`, NO_NEXT);
+  if (cur && isOpen(cur.stage) && cur.stage !== "new" && !row.next_at) back(`/diaxeirisi/leads/${id}?edit=1`, NO_NEXT);
   await supabase.from("leads").update(row).eq("id", id);
   revalidatePath("/diaxeirisi/leads", "layout");
   redirect(`/diaxeirisi/leads/${id}?ok=saved`);
