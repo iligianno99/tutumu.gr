@@ -17,6 +17,7 @@ Only the public pages are indexed; everything behind login sends `noindex` and i
 | `/prosfores` | Promotions |
 | `/eisodos`, `/eggrafi`, `/eggrafi/epixeirisi`, `/ksexasa-kodiko` | Login, sign-up (driver / business), reset password (not indexed). Signed-in users are sent to their home page |
 | `/prosklisi/[token]` | Invitation from a business: accept with a driver account (`/eggrafi?prosklisi=<token>` prefills sign-up and accepts after it). The car, bookings and jobs move into the garage (matched by plate if the car is there already) |
+| `/selida/[token]` | «Έτοιμη σελίδα» of a sales lead: preview of its Tutumu page from `leads.profile`, with «Ενεργοποίηση» → `/eggrafi/epixeirisi?lead=<token>`. Private by token: noindex, blocked in robots |
 | `/neos-kodikos` | Set a new password after the reset link (signed in) |
 | `/auth/callback`, `/auth/confirm` | Technical: email links (confirmation, password reset) land here and redirect onward |
 | `/oroi`, `/aporrito` | Terms, privacy |

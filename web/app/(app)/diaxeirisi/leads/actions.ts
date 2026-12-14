@@ -1,4 +1,5 @@
 "use server";
+import { leadProfile } from "@/lib/leadProfile";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -20,7 +21,7 @@ const back = (path: string, msg: string): never => redirect(`${path}${path.inclu
 function fields(f: FormData) {
   const consent = s(f, "consent");
   const mrr = Number(s(f, "mrr").replace(",", "."));
-  return {
+  const row = {
     name: s(f, "name", 160), type: orNull(s(f, "type")), area: orNull(s(f, "area", 80)), address: orNull(s(f, "address")),
     contact_name: orNull(s(f, "contact_name", 120)), phone: orNull(s(f, "phone", 30)), email: orNull(s(f, "email", 160).toLowerCase()),
     website: orNull(s(f, "website")), facebook: orNull(s(f, "facebook", 200)), instagram: orNull(s(f, "instagram", 200)), tiktok: orNull(s(f, "tiktok", 200)), source: orNull(s(f, "source", 80)),
@@ -31,6 +32,7 @@ function fields(f: FormData) {
     platforms_other: f.getAll("platforms").includes("other") ? orNull(s(f, "platforms_other", 160)) : null,
     notes: orNull(s(f, "notes", 4000)), plan: orNull(s(f, "plan", 80)), mrr: Number.isFinite(mrr) && mrr > 0 ? mrr : null,
   };
+  return { ...row, profile: leadProfile(row) };
 }
 
 export async function createLead(f: FormData) {
@@ -57,7 +59,8 @@ export async function importLeads(f: FormData) {
   const rows = lines
     .map((l) => l.split(/\t|;|,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map((c) => c.replace(/^"|"$/g, "").trim()))
     .filter((c) => c[0] && !/^(όνομα|ονομα|name|επωνυμία)$/i.test(c[0]))
-    .map((c) => ({ name: c[0].slice(0, 160), type: orNull(c[1] ?? ""), area: orNull((c[2] ?? "").slice(0, 80)), phone: orNull((c[3] ?? "").slice(0, 30)), email: orNull((c[4] ?? "").toLowerCase().slice(0, 160)), contact_name: orNull((c[5] ?? "").slice(0, 120)), source, heat: "cold", next_action: "Πρώτη επαφή", next_at: today() }));
+    .map((c) => ({ name: c[0].slice(0, 160), type: orNull(c[1] ?? ""), area: orNull((c[2] ?? "").slice(0, 80)), phone: orNull((c[3] ?? "").slice(0, 30)), email: orNull((c[4] ?? "").toLowerCase().slice(0, 160)), contact_name: orNull((c[5] ?? "").slice(0, 120)), source, heat: "cold", next_action: "Πρώτη επαφή", next_at: today() }))
+    .map((r) => ({ ...r, profile: leadProfile(r) }));
   if (!rows.length) back("/diaxeirisi/leads/neo", "Δεν βρέθηκαν γραμμές για εισαγωγή.");
   const supabase = await createClient();
   // Skip rows that match an existing lead (or an earlier row) by phone or name.
@@ -239,7 +242,7 @@ export async function importFile(p: { rows: ImportRow[]; source: string; platfor
   const rows = (p.rows ?? []).slice(0, 5000).map((r) => ({
     name: cut(r.name, 160), type: cut(r.type, 80), area: cut(r.area, 80), address: cut(r.address, 300), phone: cut(r.phone, 30),
     email: cut(r.email, 160)?.toLowerCase() ?? null, website: cut(r.website, 300), contact_name: cut(r.contact_name, 120), notes: cut(r.notes, 4000),
-  })).filter((r) => r.name);
+  })).filter((r) => r.name).map((r) => ({ ...r, profile: leadProfile(r) }));
   const dup = await checkImport(rows.map((r) => ({ n: r.name!, p: r.phone ?? "" })));
   const fresh = rows.filter((_, i) => !dup[i]);
   if (!fresh.length) return { ok: false, error: "Όλες οι γραμμές υπάρχουν ήδη στο CRM ή δεν έχουν όνομα." };

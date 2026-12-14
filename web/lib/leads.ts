@@ -1,3 +1,4 @@
+import type { LeadProfile } from "@/lib/leadProfile";
 import { SITE } from "@/lib/site";
 import { intl } from "@/lib/biz";
 import type { IconName } from "@/components/Icon";
@@ -69,17 +70,19 @@ export type Lead = {
   phone: string | null; email: string | null; website: string | null; source: string | null;
   consent: string; consent_note: string | null; do_not_contact: boolean; stage: Stage; lost_reason: string | null; lost_code: string | null;
   next_action: string | null; next_at: string | null; notes: string | null; plan: string | null; mrr: number | null;
-  platforms: string[]; platforms_other: string | null; heat: string; facebook: string | null; instagram: string | null; tiktok: string | null;
+  platforms: string[]; platforms_other: string | null; heat: string; facebook: string | null; instagram: string | null; tiktok: string | null; profile: Partial<LeadProfile>;
   business_id: string | null; token: string; created_at: string; stage_changed_at: string;
   attempt_at: string | null; contacted_at: string | null; demo_at: string | null; signed_at: string | null; active_at: string | null; paying_at: string | null; lost_at: string | null;
 };
-export const LEAD_COLS = "id, name, type, area, address, contact_name, phone, email, website, source, consent, consent_note, do_not_contact, stage, lost_reason, lost_code, next_action, next_at, notes, plan, mrr, platforms, platforms_other, heat, facebook, instagram, tiktok, business_id, token, created_at, stage_changed_at, attempt_at, contacted_at, demo_at, signed_at, active_at, paying_at, lost_at";
+export const LEAD_COLS = "id, name, type, area, address, contact_name, phone, email, website, source, consent, consent_note, do_not_contact, stage, lost_reason, lost_code, next_action, next_at, notes, plan, mrr, platforms, platforms_other, heat, facebook, instagram, tiktok, profile, business_id, token, created_at, stage_changed_at, attempt_at, contacted_at, demo_at, signed_at, active_at, paying_at, lost_at";
 
 export const leadLink = (token: string) => `${SITE}/eggrafi/epixeirisi?lead=${token}`;
+/** The lead's ready page (preview of its Tutumu page, built from leads.profile), shared in calls and messages. */
+export const pageLink = (token: string) => `${SITE}/selida/${token}`;
 export const pitch = (l: Pick<Lead, "contact_name" | "name" | "token">) =>
-  `Καλησπέρα${l.contact_name ? ` ${l.contact_name.split(" ")[0]}` : ""}! Είμαι από το Tutumu, την εφαρμογή για οδηγούς και επιχειρήσεις αυτοκινήτου. ` +
-  `Φτιάξαμε δωρεάν σελίδα για επιχειρήσεις σαν τη ${l.name}: εμφανίζεστε στους οδηγούς της περιοχής, κλείνουν ραντεβού online και γράφουν κριτικές μόνο πραγματικοί πελάτες. ` +
-  `Εγγραφή σε 2 λεπτά: ${leadLink(l.token)}`;
+  `Καλησπέρα${l.contact_name ? ` ${l.contact_name.split(" ")[0]}` : ""}! Είμαι από το Tutumu, την εφαρμογή για οδηγούς και συνεργεία. ` +
+  `Ετοιμάσαμε δωρεάν τη σελίδα της ${l.name} με τις υπηρεσίες σας: ${pageLink(l.token)} ` +
+  `Με την εγγραφή (2 λεπτά, χωρίς κάρτα) δημοσιεύεται: οι πελάτες σας παίρνουν υπενθύμιση για το επόμενο service και ξαναγυρίζουν σε εσάς, και οι οδηγοί της περιοχής κλείνουν ραντεβού online.`;
 
 /** Contact links for a lead: tel, Viber, WhatsApp, SMS, email (prefilled with the pitch). */
 export function contactLinks(l: Lead) {

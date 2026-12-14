@@ -8,7 +8,7 @@ import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
 import CopyLink from "@/components/CopyLink";
 import DateInput from "@/components/DateInput";
-import { CONSENT, KINDS, KIND_ICON, KIND_L, LEAD_COLS, SOURCE_ICON, STAGE_ICON, platformsText, LOST_REASONS, RECONTACT, STAGES, STAGE_L, aging, contactLinks, socialLinks, isOpen, isPool, leadLink, mapsLink, pitch, stageIx, type Lead } from "@/lib/leads";
+import { CONSENT, KINDS, KIND_ICON, KIND_L, LEAD_COLS, SOURCE_ICON, STAGE_ICON, platformsText, LOST_REASONS, RECONTACT, STAGES, STAGE_L, aging, contactLinks, socialLinks, isOpen, isPool, leadLink, pageLink, mapsLink, pitch, stageIx, type Lead } from "@/lib/leads";
 import { fmtDate, today } from "@/lib/cars";
 import { deleteLead, linkBusiness, logContact, quickOutcome, setStage, updateLead } from "../actions";
 import LeadFields from "../LeadFields";
@@ -119,10 +119,15 @@ export default async function Page({ params, searchParams }: { params: Promise<{
               { k: "tiktok", label: "TikTok", icon: "tiktok" as IconName, ...so.tiktok }]; })()} />
             {isOpen(l.stage) && l.phone ? <form action={quickOutcome}><Pending /><input type="hidden" name="id" value={l.id} /><input type="hidden" name="o" value="noanswer" /><input type="hidden" name="back" value="lead" /><button className="btn ghost sm ld-noans"><Icon n="phoneoff" s={18} /> Δεν σήκωσε</button></form> : null}
           </div>
-          <p className="meta">WhatsApp, SMS και email ανοίγουν με έτοιμο μήνυμα και τον προσωπικό σύνδεσμο εγγραφής. Στα Facebook, Instagram και TikTok το μήνυμα αντιγράφεται και κάνεις επικόλληση. Βάλε το προφίλ τους στην επεξεργασία για να ανοίγει κατευθείαν η συνομιλία. Μετά κατέγραψε την επαφή παρακάτω.{l.consent === "cold" ? " Χωρίς άδεια για μηνύματα: μόνο προσωπικά, όχι μαζικά." : ""}</p>
+          <p className="meta">WhatsApp, SMS και email ανοίγουν με έτοιμο μήνυμα και τον σύνδεσμο της έτοιμης σελίδας τους. Στα Facebook, Instagram και TikTok το μήνυμα αντιγράφεται και κάνεις επικόλληση. Βάλε το προφίλ τους στην επεξεργασία για να ανοίγει κατευθείαν η συνομιλία. Μετά κατέγραψε την επαφή παρακάτω.{l.consent === "cold" ? " Χωρίς άδεια για μηνύματα: μόνο προσωπικά, όχι μαζικά." : ""}</p>
+          {!l.business_id && (<>
+            <h3 className="ld-h3"><Icon n="store" s={17} /> Έτοιμη σελίδα</h3>
+            <CopyLink url={pageLink(l.token)} />
+            <p className="meta">Η σελίδα τους όπως θα είναι στο Tutumu{l.profile?.services?.length ? `, με ${l.profile.services.length} υπηρεσίες` : ""}{l.profile?.brands?.length ? ` και μάρκες ${l.profile.brands.join(", ")}` : ""}. <a href={pageLink(l.token)} target="_blank" rel="noopener">Άνοιγμα</a>. Το έτοιμο μήνυμα στέλνει αυτόν τον σύνδεσμο. Όταν την ανοίξουν, γράφεται στο ιστορικό και το Κρύο γίνεται Κανονικό. Με την εγγραφή η σελίδα γεμίζει μόνη της με περιγραφή, υπηρεσίες, μάρκες και τηλέφωνα.</p>
+          </>)}
           <h3 className="ld-h3"><Icon n="link" s={17} /> Σύνδεσμος εγγραφής</h3>
           <CopyLink url={leadLink(l.token)} />
-          <p className="meta">Όποιος γραφτεί από αυτόν συνδέεται αυτόματα με αυτό το lead και το στάδιο γίνεται «Εγγραφή». Με την πρώτη εργασία ή το πρώτο ραντεβού που περνάει γίνεται «Ενεργή χρήση».</p>
+          <p className="meta">Όποιος γραφτεί από αυτόν (ή από την έτοιμη σελίδα) συνδέεται αυτόματα με αυτό το lead και το στάδιο γίνεται «Εγγραφή». Με την πρώτη εργασία ή το πρώτο ραντεβού που περνάει γίνεται «Ενεργή χρήση».</p>
           <details className="ld-pitch"><summary><Icon n="chat" s={16} /> Έτοιμο μήνυμα</summary><textarea readOnly rows={5} defaultValue={pitch(l)} aria-label="Έτοιμο μήνυμα" /></details>
         </section>
       ) : null}
