@@ -288,3 +288,8 @@
 .ld-kinds .chip:has(input:focus-visible){outline:2px solid light-dark(var(--i),var(--y));outline-offset:2px}
 .ld-qa{gap:5px}.ld-qa .btn{font-size:12.5px;gap:3px}.ld-qa .btn svg{flex:none;width:14px;height:14px}
 @media(min-width:720px){.ld-qa .btn{font-size:14px;gap:6px}.ld-qa .btn svg{width:16px;height:16px}}
+
+.ld-comp{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;background:color-mix(in srgb,#b7791f 16%,var(--card));color:light-dark(#8a5a12,#f0b85a);justify-self:start;width:fit-content}
+.ld-plat{margin-top:12px}.ld-plat .chip svg{display:none}.ld-plat .chip:has(input:checked) svg{display:block}
+.ld-plat-o{margin-top:6px;display:none}.ld-plat:has(input[value=other]:checked) .ld-plat-o{display:block}
+.ld-plchips{margin-top:-2px}

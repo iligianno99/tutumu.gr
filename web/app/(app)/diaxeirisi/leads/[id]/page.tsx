@@ -8,7 +8,7 @@ import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
 import CopyLink from "@/components/CopyLink";
 import DateInput from "@/components/DateInput";
-import { CONSENT, KINDS, KIND_ICON, KIND_L, LEAD_COLS, SOURCE_ICON, STAGE_ICON, LOST_REASONS, RECONTACT, STAGES, STAGE_L, aging, contactLinks, isOpen, leadLink, mapsLink, pitch, stageIx, type Lead } from "@/lib/leads";
+import { CONSENT, KINDS, KIND_ICON, KIND_L, LEAD_COLS, SOURCE_ICON, STAGE_ICON, platformsText, LOST_REASONS, RECONTACT, STAGES, STAGE_L, aging, contactLinks, isOpen, leadLink, mapsLink, pitch, stageIx, type Lead } from "@/lib/leads";
 import { fmtDate, today } from "@/lib/cars";
 import { deleteLead, linkBusiness, logContact, setStage, updateLead } from "../actions";
 import LeadFields from "../LeadFields";
@@ -57,6 +57,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         {l.area ? <Fact i="pin">{l.address || l.area ? <a href={mapsLink(l)} target="_blank" rel="noopener">{l.area}</a> : l.area}</Fact> : null}
         {l.contact_name ? <Fact i="user">{l.contact_name}</Fact> : null}
         {l.source ? <Fact i={SOURCE_ICON[l.source] ?? "tag"}>{l.source}</Fact> : null}
+        {l.platforms?.length ? <span className="ld-comp"><Icon n="store" s={13} /> Σε: {platformsText(l)}</span> : null}
       </p>
       <Notice error={sp.error} info={sp.ok ? OKS[sp.ok] : undefined} />
       {isOpen(l.stage) && !l.next_at ? <p className="ld-nonext-bar"><Icon n="alert" s={18} /> <b>Χωρίς επόμενο βήμα.</b> <a href="#log">Όρισε τι κάνεις μετά και πότε</a>.</p> : null}
@@ -162,7 +163,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           </form>
         ) : (
           <dl className="ld-dl">
-            {([["phone", "Τηλέφωνο", l.phone], ["mail", "Email", l.email], ["pin", "Διεύθυνση", l.address], ["globe", "Ιστοσελίδα", l.website], ["shield", "Άδεια", CONSENT[l.consent] + (l.consent_note ? ` (${l.consent_note})` : "")], ["cal", "Επόμενη ενέργεια", l.next_action ? `${l.next_action}${l.next_at ? ` · ${fmtDate(l.next_at)}` : ""}` : l.next_at ? fmtDate(l.next_at) : null], ["euro", "Πακέτο", l.plan ? `${l.plan}${l.mrr ? ` · ${Number(l.mrr).toLocaleString("el-GR", { style: "currency", currency: "EUR" })}/μήνα` : ""}` : l.mrr ? `${l.mrr} €/μήνα` : null], ["note", "Σημειώσεις", l.notes], ["clock", "Καταχώριση", fmtDate(l.created_at.slice(0, 10))]] as [IconName, string, string | null][])
+            {([["phone", "Τηλέφωνο", l.phone], ["mail", "Email", l.email], ["pin", "Διεύθυνση", l.address], ["globe", "Ιστοσελίδα", l.website], ["store", "Ανταγωνιστές", l.platforms?.length ? platformsText(l) : null], ["shield", "Άδεια", CONSENT[l.consent] + (l.consent_note ? ` (${l.consent_note})` : "")], ["cal", "Επόμενη ενέργεια", l.next_action ? `${l.next_action}${l.next_at ? ` · ${fmtDate(l.next_at)}` : ""}` : l.next_at ? fmtDate(l.next_at) : null], ["euro", "Πακέτο", l.plan ? `${l.plan}${l.mrr ? ` · ${Number(l.mrr).toLocaleString("el-GR", { style: "currency", currency: "EUR" })}/μήνα` : ""}` : l.mrr ? `${l.mrr} €/μήνα` : null], ["note", "Σημειώσεις", l.notes], ["clock", "Καταχώριση", fmtDate(l.created_at.slice(0, 10))]] as [IconName, string, string | null][])
               .filter(([, , v]) => v).map(([ic, k, v]) => <div key={k}><dt><Icon n={ic} s={15} /> {k}</dt><dd>{v}</dd></div>)}
           </dl>
         )}

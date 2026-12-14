@@ -7,7 +7,7 @@ import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
 import DateInput from "@/components/DateInput";
 import {
-  LEAD_COLS, LOST, LOST_REASONS, SOURCE_ICON, STAGES, STAGE_ICON, aging, areaKey, bySource, contactLinks, conversions, isOpen, mapsLink, routeLink, stageStats,
+  LEAD_COLS, LOST, LOST_REASONS, PLATFORMS, SOURCE_ICON, platformsText, STAGES, STAGE_ICON, aging, areaKey, bySource, contactLinks, conversions, isOpen, mapsLink, routeLink, stageStats,
   type Lead, type StageEvent,
 } from "@/lib/leads";
 import { addDays } from "@/lib/bookings";
@@ -22,7 +22,7 @@ import "../admin.css";
 
 export const metadata: Metadata = { title: "CRM" };
 
-type SP = { v?: string; q?: string; stadio?: string; p?: string; ok?: string; error?: string; ola?: string };
+type SP = { pl?: string; v?: string; q?: string; stadio?: string; p?: string; ok?: string; error?: string; ola?: string };
 const VIEWS: [string, string, IconName][] = [["simera", "Σήμερα", "sun"], ["pipeline", "Pipeline", "kanban"], ["lista", "Λίστα", "list"], ["perioxes", "Περιοχές", "map"], ["anafores", "Αναφορές", "chart"]];
 const PERIODS: [string, string][] = [["", "Όλα"], ["30", "30 ημέρες"], ["90", "90 ημέρες"]];
 const OKS: Record<string, string> = {
@@ -55,6 +55,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
       {l.type ? <Fact i="store">{l.type}</Fact> : null}{l.area ? <Fact i="pin">{l.area}</Fact> : null}
       {l.contact_name ? <Fact i="user">{l.contact_name}</Fact> : null}{phone && l.phone ? <Fact i="phone">{l.phone}</Fact> : null}
     </span>) : null;
+  const Comp = ({ l }: { l: Lead }) => l.platforms?.length ? <span className="ld-comp"><Icon n="store" s={13} /> Σε: {platformsText(l)}</span> : null;
   const okMsg = sp.ok ? OKS[sp.ok] ?? (/^\d+(_\d+)?$/.test(sp.ok) ? `Προστέθηκαν ${sp.ok.split("_")[0]} leads.${sp.ok.includes("_") ? ` Παραλείφθηκαν ${sp.ok.split("_")[1]} που υπήρχαν ήδη.` : ""}` : undefined) : undefined;
 
   return (
@@ -89,7 +90,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
                   <li key={l.id}>
                     <div className="ld-row"><Link href={`/diaxeirisi/leads/${l.id}`}><b>{l.name}</b></Link><StageBadge k={l.stage} /></div>
                     <span className={`ld-next ${late > 0 ? "late" : "today"}`}><Icon n="cal" s={14} /> {l.next_action || "Επικοινωνία"}{late > 0 ? ` · ${dd(late)} καθυστέρηση` : " · σήμερα"}</span>
-                    <Facts l={l} />
+                    <Facts l={l} /><Comp l={l} />
                     <div className="ld-qa">
                       {!l.do_not_contact && c.call ? <a className="btn ghost sm" href={c.call}><Icon n="phone" s={16} /> Κλήση</a> : null}
                       {!l.do_not_contact && c.viber ? <a className="btn ghost sm" href={c.viber}><Icon n="chat" s={16} /> Viber</a> : null}
@@ -147,7 +148,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   function Board() {
     const cards: BoardCard[] = open.map((l) => {
       const a = aging(l, ms);
-      return { id: l.id, name: l.name, type: l.type ?? "", area: l.area ?? "", next: nextText(l), nextTone: nextTone(l), days: a.days, ageTone: a.tone, noNext: !l.next_at, stage: l.stage };
+      return { id: l.id, name: l.name, type: l.type ?? "", area: l.area ?? "", comp: platformsText(l), next: nextText(l), nextTone: nextTone(l), days: a.days, ageTone: a.tone, noNext: !l.next_at, stage: l.stage };
     });
     const cols = STAGES.filter((s) => s.k !== "paying").map(({ k, l, max }) => ({ k, l, max }));
     const paying = all.filter((l) => l.stage === "paying"), lost = all.filter((l) => l.stage === "lost");
@@ -167,9 +168,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     const q = (sp.q ?? "").trim().toLowerCase();
     const stage = [...STAGES.map((s) => s.k), "lost", "open", "nonext"].includes(sp.stadio ?? "") ? sp.stadio! : "";
     const counts: Record<string, number> = Object.fromEntries([...STAGES, LOST].map((s) => [s.k, all.filter((l) => l.stage === s.k).length]));
-    const rows = all.filter((l) => (!stage || (stage === "open" ? isOpen(l.stage) : stage === "nonext" ? isOpen(l.stage) && !l.next_at : l.stage === stage))
+    const pl = sp.pl === "any" || PLATFORMS.some(([k]) => k === sp.pl) ? sp.pl! : "";
+    const rows = all.filter((l) => (!pl || (pl === "any" ? l.platforms?.length : l.platforms?.includes(pl))) && (!stage || (stage === "open" ? isOpen(l.stage) : stage === "nonext" ? isOpen(l.stage) && !l.next_at : l.stage === stage))
       && (!q || [l.name, l.area, l.contact_name, l.phone, l.email, l.type].some((v) => v?.toLowerCase().includes(q))));
-    const href = (st: string) => `/diaxeirisi/leads?v=lista${st ? `&stadio=${st}` : ""}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
+    const href = (st: string, p = pl) => `/diaxeirisi/leads?v=lista${st ? `&stadio=${st}` : ""}${p ? `&pl=${p}` : ""}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
+    const inComp = all.filter((l) => l.platforms?.length).length;
+    const plCount = (k: string) => all.filter((l) => l.platforms?.includes(k)).length;
     return (
       <>
         <form className="crm-tools" action="/diaxeirisi/leads">
@@ -177,6 +181,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
           <label className="sr-only" htmlFor="q">Αναζήτηση</label>
           <input id="q" name="q" type="search" defaultValue={sp.q ?? ""} placeholder="Όνομα, περιοχή, τηλέφωνο, email" />
           {stage ? <input type="hidden" name="stadio" value={stage} /> : null}
+          {pl ? <input type="hidden" name="pl" value={pl} /> : null}
           <button className="btn sm crm-apply"><Icon n="search" s={16} /> Αναζήτηση</button>
         </form>
         <div className="chips crm-chips">
@@ -185,6 +190,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
           <Link href={href("nonext")} className={`chip${stage === "nonext" ? " on" : ""}${noNext.length ? " ld-chip-warn" : ""}`}><Icon n="alert" s={15} /> Χωρίς επόμενο βήμα <small>{noNext.length}</small></Link>
           {[...STAGES, LOST].map((s) => <Link key={s.k} href={href(s.k)} className={`chip${stage === s.k ? " on" : ""}`}><Icon n={STAGE_ICON[s.k]} s={15} /> {s.l} <small>{counts[s.k]}</small></Link>)}
         </div>
+        {inComp ? (
+          <div className="chips crm-chips ld-plchips" role="group" aria-label="Ανταγωνιστική πλατφόρμα">
+            <Link href={href(stage, pl === "any" ? "" : "any")} className={`chip${pl === "any" ? " on" : ""}`}><Icon n="store" s={15} /> Σε ανταγωνιστή <small>{inComp}</small></Link>
+            {PLATFORMS.filter(([k]) => plCount(k)).map(([k, t]) => <Link key={k} href={href(stage, pl === k ? "" : k)} className={`chip${pl === k ? " on" : ""}`}>{t} <small>{plCount(k)}</small></Link>)}
+          </div>
+        ) : null}
         <p className="meta crm-count">{rows.length} leads</p>
         <ul className="ld-list">
           {rows.map((l) => (
@@ -192,7 +203,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
               <Link href={`/diaxeirisi/leads/${l.id}`} className="panel">
                 <div className="ld-row"><b>{l.name}</b><StageBadge k={l.stage} /></div>
                 <Facts l={l} phone />
-                <div className="ld-badges"><Next l={l} /><Age l={l} /></div>
+                <div className="ld-badges"><Next l={l} /><Age l={l} /><Comp l={l} /></div>
                 {l.do_not_contact ? <span className="crm-warn"><Icon n="phoneoff" s={14} /> Όχι επικοινωνία</span> : null}
               </Link>
             </li>
@@ -251,6 +262,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     const reasons = LOST_REASONS.map(([k, l]) => ({ k, l, n: lost.filter((x) => (x.lost_code ?? "other") === k).length })).filter((r) => r.n).sort((a, b) => b.n - a.n);
     const maxR = Math.max(1, ...reasons.map((r) => r.n));
     const src = bySource(rows);
+    const comp = [["none", "Σε καμία"] as [string, string], ...PLATFORMS].map(([k, t]) => {
+      const ls = rows.filter((l) => (k === "none" ? !l.platforms?.length : l.platforms?.includes(k)));
+      const c2 = conversions(ls);
+      return { k, t, ...c2 };
+    }).filter((r) => r.n);
     const days = (d: number | null) => (d === null ? "—" : d < 1 ? "< 1 μέρα" : dd(Math.round(d)));
     return (
       <>
@@ -285,6 +301,19 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
               </table>
             </div>
           ) : <Empty i="chart" title="Δεν υπάρχουν δεδομένα ακόμα" />}
+        </section>
+
+        <section className="panel">
+          <H i="store">Ανταγωνιστικές πλατφόρμες</H>
+          <p className="meta">Όσοι είναι ήδη σε άλλη πλατφόρμα γράφονται ευκολότερα ή δυσκολότερα; Ένα lead μπορεί να μετράει σε πολλές γραμμές.</p>
+          {comp.some((r) => r.k !== "none") ? (
+            <div className="adm-coh-w">
+              <table className="ld-tbl">
+                <thead><tr><th>Πλατφόρμα</th><th className="n">Leads</th><th className="n">Εγγραφή</th><th className="n">Ενεργές</th><th className="n">Χάθηκαν</th><th className="n">% ενεργές</th></tr></thead>
+                <tbody>{comp.map((r) => <tr key={r.k}><td>{r.t}</td><td className="n">{r.n}</td><td className="n">{r.signed}</td><td className="n"><b>{r.active}</b></td><td className="n">{r.lost}</td><td className="n">{pct(r.active, r.n)}%</td></tr>)}</tbody>
+              </table>
+            </div>
+          ) : <Empty i="store" title="Κανένα lead δεν έχει σημειωμένη ανταγωνιστική πλατφόρμα" />}
         </section>
 
         <section className="panel">

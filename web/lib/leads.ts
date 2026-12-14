@@ -47,6 +47,14 @@ export const areaKey = (a: string | null | undefined) => nameKey(a) || "";
 export const CONSENT: Record<string, string> = { cold: "Κρύο: μόνο προσωπική επαφή", customer: "Υπάρχων πελάτης", optin: "Έδωσε άδεια για μηνύματα" };
 export const KINDS: [string, string][] = [["call", "Κλήση"], ["email", "Email"], ["viber", "Viber"], ["whatsapp", "WhatsApp"], ["sms", "SMS"], ["meeting", "Συνάντηση"], ["note", "Σημείωση"]];
 export const KIND_L: Record<string, string> = { ...Object.fromEntries(KINDS), stage: "Στάδιο", system: "Σύστημα" };
+/** Competitor platforms (from the competitor analysis in Project management). "other" = free text in platforms_other. */
+export const PLATFORMS: [string, string][] = [
+  ["vroum", "VROUM"], ["autoduder", "Autoduder"], ["tirect", "Tirect"], ["esynergeio", "e-synergeio"],
+  ["myauto", "myAuto"], ["myservicebook", "MyServiceBook"], ["carall", "CarAll"], ["servicebook", "ServiceBook"], ["other", "Άλλη"],
+];
+export const PLATFORM_L: Record<string, string> = Object.fromEntries(PLATFORMS);
+export const platformsText = (l: Pick<Lead, "platforms" | "platforms_other">) =>
+  (l.platforms ?? []).map((k) => (k === "other" && l.platforms_other ? l.platforms_other : PLATFORM_L[k] ?? k)).join(", ");
 export const SOURCES = ["Google Maps", "Σύσταση", "Επίσκεψη", "Τηλέφωνο", "Facebook/Instagram", "Εκδήλωση", "Άλλο"];
 
 export type Lead = {
@@ -54,10 +62,11 @@ export type Lead = {
   phone: string | null; email: string | null; website: string | null; source: string | null;
   consent: string; consent_note: string | null; do_not_contact: boolean; stage: Stage; lost_reason: string | null; lost_code: string | null;
   next_action: string | null; next_at: string | null; notes: string | null; plan: string | null; mrr: number | null;
+  platforms: string[]; platforms_other: string | null;
   business_id: string | null; token: string; created_at: string; stage_changed_at: string;
   contacted_at: string | null; demo_at: string | null; signed_at: string | null; active_at: string | null; paying_at: string | null; lost_at: string | null;
 };
-export const LEAD_COLS = "id, name, type, area, address, contact_name, phone, email, website, source, consent, consent_note, do_not_contact, stage, lost_reason, lost_code, next_action, next_at, notes, plan, mrr, business_id, token, created_at, stage_changed_at, contacted_at, demo_at, signed_at, active_at, paying_at, lost_at";
+export const LEAD_COLS = "id, name, type, area, address, contact_name, phone, email, website, source, consent, consent_note, do_not_contact, stage, lost_reason, lost_code, next_action, next_at, notes, plan, mrr, platforms, platforms_other, business_id, token, created_at, stage_changed_at, contacted_at, demo_at, signed_at, active_at, paying_at, lost_at";
 
 export const leadLink = (token: string) => `${SITE}/eggrafi/epixeirisi?lead=${token}`;
 export const pitch = (l: Pick<Lead, "contact_name" | "name" | "token">) =>

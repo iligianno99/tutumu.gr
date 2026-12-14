@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth";
-import { STAGES, KINDS, CONSENT, LOST_L, isOpen, nameKey, phoneKey } from "@/lib/leads";
+import { STAGES, KINDS, CONSENT, LOST_L, PLATFORM_L, isOpen, nameKey, phoneKey } from "@/lib/leads";
 import { addDays } from "@/lib/bookings";
 import { today } from "@/lib/cars";
 
@@ -26,6 +26,8 @@ function fields(f: FormData) {
     consent: consent in CONSENT ? consent : "cold", consent_note: orNull(s(f, "consent_note")),
     do_not_contact: f.get("do_not_contact") === "on",
     next_action: orNull(s(f, "next_action", 200)), next_at: ymd(s(f, "next_at")),
+    platforms: [...new Set(f.getAll("platforms").map(String).filter((k) => k in PLATFORM_L))],
+    platforms_other: f.getAll("platforms").includes("other") ? orNull(s(f, "platforms_other", 160)) : null,
     notes: orNull(s(f, "notes", 4000)), plan: orNull(s(f, "plan", 80)), mrr: Number.isFinite(mrr) && mrr > 0 ? mrr : null,
   };
 }

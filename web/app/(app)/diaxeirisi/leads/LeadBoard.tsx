@@ -7,7 +7,7 @@ import Icon from "@/components/Icon";
 import { moveStage } from "./actions";
 import { StageBadge } from "./Bits";
 
-export type BoardCard = { id: string; name: string; type: string; area: string; next: string; nextTone: string; days: number; ageTone: string; noNext: boolean; stage: string };
+export type BoardCard = { id: string; name: string; type: string; area: string; comp: string; next: string; nextTone: string; days: number; ageTone: string; noNext: boolean; stage: string };
 type Col = { k: string; l: string; max: number };
 
 // Pipeline board: one column per stage. Drag a card to another column (desktop) or tap → (phone).
@@ -43,6 +43,7 @@ export default function LeadBoard({ cols, cards }: { cols: Col[]; cards: BoardCa
               <article key={c.id} className={`lb-card${c.noNext ? " nonext" : ""}`} draggable onDragStart={(e) => e.dataTransfer.setData("text/plain", c.id)}>
                 <Link href={`/diaxeirisi/leads/${c.id}`}><b>{c.name}</b></Link>
                 {c.type || c.area ? <span className="ld-facts">{c.type ? <span className="ld-fact"><Icon n="store" s={13} />{c.type}</span> : null}{c.area ? <span className="ld-fact"><Icon n="pin" s={13} />{c.area}</span> : null}</span> : null}
+                {c.comp ? <span className="ld-comp"><Icon n="store" s={13} /> Σε: {c.comp}</span> : null}
                 {c.noNext ? <span className="ld-nonext"><Icon n="alert" s={13} /> Χωρίς επόμενο βήμα</span> : <span className={`ld-next${c.nextTone ? ` ${c.nextTone}` : ""}`}><Icon n="cal" s={13} /> {c.next}</span>}
                 <div className="lb-f">
                   <span className={`ld-age${c.ageTone ? ` ${c.ageTone}` : ""}`}><Icon n="clock" s={13} /> {c.days === 0 ? "σήμερα εδώ" : `${c.days} ${c.days === 1 ? "μέρα" : "μέρες"} εδώ`}</span>

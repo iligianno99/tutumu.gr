@@ -2,7 +2,7 @@ import DateInput from "@/components/DateInput";
 import Icon from "@/components/Icon";
 import { BUSINESS_TYPES } from "@/lib/auth";
 import { today } from "@/lib/cars";
-import { CONSENT, SOURCES, isOpen, type Lead } from "@/lib/leads";
+import { CONSENT, PLATFORMS, SOURCES, isOpen, type Lead } from "@/lib/leads";
 import DupCheck from "./DupCheck";
 
 // The lead form fields, shared by "new lead" and "edit". A new lead asks the essentials first (fast on a phone outside the shop)
@@ -26,6 +26,13 @@ export default function LeadFields({ l, areas = [] }: { l?: Lead; areas?: string
         <div><label className="ld-lbl" htmlFor="source"><Icon n="globe" s={15} /> Πηγή</label>
           <select id="source" name="source" defaultValue={l?.source ?? ""}><option value="">—</option>{[...new Set([...SOURCES, ...(l?.source ? [l.source] : [])])].map((s) => <option key={s}>{s}</option>)}</select></div>
       </div>
+      <fieldset className="ld-fs ld-plat">
+        <legend className="ld-lbl"><Icon n="store" s={15} /> Είναι ήδη σε ανταγωνιστική πλατφόρμα;</legend>
+        <div className="chips ld-kinds">
+          {PLATFORMS.map(([k, t]) => <label key={k} className="chip"><input type="checkbox" name="platforms" value={k} defaultChecked={l?.platforms?.includes(k)} /><Icon n="check" s={14} /> {t}</label>)}
+        </div>
+        <input name="platforms_other" aria-label="Ποια άλλη πλατφόρμα" placeholder="Άλλη: ποια;" defaultValue={l?.platforms_other ?? ""} maxLength={160} className="ld-plat-o" />
+      </fieldset>
       <div className="two">
         <div><label className="ld-lbl" htmlFor="next_action"><Icon n="flag" s={15} /> Επόμενη ενέργεια</label><input id="next_action" name="next_action" defaultValue={l ? l.next_action ?? "" : "Πρώτη επαφή"} placeholder="π.χ. Τηλέφωνο για παρουσίαση" /></div>
         <div><label className="ld-lbl" htmlFor="next_at"><Icon n="cal" s={15} /> Πότε</label><DateInput id="next_at" name="next_at" defaultValue={l ? l.next_at ?? "" : today()} required={needNext} /></div>
