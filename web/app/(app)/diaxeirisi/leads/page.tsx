@@ -12,7 +12,7 @@ import {
 } from "@/lib/leads";
 import { addDays } from "@/lib/bookings";
 import { fmtDate, today } from "@/lib/cars";
-import { quickOutcome, setNext, startBatch } from "./actions";
+import { quickOutcome, setNext } from "./actions";
 import LeadBoard, { type BoardCard } from "./LeadBoard";
 import { Empty, Fact, H, HeatBadge, StageBadge } from "./Bits";
 import type { IconName } from "@/components/Icon";
@@ -146,7 +146,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   }
 
   function Board() {
-    const pool = open.filter(isPool);
     const cards: BoardCard[] = open.filter((l) => !isPool(l)).sort((x, y) => heatRank(x.heat) - heatRank(y.heat)).map((l) => {
       const a = aging(l, ms);
       return { id: l.id, name: l.name, type: l.type ?? "", area: l.area ?? "", comp: platformsText(l), next: isPool(l) ? "" : nextText(l), nextTone: nextTone(l), days: a.days, ageTone: a.tone, noNext: isOpen(l.stage) && !l.next_at && !isPool(l), stage: l.stage, phone: l.phone ?? "", heat: l.heat };
@@ -156,18 +155,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     return (
       <>
         <p className="meta lb-help"><Icon n="info" s={15} /> Σύρε μια κάρτα σε άλλη στήλη ή πάτα το κουμπί με το επόμενο στάδιο. Η ένδειξη «μέρες εδώ» γίνεται πορτοκαλί ή κόκκινη όταν ένα lead κολλάει.</p>
-        {pool.length ? (
-          <section className="panel lb-pool">
-            <div><H i="list" n={pool.length}>Στη λίστα, δεν έχουν ξεκινήσει</H>
-              <p className="meta">Δεν φαίνονται στο board. Βάλε τα επόμενα στο «Σήμερα»: ζεστά πρώτα, μετά ανά περιοχή.</p></div>
-            <form action={startBatch} className="lb-pool-f"><Pending />
-              <label className="sr-only" htmlFor="pool-n">Πόσα</label>
-              <select id="pool-n" name="n" defaultValue="10">{[5, 10, 15, 20, 30].map((n) => <option key={n} value={n}>{n}</option>)}</select>
-              <button className="btn sm"><Icon n="sun" s={16} /> Ξεκίνα τα επόμενα</button>
-              <Link className="btn ghost sm" href="/diaxeirisi/leads?v=perioxes"><Icon n="map" s={16} /> Ανά περιοχή</Link>
-            </form>
-          </section>
-        ) : null}
         <LeadBoard cols={[...cols, { k: "paying", l: "Πελάτης", max: 0 }]} cards={cards} />
         <div className="chips crm-chips">
           <Link className="chip" href="/diaxeirisi/leads?v=lista&stadio=paying"><Icon n="euro" s={15} /> Πελάτες <small>{paying.length}</small></Link>
