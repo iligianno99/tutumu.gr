@@ -103,7 +103,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
                 );
               })}
             </ul>
-          ) : open.length ? <Empty i="check" title="Τίποτα για σήμερα">Όλα τα leads έχουν επόμενο βήμα σε επόμενη μέρα. <Link href="/diaxeirisi/leads?v=pipeline">Δες το pipeline</Link></Empty>
+          ) : open.length ? <Empty i="check" title="Τίποτα για σήμερα">Καμία ενέργεια δεν λήγει σήμερα. Νέα leads που δεν έχεις ξεκινήσει θα βρεις στις <Link href="/diaxeirisi/leads?v=perioxes">Περιοχές</Link> ή στη <Link href="/diaxeirisi/leads?v=lista&stadio=new">Λίστα</Link>.</Empty>
             : <Empty i="userplus" title="Δεν υπάρχουν leads ακόμα">Πρόσθεσε την πρώτη επιχείρηση που θέλεις να φέρεις στο Tutumu. <Link href="/diaxeirisi/leads/neo">Νέο lead</Link></Empty>}
           {due.length > 40 ? <p className="meta">Και {due.length - 40} ακόμα.</p> : null}
         </section>
