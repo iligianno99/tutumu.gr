@@ -97,7 +97,7 @@ export default async function Home() {
         ))}
       </section>
 
-      <section className="lp-sec narrow try-sec" aria-label="Δοκίμασέ το">
+      <section className="lp-sec narrow try-sec" id="dokimase" aria-label="Δοκίμασέ το">
         <KteoTry signedIn={!!p} />
       </section>
 

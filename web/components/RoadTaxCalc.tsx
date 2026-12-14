@@ -26,7 +26,7 @@ export default function RoadTaxCalc({ signedIn }: { signedIn: boolean }) {
   const r = roadTax({ period, fuel, year: num(year), cc: num(cc), co2: num(co2) });
 
   return (
-    <div className="rtc panel">
+    <div className="rtc panel" id="ypologistis">
       <h2>Υπολόγισε τα τέλη σου</h2>
       <fieldset className="rtc-g"><legend>Καύσιμο</legend>
         <div className="rtc-seg">{FUELS.map(([k, l]) => <button type="button" key={k} className={fuel === k ? "on" : ""} aria-pressed={fuel === k} onClick={() => setFuel(k)}>{l}</button>)}</div>
