@@ -12,7 +12,7 @@ import {
 } from "@/lib/leads";
 import { addDays } from "@/lib/bookings";
 import { fmtDate, today } from "@/lib/cars";
-import { quickOutcome, setNext } from "./actions";
+import { quickOutcome, setNext, syncBrevo } from "./actions";
 import LeadBoard, { type BoardCard } from "./LeadBoard";
 import { Empty, Fact, H, HeatBadge, StageBadge } from "./Bits";
 import type { IconName } from "@/components/Icon";
@@ -56,11 +56,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
       {l.contact_name ? <Fact i="user">{l.contact_name}</Fact> : null}{phone && l.phone ? <Fact i="phone">{l.phone}</Fact> : null}
     </span>) : null;
   const Comp = ({ l }: { l: Lead }) => l.platforms?.length ? <span className="ld-comp"><Icon n="store" s={13} /> Σε: {platformsText(l)}</span> : null;
-  const okMsg = sp.ok ? OKS[sp.ok] ?? (/^batch_\d+$/.test(sp.ok) ? `Ξεκίνησαν ${sp.ok.slice(6)} leads: είναι παρακάτω, για σήμερα.` : undefined) ?? (/^\d+(_\d+)?$/.test(sp.ok) ? `Προστέθηκαν ${sp.ok.split("_")[0]} leads.${sp.ok.includes("_") ? ` Παραλείφθηκαν ${sp.ok.split("_")[1]} που υπήρχαν ήδη.` : ""}` : undefined) : undefined;
+  const bv = /^brevo_(\d+)_(\d+)_(\d+)_(\d+)_(\d+)_(\d+)_(\d+)$/.exec(sp.ok ?? "");
+  const okMsg = bv ? `Brevo: ελέγχθηκαν ${bv[1]} · άνοιξαν ${bv[2]} · πάτησαν ${bv[3]}. Έγιναν Κανονικό ${bv[4]}, Ζεστό ${bv[5]}${+bv[6] ? `, διαγράφηκαν ${bv[6]}` : ""}${+bv[7] ? `, γύρισαν πίσω ${bv[7]}` : ""}.` : sp.ok ? OKS[sp.ok] ?? (/^batch_\d+$/.test(sp.ok) ? `Ξεκίνησαν ${sp.ok.slice(6)} leads: είναι παρακάτω, για σήμερα.` : undefined) ?? (/^\d+(_\d+)?$/.test(sp.ok) ? `Προστέθηκαν ${sp.ok.split("_")[0]} leads.${sp.ok.includes("_") ? ` Παραλείφθηκαν ${sp.ok.split("_")[1]} που υπήρχαν ήδη.` : ""}` : undefined) : undefined;
 
   return (
     <>
-      <div className="ld-top"><h1>CRM</h1><div className="row" style={{ gap: 8 }}><Link className="btn ghost sm" href="/diaxeirisi/leads/eisagogi"><Icon n="list" s={18} /> Εισαγωγή</Link><Link className="btn sm" href="/diaxeirisi/leads/neo"><Icon n="plus" s={18} /> Νέο lead</Link></div></div>
+      <div className="ld-top"><h1>CRM</h1><div className="row" style={{ gap: 8, flexWrap: "wrap" }}><form action={syncBrevo} style={{ margin: 0 }}><Pending /><button className="btn ghost sm" title="Όσοι άνοιξαν το email γίνονται Κανονικό, όσοι πάτησαν το link Ζεστό"><Icon n="mail" s={18} /> Ενημέρωση από Brevo</button></form><Link className="btn ghost sm" href="/diaxeirisi/leads/eisagogi"><Icon n="list" s={18} /> Εισαγωγή</Link><Link className="btn sm" href="/diaxeirisi/leads/neo"><Icon n="plus" s={18} /> Νέο lead</Link></div></div>
       <Notice error={sp.error} info={okMsg} />
       <nav className="ld-tabs" aria-label="Προβολή">
         {VIEWS.map(([k, l, ic]) => (
@@ -146,7 +147,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   }
 
   function Board() {
-    const cards: BoardCard[] = open.filter((l) => !isPool(l)).sort((x, y) => heatRank(x.heat) - heatRank(y.heat)).map((l) => {
+    const th = HEATS.some(([k]) => k === sp.th) ? sp.th! : "";
+    const onBoard = open.filter((l) => !isPool(l));
+    const cards: BoardCard[] = onBoard.filter((l) => !th || l.heat === th).sort((x, y) => heatRank(x.heat) - heatRank(y.heat)).map((l) => {
       const a = aging(l, ms);
       return { id: l.id, name: l.name, type: l.type ?? "", area: l.area ?? "", comp: platformsText(l), next: isPool(l) ? "" : nextText(l), nextTone: nextTone(l), days: a.days, ageTone: a.tone, noNext: isOpen(l.stage) && !l.next_at && !isPool(l), stage: l.stage, phone: l.phone ?? "", heat: l.heat };
     });
@@ -155,6 +158,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     return (
       <>
         <p className="meta lb-help"><Icon n="info" s={15} /> Σύρε μια κάρτα σε άλλη στήλη ή πάτα το κουμπί με το επόμενο στάδιο. Η ένδειξη «μέρες εδώ» γίνεται πορτοκαλί ή κόκκινη όταν ένα lead κολλάει.</p>
+        <div className="chips crm-chips ld-heats" role="group" aria-label="Φίλτρο θερμοκρασίας">
+          <Link href="/diaxeirisi/leads" className={`chip${!th ? " on" : ""}`}><Icon n="kanban" s={15} /> Όλα <small>{onBoard.length}</small></Link>
+          {HEATS.map(([k, t, ic]) => <Link key={k} href={th === k ? "/diaxeirisi/leads" : `/diaxeirisi/leads?th=${k}`} className={`chip h-${k}${th === k ? " on" : ""}`}><Icon n={ic} s={15} /> {t} <small>{onBoard.filter((l) => l.heat === k).length}</small></Link>)}
+        </div>
         <LeadBoard cols={[...cols, { k: "paying", l: "Πελάτης", max: 0 }]} cards={cards} />
         <div className="chips crm-chips">
           <Link className="chip" href="/diaxeirisi/leads?v=lista&stadio=paying"><Icon n="euro" s={15} /> Πελάτες <small>{paying.length}</small></Link>

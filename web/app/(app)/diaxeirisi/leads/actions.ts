@@ -6,6 +6,7 @@ import { requireRole } from "@/lib/auth";
 import { STAGES, KINDS, CONSENT, LOST_L, PLATFORM_L, HEAT_L, isOpen, nameKey, phoneKey, spreadDates, SOURCES } from "@/lib/leads";
 import { addDays } from "@/lib/bookings";
 import { today } from "@/lib/cars";
+import { syncLeadsFromBrevo } from "@/lib/brevoLeads";
 
 const s = (f: FormData, k: string, max = 300) => String(f.get(k) ?? "").trim().slice(0, max);
 const orNull = (v: string) => (v ? v : null);
@@ -275,4 +276,14 @@ export async function startBatch(f: FormData) {
   if (ids.length) await supabase.from("leads").update({ next_action: "Πρώτη επαφή", next_at: today() }).in("id", ids);
   revalidatePath("/diaxeirisi/leads", "layout");
   redirect(`/diaxeirisi/leads?v=simera&ok=batch_${ids.length}`);
+}
+
+/** «Ενημέρωση από Brevo»: opened → Κανονικό, clicked → Ζεστό, unsubscribed → do not contact. */
+export async function syncBrevo() {
+  await requireRole("admin");
+  const supabase = await createClient();
+  const r = await syncLeadsFromBrevo(supabase);
+  revalidatePath("/diaxeirisi/leads", "layout");
+  if (r.error) back("/diaxeirisi/leads", `Το Brevo δεν απάντησε: ${r.error}`);
+  redirect(`/diaxeirisi/leads?ok=brevo_${r.checked}_${r.opened}_${r.clicked}_${r.warmed}_${r.hot}_${r.unsub}_${r.bounced}`);
 }
