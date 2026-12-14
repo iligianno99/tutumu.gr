@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
 import Icon from "@/components/Icon";
 import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
@@ -16,13 +17,17 @@ export const metadata: Metadata = { title: "Νέο lead" };
 export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   await requireRole("admin");
   const { error } = await searchParams;
+  const supabase = await createClient();
+  const { data } = await supabase.from("leads").select("area").not("area", "is", null).limit(5000);
+  const areas = [...new Set((data ?? []).map((r) => r.area as string))].sort((a, b) => a.localeCompare(b, "el"));
   return (
     <div className="narrow-m">
       <Link href="/diaxeirisi/leads" className="back"><Icon n="back" s={18} /> CRM</Link>
       <h1>Νέο lead</h1>
+      <p className="meta">Τα βασικά σε 20 δευτερόλεπτα, ακόμα κι έξω από το συνεργείο. Τα υπόλοιπα συμπληρώνονται και μετά.</p>
       <Notice error={error} />
       <form action={createLead} className="panel"><Pending />
-        <LeadFields />
+        <LeadFields areas={areas} />
         <button className="btn full" style={{ marginTop: 14 }}>Αποθήκευση</button>
       </form>
 

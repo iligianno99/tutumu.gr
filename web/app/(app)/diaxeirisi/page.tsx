@@ -29,7 +29,7 @@ export default async function Page() {
     supabase.rpc("admin_engagement", { p_from: week, p_to: null }),
     supabase.rpc("admin_users"),
     supabase.from("businesses").select("id, name, types, address, mobile, email").eq("status", "pending").order("created_at"),
-    supabase.from("leads").select("id", { count: "exact", head: true }).lte("next_at", now).not("stage", "in", "(lost,paying)"),
+    supabase.from("leads").select("id", { count: "exact", head: true }).lte("next_at", now).neq("stage", "paying"),
     supabase.from("bookings").select("business_id").eq("status", "requested").lt("created_at", dayAgo).gt("starts_at", new Date().toISOString()),
   ]);
   const g = gr as Growth | null, a = ac as Activity | null;

@@ -8,7 +8,7 @@ import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
 import CopyLink from "@/components/CopyLink";
 import DateInput from "@/components/DateInput";
-import { CONSENT, KINDS, KIND_L, LEAD_COLS, STAGES, STAGE_L, contactLinks, leadLink, pitch, stageIx, type Lead } from "@/lib/leads";
+import { CONSENT, KINDS, KIND_L, LEAD_COLS, LOST_REASONS, RECONTACT, STAGES, STAGE_L, aging, contactLinks, isOpen, leadLink, mapsLink, pitch, stageIx, type Lead } from "@/lib/leads";
 import { fmtDate, today } from "@/lib/cars";
 import { deleteLead, linkBusiness, logContact, setStage, updateLead } from "../actions";
 import LeadFields from "../LeadFields";
@@ -44,18 +44,20 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const cur = stageIx(l.stage);
   const now = today();
   const blocked = l.do_not_contact;
+  const age = aging(l);
   const contacts: [keyof typeof links, string, IconName][] = [["call", "Κλήση", "phone"], ["viber", "Viber", "chat"], ["whatsapp", "WhatsApp", "chat"], ["sms", "SMS", "chat"], ["email", "Email", "mail"]];
 
   return (
     <div className="ld-d">
       <Link href="/diaxeirisi/leads" className="back"><Icon n="back" s={18} /> CRM</Link>
       <div className="ld-top"><h1>{l.name}</h1><span className={`ld-st s-${l.stage}`}>{STAGE_L[l.stage]}</span></div>
-      <p className="meta">{[l.type, l.area, l.contact_name].filter(Boolean).join(" · ")}{l.source ? ` · πηγή: ${l.source}` : ""}</p>
+      <p className="meta">{[l.type, l.area, l.contact_name].filter(Boolean).join(" · ")}{l.source ? ` · πηγή: ${l.source}` : ""}{l.address || l.area ? <> · <a href={mapsLink(l)} target="_blank" rel="noopener">Χάρτης</a></> : null}</p>
       <Notice error={sp.error} info={sp.ok ? OKS[sp.ok] : undefined} />
+      {isOpen(l.stage) && !l.next_at ? <p className="ld-nonext-bar"><b>Χωρίς επόμενο βήμα.</b> <a href="#log">Όρισε τι κάνεις μετά και πότε</a>.</p> : null}
       {blocked ? <p className="err">Ζήτησε να μην επικοινωνήσουμε ξανά. Οι ενέργειες επικοινωνίας είναι κρυφές.</p> : null}
 
       <section className="panel">
-        <h2>Στάδιο</h2>
+        <div className="ld-h"><h2>Στάδιο</h2>{isOpen(l.stage) ? <span className={`ld-age ${age.tone}`}>{age.days ? `${age.days} ${age.days === 1 ? "μέρα" : "μέρες"} σε αυτό το στάδιο` : "Από σήμερα σε αυτό το στάδιο"}</span> : null}</div>
         <ol className="ld-steps">
           {STAGES.map((s, i) => {
             const done = l.stage !== "lost" && i <= cur;
@@ -80,12 +82,18 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             <button className="btn sm">Έγινε πελάτης</button>
           </form>
         ) : null}
-        {l.stage === "lost" ? <p className="err">Χάθηκε{l.lost_at ? ` στις ${fmtDate(l.lost_at.slice(0, 10))}` : ""}: {l.lost_reason}</p> : sp.xathike ? (
-          <form action={setStage} className="ld-sub"><Pending /><input type="hidden" name="id" value={l.id} /><input type="hidden" name="stage" value="lost" />
-            <label htmlFor="lost_reason">Γιατί χάθηκε;</label><input id="lost_reason" name="lost_reason" required placeholder="π.χ. δεν ενδιαφέρεται, ακριβό, έκλεισε" />
+        {l.stage === "lost" ? <p className="err">Χάθηκε{l.lost_at ? ` στις ${fmtDate(l.lost_at.slice(0, 10))}` : ""}: {l.lost_reason}{l.next_at ? ` · επανεπικοινωνία ${fmtDate(l.next_at)}` : ""}</p> : sp.xathike ? (
+          <form action={setStage} className="ld-sub" id="lost"><Pending /><input type="hidden" name="id" value={l.id} /><input type="hidden" name="stage" value="lost" />
+            <fieldset className="ld-fs"><legend>Γιατί χάθηκε;</legend>
+              <div className="chips ld-kinds">{LOST_REASONS.map(([k, t]) => <label key={k} className="chip"><input type="radio" name="lost_code" value={k} required /> {t}</label>)}</div>
+            </fieldset>
+            <label htmlFor="lost_reason">Λεπτομέρειες (προαιρετικά)</label><input id="lost_reason" name="lost_reason" maxLength={300} placeholder="π.χ. του φαίνεται ακριβό το Pro" />
+            <label htmlFor="recontact">Να το ξαναδοκιμάσουμε;</label>
+            <select id="recontact" name="recontact" defaultValue="90">{RECONTACT.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select>
+            <p className="meta">Τα χαμένα leads συχνά επιστρέφουν: η επανεπικοινωνία εμφανίζεται στο «Σήμερα» την ημέρα της.</p>
             <button className="btn sm danger">Σήμανση ως χαμένο</button>
           </form>
-        ) : <Link className="ld-lost" href={`/diaxeirisi/leads/${l.id}?xathike=1`}>Σήμανση ως χαμένο</Link>}
+        ) : <Link className="ld-lost" href={`/diaxeirisi/leads/${l.id}?xathike=1#lost`}>Σήμανση ως χαμένο</Link>}
         {l.stage === "lost" ? <p className="meta">Πάτα ένα στάδιο για να το ανοίξεις ξανά.</p> : null}
       </section>
 
@@ -104,7 +112,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         </section>
       ) : null}
 
-      <section className="panel">
+      <section className="panel" id="log">
         <h2>Καταγραφή επαφής</h2>
         <form action={logContact}><Pending /><input type="hidden" name="id" value={l.id} />
           <div className="chips ld-kinds" role="radiogroup" aria-label="Τρόπος">
@@ -113,8 +121,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <label htmlFor="body">Τι ειπώθηκε</label>
           <textarea id="body" name="body" rows={3} placeholder="π.χ. Ενδιαφέρεται, να ξαναπάρω μετά τις γιορτές" />
           <div className="two">
-            <div><label htmlFor="lnext">Επόμενη ενέργεια</label><input id="lnext" name="next_action" defaultValue={l.next_action ?? ""} /></div>
-            <div><label htmlFor="lnext_at">Πότε</label><DateInput id="lnext_at" name="next_at" defaultValue={l.next_at ?? ""} min={now} /></div>
+            <div><label htmlFor="lnext">Επόμενη ενέργεια</label><input id="lnext" name="next_action" defaultValue={l.next_action ?? ""} placeholder="π.χ. Παρουσίαση στο συνεργείο" /></div>
+            <div><label htmlFor="lnext_at">Πότε</label><DateInput id="lnext_at" name="next_at" defaultValue={l.next_at && l.next_at > now ? l.next_at : ""} min={now} required={isOpen(l.stage)} /></div>
           </div>
           <button className="btn" style={{ marginTop: 12 }}>Καταγραφή</button>
         </form>

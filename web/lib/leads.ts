@@ -2,18 +2,43 @@ import { SITE } from "@/lib/site";
 import { intl } from "@/lib/biz";
 
 // Sales leads (admin). Stages in order; "lost" sits outside the line.
+// `max`: days a lead may sit in the stage before it shows as stuck (orange; red at twice that).
 export const STAGES = [
-  { k: "new", l: "Νέο", d: "Δεν έχουμε μιλήσει ακόμα" },
-  { k: "contacted", l: "Επαφή", d: "Μιλήσαμε ή στείλαμε μήνυμα" },
-  { k: "demo", l: "Παρουσίαση", d: "Είδε την εφαρμογή" },
-  { k: "signed", l: "Εγγράφηκε", d: "Έκανε λογαριασμό (αυτόματα με τον σύνδεσμο)" },
-  { k: "active", l: "Ενεργή", d: "Εγκρίθηκε η σελίδα (αυτόματα)" },
-  { k: "paying", l: "Πληρώνει", d: "Πελάτης με συνδρομή" },
+  { k: "new", l: "Νέο", d: "Δεν έχουμε μιλήσει ακόμα", max: 3 },
+  { k: "contacted", l: "Επαφή", d: "Μιλήσαμε ή στείλαμε μήνυμα", max: 7 },
+  { k: "demo", l: "Παρουσίαση", d: "Είδε την εφαρμογή", max: 7 },
+  { k: "signed", l: "Εγγράφηκε", d: "Έκανε λογαριασμό (αυτόματα με τον σύνδεσμο)", max: 7 },
+  { k: "active", l: "Ενεργή", d: "Εγκρίθηκε η σελίδα (αυτόματα)", max: 30 },
+  { k: "paying", l: "Πληρώνει", d: "Πελάτης με συνδρομή", max: 0 },
 ] as const;
 export const LOST = { k: "lost", l: "Χάθηκε", d: "Δεν ενδιαφέρεται" } as const;
 export type Stage = (typeof STAGES)[number]["k"] | "lost";
 export const STAGE_L: Record<string, string> = Object.fromEntries([...STAGES, LOST].map((s) => [s.k, s.l]));
 export const stageIx = (s: string) => STAGES.findIndex((x) => x.k === s);
+/** Open = still in the pipeline (not paying, not lost): must always have a next action with a date. */
+export const isOpen = (s: string) => !["paying", "lost"].includes(s);
+
+export const LOST_REASONS: [string, string][] = [
+  ["not_interested", "Δεν ενδιαφέρεται"], ["price", "Τιμή / κόστος"], ["time", "Δεν έχει χρόνο"], ["other_tool", "Έχει άλλο πρόγραμμα"],
+  ["no_reply", "Δεν απαντά"], ["closed", "Έκλεισε / δεν υπάρχει"], ["other", "Άλλο"],
+];
+export const LOST_L: Record<string, string> = Object.fromEntries(LOST_REASONS);
+export const RECONTACT: [string, string][] = [["30", "Σε 1 μήνα"], ["90", "Σε 3 μήνες"], ["180", "Σε 6 μήνες"], ["", "Ποτέ"]];
+
+const DAY = 86400000;
+export const daysSince = (iso: string, now = Date.now()) => Math.max(0, Math.floor((now - new Date(iso).getTime()) / DAY));
+/** Days in the current stage and how stuck that is: "" | "warn" | "late". */
+export function aging(l: Pick<Lead, "stage" | "stage_changed_at">, now = Date.now()) {
+  const days = daysSince(l.stage_changed_at, now);
+  const max = STAGES.find((x) => x.k === l.stage)?.max ?? 0;
+  return { days, tone: !max ? "" : days >= max * 2 ? "late" : days >= max ? "warn" : "" };
+}
+
+/** Normalised phone (last 10 digits) and name, for duplicate checks. */
+export const phoneKey = (p: string | null | undefined) => (p ?? "").replace(/\D/g, "").slice(-10);
+export const nameKey = (n: string | null | undefined) =>
+  (n ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+export const areaKey = (a: string | null | undefined) => nameKey(a) || "";
 
 export const CONSENT: Record<string, string> = { cold: "Κρύο: μόνο προσωπική επαφή", customer: "Υπάρχων πελάτης", optin: "Έδωσε άδεια για μηνύματα" };
 export const KINDS: [string, string][] = [["call", "Κλήση"], ["email", "Email"], ["viber", "Viber"], ["whatsapp", "WhatsApp"], ["sms", "SMS"], ["meeting", "Συνάντηση"], ["note", "Σημείωση"]];
@@ -23,12 +48,12 @@ export const SOURCES = ["Google Maps", "Σύσταση", "Επίσκεψη", "Τ
 export type Lead = {
   id: string; name: string; type: string | null; area: string | null; address: string | null; contact_name: string | null;
   phone: string | null; email: string | null; website: string | null; source: string | null;
-  consent: string; consent_note: string | null; do_not_contact: boolean; stage: Stage; lost_reason: string | null;
+  consent: string; consent_note: string | null; do_not_contact: boolean; stage: Stage; lost_reason: string | null; lost_code: string | null;
   next_action: string | null; next_at: string | null; notes: string | null; plan: string | null; mrr: number | null;
   business_id: string | null; token: string; created_at: string; stage_changed_at: string;
-  contacted_at: string | null; signed_at: string | null; active_at: string | null; paying_at: string | null; lost_at: string | null;
+  contacted_at: string | null; demo_at: string | null; signed_at: string | null; active_at: string | null; paying_at: string | null; lost_at: string | null;
 };
-export const LEAD_COLS = "id, name, type, area, address, contact_name, phone, email, website, source, consent, consent_note, do_not_contact, stage, lost_reason, next_action, next_at, notes, plan, mrr, business_id, token, created_at, stage_changed_at, contacted_at, signed_at, active_at, paying_at, lost_at";
+export const LEAD_COLS = "id, name, type, area, address, contact_name, phone, email, website, source, consent, consent_note, do_not_contact, stage, lost_reason, lost_code, next_action, next_at, notes, plan, mrr, business_id, token, created_at, stage_changed_at, contacted_at, demo_at, signed_at, active_at, paying_at, lost_at";
 
 export const leadLink = (token: string) => `${SITE}/eggrafi/epixeirisi?lead=${token}`;
 export const pitch = (l: Pick<Lead, "contact_name" | "name" | "token">) =>
@@ -49,6 +74,12 @@ export function contactLinks(l: Lead) {
   };
 }
 
+/** Google Maps search for a lead; a route through several leads (Maps allows about 10 stops). */
+export const mapsQuery = (l: Pick<Lead, "name" | "address" | "area">) => [l.name, l.address, l.area].filter(Boolean).join(", ");
+export const mapsLink = (l: Pick<Lead, "name" | "address" | "area">) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery(l))}`;
+export const routeLink = (ls: Pick<Lead, "name" | "address" | "area">[]) =>
+  `https://www.google.com/maps/dir/${ls.slice(0, 10).map((l) => encodeURIComponent(mapsQuery(l))).join("/")}`;
+
 /** Conversion counts for a set of leads: reached each stage at any time (lost leads keep the stages they reached). */
 export function conversions(rows: Pick<Lead, "contacted_at" | "signed_at" | "active_at" | "paying_at" | "lost_at" | "mrr" | "stage">[]) {
   const n = rows.length;
@@ -59,4 +90,42 @@ export function conversions(rows: Pick<Lead, "contacted_at" | "signed_at" | "act
   const lost = rows.filter((r) => r.stage === "lost").length;
   const mrr = rows.filter((r) => r.stage === "paying").reduce((a, r) => a + Number(r.mrr ?? 0), 0);
   return { n, contacted, signed, active, paying, lost, mrr };
+}
+
+const REACHED: Record<string, (r: Lead) => boolean> = {
+  new: () => true, contacted: (r) => !!r.contacted_at, demo: (r) => !!r.demo_at, signed: (r) => !!r.signed_at,
+  active: (r) => !!r.active_at, paying: (r) => !!r.paying_at && r.stage === "paying",
+};
+export type StageEvent = { lead_id: string; from_stage: string | null; to_stage: string | null; at: string };
+
+/** Per stage: how many reached it, the share that went on to the next stage, and the average days spent in it (finished stays only). */
+export function stageStats(rows: Lead[], events: StageEvent[]) {
+  const ids = new Set(rows.map((r) => r.id));
+  const stay: Record<string, number[]> = {};
+  const byLead = new Map<string, StageEvent[]>();
+  for (const e of events) if (ids.has(e.lead_id)) (byLead.get(e.lead_id) ?? byLead.set(e.lead_id, []).get(e.lead_id)!).push(e);
+  for (const r of rows) {
+    let from = "new", at = r.created_at;
+    for (const e of (byLead.get(r.id) ?? []).sort((a, b) => a.at.localeCompare(b.at))) {
+      (stay[from] ??= []).push((new Date(e.at).getTime() - new Date(at).getTime()) / 86400000);
+      from = e.to_stage ?? from; at = e.at;
+    }
+  }
+  return STAGES.map((st, i) => {
+    const reached = rows.filter(REACHED[st.k]).length;
+    const nxt = STAGES[i + 1];
+    const went = nxt ? rows.filter(REACHED[nxt.k]).length : 0;
+    const d = stay[st.k] ?? [];
+    return { k: st.k, l: st.l, reached, conv: nxt && reached ? Math.round((went / reached) * 100) : null, avgDays: d.length ? d.reduce((a, b) => a + b, 0) / d.length : null, n: d.length };
+  });
+}
+
+/** Per source: leads, how many signed, went live and pay. Sorted by live businesses. */
+export function bySource(rows: Lead[]) {
+  const m = new Map<string, Lead[]>();
+  for (const r of rows) { const k = r.source || "Χωρίς πηγή"; (m.get(k) ?? m.set(k, []).get(k)!).push(r); }
+  return [...m].map(([source, ls]) => {
+    const c = conversions(ls);
+    return { source, ...c, live: Math.round((c.active / (c.n || 1)) * 100) };
+  }).sort((a, b) => b.active - a.active || b.signed - a.signed || b.n - a.n);
 }

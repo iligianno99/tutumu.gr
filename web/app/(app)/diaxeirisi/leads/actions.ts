@@ -3,12 +3,17 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth";
-import { STAGES, KINDS, CONSENT } from "@/lib/leads";
+import { STAGES, KINDS, CONSENT, LOST_L, isOpen, nameKey, phoneKey } from "@/lib/leads";
+import { addDays } from "@/lib/bookings";
+import { today } from "@/lib/cars";
 
 const s = (f: FormData, k: string, max = 300) => String(f.get(k) ?? "").trim().slice(0, max);
 const orNull = (v: string) => (v ? v : null);
 const ymd = (v: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
 const STAGE_KEYS = [...STAGES.map((x) => x.k), "lost"] as string[];
+/** Next working day (Mon–Fri) after `ymd`, plus `n - 1` more days. */
+const nextWorkday = (ymd: string) => { let d = addDays(ymd, 1); while ([0, 6].includes(new Date(`${d}T12:00:00Z`).getUTCDay())) d = addDays(d, 1); return d; };
+const NO_NEXT = "Κάθε ανοιχτό lead χρειάζεται επόμενη ενέργεια με ημερομηνία.";
 const back = (path: string, msg: string): never => redirect(`${path}${path.includes("?") ? "&" : "?"}error=${encodeURIComponent(msg)}`);
 
 function fields(f: FormData) {
@@ -29,6 +34,11 @@ export async function createLead(f: FormData) {
   await requireRole("admin");
   const row = fields(f);
   if (!row.name) back("/diaxeirisi/leads/neo", "Συμπλήρωσε το όνομα της επιχείρησης.");
+  if (!row.next_at) back("/diaxeirisi/leads/neo", NO_NEXT);
+  if (f.get("force") !== "on") {
+    const dup = await duplicates(row.name, row.phone);
+    if (dup.length) back("/diaxeirisi/leads/neo", `Υπάρχει ήδη: ${dup.map((d) => d.name).join(", ")}. Αν είναι άλλη επιχείρηση, τσέκαρε «Είναι διαφορετική επιχείρηση».`);
+  }
   const supabase = await createClient();
   const { data, error } = await supabase.from("leads").insert(row).select("id").single();
   if (error || !data) back("/diaxeirisi/leads/neo", "Δεν αποθηκεύτηκε. Δοκίμασε ξανά.");
@@ -44,13 +54,23 @@ export async function importLeads(f: FormData) {
   const rows = lines
     .map((l) => l.split(/\t|;|,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map((c) => c.replace(/^"|"$/g, "").trim()))
     .filter((c) => c[0] && !/^(όνομα|ονομα|name|επωνυμία)$/i.test(c[0]))
-    .map((c) => ({ name: c[0].slice(0, 160), type: orNull(c[1] ?? ""), area: orNull((c[2] ?? "").slice(0, 80)), phone: orNull((c[3] ?? "").slice(0, 30)), email: orNull((c[4] ?? "").toLowerCase().slice(0, 160)), contact_name: orNull((c[5] ?? "").slice(0, 120)), source }));
+    .map((c) => ({ name: c[0].slice(0, 160), type: orNull(c[1] ?? ""), area: orNull((c[2] ?? "").slice(0, 80)), phone: orNull((c[3] ?? "").slice(0, 30)), email: orNull((c[4] ?? "").toLowerCase().slice(0, 160)), contact_name: orNull((c[5] ?? "").slice(0, 120)), source, next_action: "Πρώτη επαφή", next_at: today() }));
   if (!rows.length) back("/diaxeirisi/leads/neo", "Δεν βρέθηκαν γραμμές για εισαγωγή.");
   const supabase = await createClient();
-  const { error } = await supabase.from("leads").insert(rows);
+  // Skip rows that match an existing lead (or an earlier row) by phone or name.
+  const { data: ex } = await supabase.from("leads").select("name, phone").limit(5000);
+  const names = new Set((ex ?? []).map((e) => nameKey(e.name))), phones = new Set((ex ?? []).map((e) => phoneKey(e.phone)).filter((p) => p.length >= 8));
+  const fresh = rows.filter((r) => {
+    const n = nameKey(r.name), p = phoneKey(r.phone);
+    if (names.has(n) || (p.length >= 8 && phones.has(p))) return false;
+    names.add(n); if (p.length >= 8) phones.add(p);
+    return true;
+  });
+  if (!fresh.length) back("/diaxeirisi/leads/neo", "Όλες οι γραμμές υπάρχουν ήδη στο CRM.");
+  const { error } = await supabase.from("leads").insert(fresh);
   if (error) back("/diaxeirisi/leads/neo", "Η εισαγωγή απέτυχε. Έλεγξε τη μορφή των γραμμών.");
   revalidatePath("/diaxeirisi/leads");
-  redirect(`/diaxeirisi/leads?ok=${rows.length}`);
+  redirect(`/diaxeirisi/leads?v=lista&ok=${fresh.length}${rows.length > fresh.length ? `_${rows.length - fresh.length}` : ""}`);
 }
 
 export async function updateLead(f: FormData) {
@@ -59,6 +79,8 @@ export async function updateLead(f: FormData) {
   const row = fields(f);
   if (!row.name) back(`/diaxeirisi/leads/${id}?edit=1`, "Συμπλήρωσε το όνομα της επιχείρησης.");
   const supabase = await createClient();
+  const { data: cur } = await supabase.from("leads").select("stage").eq("id", id).single();
+  if (cur && isOpen(cur.stage) && !row.next_at) back(`/diaxeirisi/leads/${id}?edit=1`, NO_NEXT);
   await supabase.from("leads").update(row).eq("id", id);
   revalidatePath("/diaxeirisi/leads", "layout");
   redirect(`/diaxeirisi/leads/${id}?ok=saved`);
@@ -69,10 +91,16 @@ export async function setStage(f: FormData) {
   const id = s(f, "id", 40);
   const stage = s(f, "stage", 20);
   if (!STAGE_KEYS.includes(stage)) return;
-  const lost_reason = orNull(s(f, "lost_reason", 300));
-  if (stage === "lost" && !lost_reason) back(`/diaxeirisi/leads/${id}?xathike=1`, "Γράψε τον λόγο που χάθηκε.");
+  const code = s(f, "lost_code", 20);
+  if (stage === "lost" && !(code in LOST_L)) back(`/diaxeirisi/leads/${id}?xathike=1#lost`, "Διάλεξε τον λόγο που χάθηκε.");
+  const detail = s(f, "lost_reason", 300);
   const supabase = await createClient();
-  const upd: Record<string, unknown> = { stage, lost_reason: stage === "lost" ? lost_reason : null };
+  const upd: Record<string, unknown> = { stage };
+  if (stage === "lost") {
+    const days = Number(s(f, "recontact", 4));
+    Object.assign(upd, { lost_code: code, lost_reason: detail ? `${LOST_L[code]}: ${detail}` : LOST_L[code],
+      next_action: days > 0 ? "Επανεπικοινωνία" : null, next_at: days > 0 ? addDays(today(), days) : null });
+  }
   if (stage === "paying") { const mrr = Number(s(f, "mrr").replace(",", ".")); if (mrr > 0) upd.mrr = mrr; const plan = s(f, "plan", 80); if (plan) upd.plan = plan; }
   await supabase.from("leads").update(upd).eq("id", id);
   revalidatePath("/diaxeirisi/leads", "layout");
@@ -87,10 +115,11 @@ export async function logContact(f: FormData) {
   if (!KINDS.some(([k]) => k === kind)) return;
   const body = orNull(s(f, "body", 2000));
   const supabase = await createClient();
-  await supabase.from("lead_events").insert({ lead_id: id, kind, body });
   const upd: Record<string, unknown> = {};
   if (f.has("next_action")) { upd.next_action = orNull(s(f, "next_action", 200)); upd.next_at = ymd(s(f, "next_at")); }
   const { data: l } = await supabase.from("leads").select("stage").eq("id", id).single();
+  if (l && isOpen(l.stage) && f.has("next_at") && !upd.next_at) back(`/diaxeirisi/leads/${id}#log`, NO_NEXT);
+  await supabase.from("lead_events").insert({ lead_id: id, kind, body });
   if (l?.stage === "new" && kind !== "note") upd.stage = "contacted";
   if (Object.keys(upd).length) await supabase.from("leads").update(upd).eq("id", id);
   revalidatePath("/diaxeirisi/leads", "layout");
@@ -121,4 +150,59 @@ export async function deleteLead(f: FormData) {
   await supabase.from("leads").delete().eq("id", s(f, "id", 40));
   revalidatePath("/diaxeirisi/leads");
   redirect("/diaxeirisi/leads?ok=deleted");
+}
+
+/** Existing leads with the same phone (last 10 digits) or the same / containing name. */
+async function duplicates(name: string, phone: string | null, exclude?: string) {
+  const n = nameKey(name), p = phoneKey(phone);
+  if (n.length < 3 && p.length < 8) return [];
+  const supabase = await createClient();
+  const { data } = await supabase.from("leads").select("id, name, area, phone, stage").limit(5000);
+  return (data ?? []).filter((d) => d.id !== exclude && ((p.length >= 8 && phoneKey(d.phone) === p)
+    || (n.length >= 3 && (nameKey(d.name) === n || (n.length >= 6 && nameKey(d.name).includes(n)) || (nameKey(d.name).length >= 6 && n.includes(nameKey(d.name))))))).slice(0, 5)
+    .map(({ id, name, area, stage }) => ({ id, name, area, stage }));
+}
+
+/** Live duplicate check while typing a new lead. */
+export async function findDuplicates(name: string, phone: string) {
+  await requireRole("admin");
+  return duplicates(String(name).slice(0, 160), String(phone).slice(0, 30));
+}
+
+/** Pipeline board: move a lead to another open stage (not lost, not paying: those need details). */
+export async function moveStage(id: string, stage: string) {
+  await requireRole("admin");
+  if (!/^[0-9a-f-]{36}$/.test(id) || !isOpen(stage) || !STAGE_KEYS.includes(stage)) return false;
+  const supabase = await createClient();
+  const { error } = await supabase.from("leads").update({ stage }).eq("id", id);
+  revalidatePath("/diaxeirisi/leads", "layout");
+  return !error;
+}
+
+/** "Σήμερα": one-tap outcomes. noanswer logs a call and retries the next working day; tomorrow / week only postpone. */
+export async function quickOutcome(f: FormData) {
+  await requireRole("admin");
+  const id = s(f, "id", 40), o = s(f, "o", 20), now = today();
+  const supabase = await createClient();
+  const { data: l } = await supabase.from("leads").select("stage, next_action").eq("id", id).single();
+  if (!l) return;
+  if (o === "noanswer") {
+    await supabase.from("lead_events").insert({ lead_id: id, kind: "call", body: "Δεν απάντησε." });
+    await supabase.from("leads").update({ next_at: nextWorkday(now), next_action: l.next_action || "Τηλέφωνο ξανά" }).eq("id", id);
+  } else if (o === "tomorrow" || o === "week") {
+    await supabase.from("leads").update({ next_at: o === "week" ? addDays(now, 7) : nextWorkday(now) }).eq("id", id);
+  } else return;
+  revalidatePath("/diaxeirisi/leads", "layout");
+  redirect(`/diaxeirisi/leads?ok=${o}`);
+}
+
+/** Set the next action of a lead from the lists (for leads that have none). */
+export async function setNext(f: FormData) {
+  await requireRole("admin");
+  const id = s(f, "id", 40), next_at = ymd(s(f, "next_at")), next_action = orNull(s(f, "next_action", 200));
+  if (!next_at) back("/diaxeirisi/leads", NO_NEXT);
+  const supabase = await createClient();
+  await supabase.from("leads").update({ next_at, next_action: next_action ?? "Επικοινωνία" }).eq("id", id);
+  revalidatePath("/diaxeirisi/leads", "layout");
+  redirect("/diaxeirisi/leads?ok=next");
 }

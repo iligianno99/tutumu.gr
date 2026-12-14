@@ -1,0 +1,57 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { moveStage } from "./actions";
+
+export type BoardCard = { id: string; name: string; meta: string; next: string; nextTone: string; days: number; ageTone: string; noNext: boolean; stage: string };
+type Col = { k: string; l: string; max: number };
+
+// Pipeline board: one column per stage. Drag a card to another column (desktop) or tap → (phone).
+// «Πληρώνει» needs the plan and amount, so dropping there opens the lead's form instead.
+export default function LeadBoard({ cols, cards }: { cols: Col[]; cards: BoardCard[] }) {
+  const router = useRouter();
+  const [moved, setMoved] = useState<Record<string, string>>({});
+  const [over, setOver] = useState("");
+  const [, start] = useTransition();
+  const stageOf = (c: BoardCard) => moved[c.id] ?? c.stage;
+
+  function move(id: string, stage: string) {
+    if (stage === "paying") return router.push(`/diaxeirisi/leads/${id}?plironei=1#stage-pay`);
+    setMoved((m) => ({ ...m, [id]: stage }));
+    start(async () => {
+      const ok = await moveStage(id, stage);
+      if (!ok) setMoved((m) => { const n = { ...m }; delete n[id]; return n; });
+      router.refresh();
+    });
+  }
+
+  return (
+    <div className="lb" role="list">
+      {cols.map((col, ci) => {
+        const list = cards.filter((c) => stageOf(c) === col.k);
+        const next = cols[ci + 1];
+        return (
+          <section key={col.k} role="listitem" aria-label={col.l} className={`lb-col${over === col.k ? " over" : ""}`}
+            onDragOver={(e) => { e.preventDefault(); setOver(col.k); }} onDragLeave={() => setOver("")}
+            onDrop={(e) => { e.preventDefault(); setOver(""); const id = e.dataTransfer.getData("text/plain"); const c = cards.find((x) => x.id === id); if (c && stageOf(c) !== col.k) move(id, col.k); }}>
+            <h3><span className={`ld-st s-${col.k}`}>{col.l}</span> <small>{list.length}</small></h3>
+            {list.map((c) => (
+              <article key={c.id} className="lb-card" draggable onDragStart={(e) => e.dataTransfer.setData("text/plain", c.id)}>
+                <Link href={`/diaxeirisi/leads/${c.id}`}><b>{c.name}</b></Link>
+                {c.meta ? <span className="meta">{c.meta}</span> : null}
+                {c.noNext ? <span className="ld-nonext">Χωρίς επόμενο βήμα</span> : <span className={`ld-next${c.nextTone ? ` ${c.nextTone}` : ""}`}>{c.next}</span>}
+                <div className="lb-f">
+                  <span className={`ld-age${c.ageTone ? ` ${c.ageTone}` : ""}`}>{c.days === 0 ? "σήμερα εδώ" : `${c.days} ${c.days === 1 ? "μέρα" : "μέρες"} εδώ`}</span>
+                  {next ? <button type="button" className="lb-mv" onClick={() => move(c.id, next.k)} aria-label={`Μετακίνηση σε ${next.l}`}>{next.l} →</button> : null}
+                </div>
+              </article>
+            ))}
+            {!list.length ? <p className="lb-empty">Σύρε εδώ</p> : null}
+          </section>
+        );
+      })}
+    </div>
+  );
+}

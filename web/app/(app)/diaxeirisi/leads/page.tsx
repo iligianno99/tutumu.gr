@@ -4,101 +4,289 @@ import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import Icon from "@/components/Icon";
 import Notice from "@/components/Notice";
-import { LEAD_COLS, LOST, STAGES, STAGE_L, conversions, type Lead } from "@/lib/leads";
+import Pending from "@/components/Pending";
+import DateInput from "@/components/DateInput";
+import {
+  LEAD_COLS, LOST, LOST_REASONS, STAGES, STAGE_L, aging, areaKey, bySource, contactLinks, conversions, isOpen, mapsLink, routeLink, stageStats,
+  type Lead, type StageEvent,
+} from "@/lib/leads";
 import { addDays } from "@/lib/bookings";
 import { fmtDate, today } from "@/lib/cars";
+import { quickOutcome, setNext } from "./actions";
+import LeadBoard, { type BoardCard } from "./LeadBoard";
 import "../../garage.css";
 import "../../epixeirisi/biz.css";
 import "../admin.css";
 
 export const metadata: Metadata = { title: "CRM" };
 
-type SP = { q?: string; stadio?: string; p?: string; ok?: string; error?: string };
+type SP = { v?: string; q?: string; stadio?: string; p?: string; ok?: string; error?: string; ola?: string };
+const VIEWS: [string, string][] = [["simera", "Σήμερα"], ["pipeline", "Pipeline"], ["lista", "Λίστα"], ["perioxes", "Περιοχές"], ["anafores", "Αναφορές"]];
 const PERIODS: [string, string][] = [["", "Όλα"], ["30", "30 ημέρες"], ["90", "90 ημέρες"]];
-const OKS: Record<string, string> = { deleted: "Το lead διαγράφηκε." };
+const OKS: Record<string, string> = {
+  deleted: "Το lead διαγράφηκε.", noanswer: "Καταγράφηκε: δεν απάντησε. Ξανά την επόμενη εργάσιμη.", tomorrow: "Μετατέθηκε για την επόμενη εργάσιμη.",
+  week: "Μετατέθηκε για σε μία εβδομάδα.", next: "Η επόμενη ενέργεια αποθηκεύτηκε.",
+};
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
+const eur = (n: number) => n.toLocaleString("el-GR", { style: "currency", currency: "EUR" });
+const dd = (n: number) => `${n} ${n === 1 ? "μέρα" : "μέρες"}`;
 
 export default async function Page({ searchParams }: { searchParams: Promise<SP> }) {
   await requireRole("admin");
   const sp = await searchParams;
-  const now = today();
+  const now = today(), ms = Date.now();
+  const view = VIEWS.some(([k]) => k === sp.v) ? sp.v! : "simera";
   const supabase = await createClient();
   const { data } = await supabase.from("leads").select(LEAD_COLS).order("created_at", { ascending: false }).limit(2000);
   const all = (data ?? []) as Lead[];
-  const period = PERIODS.some(([k]) => k === sp.p) ? sp.p ?? "" : "";
-  const since = period ? addDays(now, -Number(period)) : "";
-  const inPeriod = since ? all.filter((l) => l.created_at.slice(0, 10) >= since) : all;
-  const c = conversions(inPeriod);
+  const open = all.filter((l) => isOpen(l.stage));
+  const due = all.filter((l) => l.next_at && l.next_at <= now && l.stage !== "paying").sort((a, b) => a.next_at!.localeCompare(b.next_at!) || a.created_at.localeCompare(b.created_at));
+  const noNext = open.filter((l) => !l.next_at);
 
-  const q = (sp.q ?? "").trim().toLowerCase();
-  const stage = [...STAGES.map((s) => s.k), "lost", "open"].includes(sp.stadio ?? "") ? sp.stadio! : "";
-  const counts: Record<string, number> = Object.fromEntries([...STAGES, LOST].map((s) => [s.k, all.filter((l) => l.stage === s.k).length]));
-  const rows = all.filter((l) => (!stage || (stage === "open" ? ["new", "contacted", "demo"].includes(l.stage) : l.stage === stage))
-    && (!q || [l.name, l.area, l.contact_name, l.phone, l.email, l.type].some((v) => v?.toLowerCase().includes(q))));
-  const todo = all.filter((l) => l.next_at && l.next_at <= now && !["lost", "paying"].includes(l.stage)).sort((a, b) => a.next_at!.localeCompare(b.next_at!));
-  const href = (o: Record<string, string>) => {
-    const p = new URLSearchParams({ ...(q ? { q } : {}), ...(stage ? { stadio: stage } : {}), ...(period ? { p: period } : {}), ...o });
-    for (const [k, v] of [...p]) if (!v) p.delete(k);
-    return `/diaxeirisi/leads${p.size ? `?${p}` : ""}`;
-  };
-  const steps: [string, number, number][] = [["Leads", c.n, c.n], ["Επαφή", c.contacted, c.n], ["Εγγραφή", c.signed, c.contacted], ["Ενεργή", c.active, c.signed], ["Πληρώνει", c.paying, c.active]];
-  const Next = ({ l }: { l: Lead }) => l.next_at || l.next_action ? (
-    <span className={`ld-next${l.next_at && l.next_at < now ? " late" : l.next_at === now ? " today" : ""}`}><Icon n="cal" s={14} /> {l.next_action || "Επόμενη ενέργεια"}{l.next_at ? ` · ${l.next_at === now ? "σήμερα" : fmtDate(l.next_at)}` : ""}</span>
-  ) : null;
+  const nextText = (l: Lead) => `${l.next_action || "Επόμενη ενέργεια"}${l.next_at ? ` · ${l.next_at === now ? "σήμερα" : fmtDate(l.next_at)}` : ""}`;
+  const nextTone = (l: Lead) => (l.next_at && l.next_at < now ? "late" : l.next_at === now ? "today" : "");
+  const Next = ({ l }: { l: Lead }) => isOpen(l.stage) && !l.next_at ? <span className="ld-nonext">Χωρίς επόμενο βήμα</span>
+    : l.next_at || l.next_action ? <span className={`ld-next ${nextTone(l)}`}><Icon n="cal" s={14} /> {nextText(l)}</span> : null;
+  const Age = ({ l }: { l: Lead }) => { if (!isOpen(l.stage)) return null; const a = aging(l, ms); return <span className={`ld-age ${a.tone}`}>{a.days ? `${dd(a.days)} εδώ` : "σήμερα εδώ"}</span>; };
+  const meta = (l: Lead) => [l.type, l.area, l.contact_name].filter(Boolean).join(" · ");
+  const okMsg = sp.ok ? OKS[sp.ok] ?? (/^\d+(_\d+)?$/.test(sp.ok) ? `Προστέθηκαν ${sp.ok.split("_")[0]} leads.${sp.ok.includes("_") ? ` Παραλείφθηκαν ${sp.ok.split("_")[1]} που υπήρχαν ήδη.` : ""}` : undefined) : undefined;
 
   return (
     <>
       <div className="ld-top"><h1>CRM</h1><Link className="btn sm" href="/diaxeirisi/leads/neo"><Icon n="plus" s={18} /> Νέο lead</Link></div>
-      <Notice error={sp.error} info={sp.ok ? OKS[sp.ok] ?? (/^\d+$/.test(sp.ok) ? `Προστέθηκαν ${sp.ok} leads.` : undefined) : undefined} />
-
-      <section className="panel">
-        <div className="ld-h"><h2>Μετατροπές</h2>
-          <div className="chips crm-chips" role="group" aria-label="Περίοδος">{PERIODS.map(([k, l]) => <Link key={k} href={href({ p: k })} className={`chip${period === k ? " on" : ""}`}>{l}</Link>)}</div>
-        </div>
-        <ol className="ld-conv">
-          {steps.map(([l, n, of], i) => (
-            <li key={l} className={i === 4 ? "pay" : ""}>
-              <b>{n}</b><span>{l}</span>
-              {i > 0 ? <small>{pct(n, of)}% από «{steps[i - 1][0]}»</small> : <small>{since ? `από ${fmtDate(since)}` : "συνολικά"}</small>}
-            </li>
-          ))}
-        </ol>
-        <p className="meta">Από lead σε εγγραφή: <b>{pct(c.signed, c.n)}%</b> · σε πελάτη που πληρώνει: <b>{pct(c.paying, c.n)}%</b> · χάθηκαν {c.lost} · μηνιαία έσοδα <b>{c.mrr.toLocaleString("el-GR", { style: "currency", currency: "EUR" })}</b></p>
-      </section>
-
-      {todo.length ? (
-        <section className="panel ld-todo">
-          <h2>Για σήμερα <small className="meta">{todo.length}</small></h2>
-          <ul>{todo.slice(0, 8).map((l) => <li key={l.id}><Link href={`/diaxeirisi/leads/${l.id}`}><b>{l.name}</b><Next l={l} /></Link></li>)}</ul>
-        </section>
-      ) : null}
-
-      <form className="crm-tools" action="/diaxeirisi/leads">
-        <label className="sr-only" htmlFor="q">Αναζήτηση</label>
-        <input id="q" name="q" type="search" defaultValue={sp.q ?? ""} placeholder="Όνομα, περιοχή, τηλέφωνο, email" />
-        {stage ? <input type="hidden" name="stadio" value={stage} /> : null}
-        <button className="btn sm crm-apply">Αναζήτηση</button>
-      </form>
-      <div className="chips crm-chips">
-        <Link href={href({ stadio: "" })} className={`chip${!stage ? " on" : ""}`}>Όλα <small>{all.length}</small></Link>
-        <Link href={href({ stadio: "open" })} className={`chip${stage === "open" ? " on" : ""}`}>Ανοιχτά <small>{counts.new + counts.contacted + counts.demo}</small></Link>
-        {[...STAGES, LOST].map((s) => <Link key={s.k} href={href({ stadio: s.k })} className={`chip${stage === s.k ? " on" : ""}`}>{s.l} <small>{counts[s.k]}</small></Link>)}
-      </div>
-      <p className="meta crm-count">{rows.length} leads</p>
-
-      <ul className="ld-list">
-        {rows.map((l) => (
-          <li key={l.id}>
-            <Link href={`/diaxeirisi/leads/${l.id}`} className="panel">
-              <div className="ld-row"><b>{l.name}</b><span className={`ld-st s-${l.stage}`}>{STAGE_L[l.stage]}</span></div>
-              <div className="meta">{[l.type, l.area, l.contact_name].filter(Boolean).join(" · ") || "—"}</div>
-              <Next l={l} />
-              {l.do_not_contact ? <span className="crm-warn">Όχι επικοινωνία</span> : null}
-            </Link>
-          </li>
+      <Notice error={sp.error} info={okMsg} />
+      <nav className="ld-tabs" aria-label="Προβολή">
+        {VIEWS.map(([k, l]) => (
+          <Link key={k} href={k === "simera" ? "/diaxeirisi/leads" : `/diaxeirisi/leads?v=${k}`} className={view === k ? "on" : ""} aria-current={view === k ? "page" : undefined}>
+            {l}{k === "simera" && due.length + noNext.length ? <small>{due.length + noNext.length}</small> : null}
+          </Link>
         ))}
-      </ul>
-      {!rows.length ? <p className="meta">{all.length ? "Κανένα lead με αυτά τα κριτήρια." : "Δεν υπάρχουν leads ακόμα. Πρόσθεσε το πρώτο ή κάνε εισαγωγή από λίστα."}</p> : null}
+      </nav>
+
+      {view === "simera" ? <Today /> : view === "pipeline" ? <Board /> : view === "lista" ? <List /> : view === "perioxes" ? <Areas /> : <Reports />}
     </>
   );
+
+  function Today() {
+    const upcoming = open.filter((l) => l.next_at && l.next_at > now && l.next_at <= addDays(now, 7)).sort((a, b) => a.next_at!.localeCompare(b.next_at!));
+    const stuck = open.filter((l) => aging(l, ms).tone === "late" && !due.includes(l));
+    return (
+      <>
+        <section className="panel">
+          <h2>Για σήμερα <small className="meta">{due.length}</small></h2>
+          {due.length ? (
+            <ul className="ld-today">
+              {due.slice(0, 40).map((l) => {
+                const late = Math.round((Date.parse(now) - Date.parse(l.next_at!)) / 86400000);
+                const c = contactLinks(l);
+                return (
+                  <li key={l.id}>
+                    <div className="ld-row"><Link href={`/diaxeirisi/leads/${l.id}`}><b>{l.name}</b></Link><span className={`ld-st s-${l.stage}`}>{STAGE_L[l.stage]}</span></div>
+                    <span className={`ld-next ${late > 0 ? "late" : "today"}`}><Icon n="cal" s={14} /> {l.next_action || "Επικοινωνία"}{late > 0 ? ` · ${dd(late)} καθυστέρηση` : " · σήμερα"}</span>
+                    {meta(l) ? <span className="meta">{meta(l)}</span> : null}
+                    <div className="ld-qa">
+                      {!l.do_not_contact && c.call ? <a className="btn ghost sm" href={c.call}><Icon n="phone" s={16} /> Κλήση</a> : null}
+                      {!l.do_not_contact && c.viber ? <a className="btn ghost sm" href={c.viber}><Icon n="chat" s={16} /> Viber</a> : null}
+                      <Link className="btn sm ok" href={`/diaxeirisi/leads/${l.id}#log`}><Icon n="check" s={16} /> Μιλήσαμε</Link>
+                      {([["noanswer", "Δεν απάντησε"], ["tomorrow", "Αύριο"], ["week", "+1 εβδομάδα"]] as const).map(([o, t]) => (
+                        <form key={o} action={quickOutcome}><Pending /><input type="hidden" name="id" value={l.id} /><input type="hidden" name="o" value={o} /><button className="btn ghost sm">{t}</button></form>
+                      ))}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : <p className="meta">Τίποτα για σήμερα. {open.length ? <Link href="/diaxeirisi/leads?v=pipeline">Δες το pipeline</Link> : <Link href="/diaxeirisi/leads/neo">Πρόσθεσε το πρώτο lead</Link>}.</p>}
+          {due.length > 40 ? <p className="meta">Και {due.length - 40} ακόμα.</p> : null}
+        </section>
+
+        {noNext.length ? (
+          <section className="panel ld-warnbox">
+            <h2>Χωρίς επόμενο βήμα <small className="meta">{noNext.length}</small></h2>
+            <p className="meta">Κάθε ανοιχτό lead χρειάζεται μια επόμενη ενέργεια με ημερομηνία, αλλιώς ξεχνιέται.</p>
+            <ul className="ld-today">
+              {noNext.slice(0, 15).map((l) => (
+                <li key={l.id}>
+                  <div className="ld-row"><Link href={`/diaxeirisi/leads/${l.id}`}><b>{l.name}</b></Link><span className={`ld-st s-${l.stage}`}>{STAGE_L[l.stage]}</span></div>
+                  <form action={setNext} className="ld-setnext"><Pending /><input type="hidden" name="id" value={l.id} />
+                    <input name="next_action" aria-label="Επόμενη ενέργεια" placeholder="π.χ. Τηλέφωνο" defaultValue="Τηλέφωνο" />
+                    <DateInput id={`nx-${l.id}`} name="next_at" defaultValue={now} min={now} required />
+                    <button className="btn sm">Αποθήκευση</button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {stuck.length ? (
+          <section className="panel">
+            <h2>Κολλημένα <small className="meta">{stuck.length}</small></h2>
+            <p className="meta">Έμειναν στο ίδιο στάδιο πάνω από τον διπλάσιο συνηθισμένο χρόνο.</p>
+            <ul className="ld-mini">{stuck.slice(0, 10).map((l) => <li key={l.id}><Link href={`/diaxeirisi/leads/${l.id}`}><b>{l.name}</b> <span className={`ld-st s-${l.stage}`}>{STAGE_L[l.stage]}</span> <Age l={l} /></Link></li>)}</ul>
+          </section>
+        ) : null}
+
+        {upcoming.length ? (
+          <section className="panel">
+            <h2>Επόμενες 7 μέρες <small className="meta">{upcoming.length}</small></h2>
+            <ul className="ld-mini">{upcoming.map((l) => <li key={l.id}><Link href={`/diaxeirisi/leads/${l.id}`}><b>{l.name}</b> <Next l={l} /></Link></li>)}</ul>
+          </section>
+        ) : null}
+      </>
+    );
+  }
+
+  function Board() {
+    const cards: BoardCard[] = open.map((l) => {
+      const a = aging(l, ms);
+      return { id: l.id, name: l.name, meta: [l.type, l.area].filter(Boolean).join(" · "), next: nextText(l), nextTone: nextTone(l), days: a.days, ageTone: a.tone, noNext: !l.next_at, stage: l.stage };
+    });
+    const cols = STAGES.filter((s) => s.k !== "paying").map(({ k, l, max }) => ({ k, l, max }));
+    const paying = all.filter((l) => l.stage === "paying"), lost = all.filter((l) => l.stage === "lost");
+    return (
+      <>
+        <p className="meta lb-help">Σύρε μια κάρτα σε άλλη στήλη ή πάτα το κουμπί με το επόμενο στάδιο. Η ένδειξη «μέρες εδώ» γίνεται πορτοκαλί ή κόκκινη όταν ένα lead κολλάει.</p>
+        <LeadBoard cols={[...cols, { k: "paying", l: "Πληρώνει", max: 0 }]} cards={cards} />
+        <div className="chips crm-chips">
+          <Link className="chip" href="/diaxeirisi/leads?v=lista&stadio=paying">Πληρώνουν <small>{paying.length}</small></Link>
+          <Link className="chip" href="/diaxeirisi/leads?v=lista&stadio=lost">{LOST.l} <small>{lost.length}</small></Link>
+        </div>
+      </>
+    );
+  }
+
+  function List() {
+    const q = (sp.q ?? "").trim().toLowerCase();
+    const stage = [...STAGES.map((s) => s.k), "lost", "open", "nonext"].includes(sp.stadio ?? "") ? sp.stadio! : "";
+    const counts: Record<string, number> = Object.fromEntries([...STAGES, LOST].map((s) => [s.k, all.filter((l) => l.stage === s.k).length]));
+    const rows = all.filter((l) => (!stage || (stage === "open" ? isOpen(l.stage) : stage === "nonext" ? isOpen(l.stage) && !l.next_at : l.stage === stage))
+      && (!q || [l.name, l.area, l.contact_name, l.phone, l.email, l.type].some((v) => v?.toLowerCase().includes(q))));
+    const href = (st: string) => `/diaxeirisi/leads?v=lista${st ? `&stadio=${st}` : ""}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
+    return (
+      <>
+        <form className="crm-tools" action="/diaxeirisi/leads">
+          <input type="hidden" name="v" value="lista" />
+          <label className="sr-only" htmlFor="q">Αναζήτηση</label>
+          <input id="q" name="q" type="search" defaultValue={sp.q ?? ""} placeholder="Όνομα, περιοχή, τηλέφωνο, email" />
+          {stage ? <input type="hidden" name="stadio" value={stage} /> : null}
+          <button className="btn sm crm-apply">Αναζήτηση</button>
+        </form>
+        <div className="chips crm-chips">
+          <Link href={href("")} className={`chip${!stage ? " on" : ""}`}>Όλα <small>{all.length}</small></Link>
+          <Link href={href("open")} className={`chip${stage === "open" ? " on" : ""}`}>Ανοιχτά <small>{open.length}</small></Link>
+          <Link href={href("nonext")} className={`chip${stage === "nonext" ? " on" : ""}${noNext.length ? " ld-chip-warn" : ""}`}>Χωρίς επόμενο βήμα <small>{noNext.length}</small></Link>
+          {[...STAGES, LOST].map((s) => <Link key={s.k} href={href(s.k)} className={`chip${stage === s.k ? " on" : ""}`}>{s.l} <small>{counts[s.k]}</small></Link>)}
+        </div>
+        <p className="meta crm-count">{rows.length} leads</p>
+        <ul className="ld-list">
+          {rows.map((l) => (
+            <li key={l.id}>
+              <Link href={`/diaxeirisi/leads/${l.id}`} className="panel">
+                <div className="ld-row"><b>{l.name}</b><span className={`ld-st s-${l.stage}`}>{STAGE_L[l.stage]}</span></div>
+                <div className="meta">{meta(l) || "—"}</div>
+                <div className="ld-badges"><Next l={l} /><Age l={l} /></div>
+                {l.do_not_contact ? <span className="crm-warn">Όχι επικοινωνία</span> : null}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        {!rows.length ? <p className="meta">{all.length ? "Κανένα lead με αυτά τα κριτήρια." : "Δεν υπάρχουν leads ακόμα. Πρόσθεσε το πρώτο ή κάνε εισαγωγή από λίστα."}</p> : null}
+      </>
+    );
+  }
+
+  function Areas() {
+    const showAll = sp.ola === "1";
+    const pool = showAll ? all : open;
+    const groups = new Map<string, Lead[]>();
+    for (const l of pool) { const k = areaKey(l.area); (groups.get(k) ?? groups.set(k, []).get(k)!).push(l); }
+    const list = [...groups].sort(([ka, a], [kb, b]) => (!ka ? 1 : !kb ? -1 : b.length - a.length));
+    return (
+      <>
+        <div className="chips crm-chips">
+          <Link href="/diaxeirisi/leads?v=perioxes" className={`chip${!showAll ? " on" : ""}`}>Ανοιχτά <small>{open.length}</small></Link>
+          <Link href="/diaxeirisi/leads?v=perioxes&ola=1" className={`chip${showAll ? " on" : ""}`}>Όλα <small>{all.length}</small></Link>
+        </div>
+        <p className="meta">Οργάνωσε τις επισκέψεις μιας μέρας στην ίδια περιοχή. «Διαδρομή» ανοίγει τους Χάρτες Google με έως 10 στάσεις.</p>
+        <div className="ld-areas">
+          {list.map(([k, ls]) => (
+            <section key={k || "-"} className="panel">
+              <div className="ld-h"><h2>{k ? ls.find((l) => l.area)!.area : "Χωρίς περιοχή"} <small className="meta">{ls.length}</small></h2>
+                {k && ls.length > 1 ? <a className="btn ghost sm" href={routeLink(ls)} target="_blank" rel="noopener"><Icon n="pin" s={16} /> Διαδρομή</a> : null}</div>
+              <ul className="ld-mini">
+                {ls.map((l) => (
+                  <li key={l.id}>
+                    <Link href={`/diaxeirisi/leads/${l.id}`}><b>{l.name}</b> <span className={`ld-st s-${l.stage}`}>{STAGE_L[l.stage]}</span></Link>
+                    {l.address || l.area ? <a className="ld-map" href={mapsLink(l)} target="_blank" rel="noopener" aria-label={`Χάρτης: ${l.name}`}><Icon n="pin" s={14} /> {l.address || "Χάρτης"}</a> : null}
+                    <Next l={l} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+        {!list.length ? <p className="meta">Δεν υπάρχουν leads ακόμα.</p> : null}
+      </>
+    );
+  }
+
+  async function Reports() {
+    const period = PERIODS.some(([k]) => k === sp.p) ? sp.p ?? "" : "";
+    const since = period ? addDays(now, -Number(period)) : "";
+    const rows = since ? all.filter((l) => l.created_at.slice(0, 10) >= since) : all;
+    const c = conversions(rows);
+    const { data: ev } = rows.length
+      ? await supabase.from("lead_events").select("lead_id, from_stage, to_stage, at").eq("kind", "stage").order("at").limit(10000)
+      : { data: [] };
+    const st = stageStats(rows, (ev ?? []) as StageEvent[]);
+    const lost = rows.filter((l) => l.stage === "lost");
+    const reasons = LOST_REASONS.map(([k, l]) => ({ k, l, n: lost.filter((x) => (x.lost_code ?? "other") === k).length })).filter((r) => r.n).sort((a, b) => b.n - a.n);
+    const maxR = Math.max(1, ...reasons.map((r) => r.n));
+    const src = bySource(rows);
+    const days = (d: number | null) => (d === null ? "—" : d < 1 ? "< 1 μέρα" : dd(Math.round(d)));
+    return (
+      <>
+        <div className="chips crm-chips" role="group" aria-label="Περίοδος">{PERIODS.map(([k, l]) => <Link key={k} href={`/diaxeirisi/leads?v=anafores${k ? `&p=${k}` : ""}`} className={`chip${period === k ? " on" : ""}`}>{l}</Link>)}</div>
+        <section className="panel">
+          <h2>Ανά στάδιο</h2>
+          <p className="meta">Leads που μπήκαν {since ? `από ${fmtDate(since)}` : "συνολικά"}: πόσα έφτασαν σε κάθε στάδιο, πόσα πέρασαν στο επόμενο και πόσο έμειναν.</p>
+          <div className="adm-coh-w">
+            <table className="ld-tbl">
+              <thead><tr><th>Στάδιο</th><th className="n">Έφτασαν</th><th className="n">Πέρασαν στο επόμενο</th><th className="n">Μέσος χρόνος</th></tr></thead>
+              <tbody>{st.map((r) => (
+                <tr key={r.k}>
+                  <td><span className={`ld-st s-${r.k}`}>{r.l}</span></td>
+                  <td className="n"><b>{r.reached}</b></td>
+                  <td className="n">{r.conv === null ? "—" : <><span className="ld-bar" style={{ ["--w" as string]: `${r.conv}%` }} aria-hidden /> {r.conv}%</>}</td>
+                  <td className="n">{r.k === "paying" ? "—" : days(r.avgDays)}{r.n ? <small className="meta"> ({r.n})</small> : null}</td>
+                </tr>
+              ))}</tbody>
+            </table>
+          </div>
+          <p className="meta">Από lead σε εγγραφή: <b>{pct(c.signed, c.n)}%</b> · σε πελάτη που πληρώνει: <b>{pct(c.paying, c.n)}%</b> · χάθηκαν {c.lost} · μηνιαία έσοδα <b>{eur(c.mrr)}</b></p>
+        </section>
+
+        <section className="panel">
+          <h2>Ανά πηγή</h2>
+          <p className="meta">Μετράει ποια πηγή φέρνει επιχειρήσεις που ενεργοποιούνται, όχι μόνο leads.</p>
+          {src.length ? (
+            <div className="adm-coh-w">
+              <table className="ld-tbl">
+                <thead><tr><th>Πηγή</th><th className="n">Leads</th><th className="n">Επαφή</th><th className="n">Εγγραφή</th><th className="n">Ενεργές</th><th className="n">Πληρώνουν</th><th className="n">% ενεργές</th></tr></thead>
+                <tbody>{src.map((r) => <tr key={r.source}><td>{r.source}</td><td className="n">{r.n}</td><td className="n">{r.contacted}</td><td className="n">{r.signed}</td><td className="n"><b>{r.active}</b></td><td className="n">{r.paying}</td><td className="n">{r.live}%</td></tr>)}</tbody>
+              </table>
+            </div>
+          ) : <p className="meta">Δεν υπάρχουν δεδομένα ακόμα.</p>}
+        </section>
+
+        <section className="panel">
+          <h2>Γιατί χάνονται <small className="meta">{lost.length}</small></h2>
+          {reasons.length ? (
+            <ul className="ld-reasons">{reasons.map((r) => <li key={r.k}><span>{r.l}</span><span className="ld-bar" style={{ ["--w" as string]: `${(r.n / maxR) * 100}%` }} aria-hidden /><b>{r.n}</b></li>)}</ul>
+          ) : <p className="meta">Κανένα χαμένο lead σε αυτή την περίοδο.</p>}
+        </section>
+      </>
+    );
+  }
 }
