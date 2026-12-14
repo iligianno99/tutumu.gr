@@ -10,7 +10,7 @@ import CopyLink from "@/components/CopyLink";
 import DateInput from "@/components/DateInput";
 import { CONSENT, KINDS, KIND_ICON, KIND_L, LEAD_COLS, SOURCE_ICON, STAGE_ICON, platformsText, LOST_REASONS, RECONTACT, STAGES, STAGE_L, aging, contactLinks, isOpen, isPool, leadLink, mapsLink, pitch, stageIx, type Lead } from "@/lib/leads";
 import { fmtDate, today } from "@/lib/cars";
-import { deleteLead, linkBusiness, logContact, setStage, updateLead } from "../actions";
+import { deleteLead, linkBusiness, logContact, quickOutcome, setStage, updateLead } from "../actions";
 import LeadFields from "../LeadFields";
 import { Fact, H, StageBadge } from "../Bits";
 import HeatPick from "../HeatPick";
@@ -21,7 +21,7 @@ import "../../admin.css";
 export const metadata: Metadata = { title: "Lead" };
 
 type SP = { ok?: string; error?: string; edit?: string; xathike?: string; plironei?: string };
-const OKS: Record<string, string> = { new: "Το lead αποθηκεύτηκε. Στείλε του τον σύνδεσμο εγγραφής.", saved: "Αποθηκεύτηκε.", stage: "Το στάδιο άλλαξε.", log: "Η επαφή καταγράφηκε.", link: "Συνδέθηκε." };
+const OKS: Record<string, string> = { new: "Το lead αποθηκεύτηκε. Στείλε του τον σύνδεσμο εγγραφής.", saved: "Αποθηκεύτηκε.", stage: "Το στάδιο άλλαξε.", log: "Η επαφή καταγράφηκε.", link: "Συνδέθηκε.", noanswer: "Καταγράφηκε: δεν σήκωσε. Ξανά την επόμενη εργάσιμη." };
 const ST_L: Record<string, string> = { active: "ενεργή", pending: "προς έγκριση", rejected: "απορρίφθηκε" };
 const when = (s: string) => new Date(s).toLocaleString("el-GR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Athens" });
 
@@ -112,11 +112,12 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <div className="ld-acts">
             {contacts.map(([k, label, ic]) => links[k] ? <a key={k} className="btn ghost sm" href={links[k]} target={k === "whatsapp" ? "_blank" : undefined} rel="noopener"><Icon n={ic} s={18} /> {label}</a> : null)}
             {!l.phone && !l.email ? <p className="meta">Πρόσθεσε τηλέφωνο ή email για να επικοινωνήσεις.</p> : null}
+            {isOpen(l.stage) && l.phone ? <form action={quickOutcome}><Pending /><input type="hidden" name="id" value={l.id} /><input type="hidden" name="o" value="noanswer" /><input type="hidden" name="back" value="lead" /><button className="btn ghost sm ld-noans"><Icon n="phoneoff" s={18} /> Δεν σήκωσε</button></form> : null}
           </div>
           <p className="meta">WhatsApp, SMS και email ανοίγουν με έτοιμο μήνυμα και τον προσωπικό σύνδεσμο εγγραφής. Μετά κατέγραψε την επαφή παρακάτω.{l.consent === "cold" ? " Χωρίς άδεια για μηνύματα: μόνο προσωπικά, όχι μαζικά." : ""}</p>
           <h3 className="ld-h3"><Icon n="link" s={17} /> Σύνδεσμος εγγραφής</h3>
           <CopyLink url={leadLink(l.token)} />
-          <p className="meta">Όποιος γραφτεί από αυτόν συνδέεται αυτόματα με αυτό το lead και το στάδιο γίνεται «Εγγράφηκε».</p>
+          <p className="meta">Όποιος γραφτεί από αυτόν συνδέεται αυτόματα με αυτό το lead και το στάδιο γίνεται «Εγγραφή». Με την πρώτη εργασία ή το πρώτο ραντεβού που περνάει γίνεται «Ενεργή χρήση».</p>
           <details className="ld-pitch"><summary><Icon n="chat" s={16} /> Έτοιμο μήνυμα</summary><textarea readOnly rows={5} defaultValue={pitch(l)} aria-label="Έτοιμο μήνυμα" /></details>
         </section>
       ) : null}

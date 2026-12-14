@@ -122,7 +122,7 @@ export async function logContact(f: FormData) {
   const { data: l } = await supabase.from("leads").select("stage").eq("id", id).single();
   if (l && isOpen(l.stage) && f.has("next_at") && !upd.next_at) back(`/diaxeirisi/leads/${id}#log`, NO_NEXT);
   await supabase.from("lead_events").insert({ lead_id: id, kind, body });
-  if (l?.stage === "new" && kind !== "note") upd.stage = "contacted";
+  if ((l?.stage === "new" || l?.stage === "attempt") && kind !== "note") upd.stage = "contacted";
   if (Object.keys(upd).length) await supabase.from("leads").update(upd).eq("id", id);
   revalidatePath("/diaxeirisi/leads", "layout");
   redirect(`/diaxeirisi/leads/${id}?ok=log`);
@@ -138,7 +138,8 @@ export async function linkBusiness(f: FormData) {
   if (biz) {
     const { data: b } = await supabase.from("businesses").select("status").eq("id", biz).single();
     const { data: l } = await supabase.from("leads").select("stage").eq("id", id).single();
-    const ix = ["new", "contacted", "demo", "lost"].includes(l?.stage ?? "") ? (b?.status === "active" ? "active" : "signed") : null;
+    const { count: used } = await supabase.from("activities").select("id", { count: "exact", head: true }).eq("business_id", biz);
+    const ix = ["new", "attempt", "contacted", "lost"].includes(l?.stage ?? "") ? (b?.status === "active" && used ? "active" : "signed") : null;
     if (ix) await supabase.from("leads").update({ stage: ix }).eq("id", id);
     await supabase.from("lead_events").insert({ lead_id: id, kind: "system", body: "Συνδέθηκε χειροκίνητα με επιχείρηση." });
   }
@@ -190,12 +191,12 @@ export async function quickOutcome(f: FormData) {
   if (!l) return;
   if (o === "noanswer") {
     await supabase.from("lead_events").insert({ lead_id: id, kind: "call", body: "Δεν απάντησε." });
-    await supabase.from("leads").update({ next_at: nextWorkday(now), next_action: l.next_action || "Τηλέφωνο ξανά" }).eq("id", id);
+    await supabase.from("leads").update({ next_at: nextWorkday(now), next_action: !l.next_action || l.next_action === "Πρώτη επαφή" ? "Τηλέφωνο ξανά" : l.next_action, ...(l.stage === "new" ? { stage: "attempt" } : {}) }).eq("id", id);
   } else if (o === "tomorrow" || o === "week") {
     await supabase.from("leads").update({ next_at: o === "week" ? addDays(now, 7) : nextWorkday(now) }).eq("id", id);
   } else return;
   revalidatePath("/diaxeirisi/leads", "layout");
-  redirect(`/diaxeirisi/leads?v=simera&ok=${o}`);
+  redirect(s(f, "back", 10) === "lead" ? `/diaxeirisi/leads/${id}?ok=${o}` : `/diaxeirisi/leads?v=simera&ok=${o}`);
 }
 
 /** Set the next action of a lead from the lists (for leads that have none). */
@@ -261,4 +262,17 @@ export async function setHeat(id: string, heat: string) {
   const { error } = await supabase.from("leads").update({ heat }).eq("id", id);
   revalidatePath("/diaxeirisi/leads", "layout");
   return !error;
+}
+
+/** Pipeline «Λίστα»: give the next N untouched leads a first contact today (hot first, then grouped by area). */
+export async function startBatch(f: FormData) {
+  await requireRole("admin");
+  const n = Math.min(50, Math.max(1, Math.round(Number(s(f, "n", 3)) || 10)));
+  const supabase = await createClient();
+  const { data } = await supabase.from("leads").select("id, heat, area, name").eq("stage", "new").is("next_at", null).limit(5000);
+  const rank: Record<string, number> = { hot: 0, normal: 1, cold: 2 };
+  const ids = (data ?? []).sort((a, b) => rank[a.heat] - rank[b.heat] || (a.area ?? "~").localeCompare(b.area ?? "~", "el") || a.name.localeCompare(b.name, "el")).slice(0, n).map((r) => r.id);
+  if (ids.length) await supabase.from("leads").update({ next_action: "Πρώτη επαφή", next_at: today() }).in("id", ids);
+  revalidatePath("/diaxeirisi/leads", "layout");
+  redirect(`/diaxeirisi/leads?v=simera&ok=batch_${ids.length}`);
 }

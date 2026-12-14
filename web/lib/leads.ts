@@ -5,12 +5,12 @@ import type { IconName } from "@/components/Icon";
 // Sales leads (admin). Stages in order; "lost" sits outside the line.
 // `max`: days a lead may sit in the stage before it shows as stuck (orange; red at twice that).
 export const STAGES = [
-  { k: "new", l: "Νέο", d: "Δεν έχουμε μιλήσει ακόμα", max: 3 },
-  { k: "contacted", l: "Επαφή", d: "Μιλήσαμε ή στείλαμε μήνυμα", max: 7 },
-  { k: "demo", l: "Παρουσίαση", d: "Είδε την εφαρμογή", max: 7 },
-  { k: "signed", l: "Εγγράφηκε", d: "Έκανε λογαριασμό (αυτόματα με τον σύνδεσμο)", max: 7 },
-  { k: "active", l: "Ενεργή", d: "Εγκρίθηκε η σελίδα (αυτόματα)", max: 30 },
-  { k: "paying", l: "Πληρώνει", d: "Πελάτης με συνδρομή", max: 0 },
+  { k: "new", l: "Λίστα", d: "Δεν το έχεις ξεκινήσει", max: 3 },
+  { k: "attempt", l: "Προσπάθεια", d: "Καλέσαμε ή πήγαμε, δεν μιλήσαμε ακόμα με τον υπεύθυνο", max: 7 },
+  { k: "contacted", l: "Επικοινωνία", d: "Μιλήσαμε με τον υπεύθυνο", max: 7 },
+  { k: "signed", l: "Εγγραφή", d: "Έφτιαξε λογαριασμό (αυτόματα με τον σύνδεσμο)", max: 14 },
+  { k: "active", l: "Ενεργή χρήση", d: "Πέρασε εργασία ή ραντεβού (αυτόματα)", max: 30 },
+  { k: "paying", l: "Πελάτης", d: "Πληρώνει συνδρομή", max: 0 },
 ] as const;
 export const LOST = { k: "lost", l: "Χάθηκε", d: "Δεν ενδιαφέρεται" } as const;
 export type Stage = (typeof STAGES)[number]["k"] | "lost";
@@ -20,7 +20,7 @@ export const HEATS: [string, string, IconName][] = [["hot", "Ζεστό", "flame
 export const HEAT_L: Record<string, string> = Object.fromEntries(HEATS.map(([k, l]) => [k, l]));
 export const HEAT_ICON: Record<string, IconName> = Object.fromEntries(HEATS.map(([k, , i]) => [k, i]));
 export const heatRank = (k: string) => Math.max(0, HEATS.findIndex(([h]) => h === k));
-export const STAGE_ICON: Record<string, IconName> = { new: "spark", contacted: "chat", demo: "eye", signed: "userplus", active: "check", paying: "euro", lost: "x" };
+export const STAGE_ICON: Record<string, IconName> = { new: "list", attempt: "redo", contacted: "chat", signed: "userplus", active: "bolt", paying: "euro", lost: "x" };
 export const KIND_ICON: Record<string, IconName> = { call: "phone", email: "mail", viber: "chat", whatsapp: "chat", sms: "chat", meeting: "users", note: "note", stage: "flag", system: "info" };
 export const SOURCE_ICON: Record<string, IconName> = { "Google Maps": "map", "Κατάλογος online": "list", "Σύσταση": "users", "Επίσκεψη": "pin", "Τηλέφωνο": "phone", "Facebook/Instagram": "globe", "Εκδήλωση": "star", "Άλλο": "tag" };
 export const stageIx = (s: string) => STAGES.findIndex((x) => x.k === s);
@@ -71,9 +71,9 @@ export type Lead = {
   next_action: string | null; next_at: string | null; notes: string | null; plan: string | null; mrr: number | null;
   platforms: string[]; platforms_other: string | null; heat: string;
   business_id: string | null; token: string; created_at: string; stage_changed_at: string;
-  contacted_at: string | null; demo_at: string | null; signed_at: string | null; active_at: string | null; paying_at: string | null; lost_at: string | null;
+  attempt_at: string | null; contacted_at: string | null; demo_at: string | null; signed_at: string | null; active_at: string | null; paying_at: string | null; lost_at: string | null;
 };
-export const LEAD_COLS = "id, name, type, area, address, contact_name, phone, email, website, source, consent, consent_note, do_not_contact, stage, lost_reason, lost_code, next_action, next_at, notes, plan, mrr, platforms, platforms_other, heat, business_id, token, created_at, stage_changed_at, contacted_at, demo_at, signed_at, active_at, paying_at, lost_at";
+export const LEAD_COLS = "id, name, type, area, address, contact_name, phone, email, website, source, consent, consent_note, do_not_contact, stage, lost_reason, lost_code, next_action, next_at, notes, plan, mrr, platforms, platforms_other, heat, business_id, token, created_at, stage_changed_at, attempt_at, contacted_at, demo_at, signed_at, active_at, paying_at, lost_at";
 
 export const leadLink = (token: string) => `${SITE}/eggrafi/epixeirisi?lead=${token}`;
 export const pitch = (l: Pick<Lead, "contact_name" | "name" | "token">) =>
@@ -113,7 +113,7 @@ export function conversions(rows: Pick<Lead, "contacted_at" | "signed_at" | "act
 }
 
 const REACHED: Record<string, (r: Lead) => boolean> = {
-  new: () => true, contacted: (r) => !!r.contacted_at, demo: (r) => !!r.demo_at, signed: (r) => !!r.signed_at,
+  new: () => true, attempt: (r) => !!r.attempt_at || !!r.contacted_at, contacted: (r) => !!r.contacted_at, signed: (r) => !!r.signed_at,
   active: (r) => !!r.active_at, paying: (r) => !!r.paying_at && r.stage === "paying",
 };
 export type StageEvent = { lead_id: string; from_stage: string | null; to_stage: string | null; at: string };

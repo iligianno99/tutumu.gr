@@ -12,7 +12,7 @@ import {
 } from "@/lib/leads";
 import { addDays } from "@/lib/bookings";
 import { fmtDate, today } from "@/lib/cars";
-import { quickOutcome, setNext } from "./actions";
+import { quickOutcome, setNext, startBatch } from "./actions";
 import LeadBoard, { type BoardCard } from "./LeadBoard";
 import { Empty, Fact, H, HeatBadge, StageBadge } from "./Bits";
 import type { IconName } from "@/components/Icon";
@@ -27,7 +27,7 @@ const VIEWS: [string, string, IconName][] = [["pipeline", "Pipeline", "kanban"],
 const PERIODS: [string, string][] = [["", "Όλα"], ["30", "30 ημέρες"], ["90", "90 ημέρες"]];
 const OKS: Record<string, string> = {
   deleted: "Το lead διαγράφηκε.", noanswer: "Καταγράφηκε: δεν απάντησε. Ξανά την επόμενη εργάσιμη.", tomorrow: "Μετατέθηκε για την επόμενη εργάσιμη.",
-  week: "Μετατέθηκε για σε μία εβδομάδα.", next: "Η επόμενη ενέργεια αποθηκεύτηκε.",
+  week: "Μετατέθηκε για σε μία εβδομάδα.", next: "Η επόμενη ενέργεια αποθηκεύτηκε.", batch_0: "Δεν έμεινε κανένα lead στη λίστα.",
 };
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
 const eur = (n: number) => n.toLocaleString("el-GR", { style: "currency", currency: "EUR" });
@@ -56,7 +56,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
       {l.contact_name ? <Fact i="user">{l.contact_name}</Fact> : null}{phone && l.phone ? <Fact i="phone">{l.phone}</Fact> : null}
     </span>) : null;
   const Comp = ({ l }: { l: Lead }) => l.platforms?.length ? <span className="ld-comp"><Icon n="store" s={13} /> Σε: {platformsText(l)}</span> : null;
-  const okMsg = sp.ok ? OKS[sp.ok] ?? (/^\d+(_\d+)?$/.test(sp.ok) ? `Προστέθηκαν ${sp.ok.split("_")[0]} leads.${sp.ok.includes("_") ? ` Παραλείφθηκαν ${sp.ok.split("_")[1]} που υπήρχαν ήδη.` : ""}` : undefined) : undefined;
+  const okMsg = sp.ok ? OKS[sp.ok] ?? (/^batch_\d+$/.test(sp.ok) ? `Ξεκίνησαν ${sp.ok.slice(6)} leads: είναι παρακάτω, για σήμερα.` : undefined) ?? (/^\d+(_\d+)?$/.test(sp.ok) ? `Προστέθηκαν ${sp.ok.split("_")[0]} leads.${sp.ok.includes("_") ? ` Παραλείφθηκαν ${sp.ok.split("_")[1]} που υπήρχαν ήδη.` : ""}` : undefined) : undefined;
 
   return (
     <>
@@ -146,7 +146,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   }
 
   function Board() {
-    const cards: BoardCard[] = [...open].sort((x, y) => heatRank(x.heat) - heatRank(y.heat)).map((l) => {
+    const pool = open.filter(isPool);
+    const cards: BoardCard[] = open.filter((l) => !isPool(l)).sort((x, y) => heatRank(x.heat) - heatRank(y.heat)).map((l) => {
       const a = aging(l, ms);
       return { id: l.id, name: l.name, type: l.type ?? "", area: l.area ?? "", comp: platformsText(l), next: isPool(l) ? "" : nextText(l), nextTone: nextTone(l), days: a.days, ageTone: a.tone, noNext: isOpen(l.stage) && !l.next_at && !isPool(l), stage: l.stage, phone: l.phone ?? "", heat: l.heat };
     });
@@ -155,9 +156,21 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     return (
       <>
         <p className="meta lb-help"><Icon n="info" s={15} /> Σύρε μια κάρτα σε άλλη στήλη ή πάτα το κουμπί με το επόμενο στάδιο. Η ένδειξη «μέρες εδώ» γίνεται πορτοκαλί ή κόκκινη όταν ένα lead κολλάει.</p>
-        <LeadBoard cols={[...cols, { k: "paying", l: "Πληρώνει", max: 0 }]} cards={cards} />
+        {pool.length ? (
+          <section className="panel lb-pool">
+            <div><H i="list" n={pool.length}>Στη λίστα, δεν έχουν ξεκινήσει</H>
+              <p className="meta">Δεν φαίνονται στο board. Βάλε τα επόμενα στο «Σήμερα»: ζεστά πρώτα, μετά ανά περιοχή.</p></div>
+            <form action={startBatch} className="lb-pool-f"><Pending />
+              <label className="sr-only" htmlFor="pool-n">Πόσα</label>
+              <select id="pool-n" name="n" defaultValue="10">{[5, 10, 15, 20, 30].map((n) => <option key={n} value={n}>{n}</option>)}</select>
+              <button className="btn sm"><Icon n="sun" s={16} /> Ξεκίνα τα επόμενα</button>
+              <Link className="btn ghost sm" href="/diaxeirisi/leads?v=perioxes"><Icon n="map" s={16} /> Ανά περιοχή</Link>
+            </form>
+          </section>
+        ) : null}
+        <LeadBoard cols={[...cols, { k: "paying", l: "Πελάτης", max: 0 }]} cards={cards} />
         <div className="chips crm-chips">
-          <Link className="chip" href="/diaxeirisi/leads?v=lista&stadio=paying"><Icon n="euro" s={15} /> Πληρώνουν <small>{paying.length}</small></Link>
+          <Link className="chip" href="/diaxeirisi/leads?v=lista&stadio=paying"><Icon n="euro" s={15} /> Πελάτες <small>{paying.length}</small></Link>
           <Link className="chip" href="/diaxeirisi/leads?v=lista&stadio=lost"><Icon n="x" s={15} /> {LOST.l} <small>{lost.length}</small></Link>
         </div>
       </>
@@ -301,7 +314,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
           {src.length ? (
             <div className="adm-coh-w">
               <table className="ld-tbl">
-                <thead><tr><th>Πηγή</th><th className="n">Leads</th><th className="n">Επαφή</th><th className="n">Εγγραφή</th><th className="n">Ενεργές</th><th className="n">Πληρώνουν</th><th className="n">% ενεργές</th></tr></thead>
+                <thead><tr><th>Πηγή</th><th className="n">Leads</th><th className="n">Επικοινωνία</th><th className="n">Εγγραφή</th><th className="n">Σε χρήση</th><th className="n">Πελάτες</th><th className="n">% σε χρήση</th></tr></thead>
                 <tbody>{src.map((r) => <tr key={r.source}><td><Fact i={SOURCE_ICON[r.source] ?? "tag"}>{r.source}</Fact></td><td className="n">{r.n}</td><td className="n">{r.contacted}</td><td className="n">{r.signed}</td><td className="n"><b>{r.active}</b></td><td className="n">{r.paying}</td><td className="n">{r.live}%</td></tr>)}</tbody>
               </table>
             </div>

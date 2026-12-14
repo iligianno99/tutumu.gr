@@ -12,7 +12,7 @@ export type BoardCard = { id: string; name: string; type: string; area: string; 
 type Col = { k: string; l: string; max: number };
 
 // Pipeline board: one column per stage. Drag a card to another column (desktop) or tap → (phone).
-// «Πληρώνει» needs the plan and amount, so dropping there opens the lead's form instead.
+// «Πελάτης» needs the plan and amount, so dropping there opens the lead's form instead.
 export default function LeadBoard({ cols, cards }: { cols: Col[]; cards: BoardCard[] }) {
   const router = useRouter();
   const [moved, setMoved] = useState<Record<string, string>>({});
