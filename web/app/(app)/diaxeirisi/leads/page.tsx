@@ -7,14 +7,14 @@ import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
 import DateInput from "@/components/DateInput";
 import {
-  LEAD_COLS, LOST, LOST_REASONS, PLATFORMS, SOURCE_ICON, platformsText, STAGES, STAGE_ICON, aging, areaKey, bySource, contactLinks, conversions, isOpen, isPool, mapsLink, routeLink, stageStats,
+  LEAD_COLS, LOST, LOST_REASONS, PLATFORMS, SOURCE_ICON, platformsText, STAGES, STAGE_ICON, aging, areaKey, bySource, contactLinks, conversions, isOpen, isPool, heatRank, HEATS, mapsLink, routeLink, stageStats,
   type Lead, type StageEvent,
 } from "@/lib/leads";
 import { addDays } from "@/lib/bookings";
 import { fmtDate, today } from "@/lib/cars";
 import { quickOutcome, setNext } from "./actions";
 import LeadBoard, { type BoardCard } from "./LeadBoard";
-import { Empty, Fact, H, StageBadge } from "./Bits";
+import { Empty, Fact, H, HeatBadge, StageBadge } from "./Bits";
 import type { IconName } from "@/components/Icon";
 import "../../garage.css";
 import "../../epixeirisi/biz.css";
@@ -22,7 +22,7 @@ import "../admin.css";
 
 export const metadata: Metadata = { title: "CRM" };
 
-type SP = { pl?: string; v?: string; q?: string; stadio?: string; p?: string; ok?: string; error?: string; ola?: string };
+type SP = { pl?: string; v?: string; q?: string; stadio?: string; p?: string; ok?: string; error?: string; ola?: string; th?: string };
 const VIEWS: [string, string, IconName][] = [["simera", "Σήμερα", "sun"], ["pipeline", "Pipeline", "kanban"], ["lista", "Λίστα", "list"], ["perioxes", "Περιοχές", "map"], ["anafores", "Αναφορές", "chart"]];
 const PERIODS: [string, string][] = [["", "Όλα"], ["30", "30 ημέρες"], ["90", "90 ημέρες"]];
 const OKS: Record<string, string> = {
@@ -90,7 +90,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
                   <li key={l.id}>
                     <div className="ld-row"><Link href={`/diaxeirisi/leads/${l.id}`}><b>{l.name}</b></Link><StageBadge k={l.stage} /></div>
                     <span className={`ld-next ${late > 0 ? "late" : "today"}`}><Icon n="cal" s={14} /> {l.next_action || "Επικοινωνία"}{late > 0 ? ` · ${dd(late)} καθυστέρηση` : " · σήμερα"}</span>
-                    <Facts l={l} /><Comp l={l} />
+                    <Facts l={l} /><span className="ld-badges"><HeatBadge k={l.heat} /><Comp l={l} /></span>
                     <div className="ld-qa">
                       {!l.do_not_contact && c.call ? <a className="btn ghost sm" href={c.call}><Icon n="phone" s={16} /> Κλήση</a> : null}
                       {!l.do_not_contact && c.viber ? <a className="btn ghost sm" href={c.viber}><Icon n="chat" s={16} /> Viber</a> : null}
@@ -146,9 +146,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   }
 
   function Board() {
-    const cards: BoardCard[] = open.map((l) => {
+    const cards: BoardCard[] = [...open].sort((x, y) => heatRank(x.heat) - heatRank(y.heat)).map((l) => {
       const a = aging(l, ms);
-      return { id: l.id, name: l.name, type: l.type ?? "", area: l.area ?? "", comp: platformsText(l), next: nextText(l), nextTone: nextTone(l), days: a.days, ageTone: a.tone, noNext: isOpen(l.stage) && !l.next_at && !isPool(l), stage: l.stage };
+      return { id: l.id, name: l.name, type: l.type ?? "", area: l.area ?? "", comp: platformsText(l), next: isPool(l) ? "" : nextText(l), nextTone: nextTone(l), days: a.days, ageTone: a.tone, noNext: isOpen(l.stage) && !l.next_at && !isPool(l), stage: l.stage, phone: l.phone ?? "", heat: l.heat };
     });
     const cols = STAGES.filter((s) => s.k !== "paying").map(({ k, l, max }) => ({ k, l, max }));
     const paying = all.filter((l) => l.stage === "paying"), lost = all.filter((l) => l.stage === "lost");
@@ -169,9 +169,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     const stage = [...STAGES.map((s) => s.k), "lost", "open", "nonext"].includes(sp.stadio ?? "") ? sp.stadio! : "";
     const counts: Record<string, number> = Object.fromEntries([...STAGES, LOST].map((s) => [s.k, all.filter((l) => l.stage === s.k).length]));
     const pl = sp.pl === "any" || PLATFORMS.some(([k]) => k === sp.pl) ? sp.pl! : "";
-    const rows = all.filter((l) => (!pl || (pl === "any" ? l.platforms?.length : l.platforms?.includes(pl))) && (!stage || (stage === "open" ? isOpen(l.stage) : stage === "nonext" ? isOpen(l.stage) && !l.next_at && !isPool(l) : l.stage === stage))
+    const th = HEATS.some(([k]) => k === sp.th) ? sp.th! : "";
+    const rows = all.filter((l) => (!th || l.heat === th) && (!pl || (pl === "any" ? l.platforms?.length : l.platforms?.includes(pl))) && (!stage || (stage === "open" ? isOpen(l.stage) : stage === "nonext" ? isOpen(l.stage) && !l.next_at && !isPool(l) : l.stage === stage))
       && (!q || [l.name, l.area, l.contact_name, l.phone, l.email, l.type].some((v) => v?.toLowerCase().includes(q))));
-    const href = (st: string, p = pl) => `/diaxeirisi/leads?v=lista${st ? `&stadio=${st}` : ""}${p ? `&pl=${p}` : ""}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
+    const href = (st: string, p = pl, h = th) => `/diaxeirisi/leads?v=lista${st ? `&stadio=${st}` : ""}${p ? `&pl=${p}` : ""}${h ? `&th=${h}` : ""}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
     const inComp = all.filter((l) => l.platforms?.length).length;
     const plCount = (k: string) => all.filter((l) => l.platforms?.includes(k)).length;
     return (
@@ -182,6 +183,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
           <input id="q" name="q" type="search" defaultValue={sp.q ?? ""} placeholder="Όνομα, περιοχή, τηλέφωνο, email" />
           {stage ? <input type="hidden" name="stadio" value={stage} /> : null}
           {pl ? <input type="hidden" name="pl" value={pl} /> : null}
+          {th ? <input type="hidden" name="th" value={th} /> : null}
           <button className="btn sm crm-apply"><Icon n="search" s={16} /> Αναζήτηση</button>
         </form>
         <div className="chips crm-chips">
@@ -189,6 +191,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
           <Link href={href("open")} className={`chip${stage === "open" ? " on" : ""}`}><Icon n="kanban" s={15} /> Ανοιχτά <small>{open.length}</small></Link>
           <Link href={href("nonext")} className={`chip${stage === "nonext" ? " on" : ""}${noNext.length ? " ld-chip-warn" : ""}`}><Icon n="alert" s={15} /> Χωρίς επόμενο βήμα <small>{noNext.length}</small></Link>
           {[...STAGES, LOST].map((s) => <Link key={s.k} href={href(s.k)} className={`chip${stage === s.k ? " on" : ""}`}><Icon n={STAGE_ICON[s.k]} s={15} /> {s.l} <small>{counts[s.k]}</small></Link>)}
+        </div>
+        <div className="chips crm-chips ld-heats" role="group" aria-label="Πόσο ζεστό">
+          {HEATS.map(([k, t, ic]) => <Link key={k} href={href(stage, pl, th === k ? "" : k)} className={`chip h-${k}${th === k ? " on" : ""}`}><Icon n={ic} s={15} /> {t} <small>{all.filter((l) => l.heat === k).length}</small></Link>)}
         </div>
         {inComp ? (
           <div className="chips crm-chips ld-plchips" role="group" aria-label="Ανταγωνιστική πλατφόρμα">
@@ -203,7 +208,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
               <Link href={`/diaxeirisi/leads/${l.id}`} className="panel">
                 <div className="ld-row"><b>{l.name}</b><StageBadge k={l.stage} /></div>
                 <Facts l={l} phone />
-                <div className="ld-badges"><Next l={l} /><Age l={l} /><Comp l={l} /></div>
+                <div className="ld-badges"><HeatBadge k={l.heat} /><Next l={l} /><Age l={l} /><Comp l={l} /></div>
                 {l.do_not_contact ? <span className="crm-warn"><Icon n="phoneoff" s={14} /> Όχι επικοινωνία</span> : null}
               </Link>
             </li>

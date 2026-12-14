@@ -15,6 +15,11 @@ export const STAGES = [
 export const LOST = { k: "lost", l: "Χάθηκε", d: "Δεν ενδιαφέρεται" } as const;
 export type Stage = (typeof STAGES)[number]["k"] | "lost";
 export const STAGE_L: Record<string, string> = Object.fromEntries([...STAGES, LOST].map((s) => [s.k, s.l]));
+/** How warm a lead is (the admin's judgement). Cards and lists show hot first. */
+export const HEATS: [string, string, IconName][] = [["hot", "Ζεστό", "flame"], ["normal", "Κανονικό", "thermo"], ["cold", "Κρύο", "snow"]];
+export const HEAT_L: Record<string, string> = Object.fromEntries(HEATS.map(([k, l]) => [k, l]));
+export const HEAT_ICON: Record<string, IconName> = Object.fromEntries(HEATS.map(([k, , i]) => [k, i]));
+export const heatRank = (k: string) => Math.max(0, HEATS.findIndex(([h]) => h === k));
 export const STAGE_ICON: Record<string, IconName> = { new: "spark", contacted: "chat", demo: "eye", signed: "userplus", active: "check", paying: "euro", lost: "x" };
 export const KIND_ICON: Record<string, IconName> = { call: "phone", email: "mail", viber: "chat", whatsapp: "chat", sms: "chat", meeting: "users", note: "note", stage: "flag", system: "info" };
 export const SOURCE_ICON: Record<string, IconName> = { "Google Maps": "map", "Κατάλογος online": "list", "Σύσταση": "users", "Επίσκεψη": "pin", "Τηλέφωνο": "phone", "Facebook/Instagram": "globe", "Εκδήλωση": "star", "Άλλο": "tag" };
@@ -46,7 +51,7 @@ export const nameKey = (n: string | null | undefined) =>
   (n ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 export const areaKey = (a: string | null | undefined) => nameKey(a) || "";
 
-export const CONSENT: Record<string, string> = { cold: "Κρύο: μόνο προσωπική επαφή", customer: "Υπάρχων πελάτης", optin: "Έδωσε άδεια για μηνύματα" };
+export const CONSENT: Record<string, string> = { cold: "Χωρίς άδεια: μόνο προσωπική επαφή", customer: "Υπάρχων πελάτης", optin: "Έδωσε άδεια για μηνύματα" };
 export const KINDS: [string, string][] = [["call", "Κλήση"], ["email", "Email"], ["viber", "Viber"], ["whatsapp", "WhatsApp"], ["sms", "SMS"], ["meeting", "Συνάντηση"], ["note", "Σημείωση"]];
 export const KIND_L: Record<string, string> = { ...Object.fromEntries(KINDS), stage: "Στάδιο", system: "Σύστημα" };
 /** Competitor platforms (from the competitor analysis in Project management). "other" = free text in platforms_other. */
@@ -64,11 +69,11 @@ export type Lead = {
   phone: string | null; email: string | null; website: string | null; source: string | null;
   consent: string; consent_note: string | null; do_not_contact: boolean; stage: Stage; lost_reason: string | null; lost_code: string | null;
   next_action: string | null; next_at: string | null; notes: string | null; plan: string | null; mrr: number | null;
-  platforms: string[]; platforms_other: string | null;
+  platforms: string[]; platforms_other: string | null; heat: string;
   business_id: string | null; token: string; created_at: string; stage_changed_at: string;
   contacted_at: string | null; demo_at: string | null; signed_at: string | null; active_at: string | null; paying_at: string | null; lost_at: string | null;
 };
-export const LEAD_COLS = "id, name, type, area, address, contact_name, phone, email, website, source, consent, consent_note, do_not_contact, stage, lost_reason, lost_code, next_action, next_at, notes, plan, mrr, platforms, platforms_other, business_id, token, created_at, stage_changed_at, contacted_at, demo_at, signed_at, active_at, paying_at, lost_at";
+export const LEAD_COLS = "id, name, type, area, address, contact_name, phone, email, website, source, consent, consent_note, do_not_contact, stage, lost_reason, lost_code, next_action, next_at, notes, plan, mrr, platforms, platforms_other, heat, business_id, token, created_at, stage_changed_at, contacted_at, demo_at, signed_at, active_at, paying_at, lost_at";
 
 export const leadLink = (token: string) => `${SITE}/eggrafi/epixeirisi?lead=${token}`;
 export const pitch = (l: Pick<Lead, "contact_name" | "name" | "token">) =>

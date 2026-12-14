@@ -13,6 +13,7 @@ import { fmtDate, today } from "@/lib/cars";
 import { deleteLead, linkBusiness, logContact, setStage, updateLead } from "../actions";
 import LeadFields from "../LeadFields";
 import { Fact, H, StageBadge } from "../Bits";
+import HeatPick from "../HeatPick";
 import "../../../garage.css";
 import "../../../epixeirisi/biz.css";
 import "../../admin.css";
@@ -52,6 +53,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     <div className="ld-d">
       <Link href="/diaxeirisi/leads" className="back"><Icon n="back" s={18} /> CRM</Link>
       <div className="ld-top"><h1>{l.name}</h1><StageBadge k={l.stage} /></div>
+      <HeatPick id={l.id} k={l.heat} />
       <p className="ld-facts ld-facts-top">
         {l.type ? <Fact i="store">{l.type}</Fact> : null}
         {l.area ? <Fact i="pin">{l.address || l.area ? <a href={mapsLink(l)} target="_blank" rel="noopener">{l.area}</a> : l.area}</Fact> : null}
@@ -111,7 +113,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             {contacts.map(([k, label, ic]) => links[k] ? <a key={k} className="btn ghost sm" href={links[k]} target={k === "whatsapp" ? "_blank" : undefined} rel="noopener"><Icon n={ic} s={18} /> {label}</a> : null)}
             {!l.phone && !l.email ? <p className="meta">Πρόσθεσε τηλέφωνο ή email για να επικοινωνήσεις.</p> : null}
           </div>
-          <p className="meta">WhatsApp, SMS και email ανοίγουν με έτοιμο μήνυμα και τον προσωπικό σύνδεσμο εγγραφής. Μετά κατέγραψε την επαφή παρακάτω.{l.consent === "cold" ? " Κρύο lead: μόνο προσωπικά μηνύματα, όχι μαζικά." : ""}</p>
+          <p className="meta">WhatsApp, SMS και email ανοίγουν με έτοιμο μήνυμα και τον προσωπικό σύνδεσμο εγγραφής. Μετά κατέγραψε την επαφή παρακάτω.{l.consent === "cold" ? " Χωρίς άδεια για μηνύματα: μόνο προσωπικά, όχι μαζικά." : ""}</p>
           <h3 className="ld-h3"><Icon n="link" s={17} /> Σύνδεσμος εγγραφής</h3>
           <CopyLink url={leadLink(l.token)} />
           <p className="meta">Όποιος γραφτεί από αυτόν συνδέεται αυτόματα με αυτό το lead και το στάδιο γίνεται «Εγγράφηκε».</p>

@@ -2,7 +2,7 @@ import DateInput from "@/components/DateInput";
 import Icon from "@/components/Icon";
 import { BUSINESS_TYPES } from "@/lib/auth";
 import { today } from "@/lib/cars";
-import { CONSENT, PLATFORMS, SOURCES, isOpen, type Lead } from "@/lib/leads";
+import { CONSENT, HEATS, PLATFORMS, SOURCES, isOpen, type Lead } from "@/lib/leads";
 import DupCheck from "./DupCheck";
 
 // The lead form fields, shared by "new lead" and "edit". A new lead asks the essentials first (fast on a phone outside the shop)
@@ -32,6 +32,12 @@ export default function LeadFields({ l, areas = [] }: { l?: Lead; areas?: string
           {PLATFORMS.map(([k, t]) => <label key={k} className="chip"><input type="checkbox" name="platforms" value={k} defaultChecked={l?.platforms?.includes(k)} /><Icon n="check" s={14} /> {t}</label>)}
         </div>
         <input name="platforms_other" aria-label="Ποια άλλη πλατφόρμα" placeholder="Άλλη: ποια;" defaultValue={l?.platforms_other ?? ""} maxLength={160} className="ld-plat-o" />
+      </fieldset>
+      <fieldset className="ld-fs">
+        <legend className="ld-lbl"><Icon n="thermo" s={15} /> Πόσο ζεστό είναι;</legend>
+        <div className="chips ld-kinds ld-heats">
+          {HEATS.map(([k, t, ic]) => <label key={k} className={`chip h-${k}`}><input type="radio" name="heat" value={k} defaultChecked={(l?.heat ?? "normal") === k} /><Icon n={ic} s={14} /> {t}</label>)}
+        </div>
       </fieldset>
       <div className="two">
         <div><label className="ld-lbl" htmlFor="next_action"><Icon n="flag" s={15} /> Επόμενη ενέργεια</label><input id="next_action" name="next_action" defaultValue={l ? l.next_action ?? "" : "Πρώτη επαφή"} placeholder="π.χ. Τηλέφωνο για παρουσίαση" /></div>

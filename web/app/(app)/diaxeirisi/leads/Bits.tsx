@@ -1,5 +1,5 @@
 import Icon, { type IconName } from "@/components/Icon";
-import { STAGE_ICON, STAGE_L } from "@/lib/leads";
+import { HEAT_ICON, HEAT_L, STAGE_ICON, STAGE_L } from "@/lib/leads";
 
 // Small shared pieces of the CRM pages (server-safe).
 export function StageBadge({ k }: { k: string }) {
@@ -19,4 +19,9 @@ export function Fact({ i, children }: { i: IconName; children: React.ReactNode }
 /** Friendly empty state. */
 export function Empty({ i, title, children }: { i: IconName; title: string; children?: React.ReactNode }) {
   return <div className="ld-empty"><span className="ld-hi big"><Icon n={i} s={26} /></span><b>{title}</b>{children ? <p className="meta">{children}</p> : null}</div>;
+}
+
+/** Cold / normal / hot. */
+export function HeatBadge({ k }: { k: string }) {
+  return <span className={`ld-heat h-${k}`}><Icon n={HEAT_ICON[k] ?? "thermo"} s={13} /> {HEAT_L[k] ?? k}</span>;
 }

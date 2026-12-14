@@ -304,3 +304,16 @@
 .fi-sum{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px}.fi-sum li{margin:0}
 .fi-tbl td{max-width:180px;overflow:hidden;text-overflow:ellipsis}.fi-skip td{color:var(--mut);text-decoration:line-through}.fi-skip td:last-child{text-decoration:none;color:var(--r);font-weight:600}
 .fi .ld-h3{margin:14px 0 2px}
+
+/* Lead heat: cold / normal / hot */
+.ld-heat{display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;border:0;width:fit-content;line-height:1.5}
+button.ld-heat{cursor:pointer}
+.ld-heat.h-cold,.ld-heats .chip.h-cold.on,.ld-heats .chip.h-cold:has(input:checked){background:color-mix(in srgb,#2b7bd8 16%,var(--card));color:light-dark(#1d5fae,#8ec2ff)}
+.ld-heat.h-normal,.ld-heats .chip.h-normal.on,.ld-heats .chip.h-normal:has(input:checked){background:color-mix(in srgb,#888 18%,var(--card));color:light-dark(#4a4a55,#d0d0da)}
+.ld-heat.h-hot,.ld-heats .chip.h-hot.on,.ld-heats .chip.h-hot:has(input:checked){background:color-mix(in srgb,#e0452b 18%,var(--card));color:light-dark(#b3311b,#ff9a85)}
+.ld-heats .chip.on,.ld-heats .chip:has(input:checked){border-color:currentColor}
+.ld-heats input{position:absolute;opacity:0;pointer-events:none}
+.ld-top + .ld-heats{margin:4px 0 10px}
+.lb-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lb-tel{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--brand,inherit);text-decoration:none;width:fit-content}
+.lb-card a.lb-tel{color:light-dark(#170a96,#b9b2ff)}

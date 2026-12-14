@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth";
-import { STAGES, KINDS, CONSENT, LOST_L, PLATFORM_L, isOpen, nameKey, phoneKey, spreadDates, SOURCES } from "@/lib/leads";
+import { STAGES, KINDS, CONSENT, LOST_L, PLATFORM_L, HEAT_L, isOpen, nameKey, phoneKey, spreadDates, SOURCES } from "@/lib/leads";
 import { addDays } from "@/lib/bookings";
 import { today } from "@/lib/cars";
 
@@ -24,7 +24,7 @@ function fields(f: FormData) {
     contact_name: orNull(s(f, "contact_name", 120)), phone: orNull(s(f, "phone", 30)), email: orNull(s(f, "email", 160).toLowerCase()),
     website: orNull(s(f, "website")), source: orNull(s(f, "source", 80)),
     consent: consent in CONSENT ? consent : "cold", consent_note: orNull(s(f, "consent_note")),
-    do_not_contact: f.get("do_not_contact") === "on",
+    do_not_contact: f.get("do_not_contact") === "on", heat: s(f, "heat") in HEAT_L ? s(f, "heat") : "normal",
     next_action: orNull(s(f, "next_action", 200)), next_at: ymd(s(f, "next_at")),
     platforms: [...new Set(f.getAll("platforms").map(String).filter((k) => k in PLATFORM_L))],
     platforms_other: f.getAll("platforms").includes("other") ? orNull(s(f, "platforms_other", 160)) : null,
@@ -56,7 +56,7 @@ export async function importLeads(f: FormData) {
   const rows = lines
     .map((l) => l.split(/\t|;|,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map((c) => c.replace(/^"|"$/g, "").trim()))
     .filter((c) => c[0] && !/^(όνομα|ονομα|name|επωνυμία)$/i.test(c[0]))
-    .map((c) => ({ name: c[0].slice(0, 160), type: orNull(c[1] ?? ""), area: orNull((c[2] ?? "").slice(0, 80)), phone: orNull((c[3] ?? "").slice(0, 30)), email: orNull((c[4] ?? "").toLowerCase().slice(0, 160)), contact_name: orNull((c[5] ?? "").slice(0, 120)), source, next_action: "Πρώτη επαφή", next_at: today() }));
+    .map((c) => ({ name: c[0].slice(0, 160), type: orNull(c[1] ?? ""), area: orNull((c[2] ?? "").slice(0, 80)), phone: orNull((c[3] ?? "").slice(0, 30)), email: orNull((c[4] ?? "").toLowerCase().slice(0, 160)), contact_name: orNull((c[5] ?? "").slice(0, 120)), source, heat: "cold", next_action: "Πρώτη επαφή", next_at: today() }));
   if (!rows.length) back("/diaxeirisi/leads/neo", "Δεν βρέθηκαν γραμμές για εισαγωγή.");
   const supabase = await createClient();
   // Skip rows that match an existing lead (or an earlier row) by phone or name.
@@ -245,10 +245,20 @@ export async function importFile(p: { rows: ImportRow[]; source: string; platfor
   const next_action = cut(p.next_action, 200) ?? "Πρώτη επαφή";
   const supabase = await createClient();
   for (let i = 0; i < fresh.length; i += 500) {
-    const chunk = fresh.slice(i, i + 500).map((r, j) => ({ ...r, source, platforms, platforms_other, next_action, next_at: dates[i + j] }));
+    const chunk = fresh.slice(i, i + 500).map((r, j) => ({ ...r, source, platforms, platforms_other, heat: "cold", next_action, next_at: dates[i + j] }));
     const { error } = await supabase.from("leads").insert(chunk);
     if (error) return { ok: false, error: `Η εισαγωγή σταμάτησε στη γραμμή ${i + 1}: ${error.message}`, added: i };
   }
   revalidatePath("/diaxeirisi/leads", "layout");
   return { ok: true, added: fresh.length, skipped: rows.length - fresh.length + ((p.rows ?? []).length - rows.length), last: dates[dates.length - 1] };
+}
+
+/** Cold / normal / hot, from the board card or the lead page. */
+export async function setHeat(id: string, heat: string) {
+  await requireRole("admin");
+  if (!(heat in HEAT_L)) return false;
+  const supabase = await createClient();
+  const { error } = await supabase.from("leads").update({ heat }).eq("id", id);
+  revalidatePath("/diaxeirisi/leads", "layout");
+  return !error;
 }
