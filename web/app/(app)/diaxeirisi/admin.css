@@ -320,3 +320,6 @@ button.ld-heat{cursor:pointer}
 .lb-pool{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
 .lb-pool .meta{margin:2px 0 0}
 .lb-pool-f{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0}.lb-pool-f select{width:auto;min-width:64px}
+.ld-three{display:grid;gap:0 10px}@media(min-width:640px){.ld-three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ld-social{position:relative}.ld-social .ld-find{font-weight:500;opacity:.75;font-size:12px}
+.ld-copied{flex-basis:100%;margin:2px 0 0;font-size:13px;font-weight:600;color:light-dark(#1f8a4c,#6fdc9c)}

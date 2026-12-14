@@ -21,7 +21,7 @@ export const HEAT_L: Record<string, string> = Object.fromEntries(HEATS.map(([k, 
 export const HEAT_ICON: Record<string, IconName> = Object.fromEntries(HEATS.map(([k, , i]) => [k, i]));
 export const heatRank = (k: string) => Math.max(0, HEATS.findIndex(([h]) => h === k));
 export const STAGE_ICON: Record<string, IconName> = { new: "list", attempt: "redo", contacted: "chat", signed: "userplus", active: "bolt", paying: "euro", lost: "x" };
-export const KIND_ICON: Record<string, IconName> = { call: "phone", email: "mail", viber: "chat", whatsapp: "chat", sms: "chat", meeting: "users", note: "note", stage: "flag", system: "info" };
+export const KIND_ICON: Record<string, IconName> = { call: "phone", email: "mail", viber: "chat", whatsapp: "chat", sms: "chat", messenger: "facebook", instagram: "instagram", tiktok: "tiktok", meeting: "users", note: "note", stage: "flag", system: "info" };
 export const SOURCE_ICON: Record<string, IconName> = { "Google Maps": "map", "Κατάλογος online": "list", "Σύσταση": "users", "Επίσκεψη": "pin", "Τηλέφωνο": "phone", "Facebook/Instagram": "globe", "Εκδήλωση": "star", "Άλλο": "tag" };
 export const stageIx = (s: string) => STAGES.findIndex((x) => x.k === s);
 /** Open = still in the pipeline (not paying, not lost): must always have a next action with a date. */
@@ -52,7 +52,7 @@ export const nameKey = (n: string | null | undefined) =>
 export const areaKey = (a: string | null | undefined) => nameKey(a) || "";
 
 export const CONSENT: Record<string, string> = { cold: "Χωρίς άδεια: μόνο προσωπική επαφή", customer: "Υπάρχων πελάτης", optin: "Έδωσε άδεια για μηνύματα" };
-export const KINDS: [string, string][] = [["call", "Κλήση"], ["email", "Email"], ["viber", "Viber"], ["whatsapp", "WhatsApp"], ["sms", "SMS"], ["meeting", "Συνάντηση"], ["note", "Σημείωση"]];
+export const KINDS: [string, string][] = [["call", "Κλήση"], ["email", "Email"], ["viber", "Viber"], ["whatsapp", "WhatsApp"], ["sms", "SMS"], ["messenger", "Messenger"], ["instagram", "Instagram"], ["tiktok", "TikTok"], ["meeting", "Συνάντηση"], ["note", "Σημείωση"]];
 export const KIND_L: Record<string, string> = { ...Object.fromEntries(KINDS), stage: "Στάδιο", system: "Σύστημα" };
 /** Competitor platforms (from the competitor analysis in Project management). "other" = free text in platforms_other. */
 export const PLATFORMS: [string, string][] = [
@@ -69,11 +69,11 @@ export type Lead = {
   phone: string | null; email: string | null; website: string | null; source: string | null;
   consent: string; consent_note: string | null; do_not_contact: boolean; stage: Stage; lost_reason: string | null; lost_code: string | null;
   next_action: string | null; next_at: string | null; notes: string | null; plan: string | null; mrr: number | null;
-  platforms: string[]; platforms_other: string | null; heat: string;
+  platforms: string[]; platforms_other: string | null; heat: string; facebook: string | null; instagram: string | null; tiktok: string | null;
   business_id: string | null; token: string; created_at: string; stage_changed_at: string;
   attempt_at: string | null; contacted_at: string | null; demo_at: string | null; signed_at: string | null; active_at: string | null; paying_at: string | null; lost_at: string | null;
 };
-export const LEAD_COLS = "id, name, type, area, address, contact_name, phone, email, website, source, consent, consent_note, do_not_contact, stage, lost_reason, lost_code, next_action, next_at, notes, plan, mrr, platforms, platforms_other, heat, business_id, token, created_at, stage_changed_at, attempt_at, contacted_at, demo_at, signed_at, active_at, paying_at, lost_at";
+export const LEAD_COLS = "id, name, type, area, address, contact_name, phone, email, website, source, consent, consent_note, do_not_contact, stage, lost_reason, lost_code, next_action, next_at, notes, plan, mrr, platforms, platforms_other, heat, facebook, instagram, tiktok, business_id, token, created_at, stage_changed_at, attempt_at, contacted_at, demo_at, signed_at, active_at, paying_at, lost_at";
 
 export const leadLink = (token: string) => `${SITE}/eggrafi/epixeirisi?lead=${token}`;
 export const pitch = (l: Pick<Lead, "contact_name" | "name" | "token">) =>
@@ -91,6 +91,27 @@ export function contactLinks(l: Lead) {
     whatsapp: m ? `https://wa.me/${m}?text=${text}` : "",
     sms: m ? `sms:+${m}?&body=${text}` : "",
     email: l.email ? `mailto:${l.email}?subject=${encodeURIComponent(`Δωρεάν σελίδα για ${l.name} στο Tutumu`)}&body=${text}` : "",
+  };
+}
+
+/** A social handle from a profile URL or «@name» (null when it is not one). */
+export function socialHandle(v: string | null | undefined, host: "facebook" | "instagram" | "tiktok") {
+  const t = (v ?? "").trim();
+  if (!t) return null;
+  const m = t.match(new RegExp(`(?:https?://)?(?:[a-z]+\\.)?(?:${host === "facebook" ? "facebook\\.com|fb\\.com|m\\.me" : host + "\\.com"})/(?:@)?([^/?#\\s]+)`, "i"));
+  if (m) return m[1] === "profile.php" ? null : decodeURIComponent(m[1]);
+  return /^@?[\w.\-]{2,60}$/.test(t) ? t.replace(/^@/, "") : null;
+}
+
+/** Social message links: the chat when the profile is known, otherwise a search for the business. */
+export function socialLinks(l: Pick<Lead, "name" | "area" | "website" | "facebook" | "instagram" | "tiktok">) {
+  const q = encodeURIComponent([l.name, l.area].filter(Boolean).join(" "));
+  const fb = socialHandle(l.facebook, "facebook") ?? socialHandle(l.website, "facebook");
+  const ig = socialHandle(l.instagram, "instagram"), tt = socialHandle(l.tiktok, "tiktok");
+  return {
+    messenger: { known: !!fb, url: fb ? `https://m.me/${fb}` : `https://www.facebook.com/search/pages/?q=${q}` },
+    instagram: { known: !!ig, url: ig ? `https://ig.me/m/${ig}` : `https://www.google.com/search?q=${encodeURIComponent("site:instagram.com ")}${q}` },
+    tiktok: { known: !!tt, url: tt ? `https://www.tiktok.com/@${tt}` : `https://www.tiktok.com/search/user?q=${encodeURIComponent(l.name)}` },
   };
 }
 

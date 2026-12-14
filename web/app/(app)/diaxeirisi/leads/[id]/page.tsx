@@ -8,12 +8,13 @@ import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
 import CopyLink from "@/components/CopyLink";
 import DateInput from "@/components/DateInput";
-import { CONSENT, KINDS, KIND_ICON, KIND_L, LEAD_COLS, SOURCE_ICON, STAGE_ICON, platformsText, LOST_REASONS, RECONTACT, STAGES, STAGE_L, aging, contactLinks, isOpen, isPool, leadLink, mapsLink, pitch, stageIx, type Lead } from "@/lib/leads";
+import { CONSENT, KINDS, KIND_ICON, KIND_L, LEAD_COLS, SOURCE_ICON, STAGE_ICON, platformsText, LOST_REASONS, RECONTACT, STAGES, STAGE_L, aging, contactLinks, socialLinks, isOpen, isPool, leadLink, mapsLink, pitch, stageIx, type Lead } from "@/lib/leads";
 import { fmtDate, today } from "@/lib/cars";
 import { deleteLead, linkBusiness, logContact, quickOutcome, setStage, updateLead } from "../actions";
 import LeadFields from "../LeadFields";
 import { Fact, H, StageBadge } from "../Bits";
 import HeatPick from "../HeatPick";
+import SocialMsg from "../SocialMsg";
 import "../../../garage.css";
 import "../../../epixeirisi/biz.css";
 import "../../admin.css";
@@ -112,9 +113,13 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <div className="ld-acts">
             {contacts.map(([k, label, ic]) => links[k] ? <a key={k} className="btn ghost sm" href={links[k]} target={k === "whatsapp" ? "_blank" : undefined} rel="noopener"><Icon n={ic} s={18} /> {label}</a> : null)}
             {!l.phone && !l.email ? <p className="meta">Πρόσθεσε τηλέφωνο ή email για να επικοινωνήσεις.</p> : null}
+            <SocialMsg text={pitch(l)} items={(() => { const so = socialLinks(l); return [
+              { k: "messenger", label: "Facebook", icon: "facebook" as IconName, ...so.messenger },
+              { k: "instagram", label: "Instagram", icon: "instagram" as IconName, ...so.instagram },
+              { k: "tiktok", label: "TikTok", icon: "tiktok" as IconName, ...so.tiktok }]; })()} />
             {isOpen(l.stage) && l.phone ? <form action={quickOutcome}><Pending /><input type="hidden" name="id" value={l.id} /><input type="hidden" name="o" value="noanswer" /><input type="hidden" name="back" value="lead" /><button className="btn ghost sm ld-noans"><Icon n="phoneoff" s={18} /> Δεν σήκωσε</button></form> : null}
           </div>
-          <p className="meta">WhatsApp, SMS και email ανοίγουν με έτοιμο μήνυμα και τον προσωπικό σύνδεσμο εγγραφής. Μετά κατέγραψε την επαφή παρακάτω.{l.consent === "cold" ? " Χωρίς άδεια για μηνύματα: μόνο προσωπικά, όχι μαζικά." : ""}</p>
+          <p className="meta">WhatsApp, SMS και email ανοίγουν με έτοιμο μήνυμα και τον προσωπικό σύνδεσμο εγγραφής. Στα Facebook, Instagram και TikTok το μήνυμα αντιγράφεται και κάνεις επικόλληση. Βάλε το προφίλ τους στην επεξεργασία για να ανοίγει κατευθείαν η συνομιλία. Μετά κατέγραψε την επαφή παρακάτω.{l.consent === "cold" ? " Χωρίς άδεια για μηνύματα: μόνο προσωπικά, όχι μαζικά." : ""}</p>
           <h3 className="ld-h3"><Icon n="link" s={17} /> Σύνδεσμος εγγραφής</h3>
           <CopyLink url={leadLink(l.token)} />
           <p className="meta">Όποιος γραφτεί από αυτόν συνδέεται αυτόματα με αυτό το lead και το στάδιο γίνεται «Εγγραφή». Με την πρώτη εργασία ή το πρώτο ραντεβού που περνάει γίνεται «Ενεργή χρήση».</p>
@@ -166,7 +171,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           </form>
         ) : (
           <dl className="ld-dl">
-            {([["phone", "Τηλέφωνο", l.phone], ["mail", "Email", l.email], ["pin", "Διεύθυνση", l.address], ["globe", "Ιστοσελίδα", l.website], ["store", "Ανταγωνιστές", l.platforms?.length ? platformsText(l) : null], ["shield", "Άδεια", CONSENT[l.consent] + (l.consent_note ? ` (${l.consent_note})` : "")], ["cal", "Επόμενη ενέργεια", l.next_action ? `${l.next_action}${l.next_at ? ` · ${fmtDate(l.next_at)}` : ""}` : l.next_at ? fmtDate(l.next_at) : null], ["euro", "Πακέτο", l.plan ? `${l.plan}${l.mrr ? ` · ${Number(l.mrr).toLocaleString("el-GR", { style: "currency", currency: "EUR" })}/μήνα` : ""}` : l.mrr ? `${l.mrr} €/μήνα` : null], ["note", "Σημειώσεις", l.notes], ["clock", "Καταχώριση", fmtDate(l.created_at.slice(0, 10))]] as [IconName, string, string | null][])
+            {([["phone", "Τηλέφωνο", l.phone], ["mail", "Email", l.email], ["pin", "Διεύθυνση", l.address], ["globe", "Ιστοσελίδα", l.website], ["facebook", "Facebook", l.facebook], ["instagram", "Instagram", l.instagram], ["tiktok", "TikTok", l.tiktok], ["store", "Ανταγωνιστές", l.platforms?.length ? platformsText(l) : null], ["shield", "Άδεια", CONSENT[l.consent] + (l.consent_note ? ` (${l.consent_note})` : "")], ["cal", "Επόμενη ενέργεια", l.next_action ? `${l.next_action}${l.next_at ? ` · ${fmtDate(l.next_at)}` : ""}` : l.next_at ? fmtDate(l.next_at) : null], ["euro", "Πακέτο", l.plan ? `${l.plan}${l.mrr ? ` · ${Number(l.mrr).toLocaleString("el-GR", { style: "currency", currency: "EUR" })}/μήνα` : ""}` : l.mrr ? `${l.mrr} €/μήνα` : null], ["note", "Σημειώσεις", l.notes], ["clock", "Καταχώριση", fmtDate(l.created_at.slice(0, 10))]] as [IconName, string, string | null][])
               .filter(([, , v]) => v).map(([ic, k, v]) => <div key={k}><dt><Icon n={ic} s={15} /> {k}</dt><dd>{v}</dd></div>)}
           </dl>
         )}

@@ -22,7 +22,7 @@ function fields(f: FormData) {
   return {
     name: s(f, "name", 160), type: orNull(s(f, "type")), area: orNull(s(f, "area", 80)), address: orNull(s(f, "address")),
     contact_name: orNull(s(f, "contact_name", 120)), phone: orNull(s(f, "phone", 30)), email: orNull(s(f, "email", 160).toLowerCase()),
-    website: orNull(s(f, "website")), source: orNull(s(f, "source", 80)),
+    website: orNull(s(f, "website")), facebook: orNull(s(f, "facebook", 200)), instagram: orNull(s(f, "instagram", 200)), tiktok: orNull(s(f, "tiktok", 200)), source: orNull(s(f, "source", 80)),
     consent: consent in CONSENT ? consent : "cold", consent_note: orNull(s(f, "consent_note")),
     do_not_contact: f.get("do_not_contact") === "on", heat: s(f, "heat") in HEAT_L ? s(f, "heat") : "normal",
     next_action: orNull(s(f, "next_action", 200)), next_at: ymd(s(f, "next_at")),

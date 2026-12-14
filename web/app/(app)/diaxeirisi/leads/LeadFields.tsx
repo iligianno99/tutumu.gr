@@ -52,7 +52,12 @@ export default function LeadFields({ l, areas = [] }: { l?: Lead; areas?: string
       <label className="ld-lbl" htmlFor="contact_name"><Icon n="user" s={15} /> Υπεύθυνος</label><input id="contact_name" name="contact_name" defaultValue={l?.contact_name ?? ""} />
       <div className="two">
         <div><label className="ld-lbl" htmlFor="email"><Icon n="mail" s={15} /> Email</label><input id="email" name="email" type="email" defaultValue={l?.email ?? ""} /></div>
-        <div><label className="ld-lbl" htmlFor="website"><Icon n="globe" s={15} /> Ιστοσελίδα ή Facebook</label><input id="website" name="website" defaultValue={l?.website ?? ""} /></div>
+        <div><label className="ld-lbl" htmlFor="website"><Icon n="globe" s={15} /> Ιστοσελίδα</label><input id="website" name="website" defaultValue={l?.website ?? ""} /></div>
+      </div>
+      <div className="ld-three">
+        <div><label className="ld-lbl" htmlFor="facebook"><Icon n="facebook" s={15} /> Facebook</label><input id="facebook" name="facebook" defaultValue={l?.facebook ?? ""} placeholder="σελίδα ή link" maxLength={200} /></div>
+        <div><label className="ld-lbl" htmlFor="instagram"><Icon n="instagram" s={15} /> Instagram</label><input id="instagram" name="instagram" defaultValue={l?.instagram ?? ""} placeholder="@όνομα ή link" maxLength={200} /></div>
+        <div><label className="ld-lbl" htmlFor="tiktok"><Icon n="tiktok" s={15} /> TikTok</label><input id="tiktok" name="tiktok" defaultValue={l?.tiktok ?? ""} placeholder="@όνομα ή link" maxLength={200} /></div>
       </div>
       <label className="ld-lbl" htmlFor="consent"><Icon n="shield" s={15} /> Άδεια για μηνύματα</label>
       <select id="consent" name="consent" defaultValue={l?.consent ?? "cold"}>{Object.entries(CONSENT).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
