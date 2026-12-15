@@ -3,7 +3,7 @@
 export const CHANNELS = {
   organic_search: "Οργανική αναζήτηση", direct: "Απευθείας", organic_social: "Social", referral: "Παραπομπές",
   ai: "AI βοηθοί", email: "Email", paid_search: "Διαφήμιση αναζήτησης", paid_social: "Διαφήμιση social",
-  display: "Display", video: "Video", sms: "SMS / Viber", other: "Άλλο", invite: "Πρόσκληση επιχείρησης", friend: "Σύσταση φίλου",
+  display: "Display", video: "Video", sms: "SMS / Viber", other: "Άλλο", invite: "Πρόσκληση επιχείρησης", friend: "Σύσταση φίλου", print: "Έντυπα / QR",
 } as const;
 export type Channel = keyof typeof CHANNELS;
 export const channelLabel = (k: string) => CHANNELS[k as Channel] ?? k;
@@ -40,6 +40,8 @@ export function classify(referrer: string, query: string): { channel: Channel; s
   const sk = kind(src) ?? (/^(google|bing|yahoo|duckduckgo|ecosia)$/.test(src) ? "search" : /^(facebook|fb|instagram|ig|twitter|x|linkedin|tiktok|reddit|pinterest|threads|messenger|whatsapp|telegram)$/.test(src) ? "social" : /^(youtube|vimeo)$/.test(src) ? "video" : /^(chatgpt|openai|perplexity|claude|gemini|copilot)$/.test(src) ? "ai" : null) ?? kind(host);
   const out = (channel: Channel) => ({ channel, source: source ?? (channel === "paid_search" ? "google" : channel === "organic_social" && q.has("fbclid") ? "facebook" : null), campaign });
 
+  // Printed flyers (QR codes): /f redirects with utm_medium=print.
+  if (/^(print|qr|flyer|offline)$/.test(med)) return out("print");
   if (q.has("gclid") || q.has("gbraid") || q.has("wbraid") || q.has("msclkid") || q.has("gad_source")) return out(sk === "social" ? "paid_social" : sk === "video" ? "video" : "paid_search");
   if (med) {
     if (/^(.*cp.*|ppc|retargeting|paid.*)$/.test(med)) return out(sk === "social" ? "paid_social" : sk === "search" ? "paid_search" : sk === "video" ? "video" : "display");

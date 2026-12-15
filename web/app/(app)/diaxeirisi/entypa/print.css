@@ -1,0 +1,39 @@
+/* Printed material (admin): pages in real millimetres. On screen they are shown as sheets; in print only the sheets remain. */
+.pr-bar{max-width:640px;margin:0 auto 18px}.pr-bar h1{margin:6px 0}
+.pr-a5{width:148mm;height:210mm;box-sizing:border-box;overflow:hidden;background:#fff;color:#15132b;margin:0 auto 16px;box-shadow:0 4px 24px rgba(0,0,0,.18);display:flex;flex-direction:column;font-family:system-ui,"Segoe UI","Noto Sans",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pr-a5 *{box-sizing:border-box}
+@media print{
+  body:has(.pr-root)>*:not(main),body:has(.pr-root) .tabbar,body:has(.pr-root) header.top{display:none!important}
+  body:has(.pr-root){background:#fff}
+  body:has(.pr-root) main.wrap{padding:0!important;margin:0!important;max-width:none!important}
+  .pr-bar{display:none}
+  .pr-a5{margin:0;box-shadow:none;break-after:page}
+}
+.fl-band{background:#170a96;color:#fff;padding:9mm 10mm 7mm}
+.fl-logo{display:flex;align-items:center;gap:2.5mm;font-weight:800;font-size:20pt;letter-spacing:-.01em}.fl-logo img{height:9mm;width:auto}
+.fl-band small{display:block;margin-top:1.5mm;font-size:9.5pt;opacity:.85}
+.fl-body{padding:7mm 10mm 8mm;display:flex;flex-direction:column;flex:1}
+.fl-front h2{margin:0 0 3mm;font-size:23pt;line-height:1.08;color:#170a96;letter-spacing:-.01em}
+.fl-front h2 em{font-style:normal;background:#ffcc0d;color:#15132b;padding:0 1.5mm;border-radius:1.5mm}
+.fl-lead{margin:0 0 5mm;font-size:10.5pt;line-height:1.45;color:#3a3756}
+.fl-wins{list-style:none;margin:0 0 5mm;padding:0;display:grid;gap:3mm}
+.fl-wins li{display:flex;gap:3mm;align-items:flex-start;font-size:9.5pt;line-height:1.4;color:#3a3756}
+.fl-wins b{display:block;font-size:11pt;color:#15132b}
+.fl-ic{flex:none;width:9mm;height:9mm;border-radius:2.5mm;background:#eeecfb;color:#170a96;display:grid;place-items:center}
+.fl-pill{align-self:flex-start;margin:0 0 auto;background:#ffcc0d;color:#15132b;font-weight:800;font-size:10pt;border-radius:99px;padding:1.8mm 4mm}
+.fl-qr{display:flex;align-items:center;gap:5mm;border:0.5mm solid #170a96;border-radius:4mm;padding:4mm;margin-top:5mm}
+.fl-code{flex:none;width:30mm;height:30mm;display:block}.fl-code svg{width:100%;height:100%;display:block}
+.fl-qr>span:last-child{font-size:10pt;line-height:1.4;color:#3a3756}.fl-qr b{display:block;font-size:12pt;color:#170a96}
+.fl-qr i{display:block;font-style:normal;font-weight:700;margin-top:1.5mm;color:#15132b}
+.fl-back h2{margin:0 0 3mm;font-size:18pt;color:#170a96}
+.fl-steps{margin:0 0 4mm;padding:0;list-style:none;counter-reset:s;display:grid;gap:2.2mm}
+.fl-steps li{counter-increment:s;display:flex;gap:3mm;font-size:9.5pt;line-height:1.4}
+.fl-steps li::before{content:counter(s);flex:none;width:6.5mm;height:6.5mm;border-radius:50%;background:#170a96;color:#fff;font-weight:800;display:grid;place-items:center;font-size:9pt}
+.fl-shots{display:flex;gap:6mm;justify-content:center;margin:0 0 4mm}
+.fl-shots figure{margin:0;text-align:center;font-size:8.5pt;color:#5f5c78}
+.fl-shots img{height:62mm;width:auto;border-radius:3.5mm;border:0.8mm solid #15132b;display:block;margin:0 auto 1.5mm}
+.fl-free{background:#eeecfb;border-radius:3mm;padding:3mm 4mm;font-size:9.5pt}.fl-free b{color:#170a96;font-size:10.5pt}
+.fl-free ul{list-style:none;margin:1.5mm 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:1mm 3mm}.fl-free li{display:flex;align-items:center;gap:1.5mm}.fl-free svg{color:#1f7a3a;flex:none}
+.fl-help{margin:4mm 0 1mm;font-weight:700;font-size:10.5pt}
+.fl-contact{margin:0;display:flex;gap:5mm;font-size:10pt;color:#170a96;font-weight:700}
+.fl-write{margin:auto 0 0;font-size:9.5pt;color:#5f5c78}
