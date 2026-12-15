@@ -1,3 +1,4 @@
+import SocialLinks from "@/components/SocialLinks";
 import type { Metadata, Viewport } from "next";
 import { SITE } from "@/lib/site";
 import { Suspense } from "react";
@@ -31,7 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <FormHints />
         <Analytics />
         <VisitTracker />
-        <footer>© Tutumu · <a href="/chrisima">Χρήσιμα</a> · <a href="/oroi">Όροι χρήσης</a> · <a href="/aporrito">Απόρρητο</a></footer>
+        <footer><span>© Tutumu · <a href="/chrisima">Χρήσιμα</a> · <a href="/oroi">Όροι χρήσης</a> · <a href="/aporrito">Απόρρητο</a></span><SocialLinks /></footer>
       </body>
     </html>
   );

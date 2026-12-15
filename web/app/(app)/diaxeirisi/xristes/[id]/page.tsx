@@ -8,6 +8,10 @@ import Pending from "@/components/Pending";
 import { sendUserMessage } from "../actions";
 import { type AdminUser as U, ROLE_L, MSG_LINKS } from "@/lib/adminUsers";
 import MailQuota from "@/components/MailQuota";
+import { getGarage } from "@/lib/garage";
+import { DUE_ICON, dueLabel, dueState, dueText, fmtDate, kmFmt, level } from "@/lib/cars";
+import CarArt from "@/components/CarArt";
+import Icon from "@/components/Icon";
 import "../../../garage.css";
 import "../../../epixeirisi/biz.css";
 import "../../admin.css";
@@ -31,6 +35,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const u = ((users ?? []) as U[]).find((x) => x.id === id);
   if (!u) notFound();
   const links = MSG_LINKS[u.role] ?? MSG_LINKS[""];
+  const garage = u.cars > 0 ? await getGarage(u.id) : [];
 
   return (
     <>
@@ -47,7 +52,40 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <span><b>{u.bookings}</b> ραντεβού</span><span><b>{u.logins}</b> συνδέσεις</span>
         </div>
         <p className="meta">Εγγραφή {when(u.created_at)} · Τελευταία σύνδεση {when(u.last_sign_in_at)}</p>
+        {u.role === "owner" ? <p className="meta">ΚΤΕΟ {u.has_kteo ? "✓" : "✗"} · Ασφάλεια {u.has_insurance ? "✓" : "✗"} · {u.dues} ημερομηνίες · Προφίλ αυτοκινήτου {u.onboarding}%{u.news_opt_out ? " · 🔕 χωρίς ενημερωτικά" : ""}</p> : null}
       </section>
+
+      {garage.length > 0 && (
+        <section className="panel" id="aftokinita">
+          <h2>Αυτοκίνητα ({garage.length})</h2>
+          <ul className="adm-cars">
+            {garage.map(({ car, dues, cover, score }) => {
+              const soon = [...dues].sort((a, b) => a.due_on.localeCompare(b.due_on)).slice(0, 4);
+              return (
+                <li key={car.id}>
+                  <Link href={`/diaxeirisi/xristes/${u.id}/${car.id}`} className="adm-car">
+                    <span className="adm-car-pic">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- signed URL from private storage */}
+                      {cover ? <img src={cover.url} alt="" /> : <CarArt color={car.color} />}
+                    </span>
+                    <span className="adm-car-t">
+                      <b>{car.brand} {car.model}</b>
+                      <span className="plate-s"><i>GR</i>{car.plate}</span>
+                      <small className="meta">{[car.year, car.km ? kmFmt(car.km) : null, car.fuel, `${score}/100 · ${level(score).name}`].filter(Boolean).join(" · ")}</small>
+                    </span>
+                    <Icon n="chevron" s={18} />
+                  </Link>
+                  {soon.length ? (
+                    <ul className="adm-dues">{soon.map((d) => (
+                      <li key={d.kind} className={`st-${dueState(d.due_on)}`}><Icon n={DUE_ICON[d.kind]} s={15} /> {dueLabel(d.kind)}: {fmtDate(d.due_on)} <em>{dueText(d.due_on)}</em></li>
+                    ))}</ul>
+                  ) : <p className="meta">Χωρίς ημερομηνίες.</p>}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       <section className="panel" id="minima">
         <h2>Νέο μήνυμα</h2>

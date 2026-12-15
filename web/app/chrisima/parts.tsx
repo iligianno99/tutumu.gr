@@ -1,3 +1,4 @@
+import SocialLinks from "@/components/SocialLinks";
 import Image from "next/image";
 import Link from "next/link";
 import Icon from "@/components/Icon";
@@ -58,6 +59,7 @@ export function EndCta({ signedIn }: { signedIn: boolean }) {
       <h2>Μην το ξεχάσεις του χρόνου</h2>
       <p>Το Tutumu σού θυμίζει τέλη κυκλοφορίας, ΚΤΕΟ, ασφάλεια και service πριν λήξουν. Δωρεάν.</p>
       <Link className="btn yel" href={signedIn ? "/garage" : "/eggrafi"}>{signedIn ? "Πήγαινε στο γκαράζ μου" : "Θέλω υπενθύμιση δωρεάν"}</Link>
+      <p className="gd-follow">Κάθε εβδομάδα νέα tips για το αυτοκίνητο: <SocialLinks /></p>
     </div>
   );
 }

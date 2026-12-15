@@ -71,7 +71,9 @@ input[type=checkbox]{width:18px;height:18px;padding:0;accent-color:var(--i);flex
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:18px}
 .tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;background:var(--ys)}
-footer{border-top:1px solid var(--line);padding:18px max(4vw,16px);color:var(--mut);font-size:14px}
+footer{border-top:1px solid var(--line);padding:18px max(4vw,16px);color:var(--mut);font-size:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.soc-links{display:inline-flex;gap:8px;vertical-align:middle}.soc-links a{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--card);color:var(--ink)}.soc-links a:hover{background:#170a96;color:#fff}
+.gd-cta .gd-follow{margin:14px 0 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;font-size:14px}
 @media (prefers-reduced-motion:no-preference){.btn{transition:filter .15s}.btn:hover{filter:brightness(1.08)}}
 /* Loading: faded page, logo in a spinning wheel */
 .loader{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(2px);animation:ld-in .2s ease both}
