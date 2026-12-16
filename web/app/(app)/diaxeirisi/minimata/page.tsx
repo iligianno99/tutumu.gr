@@ -4,18 +4,38 @@ import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { fmtDate } from "@/lib/cars";
 import { AUDIENCES, fill, TPL_COLS, type Tpl } from "@/lib/emailTemplates";
+import Log, { type LogData } from "./Log";
 import "../admin.css";
 
 export const metadata: Metadata = { title: "Μηνύματα" };
 
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<{ v?: string; d?: string }> }) {
   await requireRole("admin");
+  const sp = await searchParams;
+  const view = sp.v === "apostoles" ? "apostoles" : "keimena";
   const supabase = await createClient();
   const { data } = await supabase.from("email_templates").select(TPL_COLS).order("position");
   const all = (data ?? []) as Tpl[];
+  const tabs = (
+    <div className="nl-tabs" aria-label="Ενότητες">
+      <Link href="/diaxeirisi/minimata" className={view === "keimena" ? "on" : undefined} aria-current={view === "keimena" ? "page" : undefined}>Κείμενα</Link>
+      <Link href="/diaxeirisi/minimata?v=apostoles" className={view === "apostoles" ? "on" : undefined} aria-current={view === "apostoles" ? "page" : undefined}>Αποστολές</Link>
+    </div>
+  );
+  if (view === "apostoles") {
+    const { data: log, error } = await supabase.rpc("admin_notification_log", { p_days: sp.d === "30" ? 30 : 7, p_ahead: 7 });
+    return (
+      <>
+        <h1>Μηνύματα</h1>
+        {tabs}
+        {error || !log ? <p className="meta">Δεν φορτώθηκαν οι αποστολές.</p> : <Log data={log as LogData} tpls={all} />}
+      </>
+    );
+  }
   return (
     <>
       <h1>Μηνύματα</h1>
+      {tabs}
       <p className="meta">Τα αυτόματα μηνύματα του Tutumu (email και ειδοποιήσεις εφαρμογής). Ό,τι αλλάζεις εδώ ισχύει αμέσως, χωρίς αλλαγή κώδικα. Το ίδιο κείμενο εμφανίζεται και στις ειδοποιήσεις της εφαρμογής.</p>
       {AUDIENCES.map(([a, title, note]) => {
         const list = all.filter((t) => t.audience === a);
