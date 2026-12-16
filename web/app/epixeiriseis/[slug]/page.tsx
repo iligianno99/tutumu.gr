@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
     description: desc,
     alternates: { canonical: `/epixeiriseis/${b.slug}` },
     robots: b.status === "active" ? undefined : { index: false, follow: false },
-    openGraph: { title: b.name, description: desc, images: b.cover_path ? [bizImg(b.cover_path)] : undefined },
+    openGraph: { title: b.name, description: desc, images: [b.cover_path ? bizImg(b.cover_path) : { url: "/opengraph-image.png", width: 1200, height: 630 }] },
   };
 }
 
