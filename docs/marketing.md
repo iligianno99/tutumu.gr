@@ -27,6 +27,7 @@ channel, source and campaign show on `/diaxeirisi/statistika` → «Από πο�
 - `utm_source` = `facebook` | `instagram`
 - `utm_medium` = `social` (feed post) | `carousel` | `story` | `group` (Facebook groups) | `dm` (personal messages to businesses on Instagram/Messenger, e.g. `/gia-epixeiriseis?utm_source=instagram&utm_medium=dm&utm_campaign=biz-dm`) | `print` (flyers, channel «Έντυπα / QR»; the business flyer's QR is the short link `tutumu.gr/f`)
 - `utm_campaign` = one name per guide (e.g. `teli2027`, `kteo`)
+- Listings on other sites (directories, classifieds): `utm_source=<site, e.g. vrisko>&utm_medium=referral&utm_campaign=listing` → channel «Παραπομπές»; paid ads there use `utm_medium=display` (banner) or `cpc` (pay per click) with `utm_campaign=<ad name>`.
 
 ## Visual style
 Indigo `#170A96`, yellow `#FFCC0D`, dark background `#0C0A1F`, radial gradient indigo → dark; bold system-ui type;
