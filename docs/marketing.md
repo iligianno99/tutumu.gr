@@ -25,7 +25,7 @@ channel, source and campaign show on `/diaxeirisi/statistika` → «Από πο�
 
 ## UTM convention
 - `utm_source` = `facebook` | `instagram`
-- `utm_medium` = `social` (feed post) | `carousel` | `story` | `group` (Facebook groups) | `print` (flyers, channel «Έντυπα / QR»; the business flyer's QR is the short link `tutumu.gr/f`)
+- `utm_medium` = `social` (feed post) | `carousel` | `story` | `group` (Facebook groups) | `dm` (personal messages to businesses on Instagram/Messenger, e.g. `/gia-epixeiriseis?utm_source=instagram&utm_medium=dm&utm_campaign=biz-dm`) | `print` (flyers, channel «Έντυπα / QR»; the business flyer's QR is the short link `tutumu.gr/f`)
 - `utm_campaign` = one name per guide (e.g. `teli2027`, `kteo`)
 
 ## Visual style
