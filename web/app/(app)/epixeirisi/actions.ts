@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth";
-import { BIZ_TYPES } from "@/lib/biz";
+import { BIZ_TYPES, DAYS } from "@/lib/biz";
 import { BRANDS } from "@/lib/cars";
 
 type Result = { ok: true } | { ok: false; error: string };
@@ -190,15 +190,26 @@ export async function deletePromo(form: FormData) {
 export async function saveHours(form: FormData) {
   const { supabase, biz } = await myBiz();
   const back = (e: string) => redirect(`/epixeirisi/orario?error=${encodeURIComponent(e)}`);
-  const days = form.getAll("days").map(Number).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6);
-  const open = txt(form, "open_time", 5), close = txt(form, "close_time", 5), cap = Number(form.get("capacity") || 1);
-  if (!/^\d\d:\d\d$/.test(open) || !/^\d\d:\d\d$/.test(close)) back("Διάλεξε ώρα ανοίγματος και κλεισίματος.");
-  if (open >= close) back("Η ώρα κλεισίματος πρέπει να είναι μετά την ώρα ανοίγματος.");
+  const cap = Number(form.get("capacity") || 1);
+  // Hours per weekday: up to 3 sorted, non-overlapping "HH:MM" ranges a day (the database checks again).
+  let raw: unknown = null;
+  try { raw = JSON.parse(String(form.get("week_hours") ?? "")); } catch { back("Το ωράριο δεν διαβάστηκε. Δοκίμασε ξανά."); }
+  const week: Record<string, [string, string][]> = {};
+  for (let d = 0; d <= 6; d++) {
+    const list = Array.isArray((raw as Record<string, unknown>)?.[String(d)]) ? ((raw as Record<string, unknown[]>)[String(d)]) : [];
+    const r = list.slice(0, 3).map((x) => (Array.isArray(x) ? [String(x[0]), String(x[1])] : ["", ""]) as [string, string]).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+    for (let i = 0; i < r.length; i++) {
+      if (!/^\d\d:\d\d$/.test(r[i][0]) || !/^\d\d:\d\d$/.test(r[i][1])) back("Διάλεξε ώρα ανοίγματος και κλεισίματος.");
+      if (r[i][0] >= r[i][1]) back(`${DAYS[d]}: η ώρα κλεισίματος πρέπει να είναι μετά την ώρα ανοίγματος.`);
+      if (i > 0 && r[i][0] < r[i - 1][1]) back(`${DAYS[d]}: τα ωράρια επικαλύπτονται.`);
+    }
+    week[String(d)] = r;
+  }
   if (form.get("booking_mode") === "slots" && (!Number.isInteger(cap) || cap < 1 || cap > 20)) back("Τα αυτοκίνητα την ίδια ώρα πρέπει να είναι από 1 έως 20.");
   const today = new Date().toISOString().slice(0, 10);
   const closed = [...new Set(form.getAll("closed").map(String).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= today))].sort().slice(0, 60);
   const mode = (["slots", "windows", "none"] as const).find((m) => m === txt(form, "booking_mode", 10)) ?? "slots";
-  const upd: Record<string, unknown> = { open_days: [...new Set(days)], open_time: open, close_time: close, closed_dates: closed, booking_mode: mode };
+  const upd: Record<string, unknown> = { week_hours: week, closed_dates: closed, booking_mode: mode };
   if (mode === "slots") upd.capacity = cap;
   if (mode === "windows") {
     const L = form.getAll("w_label").map((x) => String(x).trim().slice(0, 30)), S = form.getAll("w_start").map(String), E = form.getAll("w_end").map(String), C = form.getAll("w_cars").map(Number);

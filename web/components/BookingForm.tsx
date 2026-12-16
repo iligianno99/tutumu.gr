@@ -8,7 +8,7 @@ import { bookDays, dayLong, dayNum, dayShort, daySlots, dayWindows, minText, typ
 import { durText, type Business, type Service } from "@/lib/biz";
 import { eur } from "@/lib/cars";
 
-type Hours = Pick<Business, "id" | "slug" | "open_days" | "open_time" | "close_time" | "closed_dates" | "capacity" | "booking_mode" | "booking_windows">;
+type Hours = Pick<Business, "id" | "slug" | "open_days" | "open_time" | "close_time" | "week_hours" | "closed_dates" | "capacity" | "booking_mode" | "booking_windows">;
 
 // Pick service, car, day and a free time. The database checks hours and capacity again on save.
 export default function BookingForm({ biz, services, cars, busy, now, pre }: {

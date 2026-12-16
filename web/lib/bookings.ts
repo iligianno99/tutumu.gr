@@ -1,5 +1,6 @@
 // Bookings and reviews: statuses, free time slots, Athens local times, stars. Client-safe.
 import type { Business, TimeWindow } from "@/lib/biz";
+import { dayRanges, isOpenDay } from "@/lib/biz";
 import { today } from "@/lib/cars";
 
 export type BookingStatus = "requested" | "approved" | "completed" | "cancelled" | "no_show";
@@ -57,7 +58,7 @@ export function addDays(ymd: string, n: number) {
 
 // ---------- free slots ----------
 export type Busy = { d: string; s: number; e: number }; // local date, start and end in minutes
-type Hours = Pick<Business, "open_days" | "open_time" | "close_time" | "closed_dates" | "capacity">;
+type Hours = Pick<Business, "open_days" | "open_time" | "close_time" | "week_hours" | "closed_dates" | "capacity">;
 
 // Time windows on a day with whether each still has room. Today only windows that have not started.
 export function dayWindows(windows: TimeWindow[], ymd: string, busy: Busy[], now: { ymd: string; min: number }) {
@@ -75,19 +76,22 @@ export function bookDays(b: Hours, n = 14) {
   const t = today();
   for (let i = 0; i < 60 && out.length < n; i++) {
     const d = addDays(t, i);
-    if (b.open_days.includes(dow(d)) && !(b.closed_dates ?? []).includes(d)) out.push(d);
+    if (isOpenDay(b, dow(d)) && !(b.closed_dates ?? []).includes(d)) out.push(d);
   }
   return out;
 }
 
 // Start times on a day, every 30 minutes, for a job of `dur` minutes. Today starts at least an hour from now.
 export function daySlots(b: Hours, ymd: string, dur: number, busy: Busy[], now: { ymd: string; min: number }) {
-  const open = toMin(b.open_time), close = toMin(b.close_time);
   const out: { t: number; free: boolean }[] = [];
-  for (let t = open; t + dur <= close; t += 30) {
-    if (ymd < now.ymd || (ymd === now.ymd && t < now.min + 60)) continue;
-    const n = busy.filter((x) => x.d === ymd && x.s < t + dur && x.e > t).length;
-    out.push({ t, free: n < b.capacity });
+  // Each range of the day on its own (e.g. 09:00–14:00 and 17:00–21:00): a job must fit inside one.
+  for (const [rs, re] of dayRanges(b, dow(ymd))) {
+    const open = toMin(rs), close = toMin(re);
+    for (let t = open; t + dur <= close; t += 30) {
+      if (ymd < now.ymd || (ymd === now.ymd && t < now.min + 60)) continue;
+      const n = busy.filter((x) => x.d === ymd && x.s < t + dur && x.e > t).length;
+      out.push({ t, free: n < b.capacity });
+    }
   }
   return out;
 }

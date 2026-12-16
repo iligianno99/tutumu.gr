@@ -14,7 +14,7 @@ import { bookDays, dayNum, dayShort, daySlots, dayWindows, minText, type Busy } 
 import { durText, type Business, type Service } from "@/lib/biz";
 import { eur, fmtDate, today } from "@/lib/cars";
 
-type Hours = Pick<Business, "open_days" | "open_time" | "close_time" | "closed_dates" | "capacity" | "booking_mode" | "booking_windows">;
+type Hours = Pick<Business, "open_days" | "open_time" | "close_time" | "week_hours" | "closed_dates" | "capacity" | "booking_mode" | "booking_windows">;
 
 // A business records a booking or a finished job: find the driver (exact email or mobile), pick the car, fill in the rest.
 // Someone without an account gets an invitation.

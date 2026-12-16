@@ -12,7 +12,7 @@ import Notice from "@/components/Notice";
 import Stars from "@/components/Stars";
 import { CRITERIA, avg, stars1 } from "@/lib/bookings";
 import { listAreas, listBusinesses } from "@/lib/directory";
-import { BIZ_TYPES, DAYS, WEEK, bizImg, durText, hm, hoursText, intl, mapsUrl, openNow, typeBySlug, withHttp } from "@/lib/biz";
+import { BIZ_TYPES, DAYS, WEEK, bizImg, dayRanges, durText, hoursText, intl, mapsUrl, openNow, typeBySlug, withHttp } from "@/lib/biz";
 import { eur, fmtDate, jobLabel, today } from "@/lib/cars";
 import { SITE, crumbs, ldJson } from "@/lib/site";
 import "../../(app)/garage.css";
@@ -85,7 +85,7 @@ export default async function Page({ params, searchParams }: P & SP) {
     telephone: mob ? `+${intl(mob)}` : undefined, email: b.email || undefined, image: b.cover_path ? bizImg(b.cover_path) : undefined,
     logo: b.logo_path ? bizImg(b.logo_path) : undefined,
     address: { "@type": "PostalAddress", streetAddress: b.address, addressLocality: b.area, addressCountry: "GR" },
-    openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: b.open_days.map((x) => ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][x]), opens: hm(b.open_time), closes: hm(b.close_time) }],
+    openingHoursSpecification: WEEK.flatMap((x) => dayRanges(b, x).map(([o, c]) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][x], opens: o, closes: c }))),
     sameAs: [b.facebook && withHttp(b.facebook), ig].filter(Boolean),
     aggregateRating: b.review_count ? { "@type": "AggregateRating", ratingValue: Number(b.rating), reviewCount: b.review_count, bestRating: 5, worstRating: 1 } : undefined,
     review: reviews.slice(0, 5).map((r) => ({ "@type": "Review", author: { "@type": "Person", name: r.author_name || "Πελάτης" }, datePublished: r.created_at.slice(0, 10), reviewBody: r.comment || undefined, reviewRating: { "@type": "Rating", ratingValue: avg(r), bestRating: 5, worstRating: 1 } })),
@@ -193,7 +193,7 @@ export default async function Page({ params, searchParams }: P & SP) {
           <section className="panel">
             <h2>Ωράριο</h2>
             <table className="hours"><tbody>{WEEK.map((x) => (
-              <tr key={x} className={new Date().getDay() === x ? "today" : undefined}><th>{DAYS[x]}</th><td>{b.open_days.includes(x) ? `${hm(b.open_time)}–${hm(b.close_time)}` : "Κλειστά"}</td></tr>
+              <tr key={x} className={new Date().getDay() === x ? "today" : undefined}><th>{DAYS[x]}</th><td>{dayRanges(b, x).length ? dayRanges(b, x).map(([o, c]) => <span key={o} className="hr-r">{o}–{c}</span>) : "Κλειστά"}</td></tr>
             ))}</tbody></table>
             {closedSoon.length > 0 && <p className="meta">Κλειστά επίσης: {closedSoon.map(fmtDate).join(", ")}</p>}
             {wins.length > 0 && (

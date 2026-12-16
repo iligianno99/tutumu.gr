@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { getMyBusiness } from "@/lib/business";
-import { DAYS, WEEK, hm } from "@/lib/biz";
+import { WEEK, hm } from "@/lib/biz";
+import WeekHoursEditor from "@/components/WeekHoursEditor";
 import BizTabs from "@/components/BizTabs";
 import BookingModeFields from "@/components/BookingModeFields";
 import ClosedDates from "@/components/ClosedDates";
@@ -13,7 +14,6 @@ import "../../garage.css";
 import "../biz.css";
 
 export const metadata: Metadata = { title: "Ωράριο και ραντεβού" };
-const TIMES = Array.from({ length: 37 }, (_, i) => { const m = 300 + i * 30; return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; }); // 05:00–23:00
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const me = await requireRole("business");
@@ -27,15 +27,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
       {sp.ok && <p className="toast-msg">Το ωράριο και τα ραντεβού αποθηκεύτηκαν.</p>}
       <Notice error={sp.error} />
       <form action={saveHours} className="panel biz-f"><Pending />
-        <fieldset><legend>Ποιες μέρες είσαι ανοιχτά</legend>
-          <div className="day-pick">{WEEK.map((d) => (
-            <label key={d}><input type="checkbox" name="days" value={d} defaultChecked={b.open_days.includes(d)} /><span>{DAYS[d].slice(0, 3)}</span></label>
-          ))}</div>
-        </fieldset>
-        <div className="two">
-          <div><label htmlFor="open_time">Ανοίγεις</label><select id="open_time" name="open_time" defaultValue={hm(b.open_time)}>{TIMES.map((t) => <option key={t}>{t}</option>)}</select></div>
-          <div><label htmlFor="close_time">Κλείνεις</label><select id="close_time" name="close_time" defaultValue={hm(b.close_time)}>{TIMES.map((t) => <option key={t}>{t}</option>)}</select></div>
-        </div>
+        <h2 className="f-sec" style={{ marginTop: 0 }}>Ωράριο ανά ημέρα</h2>
+        <p className="meta">Κάθε μέρα το δικό της ωράριο. Αν κλείνεις το μεσημέρι, πρόσθεσε «Δεύτερο ωράριο» (π.χ. 09:00–14:00 και 17:00–21:00): τα ραντεβού κλείνονται μόνο μέσα σε αυτά.</p>
+        <WeekHoursEditor initial={b.week_hours ?? Object.fromEntries(WEEK.map((d) => [String(d), b.open_days.includes(d) ? [[hm(b.open_time), hm(b.close_time)]] : []]))} />
         <h2 className="f-sec">Ραντεβού</h2>
         <BookingModeFields mode={b.booking_mode} windows={b.booking_windows ?? []} capacity={b.capacity} />
         <h2 className="f-sec">Μέρες που είσαι κλειστά</h2>

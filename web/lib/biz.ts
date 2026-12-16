@@ -29,17 +29,19 @@ export const BOOKING_MODES: [BookingMode, string, string][] = [
   ["windows", "Ραντεβού σε χρονικό παράθυρο", "Ο οδηγός διαλέγει μέρα και παράθυρο, π.χ. Πρωί 08:00–12:00. Τα παράθυρα τα ορίζεις εσύ."],
   ["none", "Χωρίς ραντεβού", "Δεν κλείνονται ραντεβού online. Οι οδηγοί σε καλούν ή σου στέλνουν μήνυμα."],
 ];
+// Opening hours per weekday (0 = Sunday): sorted [open, close] "HH:MM" ranges, e.g. {"2": [["09:00","14:00"],["17:00","21:00"]]}.
+export type WeekHours = Record<string, [string, string][]>;
 export type Business = {
   id: string; owner_id: string; slug: string; name: string; types: string[]; brands: string[]; description: string;
   address: string; area: string; phone: string; mobile: string; viber: boolean; whatsapp: boolean; email: string;
   website: string; facebook: string; instagram: string; logo_path: string | null; cover_path: string | null; color: string;
-  status: "pending" | "active" | "rejected"; open_days: number[]; open_time: string; close_time: string; capacity: number;
+  status: "pending" | "active" | "rejected"; open_days: number[]; open_time: string; close_time: string; week_hours: WeekHours; capacity: number;
   closed_dates: string[]; booking_mode: BookingMode; booking_windows: TimeWindow[]; stats: Record<string, number>; created_at: string; rating: number; review_count: number;
 };
 export type Service = { id: string; business_id: string; name: string; kind: string; duration_min: number; price: number; at_customer: boolean; position: number };
 
-export const BIZ_COLS = "id, owner_id, slug, name, types, brands, description, address, area, phone, mobile, viber, whatsapp, email, website, facebook, instagram, logo_path, cover_path, color, status, open_days, open_time, close_time, capacity, closed_dates, booking_mode, booking_windows, stats, created_at, rating, review_count";
-export const CARD_COLS = "id, slug, name, types, brands, description, area, address, logo_path, cover_path, color, open_days, open_time, close_time, rating, review_count";
+export const BIZ_COLS = "id, owner_id, slug, name, types, brands, description, address, area, phone, mobile, viber, whatsapp, email, website, facebook, instagram, logo_path, cover_path, color, status, open_days, open_time, close_time, week_hours, capacity, closed_dates, booking_mode, booking_windows, stats, created_at, rating, review_count";
+export const CARD_COLS = "id, slug, name, types, brands, description, area, address, logo_path, cover_path, color, open_days, open_time, close_time, week_hours, rating, review_count";
 
 const BASE = process.env.NEXT_PUBLIC_SUPABASE_URL;
 // Business photos live in the public bucket, so a plain URL works (no signing).
@@ -50,26 +52,36 @@ export const DAYS_SHORT = ["Κυρ", "Δευ", "Τρί", "Τετ", "Πέμ", "Π
 export const WEEK = [1, 2, 3, 4, 5, 6, 0]; // Monday first
 export const hm = (t: string) => t.slice(0, 5);
 
-// "Δευ–Παρ 08:00–17:00" style summary.
-export function hoursText(b: Pick<Business, "open_days" | "open_time" | "close_time">) {
-  const days = WEEK.filter((d) => b.open_days.includes(d));
-  if (!days.length) return "Κλειστά";
-  const runs: number[][] = [];
-  for (const d of days) {
-    const last = runs[runs.length - 1];
-    if (last && WEEK.indexOf(d) === WEEK.indexOf(last[last.length - 1]) + 1) last.push(d); else runs.push([d]);
+type HoursOf = Pick<Business, "open_days" | "open_time" | "close_time"> & { week_hours?: WeekHours | null };
+// The ranges of one weekday (older rows without week_hours: the single open/close range).
+export function dayRanges(b: HoursOf, d: number): [string, string][] {
+  if (b.week_hours) return (b.week_hours[String(d)] ?? []).map(([s, e]) => [hm(s), hm(e)]);
+  return b.open_days.includes(d) ? [[hm(b.open_time), hm(b.close_time)]] : [];
+}
+export const rangesText = (r: [string, string][]) => (r.length ? r.map(([s, e]) => `${s}–${e}`).join(", ") : "Κλειστά");
+export const isOpenDay = (b: HoursOf, d: number) => dayRanges(b, d).length > 0;
+
+// "Δευ–Παρ 08:00–17:00 · Σάβ 09:00–14:00" style summary: consecutive days with the same hours are grouped.
+export function hoursText(b: HoursOf) {
+  const runs: { days: number[]; t: string }[] = [];
+  for (const d of WEEK) {
+    const r = dayRanges(b, d);
+    if (!r.length) continue;
+    const t = rangesText(r), last = runs[runs.length - 1];
+    if (last && last.t === t && WEEK.indexOf(d) === WEEK.indexOf(last.days[last.days.length - 1]) + 1) last.days.push(d);
+    else runs.push({ days: [d], t });
   }
-  const txt = runs.map((r) => (r.length > 2 ? `${DAYS_SHORT[r[0]]}–${DAYS_SHORT[r[r.length - 1]]}` : r.map((d) => DAYS_SHORT[d]).join(", "))).join(", ");
-  return `${txt} ${hm(b.open_time)}–${hm(b.close_time)}`;
+  if (!runs.length) return "Κλειστά";
+  return runs.map(({ days, t }) => `${days.length > 2 ? `${DAYS_SHORT[days[0]]}–${DAYS_SHORT[days[days.length - 1]]}` : days.map((d) => DAYS_SHORT[d]).join(", ")} ${t}`).join(" · ");
 }
 
 // Open right now (Athens time)?
-export function openNow(b: Pick<Business, "open_days" | "open_time" | "close_time" | "closed_dates">) {
+export function openNow(b: HoursOf & Pick<Business, "closed_dates">) {
   const now = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Athens" }));
   const ymd = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-  if ((b.closed_dates ?? []).includes(ymd) || !b.open_days.includes(now.getDay())) return false;
+  if ((b.closed_dates ?? []).includes(ymd)) return false;
   const t = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-  return t >= hm(b.open_time) && t < hm(b.close_time);
+  return dayRanges(b, now.getDay()).some(([s, e]) => t >= s && t < e);
 }
 
 // What the business still needs for a good page (shown as a checklist on its dashboard).

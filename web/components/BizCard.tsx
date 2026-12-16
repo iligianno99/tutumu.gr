@@ -3,7 +3,7 @@ import Icon from "@/components/Icon";
 import Stars from "@/components/Stars";
 import { bizImg, hoursText, openNow, typeByName, type Business } from "@/lib/biz";
 
-export type CardBiz = Pick<Business, "id" | "slug" | "name" | "types" | "brands" | "description" | "area" | "address" | "logo_path" | "cover_path" | "color" | "open_days" | "open_time" | "close_time"> & { rating?: number; review_count?: number } & { closed_dates?: string[]; services?: number };
+export type CardBiz = Pick<Business, "id" | "slug" | "name" | "types" | "brands" | "description" | "area" | "address" | "logo_path" | "cover_path" | "color" | "open_days" | "open_time" | "close_time" | "week_hours"> & { rating?: number; review_count?: number } & { closed_dates?: string[]; services?: number };
 
 // A business in the directory: cover, logo, name, type, area, hours.
 export default function BizCard({ b }: { b: CardBiz }) {

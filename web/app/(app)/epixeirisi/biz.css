@@ -37,11 +37,6 @@
 .svc-list li{background:var(--card);border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center}
 .svc-t{flex:1;display:grid;gap:2px;min-width:0}.svc-list em{font-style:normal;font-weight:800;white-space:nowrap}
 .svc-list .ibtn{flex:none}
-.day-pick{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.day-pick label{margin:0;cursor:pointer}.day-pick input{position:absolute;opacity:0;width:1px}
-.day-pick span{display:grid;place-items:center;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:14px}
-.day-pick input:checked+span{background:var(--i);color:#fff;border-color:var(--i)}
-.day-pick input:focus-visible+span{outline:3px solid var(--y)}
 .closed .row{flex-wrap:nowrap}.closed .dsel{flex:1}
 .closed-l{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px}
 .closed-l li{display:flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:4px 4px 4px 12px;font-weight:600;font-size:14px}
@@ -193,3 +188,18 @@
 .bst-rows li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
 .bst-more{margin-top:auto;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:4px}
 
+
+/* Hours per day (components/WeekHoursEditor) */
+.wh{display:grid;gap:8px;margin:8px 0 16px}
+.wh-day{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card,#fff)}
+.wh-day.off{background:var(--bg)}
+.wh-h{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px}
+.wh-h b{font-size:15px}
+.wh-sw{display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;font-weight:700;font-size:14px}
+.wh-sw input{width:20px;height:20px;accent-color:var(--i);margin:0}
+.wh-day.off .wh-sw span{color:var(--muted,#667)}
+.wh-r{display:flex;align-items:center;gap:6px;margin-top:8px}
+.wh-r select{flex:1;min-width:0;min-height:44px;margin:0}
+.wh-r .ibtn{flex:none}
+.wh-add{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:14px}
+.wh-day .err{margin:6px 0 0;color:#b42318;font-size:14px}
