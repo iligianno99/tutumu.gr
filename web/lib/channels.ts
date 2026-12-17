@@ -33,7 +33,8 @@ export function classify(referrer: string, query: string): { channel: Channel; s
   try { const u = new URL(referrer); host = u.protocol === "android-app:" ? u.hostname || u.pathname.replace(/^\/\//, "").split("/")[0] : u.hostname; } catch {}
   host = host.toLowerCase();
   if (OWN.test(host)) host = "";
-  const src = (q.get("utm_source") ?? "").toLowerCase().trim();
+  // Instagram adds utm_source=ig to links shared from its app (Facebook sometimes fb): one name per network.
+  const src = ((v: string) => ({ ig: "instagram", fb: "facebook" } as Record<string, string>)[v] ?? v)((q.get("utm_source") ?? "").toLowerCase().trim());
   const med = (q.get("utm_medium") ?? "").toLowerCase().trim();
   const campaign = q.get("utm_campaign")?.trim() || null;
   const source = src || (host ? short(host) : null);
