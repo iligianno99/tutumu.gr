@@ -300,7 +300,7 @@ export async function addEntry(form: FormData): Promise<{ ok: true; href: string
     owner: txt(form, "owner", 40), car: txt(form, "car", 40),
     brand: txt(form, "brand", 40), model: txt(form, "model", 60), plate: txt(form, "plate", 12), year: txt(form, "year", 4).replace(/\D/g, ""),
     name: txt(form, "name", 80), email: txt(form, "email", 120), phone: txt(form, "phone", 20),
-    type, service: txt(form, "service", 40), note: txt(form, "note", 500),
+    type, service: txt(form, "service", 40), note: txt(form, "note", 500), address: type === "booking" ? txt(form, "address", 200) : "",
     starts_at: type === "booking" ? `${day} ${time}:00 Europe/Athens` : "",
     ends_at: type === "booking" && until ? `${day} ${until}:00 Europe/Athens` : "",
     job_kind: txt(form, "job_kind", 20), title: txt(form, "title", 120), done_on: txt(form, "done_on", 10),

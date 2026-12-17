@@ -33,6 +33,7 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset }: 
   const [jk, setJk] = useState(kinds[0]?.[0] ?? "");
   const [kteoM, setKteoM] = useState(24);
   const dur = services.find((s) => s.id === svc)?.duration_min ?? 60;
+  const atCustomer = !!services.find((s) => s.id === svc)?.at_customer; // the business goes to the customer
   const days = bookDays(hours);
   const hasFree = (d: string) => (hours.booking_mode === "windows" ? dayWindows(hours.booking_windows ?? [], d, busy, now) : daySlots(hours, d, dur, busy, now)).some((x) => x.free);
   const [day, setDay] = useState(() => days.find(hasFree) ?? days[0] ?? "");
@@ -177,6 +178,13 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset }: 
                       <button type="button" key={s.t} disabled={!s.free} className={time === minText(s.t) ? "on" : undefined} onClick={() => setTime(minText(s.t))}>{minText(s.t)}</button>
                     ))}</div>
                   ) : <p className="meta">Δεν υπάρχει ελεύθερη ώρα αυτή τη μέρα.</p>}
+                </>
+              )}
+              {atCustomer && (
+                <>
+                  <label htmlFor="ne-address">Διεύθυνση πελάτη</label>
+                  <input id="ne-address" name="address" required maxLength={200} autoComplete="off" placeholder="Οδός, αριθμός, περιοχή"
+                    data-err="Γράψε πού θα είναι το αυτοκίνητο." />
                 </>
               )}
               <label htmlFor="note">Σημείωση <span className="opt">προαιρετικό</span></label>
