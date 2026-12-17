@@ -272,6 +272,25 @@ export async function replyReview(form: FormData) {
   redirect("/epixeirisi/kritikes?ok=1");
 }
 
+// ---------- customer ratings ----------
+// The business rates a customer for one of its jobs (Συνεννόηση, Πληρωμή, 1-5, plus a private note); saving again edits it.
+export async function rateCustomer(form: FormData) {
+  const { supabase, biz } = await myBiz();
+  const cust = txt(form, "cust", 40);
+  const back = `/epixeirisi/pelates/${/^[0-9a-f-]{36}$/.test(cust) ? cust : ""}`;
+  const job = txt(form, "job", 40);
+  const n = (k: string) => Math.round(Number(form.get(k)));
+  const communication = n("communication"), payment = n("payment");
+  if (![communication, payment].every((x) => x >= 1 && x <= 5)) redirect(`${back}?axiologisi=${job}&error=${encodeURIComponent("Διάλεξε από 1 έως 5 αστέρια και στα δύο.")}`);
+  const { error } = await supabase.from("customer_ratings").upsert(
+    { activity_id: job, business_id: biz.id, owner_id: cust, communication, payment, note: txt(form, "note", 500) },
+    { onConflict: "activity_id" },
+  );
+  if (error) redirect(`${back}?axiologisi=${job}&error=${encodeURIComponent(dbErr(error.message))}`);
+  revalidatePath("/epixeirisi", "layout");
+  redirect(`${back}?ok=rated&ergasia=${job}#job-${job}`);
+}
+
 // ---------- bookings and jobs for customers ----------
 export type FoundDriver = { id: string; name: string; by_plate?: boolean; cars: { id: string; brand: string; model: string; plate: string; year: number | null; km: number }[] };
 

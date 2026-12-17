@@ -97,7 +97,14 @@ export function daySlots(b: Hours, ymd: string, dur: number, busy: Busy[], now: 
 }
 
 // Driver reliability, from driver_trust() (counts over all businesses). Shown to businesses next to a customer.
-export type Trust = { owner_id: string; booked: number; completed: number; no_show: number; driver_cancel: number; late_cancel: number; biz_cancel: number; upcoming: number; since: string | null };
+export type Trust = {
+  owner_id: string; booked: number; completed: number; no_show: number; driver_cancel: number; late_cancel: number; biz_cancel: number; upcoming: number; since: string | null;
+  // Ratings by businesses (customer_rating_summary): averages over all businesses, null under 3 ratings.
+  rated?: number; communication?: number | null; payment?: number | null;
+};
+// What a business rates in a customer, the mirror of the driver's review CRITERIA; «Συνέπεια» comes from the bookings.
+export const CUSTOMER_CRITERIA: ["communication" | "payment", string][] = [["communication", "Συνεννόηση"], ["payment", "Πληρωμή"]];
+export const RATING_MIN = 3; // ratings needed before averages show (keep in step with customer_rating_summary)
 export function trustLevel(t: Trust): { tone: "new" | "ok" | "mid" | "bad"; label: string } {
   const judged = t.completed + t.no_show + t.late_cancel; // what the driver was responsible for
   if (judged < 2) return { tone: "new", label: "Νέος πελάτης" };

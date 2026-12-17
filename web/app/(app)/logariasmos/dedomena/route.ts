@@ -28,6 +28,8 @@ export async function GET() {
     })),
     photos: (photos ?? []).map((p) => ({ car_id: p.car_id, job_id: p.activity_id, file: p.path })),
     notifications: notes ?? [],
+    // Ratings by businesses: the summary the driver can see (averages from 3 ratings up; rows stay with the businesses).
+    customer_rating: (await supabase.rpc("my_customer_rating").maybeSingle()).data,
   };
   const day = new Date().toISOString().slice(0, 10);
   return new NextResponse(JSON.stringify(out, null, 2), {

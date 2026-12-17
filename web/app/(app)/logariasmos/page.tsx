@@ -8,6 +8,8 @@ import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
 import { deleteAccount, saveMarketing, saveNews } from "./actions";
 import { fmtDate } from "@/lib/cars";
+import { CUSTOMER_CRITERIA, RATING_MIN } from "@/lib/bookings";
+import Stars from "@/components/Stars";
 
 export const metadata: Metadata = { title: "Λογαριασμός" };
 const ROLE = { owner: "Οδηγός", business: "Επιχείρηση", admin: "Διαχείριση" };
@@ -24,6 +26,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const supabase = await createClient();
   const { data: mk } = await supabase.from("profiles").select("marketing_opt_in, marketing_opt_in_at, news_opt_out").eq("id", p.id).single();
   const owner = p.role === "owner";
+  // How businesses rate this driver as a customer: averages only, from RATING_MIN ratings up (my_customer_rating).
+  const { data: myRating } = owner ? await supabase.rpc("my_customer_rating").maybeSingle() : { data: null };
+  const mr = myRating as { rated: number; communication: number | null; payment: number | null } | null;
   return (
     <div className="acc">
       <h1>Λογαριασμός</h1>
@@ -62,6 +67,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         <p className="meta">Χωρίς αυτό τις βλέπεις μόνο στις ειδοποιήσεις της εφαρμογής. Τα email για λήξεις και ραντεβού έρχονται πάντα.</p>
         <button className="btn sm">Αποθήκευση</button>
       </form>
+
+      {owner && (
+        <section className="panel">
+          <h2>Πώς σε αξιολογούν οι επιχειρήσεις</h2>
+          {mr && mr.communication != null ? (
+            <div className="acc-rate">{CUSTOMER_CRITERIA.map(([k, l]) => <p key={k} className="acc-row"><span className="meta">{l}</span><Stars value={Number(mr[k])} s={16} count={mr.rated} /></p>)}</div>
+          ) : <p className="meta">{mr?.rated ? `Έχεις ${mr.rated} ${mr.rated === 1 ? "αξιολόγηση" : "αξιολογήσεις"}. ` : ""}Ο μέσος όρος φαίνεται από ${RATING_MIN} αξιολογήσεις και πάνω.</p>}
+          <p className="meta">Μετά από εργασία, η επιχείρηση μπορεί να σε αξιολογήσει σε Συνεννόηση και Πληρωμή. Οι επιχειρήσεις όπου έχεις ραντεβού βλέπουν μόνο τον μέσο όρο, όχι ποιος έγραψε τι, μαζί με το πόσα ραντεβού σου ολοκληρώθηκαν. Αν κάτι δεν σου φαίνεται σωστό, γράψε μας στο hello@tutumu.gr.</p>
+        </section>
+      )}
 
       <section className="panel">
         <h2>Τα δεδομένα σου</h2>

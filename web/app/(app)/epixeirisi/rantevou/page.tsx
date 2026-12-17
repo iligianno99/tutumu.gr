@@ -10,7 +10,7 @@ import Icon from "@/components/Icon";
 import NewEntry from "@/components/NewEntry";
 import DriverTrust from "@/components/DriverTrust";
 import FinishKind from "@/components/FinishKind";
-import { getTrust } from "@/lib/customers";
+import { getRatings, getTrust } from "@/lib/customers";
 import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
 import { completeBooking, setBookingStatus } from "../actions";
@@ -22,7 +22,7 @@ const OK: Record<string, string> = {
   approved: "Το ραντεβού επιβεβαιώθηκε. Ο πελάτης πήρε ειδοποίηση.",
   declined: "Το ραντεβού ακυρώθηκε. Ο πελάτης πήρε ειδοποίηση.",
   noshow: "Σημειώθηκε ότι δεν ήρθε.",
-  done: "Ολοκληρώθηκε. Η εργασία μπήκε στο βιβλίο service του πελάτη.",
+  done: "Ολοκληρώθηκε. Η εργασία μπήκε στο βιβλίο service του πελάτη. Αν θες, αξιολόγησε τον πελάτη από το κουμπί του.",
   added: "Το ραντεβού καταχωρήθηκε και επιβεβαιώθηκε. Ο πελάτης πήρε ειδοποίηση.",
 };
 const TABS: [string, string][] = [["nea", "Νέα αιτήματα"], ["epomena", "Επόμενα"], ["istoriko", "Ιστορικό"]];
@@ -50,6 +50,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
   const tab = TABS.some(([k]) => k === sp.katastasi) ? sp.katastasi! : nea.length ? "nea" : "epomena";
   const list = tab === "nea" ? nea : tab === "epomena" ? epomena : istoriko;
   const trust = await getTrust(list.filter((b) => b.status === "requested" || b.status === "approved").map((b) => (b.invites ? null : b.owner_id)));
+  // Completed bookings of registered drivers whose job this business has not rated yet.
+  const jobOf = (b: Row) => (Array.isArray(b.activities) ? b.activities[0]?.id : b.activities?.id);
+  const rated = tab === "istoriko" ? await getRatings(data.biz.id, istoriko.filter((b) => b.status === "completed" && !b.invites && b.owner_id).map(jobOf).filter((x): x is string => !!x)) : {};
   const finish = sp.oloklirosi ? epomena.find((b) => b.id === sp.oloklirosi) : undefined;
   const count: Record<string, number> = { nea: nea.length, epomena: epomena.length, istoriko: istoriko.length };
   const adding = sp.nea === "1" && data.biz.status === "active";
@@ -80,7 +83,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
           const past = b.ends_at < now;
           const cust = b.invites ? `/epixeirisi/pelates/i-${b.invites.id}` : b.owner_id ? `/epixeirisi/pelates/${b.owner_id}` : null;
           const carHref = cust && b.car_id && !b.invites ? `${cust}?oxima=${b.car_id}` : cust;
-          const jobId = Array.isArray(b.activities) ? b.activities[0]?.id : b.activities?.id;
+          const jobId = jobOf(b);
           return (
             <li key={b.id} className={`bk bk-${STATUS[b.status].tone}`}>
               <div className="bk-b">
@@ -107,6 +110,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
                     </>
                   )}
                   {b.status === "completed" && jobId && carHref && <Link className="btn sm" href={`${carHref}${carHref.includes("?") ? "&" : "?"}ergasia=${jobId}#job-${jobId}`}><Icon n="book" s={16} /> Δες την εργασία</Link>}
+                  {b.status === "completed" && jobId && !b.invites && b.owner_id && !rated[jobId] && <Link className="btn ghost sm" href={`/epixeirisi/pelates/${b.owner_id}?axiologisi=${jobId}`} scroll={false}><Icon n="star" s={16} /> Αξιολόγησε τον πελάτη</Link>}
                   {cust && <Link className="btn ghost sm" href={cust}><Icon n="user" s={16} /> Πελάτης</Link>}
                   {(b.profiles?.phone || b.invites?.phone) && b.status !== "completed" && <a className="btn ghost sm" href={`tel:${b.profiles?.phone || b.invites?.phone}`}><Icon n="phone" s={16} /> Κλήση</a>}
                 </div>

@@ -17,14 +17,14 @@ export default function Stars({ value, s = 16, count }: { value: number; s?: num
 }
 
 // 1–5 star picker made of radio buttons (works without JavaScript).
-export function StarInput({ name, label }: { name: string; label: string }) {
+export function StarInput({ name, label, value }: { name: string; label: string; value?: number }) {
   return (
     <fieldset className="star-in">
       <legend>{label}</legend>
       <div>
         {[5, 4, 3, 2, 1].map((n) => (
           <label key={n} title={`${n} στα 5`}>
-            <input type="radio" name={name} value={n} required data-err="Διάλεξε από 1 έως 5 αστέρια." />
+            <input type="radio" name={name} value={n} required defaultChecked={value === n} data-err="Διάλεξε από 1 έως 5 αστέρια." />
             <svg width={34} height={34} viewBox="0 0 24 24" aria-hidden="true"><path d={STAR} /></svg>
             <span className="sr">{n} αστέρια</span>
           </label>

@@ -4,13 +4,17 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { allowedKinds, getBusy, getMyBusiness } from "@/lib/business";
-import { STATUS, bookingWhen, type BookingStatus } from "@/lib/bookings";
+import { CUSTOMER_CRITERIA, STATUS, bookingWhen, type BookingStatus } from "@/lib/bookings";
 import { JOB_KINDS, eur, fmtDate, jobLabel, kmFmt } from "@/lib/cars";
 import CopyLink from "@/components/CopyLink";
 import Icon from "@/components/Icon";
 import NewEntry from "@/components/NewEntry";
 import DriverTrust from "@/components/DriverTrust";
-import { getCustomer, getTrust } from "@/lib/customers";
+import Notice from "@/components/Notice";
+import Pending from "@/components/Pending";
+import Stars, { StarInput } from "@/components/Stars";
+import { rateCustomer } from "../../actions";
+import { getCustomer, getRatings, getTrust } from "@/lib/customers";
 import "../../../garage.css";
 import "../../biz.css";
 
@@ -18,6 +22,7 @@ export const metadata: Metadata = { title: "Πελάτης" };
 const OK: Record<string, string> = {
   invite: "Καταχωρήθηκε. Στείλε του τώρα την πρόσκληση για να το δει στο Tutumu.",
   job: "Η εργασία μπήκε στο βιβλίο service του πελάτη. Πήρε ειδοποίηση.",
+  rated: "Η αξιολόγηση αποθηκεύτηκε. Ο πελάτης δεν βλέπει ποια επιχείρηση τον αξιολόγησε.",
 };
 
 async function siteUrl() {
@@ -25,7 +30,7 @@ async function siteUrl() {
   return process.env.NEXT_PUBLIC_SITE_URL ?? `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
 }
 
-export default async function Page({ params, searchParams }: { params: Promise<{ customer: string }>; searchParams: Promise<{ ok?: string; nea?: string; oxima?: string; ergasia?: string }> }) {
+export default async function Page({ params, searchParams }: { params: Promise<{ customer: string }>; searchParams: Promise<{ ok?: string; nea?: string; oxima?: string; ergasia?: string; axiologisi?: string; error?: string }> }) {
   const me = await requireRole("business");
   const [data, { customer: key }, sp] = await Promise.all([getMyBusiness(me.id), params, searchParams]);
   if (!data) redirect("/epixeirisi");
@@ -41,6 +46,10 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const only = c.kind === "driver" ? c.cars.find((x) => x.id === sp.oxima) : undefined; // filter to one car
   const bookings = only ? c.bookings.filter((b) => b.car_id === only.id) : c.bookings;
   const jobs = only ? c.jobs.filter((j) => j.car_id === only.id) : c.jobs;
+  // Ratings of this business's jobs for a registered driver (invited people have no account to rate yet).
+  const ratable = c.kind === "driver" ? c.jobs.filter((j) => j.business_id === data.biz.id) : [];
+  const ratings = await getRatings(data.biz.id, ratable.map((j) => j.id));
+  const rating = ratable.find((j) => j.id === sp.axiologisi);
   const carName = (id: string | null) => { const x = c.cars.find((y) => y.id === id); return x ? `${x.brand} ${x.model}` : c.invite ? `${c.invite.brand} ${c.invite.model}` : ""; };
 
   let share: { link: string; text: string } | null = null;
@@ -55,6 +64,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     <>
       <p><Link href="/epixeirisi/pelates" className="meta">← Πελάτες</Link></p>
       {sp.ok && OK[sp.ok] && <p className="toast-msg">{OK[sp.ok]}</p>}
+      {!rating && <Notice error={sp.error} />}
       <div className="cust-head">
         <span className="dr-av"><Icon n="user" s={22} /></span>
         <div><h1>{name}</h1>{c.invite && <span className="tag-inv">{c.invite.claimed_at ? "αποδέχτηκε την πρόσκληση" : "χωρίς λογαριασμό"}</span>}</div>
@@ -115,11 +125,37 @@ export default async function Page({ params, searchParams }: { params: Promise<{
               <div className="j-h"><b>{j.title || jobLabel(j.kind)}</b>{!other && Number(j.cost) > 0 && <em>{eur(Number(j.cost))}</em>}</div>
               <p className="meta"><Icon n="cal" s={14} /> {fmtDate(j.done_on)}{j.km ? ` · ${kmFmt(j.km)}` : ""} · {carName(j.car_id)}</p>
               {other ? <p className="j-biz"><Icon n="store" s={14} /> {j.businesses?.name ?? "Καταχώριση του οδηγού"}</p> : j.business_comment && <p className="j-c">{j.business_comment}</p>}
+              {ratable.includes(j) && (ratings[j.id] ? (
+                <div className="cr-done">
+                  {CUSTOMER_CRITERIA.map(([k, l]) => <span key={k}>{l} <Stars value={ratings[j.id][k]} s={13} /></span>)}
+                  {ratings[j.id].note && <p className="meta">Σημείωση: {ratings[j.id].note}</p>}
+                  <Link href={`${here}?axiologisi=${j.id}`} scroll={false} className="meta">Αλλαγή αξιολόγησης</Link>
+                </div>
+              ) : <Link className="btn ghost sm cr-btn" href={`${here}?axiologisi=${j.id}`} scroll={false}><Icon n="star" s={16} /> Αξιολόγησε τον πελάτη</Link>)}
             </div></li>
           );
         })}</ol>
       ) : <p className="meta">Δεν υπάρχουν εργασίες ακόμα.</p>}
       <p className="meta">Βλέπεις τις εργασίες που έκανες εσύ και τις σημαντικές εργασίες άλλων επιχειρήσεων (π.χ. ιμάντας, φρένα).</p>
+
+      {rating && (
+        <div className="modal" role="dialog" aria-modal="true" aria-labelledby="cr-h">
+          <Link href={here} className="modal-bg" aria-label="Κλείσιμο" scroll={false} />
+          <div className="modal-c">
+            <div className="modal-h"><h2 id="cr-h">Αξιολόγηση πελάτη</h2><Link className="ibtn dark" href={here} aria-label="Κλείσιμο" scroll={false}><Icon n="x" /></Link></div>
+            <p className="meta">{rating.title || jobLabel(rating.kind)} · {fmtDate(rating.done_on)} · {carName(rating.car_id)}</p>
+            <Notice error={sp.error} />
+            <form action={rateCustomer} className="cr-form"><Pending />
+              <input type="hidden" name="job" value={rating.id} /><input type="hidden" name="cust" value={key} />
+              {CUSTOMER_CRITERIA.map(([k, l]) => <StarInput key={k} name={k} label={l} value={ratings[rating.id]?.[k]} />)}
+              <label>Σημείωση για σένα (προαιρετικά)
+                <textarea name="note" maxLength={500} rows={2} defaultValue={ratings[rating.id]?.note ?? ""} placeholder="π.χ. προτιμά μήνυμα στο Viber" /></label>
+              <p className="meta">Μένει ιδιωτικό. Οι άλλες επιχειρήσεις και ο πελάτης βλέπουν μόνο τον μέσο όρο όλων των επιχειρήσεων, από 3 αξιολογήσεις και πάνω, ποτέ ποιος έγραψε τι. Τη σημείωση τη βλέπεις μόνο εσύ. Η Συνέπεια μετράει μόνη της από τα ραντεβού.</p>
+              <button className="btn full">Αποθήκευση</button>
+            </form>
+          </div>
+        </div>
+      )}
 
       {adding && busy && (
         <div className="modal" role="dialog" aria-modal="true" aria-labelledby="ne-h">

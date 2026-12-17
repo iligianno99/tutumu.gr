@@ -1,4 +1,4 @@
-import { trustLevel, type Trust } from "@/lib/bookings";
+import { CUSTOMER_CRITERIA, RATING_MIN, stars1, trustLevel, type Trust } from "@/lib/bookings";
 import Icon from "@/components/Icon";
 
 // How reliable a driver is with bookings, across all businesses on Tutumu (counts only).
@@ -19,7 +19,15 @@ export default function DriverTrust({ t, full = false }: { t?: Trust; full?: boo
         {t.late_cancel > 0 && <span className="mid"><b>{t.late_cancel}</b> την τελευταία μέρα</span>}
         {full && t.biz_cancel > 0 && <span><b>{t.biz_cancel}</b> ακύρωσαν επιχειρήσεις</span>}
       </span>
-      {full && <small className="meta">Μετράει όλα τα ραντεβού του στο Tutumu, σε όλες τις επιχειρήσεις.</small>}
+      {t.communication != null && (
+        <span className="trust-f trust-r">
+          {CUSTOMER_CRITERIA.map(([k, l]) => <span key={k}><Icon n="star" s={13} /> {l} <b>{stars1(Number(t[k]))}</b></span>)}
+          <span>από {t.rated} αξιολογήσεις</span>
+        </span>
+      )}
+      {full && <small className="meta">Μετράει όλα τα ραντεβού του στο Tutumu, σε όλες τις επιχειρήσεις. {t.communication != null
+        ? "Οι αξιολογήσεις είναι ο μέσος όρος όλων των επιχειρήσεων· κανείς δεν βλέπει ποιος έγραψε τι."
+        : `Οι αξιολογήσεις των επιχειρήσεων (Συνεννόηση, Πληρωμή) φαίνονται από ${RATING_MIN} και πάνω.`}</small>}
     </div>
   );
 }

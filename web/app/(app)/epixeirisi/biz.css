@@ -203,3 +203,8 @@
 .wh-r .ibtn{flex:none}
 .wh-add{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:14px}
 .wh-day .err{margin:6px 0 0;color:#b42318;font-size:14px}
+/* Customer rating by the business (customer page) */
+.cr-btn{margin-top:8px}
+.cr-done{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--card);font-size:13px}
+.cr-done>span{display:inline-flex;align-items:center;gap:6px}.cr-done p{flex-basis:100%;margin:0}
+.cr-form{display:grid;gap:10px}.cr-form textarea{width:100%}

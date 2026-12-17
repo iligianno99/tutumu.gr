@@ -107,6 +107,23 @@ export async function getTrust(ids: (string | null | undefined)[]): Promise<Reco
   const list = [...new Set(ids.filter((x): x is string => !!x))];
   if (!list.length) return {};
   const supabase = await createClient();
-  const { data } = await supabase.rpc("driver_trust", { p_owners: list });
-  return Object.fromEntries(((data ?? []) as Trust[]).map((t) => [t.owner_id, t]));
+  const [{ data }, { data: rt }] = await Promise.all([
+    supabase.rpc("driver_trust", { p_owners: list }),
+    supabase.rpc("customer_rating_summary", { p_owners: list }),
+  ]);
+  type R = { owner_id: string; rated: number; communication: number | null; payment: number | null };
+  const rated = new Map(((rt ?? []) as R[]).map((r) => [r.owner_id, r]));
+  return Object.fromEntries(((data ?? []) as Trust[]).map((t) => {
+    const r = rated.get(t.owner_id);
+    return [t.owner_id, { ...t, rated: r?.rated ?? 0, communication: r?.communication ?? null, payment: r?.payment ?? null }];
+  }));
+}
+
+// This business's ratings of its customer's jobs, by job id.
+export type CustomerRating = { activity_id: string; communication: number; payment: number; note: string; updated_at: string };
+export async function getRatings(bizId: string, jobIds: string[]): Promise<Record<string, CustomerRating>> {
+  if (!jobIds.length) return {};
+  const supabase = await createClient();
+  const { data } = await supabase.from("customer_ratings").select("activity_id, communication, payment, note, updated_at").eq("business_id", bizId).in("activity_id", jobIds);
+  return Object.fromEntries(((data ?? []) as CustomerRating[]).map((r) => [r.activity_id, r]));
 }
