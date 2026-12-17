@@ -18,12 +18,18 @@ export async function book(form: FormData) {
   const back = (e: string) => redirect(`/epixeiriseis/${slug}?rantevou=1&error=${encodeURIComponent(e)}#rantevou`);
   const bizId = txt(form, "biz", 40), car = txt(form, "car", 40), service = txt(form, "service", 40);
   const day = txt(form, "day", 10), time = txt(form, "time", 5), note = txt(form, "note", 500);
+  const address = txt(form, "address", 200);
   if (!car) back("Διάλεξε αυτοκίνητο.");
+  if (service) {
+    // A service at the driver's place needs the address (the database checks it too).
+    const { data: s } = await supabase.from("services").select("at_customer").eq("id", service).eq("business_id", bizId).maybeSingle();
+    if (s?.at_customer && !address) back("Γράψε τη διεύθυνση όπου θα γίνει η υπηρεσία.");
+  }
   const win = /^(\d\d:\d\d)-(\d\d:\d\d)$/.exec(txt(form, "time", 11));
   if (win && /^\d{4}-\d{2}-\d{2}$/.test(day)) {
     // time window: the database checks it is one of the business's windows and that it has room
     const { error } = await supabase.from("bookings").insert({
-      car_id: car, owner_id: me.id, business_id: bizId, service_id: service || null, note,
+      car_id: car, owner_id: me.id, business_id: bizId, service_id: service || null, note, address,
       starts_at: `${day} ${win[1]}:00 Europe/Athens`, ends_at: `${day} ${win[2]}:00 Europe/Athens`,
     });
     if (error) back(dbErr(error.message));
@@ -40,7 +46,7 @@ export async function book(form: FormData) {
   const end = toMin(time) + dur;
   if (end > 24 * 60) back("Εκτός ωραρίου");
   const { error } = await supabase.from("bookings").insert({
-    car_id: car, owner_id: me.id, business_id: bizId, service_id: service || null, note,
+    car_id: car, owner_id: me.id, business_id: bizId, service_id: service || null, note, address,
     starts_at: `${day} ${time}:00 Europe/Athens`, ends_at: `${day} ${minText(end)}:00 Europe/Athens`,
   });
   if (error) back(dbErr(error.message));

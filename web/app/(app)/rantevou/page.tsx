@@ -21,7 +21,7 @@ const OK: Record<string, string> = {
 };
 
 type Row = {
-  id: string; starts_at: string; ends_at: string; slot_label: string; status: BookingStatus; note: string;
+  id: string; starts_at: string; ends_at: string; slot_label: string; status: BookingStatus; note: string; address: string;
   businesses: { name: string; slug: string; address: string; logo_path: string | null; mobile: string; phone: string } | null;
   services: { name: string } | null; cars: { brand: string; model: string; plate: string } | null;
 };
@@ -32,7 +32,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const sp = await searchParams;
   const supabase = await createClient();
   const [{ data: rows }, { data: todo }] = await Promise.all([
-    supabase.from("bookings").select("id, starts_at, ends_at, slot_label, status, note, businesses(name, slug, address, logo_path, mobile, phone), services(name), cars(brand, model, plate)")
+    supabase.from("bookings").select("id, starts_at, ends_at, slot_label, status, note, address, businesses(name, slug, address, logo_path, mobile, phone), services(name), cars(brand, model, plate)")
       .order("starts_at", { ascending: false }).limit(100),
     supabase.from("activities").select("id, title, done_on, businesses(name, slug, logo_path)").not("business_id", "is", null).eq("reviewed", false)
       .order("done_on", { ascending: false }),
@@ -50,7 +50,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
       <div className="bk-b">
         <p className="bk-when">{bookingWhen(b)}</p>
         <p><Link href={`/epixeiriseis/${b.businesses?.slug}`}><b>{b.businesses?.name}</b></Link>{b.services ? ` · ${b.services.name}` : ""}</p>
-        <p className="meta">{b.cars ? `${b.cars.brand} ${b.cars.model} · ${b.cars.plate}` : ""}{b.businesses?.address ? ` · ${b.businesses.address}` : ""}</p>
+        <p className="meta">{b.cars ? `${b.cars.brand} ${b.cars.model} · ${b.cars.plate}` : ""}{b.address ? ` · Στη διεύθυνσή σου: ${b.address}` : b.businesses?.address ? ` · ${b.businesses.address}` : ""}</p>
         <span className={`bk-st ${STATUS[b.status].tone}`}>{STATUS[b.status].label}</span>
         {open && (
           <div className="row bk-act">

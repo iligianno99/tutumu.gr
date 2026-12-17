@@ -28,7 +28,7 @@ const OK: Record<string, string> = {
 const TABS: [string, string][] = [["nea", "Νέα αιτήματα"], ["epomena", "Επόμενα"], ["istoriko", "Ιστορικό"]];
 
 type Row = {
-  id: string; owner_id: string | null; car_id: string | null; activities: { id: string } | { id: string }[] | null; starts_at: string; ends_at: string; slot_label: string; status: BookingStatus; note: string;
+  id: string; owner_id: string | null; car_id: string | null; activities: { id: string } | { id: string }[] | null; starts_at: string; ends_at: string; slot_label: string; status: BookingStatus; note: string; address: string;
   services: { name: string; kind: string | null; price: number } | null; cars: { brand: string; model: string; plate: string; year: number | null; km: number } | null;
   profiles: { name: string; phone: string } | null;
   invites: { id: string; name: string; phone: string; email: string; brand: string; model: string; plate: string } | null;
@@ -40,7 +40,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
   if (!data) redirect("/epixeirisi");
   const supabase = await createClient();
   const { data: rows } = await supabase.from("bookings")
-    .select("id, owner_id, car_id, starts_at, ends_at, slot_label, status, note, activities(id), services(name, kind, price), cars(brand, model, plate, year, km), profiles!bookings_owner_id_fkey(name, phone), invites(id, name, phone, email, brand, model, plate)")
+    .select("id, owner_id, car_id, starts_at, ends_at, slot_label, status, note, address, activities(id), services(name, kind, price), cars(brand, model, plate, year, km), profiles!bookings_owner_id_fkey(name, phone), invites(id, name, phone, email, brand, model, plate)")
     .eq("business_id", data.biz.id).order("starts_at").limit(300);
   const all = (rows ?? []) as unknown as Row[];
   const now = new Date().toISOString();
@@ -94,6 +94,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
                 {b.invites ? (
                   <p className="meta"><Link href={`/epixeirisi/pelates/i-${b.invites.id}`}>{b.invites.name}</Link>{b.invites.phone ? ` · ${b.invites.phone}` : ""} · <span className="tag-inv">χωρίς λογαριασμό</span></p>
                 ) : <p className="meta">{cust ? <Link href={cust}>{b.profiles?.name || "Πελάτης"}</Link> : b.profiles?.name}{b.profiles?.phone ? ` · ${b.profiles.phone}` : ""}</p>}
+                {b.address && <p className="meta"><a className="bk-link" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.address)}`} target="_blank" rel="noopener"><Icon n="pin" s={15} /> Στον χώρο του πελάτη: {b.address}</a></p>}
                 {b.note && <p className="j-c">«{b.note}»</p>}
                 {b.owner_id && !b.invites && <DriverTrust t={trust[b.owner_id]} />}
                 {tab === "istoriko" && <span className={`bk-st ${STATUS[b.status].tone}`}>{STATUS[b.status].label}</span>}

@@ -27,7 +27,7 @@ const OK: Record<string, string> = {
 const DAYS = 7;
 
 type Row = {
-  id: string; owner_id: string | null; starts_at: string; ends_at: string; slot_label: string; status: string; note: string;
+  id: string; owner_id: string | null; starts_at: string; ends_at: string; slot_label: string; status: string; note: string; address: string;
   services: { name: string } | null; cars: { brand: string; model: string; plate: string } | null;
   profiles: { name: string; phone: string } | null;
   invites: { id: string; name: string; phone: string; brand: string; model: string; plate: string } | null;
@@ -45,7 +45,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const supabase = await createClient();
   const now = new Date().toISOString(), t = today(), last = addDays(t, DAYS);
   const { data: rows } = await supabase.from("bookings")
-    .select("id, owner_id, starts_at, ends_at, slot_label, status, note, services(name), cars(brand, model, plate), profiles!bookings_owner_id_fkey(name, phone), invites(id, name, phone, brand, model, plate)")
+    .select("id, owner_id, starts_at, ends_at, slot_label, status, note, address, services(name), cars(brand, model, plate), profiles!bookings_owner_id_fkey(name, phone), invites(id, name, phone, brand, model, plate)")
     .eq("business_id", biz.id).in("status", ["requested", "approved"]).gte("ends_at", new Date(Date.now() - 864e5).toISOString())
     .order("starts_at").limit(200);
   const all = (rows ?? []) as unknown as Row[];
@@ -75,6 +75,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         <p><b>{b.services?.name ?? "Ραντεβού"}</b></p>
         {car(b) && <p className="meta">{car(b)}</p>}
         <p className="meta">{c ? <Link href={c}>{who(b)}</Link> : who(b)}{phone(b) ? ` · ${phone(b)}` : ""}</p>
+        {b.address && <p className="meta"><a className="bk-link" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.address)}`} target="_blank" rel="noopener"><Icon n="pin" s={15} /> Στον χώρο του πελάτη: {b.address}</a></p>}
         {b.note && <p className="j-c">«{b.note}»</p>}
         {b.status === "requested" && b.owner_id && <DriverTrust t={trust[b.owner_id]} />}
       </div>

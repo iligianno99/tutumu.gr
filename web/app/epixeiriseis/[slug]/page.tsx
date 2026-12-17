@@ -243,7 +243,7 @@ export default async function Page({ params, searchParams }: P & SP) {
                 <Link className="btn full lg" href="/garage/new"><Icon n="plus" s={18} /> Πρόσθεσε αυτοκίνητο</Link>
               </div>
             ) : (
-              <BookingForm biz={b} services={services} cars={booking.cars} busy={booking.busy} now={booking.now} pre={sp.y} />
+              <BookingForm biz={b} services={services} cars={booking.cars} busy={booking.busy} now={booking.now} pre={sp.y} lastAddress={booking.lastAddress} />
             )}
           </div>
         </div>

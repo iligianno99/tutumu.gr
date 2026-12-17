@@ -11,11 +11,12 @@ import { eur } from "@/lib/cars";
 type Hours = Pick<Business, "id" | "slug" | "open_days" | "open_time" | "close_time" | "week_hours" | "closed_dates" | "capacity" | "booking_mode" | "booking_windows">;
 
 // Pick service, car, day and a free time. The database checks hours and capacity again on save.
-export default function BookingForm({ biz, services, cars, busy, now, pre }: {
-  biz: Hours; services: Service[]; cars: { id: string; label: string }[]; busy: Busy[]; now: { ymd: string; min: number }; pre?: string;
+export default function BookingForm({ biz, services, cars, busy, now, pre, lastAddress = "" }: {
+  biz: Hours; services: Service[]; cars: { id: string; label: string }[]; busy: Busy[]; now: { ymd: string; min: number }; pre?: string; lastAddress?: string;
 }) {
   const [svc, setSvc] = useState(services.find((s) => s.id === pre)?.id ?? services[0]?.id ?? "");
   const dur = services.find((s) => s.id === svc)?.duration_min ?? 60;
+  const atYou = !!services.find((s) => s.id === svc)?.at_customer; // the business comes to the driver
   const days = bookDays(biz);
   const wmode = biz.booking_mode === "windows";
   const wins = (d: string) => dayWindows(biz.booking_windows ?? [], d, busy, now);
@@ -98,6 +99,14 @@ export default function BookingForm({ biz, services, cars, busy, now, pre }: {
       ) : <p className="meta">Δεν υπάρχει ελεύθερη ώρα αυτή τη μέρα. Διάλεξε άλλη.</p>}
       </>)}
 
+      {atYou && (
+        <>
+          <label htmlFor="address">Πού θα γίνει η υπηρεσία;</label>
+          <input id="address" name="address" required maxLength={200} autoComplete="street-address" defaultValue={lastAddress}
+            placeholder="Οδός, αριθμός, περιοχή" data-err="Γράψε τη διεύθυνση όπου θα είναι το αυτοκίνητο." />
+          <p className="meta">Η επιχείρηση έρχεται σε εσένα: γράψε πού θα είναι το αυτοκίνητο.</p>
+        </>
+      )}
       <label htmlFor="note">Σημείωση <span className="opt">προαιρετικό</span></label>
       <textarea id="note" name="note" rows={2} maxLength={500} placeholder="π.χ. ακούγεται θόρυβος στα φρένα" />
       <button className="btn full lg" disabled={!time}><Icon n="cal" s={18} /> {!time ? (wmode ? "Διάλεξε παράθυρο" : "Διάλεξε ώρα") : wmode ? `Κλείσε για ${dayNum(day)} · ${win?.label ?? ""}` : `Κλείσε για ${dayNum(day)} στις ${time}`}</button>

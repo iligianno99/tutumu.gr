@@ -62,11 +62,13 @@ export async function getBusy(bizId: string) {
 // What the booking form needs: the driver's cars and the business's busy times.
 export async function getBookingData(bizId: string, ownerId: string) {
   const supabase = await createClient();
-  const [{ data: cars }, b] = await Promise.all([
+  const [{ data: cars }, { data: last }, b] = await Promise.all([
     supabase.from("cars").select("id, brand, model, plate").eq("owner_id", ownerId).order("created_at"),
+    // The address of the driver's last booking at their place, to prefill the next one.
+    supabase.from("bookings").select("address").eq("owner_id", ownerId).neq("address", "").order("created_at", { ascending: false }).limit(1).maybeSingle(),
     getBusy(bizId),
   ]);
-  return { cars: (cars ?? []).map((c) => ({ id: c.id, label: `${c.brand} ${c.model} · ${c.plate}` })), ...b };
+  return { cars: (cars ?? []).map((c) => ({ id: c.id, label: `${c.brand} ${c.model} · ${c.plate}` })), lastAddress: (last?.address as string | undefined) ?? "", ...b };
 }
 
 // Job kinds this business may record (from its types).
