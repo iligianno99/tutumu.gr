@@ -9,6 +9,7 @@ import { Kpi, NorthStar, ActiveDrivers, pct, ymd, type Growth, type Activity } f
 import { today, fmtDate } from "@/lib/cars";
 import { addDays } from "@/lib/bookings";
 import { channelLabel } from "@/lib/channels";
+import SourceIcon from "@/components/SourceIcon";
 import "../../garage.css";
 import "../../epixeirisi/biz.css";
 import "../admin.css";
@@ -43,7 +44,7 @@ function Sources({ c }: { c: Channels }) {
           <thead><tr><th>Κανάλι</th><th className="n">Επισκέψεις</th><th className="n">Εγγραφές</th></tr></thead>
           <tbody>{c.channels.map(([k, n, conv]) => (
             <tr key={k}>
-              <td><span className="adm-ch-l">{channelLabel(k)}</span><span className="adm-ch-bar" style={{ width: `${(n / max) * 100}%` }} /></td>
+              <td><span className="adm-ch-l"><SourceIcon channel={k} /> {channelLabel(k)}</span><span className="adm-ch-bar" style={{ width: `${(n / max) * 100}%` }} /></td>
               <td className="n"><b>{n}</b> <small>{pct(n, c.total)}%</small></td>
               <td className="n">{cr(conv, n)}</td>
             </tr>
@@ -51,13 +52,13 @@ function Sources({ c }: { c: Channels }) {
         </table>
         <div className="adm-ch-grid">
           <div><h3>Πηγές</h3>
-            {c.sources.length ? <ul className="adm-ch-list">{c.sources.map(([src, ch, n, conv]) => <li key={src + ch}><span>{src}<small>{channelLabel(ch)}</small></span><b>{n}</b><small>{conv ? `${conv} εγγρ.` : ""}</small></li>)}</ul> : <p className="meta">Μόνο απευθείας επισκέψεις.</p>}
+            {c.sources.length ? <ul className="adm-ch-list">{c.sources.map(([src, ch, n, conv]) => <li key={src + ch} className="ic"><SourceIcon source={ch === "friend" || ch === "invite" ? null : src} channel={ch} /><span>{src}<small>{channelLabel(ch)}</small></span><b>{n}</b><small>{conv ? `${conv} εγγρ.` : ""}</small></li>)}</ul> : <p className="meta">Μόνο απευθείας επισκέψεις.</p>}
           </div>
           <div><h3>Σελίδες εισόδου</h3>
             <ul className="adm-ch-list">{c.landing.map(([path, n, conv, srch]) => <li key={path}><span>{path}<small>{srch ? `${srch} από αναζήτηση` : " "}</small></span><b>{n}</b><small>{conv ? `${conv} εγγρ.` : ""}</small></li>)}</ul>
           </div>
           {c.campaigns.length ? <div><h3>Καμπάνιες (utm_campaign)</h3>
-            <ul className="adm-ch-list">{c.campaigns.map(([name, src, n, conv]) => <li key={name}><span>{name}<small>{src ?? ""}</small></span><b>{n}</b><small>{conv ? `${conv} εγγρ.` : ""}</small></li>)}</ul>
+            <ul className="adm-ch-list">{c.campaigns.map(([name, src, n, conv]) => <li key={name} className="ic"><SourceIcon source={src} channel="other" /><span>{name}<small>{src ?? ""}</small></span><b>{n}</b><small>{conv ? `${conv} εγγρ.` : ""}</small></li>)}</ul>
           </div> : null}
         </div>
       </> : <p className="meta">Δεν υπάρχουν ακόμα επισκέψεις με κανάλι σε αυτή την περίοδο.</p>}

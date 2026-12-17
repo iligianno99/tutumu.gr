@@ -62,6 +62,12 @@ const P = {
   facebook: <path d="M15 3h-2a4 4 0 0 0-4 4v3H7v4h2v7h4v-7h2.5l.5-4h-3V7.5a.5.5 0 0 1 .5-.5H16V3Z" />,
   instagram: <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.5 6.5h.01" /></>,
   tiktok: <path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.5 2.8 2.3 4.5 5 4.8" />,
+  google: <path d="M21 12h-9v3.2h5.4A6.2 6.2 0 1 1 16.2 7.5" />,
+  youtube: <><rect x="2" y="5" width="20" height="14" rx="4" /><path d="m10 9 5 3-5 3Z" /></>,
+  whatsapp: <><path d="M3 21l1.6-4.5A9 9 0 1 1 7.7 19.7Z" /><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5" /></>,
+  viber: <><path d="M12 2.5c5 0 8.8 2.4 8.8 7.8 0 5-3.6 7.4-8.8 7.4l-4 3.3v-3.7c-3.3-1.1-4.8-3.5-4.8-7C3.2 4.9 7 2.5 12 2.5Z" /><path d="M9.5 7c0 3 2.2 5.5 5.5 5.5" /></>,
+  linkedin: <><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M8 11v6M8 7.5h.01M12 17v-6M12 13.5a2.5 2.5 0 0 1 5 0V17" /></>,
+  xlogo: <path d="M4 4h4.5L20 20h-4.5ZM19.5 4 13 11.3M4.5 20l6.6-7.3" />,
   tag: <><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z" /><circle cx="7.5" cy="7.5" r="1.5" /></>,
 };
 export type IconName = keyof typeof P;

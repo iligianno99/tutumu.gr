@@ -342,3 +342,12 @@ button.ld-heat{cursor:pointer}
 .nl-tm{font-size:13px;font-weight:700;color:var(--mut);padding-top:1px;font-variant-numeric:tabular-nums}
 .nl-b{display:grid;gap:3px;min-width:0;font-size:14px}.nl-b>b{font-size:14px}.nl-b>span{overflow-wrap:anywhere}.nl-b small{color:var(--mut);font-size:13px}
 .nl-b .tpl-tag{margin-left:6px}.nl-tags{display:flex;flex-wrap:wrap;gap:4px}.nl-tags .tpl-tag{margin:0}.tpl-tag.no{background:#fde2e2;color:#8a1c1c}
+/* Channel and source icons (components/SourceIcon), brand colours where known */
+.src-ic{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:var(--card);color:var(--i);flex-shrink:0;vertical-align:middle}
+@media(prefers-color-scheme:dark){.src-ic{color:var(--y)}}
+.src-facebook{color:#1877f2!important;background:#1877f21a}.src-instagram{color:#d62976!important;background:#d629761a}
+.src-tiktok{color:light-dark(#111,#fff)!important}.src-youtube{color:#ff0000!important;background:#ff00001a}
+.src-whatsapp{color:#25d366!important;background:#25d3661a}.src-viber{color:#7360f2!important;background:#7360f21a}
+.src-linkedin{color:#0a66c2!important;background:#0a66c21a}.src-google{color:#4285f4!important;background:#4285f41a}
+.adm-ch-l{display:flex!important;align-items:center;gap:8px}
+.adm-ch-list li.ic{grid-template-columns:auto 1fr auto 64px}
