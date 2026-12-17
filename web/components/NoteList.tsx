@@ -18,11 +18,14 @@ export default function NoteList({ notes }: { notes: Note[] }) {
   const done = (id: string) => {
     if (read.has(id)) return;
     setRead((s) => new Set(s).add(id));
-    markRead(id);
+    // The bell count lives in the layout, which a client navigation keeps: refresh it once the read is saved.
+    return markRead(id).then(() => router.refresh());
   };
   const open = (n: Note) => {
-    done(n.id);
-    if (n.link.startsWith("/")) router.push(n.link);
+    const saved = done(n.id);
+    if (!n.link.startsWith("/")) return;
+    router.push(n.link);
+    if (saved) saved.then(() => router.refresh());
   };
 
   return (

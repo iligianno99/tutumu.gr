@@ -272,6 +272,7 @@ export async function markAllRead() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (user) await supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("user_id", user.id).is("read_at", null);
+  revalidatePath("/", "layout");
   redirect("/eidopoiiseis");
 }
 
