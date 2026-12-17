@@ -29,6 +29,17 @@ channel, source and campaign show on `/diaxeirisi/statistika` → «Από πο�
 - `utm_campaign` = one name per guide (e.g. `teli2027`, `kteo`)
 - Listings on other sites (directories, classifieds): `utm_source=<site, e.g. vrisko>&utm_medium=referral&utm_campaign=listing` → channel «Παραπομπές»; paid ads there use `utm_medium=display` (banner) or `cpc` (pay per click) with `utm_campaign=<ad name>`.
 
+## Ready texts (the owner's final wording: use as is)
+### Facebook groups
+```
+Γεια σας! Είμαι ο Ηλίας και έφτιαξα το Tutumu 🚗
+Είναι μια δωρεάν εφαρμογή που σου θυμίζει πότε λήγει το ΚΤΕΟ, η ασφάλεια, τα τέλη και πότε θέλει service το αυτοκίνητο.
+Κρατάς και όλες τις εργασίες του αυτοκινήτου σε ένα σημείο, στο κινητό σου.
+Ανοίγει από τον browser, δεν κατεβάζεις τίποτα.
+👉 https://tutumu.gr/?utm_source=facebook&utm_medium=group&utm_campaign=fb-omades
+Είναι ακόμα στην αρχή, οπότε αν το δοκιμάσετε, θα χαρώ πολύ να μου πείτε τη γνώμη σας 🙏
+```
+
 ## Visual style
 Indigo `#170A96`, yellow `#FFCC0D`, dark background `#0C0A1F`, radial gradient indigo → dark; bold system-ui type;
 tutumu logo top left; yellow pill for deadlines and tags.
