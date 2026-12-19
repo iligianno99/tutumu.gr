@@ -76,7 +76,13 @@ export function dueState(d: string): DueState {
 }
 export function dueText(d: string) {
   const n = daysUntil(d);
-  if (n < 0) return n === -1 ? "έληξε χθες" : `έληξε πριν ${-n} μέρες`;
+  if (n < 0) {
+    const ago = -n;
+    if (ago === 1) return "έληξε χθες";
+    if (ago <= 60) return `έληξε πριν ${ago} μέρες`;
+    const m = Math.round(ago / 30.4);
+    return m < 24 ? `έληξε πριν ${m} μήνες` : `έληξε πριν ${Math.round(m / 12)} χρόνια`;
+  }
   if (n === 0) return "λήγει σήμερα";
   if (n === 1) return "αύριο";
   if (n <= 60) return `σε ${n} μέρες`;
