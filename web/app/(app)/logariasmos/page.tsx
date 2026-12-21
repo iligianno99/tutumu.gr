@@ -73,7 +73,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
           <h2>Πώς σε αξιολογούν οι επιχειρήσεις</h2>
           {mr && mr.communication != null ? (
             <div className="acc-rate">{CUSTOMER_CRITERIA.map(([k, l]) => <p key={k} className="acc-row"><span className="meta">{l}</span><Stars value={Number(mr[k])} s={16} count={mr.rated} /></p>)}</div>
-          ) : <p className="meta">{mr?.rated ? `Έχεις ${mr.rated} ${mr.rated === 1 ? "αξιολόγηση" : "αξιολογήσεις"}. ` : ""}Ο μέσος όρος φαίνεται από ${RATING_MIN} αξιολογήσεις και πάνω.</p>}
+          ) : <p className="meta">{mr?.rated ? `Έχεις ${mr.rated} ${mr.rated === 1 ? "αξιολόγηση" : "αξιολογήσεις"}. ` : ""}Ο μέσος όρος φαίνεται από {RATING_MIN} αξιολογήσεις και πάνω.</p>}
           <p className="meta">Μετά από εργασία, η επιχείρηση μπορεί να σε αξιολογήσει σε Συνεννόηση και Πληρωμή. Οι επιχειρήσεις όπου έχεις ραντεβού βλέπουν μόνο τον μέσο όρο, όχι ποιος έγραψε τι, μαζί με το πόσα ραντεβού σου ολοκληρώθηκαν. Αν κάτι δεν σου φαίνεται σωστό, γράψε μας στο hello@tutumu.gr.</p>
         </section>
       )}
