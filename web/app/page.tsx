@@ -5,7 +5,7 @@ import { SITE, SOCIAL, ldJson } from "@/lib/site";
 import { getProfile, homeOf } from "@/lib/auth";
 import KteoTry from "@/components/KteoTry";
 import Icon from "@/components/Icon";
-import { GUIDES } from "@/lib/guides";
+import { liveGuides } from "@/lib/guides";
 import { HOME_FAQ as FAQ } from "@/lib/faq";
 import "./landing.css";
 
@@ -60,6 +60,7 @@ const LD = {
 
 export default async function Home() {
   const p = await getProfile();
+  const newest = liveGuides()[0];
   const cta = p ? (
     <Link className="btn yel lg" href={homeOf(p.role)}>Ο λογαριασμός μου</Link>
   ) : (
@@ -99,9 +100,9 @@ export default async function Home() {
       </section>
 
       <section className="lp-sec narrow lp-guide" aria-label="Χρήσιμα">
-        <Link href={`/chrisima/${GUIDES[0].slug}`} className="lp-guide-a">
-          <span className="lp-guide-ic"><Icon n={GUIDES[0].icon} s={22} /></span>
-          <span><small className="lp-guide-k">Νέος οδηγός</small><b>{GUIDES[0].title}</b><small>{GUIDES[0].desc}</small></span>
+        <Link href={`/chrisima/${newest.slug}`} className="lp-guide-a">
+          <span className="lp-guide-ic"><Icon n={newest.icon} s={22} /></span>
+          <span><small className="lp-guide-k">{newest.category === "Συγκρίσεις" ? "Νέα σύγκριση" : "Νέος οδηγός"}</small><b>{newest.title}</b><small>{newest.desc}</small></span>
           <Icon n="chevron" s={20} />
         </Link>
       </section>

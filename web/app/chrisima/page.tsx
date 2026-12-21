@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { GUIDES, CATEGORIES, UPCOMING, coverOf } from "@/lib/guides";
+import { liveGuides, CATEGORIES, UPCOMING, coverOf } from "@/lib/guides";
 import { crumbs, ldJson, SITE } from "@/lib/site";
 import { getProfile } from "@/lib/auth";
 import { fmtDate } from "@/lib/cars";
@@ -9,15 +9,18 @@ import Icon, { type IconName } from "@/components/Icon";
 import { GuideCard } from "./parts";
 import "./chrisima.css";
 
-export const metadata: Metadata = {
-  title: "Χρήσιμα για οδηγούς",
-  description: "Οδηγοί για τον οδηγό στην Ελλάδα: τέλη κυκλοφορίας, ΚΤΕΟ, προθεσμίες, κόστη και συντήρηση, απλά και ενημερωμένα.",
-  alternates: { canonical: "/chrisima" },
-  openGraph: GUIDES[0] ? { images: [{ url: coverOf(GUIDES[0]), width: 1200, height: 630 }] } : undefined,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const top = liveGuides()[0];
+  return {
+    title: "Χρήσιμα για οδηγούς",
+    description: "Οδηγοί και συγκρίσεις αυτοκινήτων για τον οδηγό στην Ελλάδα: τέλη κυκλοφορίας, ΚΤΕΟ, προθεσμίες, κόστη και συντήρηση, απλά και ενημερωμένα.",
+    alternates: { canonical: "/chrisima" },
+    openGraph: top ? { images: [{ url: coverOf(top), width: 1200, height: 630 }] } : undefined,
+  };
+}
 export const revalidate = 3600; // the countdown changes daily
 
-const CAT_ICON: Record<string, IconName> = { "Προθεσμίες": "cal", "Κόστη": "euro", "Συντήρηση": "wrench" };
+const CAT_ICON: Record<string, IconName> = { "Προθεσμίες": "cal", "Κόστη": "euro", "Συντήρηση": "wrench", "Συγκρίσεις": "car" };
 
 // Days until the road tax deadline (31/12), Athens date.
 function roadTaxDays() {
@@ -28,6 +31,7 @@ function roadTaxDays() {
 
 export default async function Page() {
   const p = await getProfile();
+  const GUIDES = liveGuides();
   const [top, ...rest] = GUIDES;
   const days = roadTaxDays();
   const ld = [
@@ -45,7 +49,7 @@ export default async function Page() {
 
       <section className="gx-hero">
         <div className="gx-hero-t">
-          <span className="gx-pill"><Icon n="spark" s={14} /> Νέος οδηγός κάθε Τετάρτη</span>
+          <span className="gx-pill"><Icon n="spark" s={14} /> Νέος οδηγός κάθε Τετάρτη, σύγκριση κάθε Πέμπτη</span>
           <h1>Χρήσιμα για οδηγούς</h1>
           <p>Προθεσμίες, κόστη και συντήρηση του αυτοκινήτου, απλά και ενημερωμένα. Χωρίς ψιλά γράμματα.</p>
           <nav className="gx-cats" aria-label="Κατηγορίες">

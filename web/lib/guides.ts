@@ -2,13 +2,22 @@
 // share images and «Σχετικά» read this list. Cover: public/chrisima/<slug>.jpg (scripts/guide-cover.cjs, 1200x630).
 import type { IconName } from "@/components/Icon";
 
-export const CATEGORIES = ["Προθεσμίες", "Κόστη", "Συντήρηση"] as const;
+export const CATEGORIES = ["Προθεσμίες", "Κόστη", "Συντήρηση", "Συγκρίσεις"] as const;
 export type Guide = {
   slug: string; title: string; desc: string; icon: IconName; category: (typeof CATEGORIES)[number];
   published: string; updated: string; minutes: number;
 };
 
 export const GUIDES: Guide[] = [
+  // Car comparisons (lib/comparisons.ts): one every Thursday, scheduled by `published`.
+  { slug: "toyota-yaris-cross-vs-dacia-duster", title: "Toyota Yaris Cross ή Dacia Duster: ποιο σου κοστίζει λιγότερο;", desc: "Τα δύο υβριδικά μικρά SUV δίπλα δίπλα: τιμή, καύσιμα, τέλη κυκλοφορίας, χώρος και εγγύηση. Και ποιο ταιριάζει σε σένα.", icon: "car", category: "Συγκρίσεις", published: "2026-12-24", updated: "2026-12-24", minutes: 5 },
+  { slug: "kia-sportage-vs-hyundai-tucson", title: "Kia Sportage ή Hyundai Tucson: ίδιος κινητήρας, τι αλλάζει;", desc: "Ίδιο υβριδικό, ίδιο μέγεθος. Η διαφορά είναι στην εγγύηση, στον χώρο και στην τιμή. Δες ποιο σου βγαίνει φθηνότερο.", icon: "car", category: "Συγκρίσεις", published: "2026-12-31", updated: "2026-12-31", minutes: 5 },
+  { slug: "peugeot-2008-vs-vw-t-roc", title: "Peugeot 2008 ή VW T-Roc: αξίζουν τα 5.000 € διαφορά;", desc: "Γαλλικό ή γερμανικό μικρό SUV: τιμή, κατανάλωση, τέλη 0 € ή 83 €, πορτμπαγκάζ και ποιο σου ταιριάζει.", icon: "car", category: "Συγκρίσεις", published: "2027-01-07", updated: "2027-01-07", minutes: 5 },
+  { slug: "toyota-yaris-vs-peugeot-208", title: "Toyota Yaris ή Peugeot 208: ποιο καίει λιγότερο;", desc: "Full hybrid ή mild hybrid; Η διαφορά στα καύσιμα φτάνει τα 500 € τον χρόνο. Τιμή, χώρος, τέλη και εγγύηση.", icon: "car", category: "Συγκρίσεις", published: "2027-01-14", updated: "2027-01-14", minutes: 5 },
+  { slug: "dacia-sandero-vs-fiat-grande-panda", title: "Dacia Sandero ή Fiat Grande Panda: ποιο είναι το καλύτερο φθηνό;", desc: "Το φθηνότερο καινούργιο αυτοκίνητο απέναντι στο νέο Panda: τιμή, υγραέριο ή hybrid, αυτόματο, τέλη και χώρος.", icon: "car", category: "Συγκρίσεις", published: "2027-01-21", updated: "2027-01-21", minutes: 5 },
+  { slug: "byd-atto-3-vs-tesla-model-y", title: "BYD Atto 3 ή Tesla Model Y: πόσο κοστίζουν τον χρόνο;", desc: "Δύο ηλεκτρικά SUV: τιμή, φόρτιση στο σπίτι, 0 € τέλη, χώρος, μπαταρία και εγγύηση.", icon: "car", category: "Συγκρίσεις", published: "2027-01-28", updated: "2027-01-28", minutes: 5 },
+  { slug: "mg-zs-vs-toyota-c-hr", title: "MG ZS ή Toyota C-HR: φθηνό κινέζικο ή σιγουριά;", desc: "Δύο full hybrid SUV με 5.000 € διαφορά: τιμή, ίπποι, χώρος, εγγύηση και μεταπωλητική αξία.", icon: "car", category: "Συγκρίσεις", published: "2027-02-04", updated: "2027-02-04", minutes: 5 },
+  { slug: "citroen-e-c3-vs-dacia-spring", title: "Citroën ë-C3 ή Dacia Spring: τα φθηνότερα ηλεκτρικά", desc: "Τιμή, επιδότηση, κόστος φόρτισης, αυτονομία και χώρος στα δύο πιο φθηνά ηλεκτρικά αυτοκίνητα.", icon: "car", category: "Συγκρίσεις", published: "2027-02-11", updated: "2027-02-11", minutes: 5 },
   { slug: "taxidi-giortes", title: "Ταξίδι για τις γιορτές: τι ελέγχεις στο αυτοκίνητο", desc: "Χαρτιά, λάστιχα, αλυσίδες, μπαταρία και πορτμπαγκάζ. Τι ελέγχεις σε 15 λεπτά πριν φύγεις και τι πρόστιμα γλιτώνεις.", icon: "car", category: "Συντήρηση", published: "2026-12-13", updated: "2026-12-13", minutes: 4 },
   { slug: "teli-kykloforias-2027", title: "Τέλη κυκλοφορίας 2027", desc: "Πόσα πληρώνεις, μέχρι πότε, πώς πληρώνεις και τι πρόστιμα έχει η καθυστέρηση. Με υπολογιστή.", icon: "receipt", category: "Προθεσμίες", published: "2026-12-09", updated: "2026-12-09", minutes: 5 },
 ];
@@ -22,7 +31,15 @@ export const UPCOMING: { title: string; category: Guide["category"]; icon: IconN
   { title: "Λάστιχα χειμώνα: πίεση, φθορά και πότε αλλάζουν", category: "Συντήρηση", icon: "tyre" },
 ];
 
+/** Today in Athens as YYYY-MM-DD. A guide with a later `published` date is scheduled: hidden everywhere until that day. */
+export function athensToday() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Athens", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+}
+export const isLive = (g: Guide) => g.published <= athensToday();
+/** Published guides, newest first. Call it at request time (never at module level), so scheduled ones appear on their day. */
+export const liveGuides = () => GUIDES.filter(isLive).sort((a, b) => b.published.localeCompare(a.published));
+
 export const guide = (slug: string) => GUIDES.find((g) => g.slug === slug)!;
 export const coverOf = (g: Guide) => `/chrisima/${g.slug}.jpg`;
 /** Other guides, same category first. */
-export const related = (g: Guide, n = 3) => GUIDES.filter((x) => x.slug !== g.slug).sort((a, b) => Number(b.category === g.category) - Number(a.category === g.category)).slice(0, n);
+export const related = (g: Guide, n = 3) => liveGuides().filter((x) => x.slug !== g.slug).sort((a, b) => Number(b.category === g.category) - Number(a.category === g.category)).slice(0, n);

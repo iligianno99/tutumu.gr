@@ -88,7 +88,7 @@
 .gx-tool:hover{border-color:var(--i)}.gx-tool>span:nth-child(2){flex:1;display:grid}.gx-tool small{color:var(--mut);font-size:13px}
 .gx-ic{width:38px;height:38px;border-radius:12px;display:inline-grid;place-items:center;background:var(--ys);color:light-dark(var(--i),var(--y));flex:none}
 .gx-cols{display:grid;gap:18px;margin-top:30px}
-@media(min-width:860px){.gx-cols{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:700px){.gx-cols{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:1100px){.gx-cols{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .gx-col{display:grid;gap:10px;align-content:start;scroll-margin-top:84px}
 .gx-col h2{display:flex;align-items:center;gap:10px;font-size:21px;margin:0 0 4px}
 .gx-soon{display:flex;align-items:center;gap:10px;border:1px dashed var(--line);border-radius:14px;padding:12px 14px;color:var(--mut);font-size:15px}
@@ -96,3 +96,18 @@
 .gx-cta{display:grid;gap:14px;align-items:center;margin-top:34px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px}
 .gx-cta h2{margin:0 0 6px;font-size:24px}.gx-cta p{margin:0;color:var(--mut);font-size:16px;max-width:620px}
 @media(min-width:760px){.gx-cta{grid-template-columns:1fr auto;padding:28px 32px}}
+/* Car comparisons («Συγκρίσεις») */
+.cmp-grid{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:8px 0}
+.cmp-r{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;padding:10px 14px;border-top:1px solid var(--line);font-size:15px;line-height:1.4}
+.cmp-r>b{grid-column:1/-1;font-size:13px;color:var(--mut);font-weight:600}
+.cmp-h{border-top:0;background:var(--i);color:#fff;font-weight:800}
+.cmp-tot{background:var(--ys)}.cmp-tot span{font-weight:800;font-size:17px}
+@media(min-width:700px){.cmp-r{grid-template-columns:200px 1fr 1fr}.cmp-r>b{grid-column:auto;font-size:14px}.cmp-h::before{content:""}}
+.cmp-note{display:flex;gap:6px;align-items:flex-start;font-size:14px!important;color:var(--mut);margin:6px 0 0}.cmp-note svg{flex:none;margin-top:3px}
+.cmp-pick{display:grid;gap:12px}
+@media(min-width:620px){.cmp-pick{grid-template-columns:1fr 1fr}}
+.cmp-pick>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.cmp-pick h3{margin:0 0 6px}.cmp-pick ul{list-style:none;padding:0;margin:0}
+.cmp-pick li{display:flex;gap:8px;align-items:flex-start;padding:4px 0}.cmp-pick li svg{flex:none;margin-top:4px;color:var(--ok,#16a34a)}
+.cmp-verdict{background:var(--ys);border-radius:16px;padding:14px 16px;margin-top:14px}
+.cmp-sched{display:flex;gap:8px;align-items:center;background:#fff4d1;color:#5c4400;border:1px solid #f0d070;border-radius:12px;padding:10px 14px;font-weight:700;font-size:15px!important}

@@ -16,8 +16,12 @@ channel, source and campaign show on `/diaxeirisi/statistika` → «Από πο�
   - 2 Facebook posts (Thursday and Sunday, 19:30): image, text and link.
   - 1 Instagram carousel (Friday, 19:30): 6 slides at 1080×1350, «link in bio».
   - 2 stories on FB and IG (Saturday 11:00 countdown or info; Tuesday 19:30 sign-up push): 1080×1920.
+- **Thursday:** one car comparison («Συγκρίσεις», `/chrisima/<a>-vs-<b>`), prepared ahead and published automatically at 00:00 Athens time:
+  1. Add the entry to `web/lib/guides.ts` (category Συγκρίσεις, `published` = the Thursday) and the data to `web/lib/comparisons.ts` (cars, sections, verdict, FAQ, `social` texts, `campaign`). The page `app/chrisima/[slug]` draws it; until its date it is a 404 for everyone except an admin (banner «Προγραμματισμένη»). Index, sitemap, llms.txt and «Διάβασε επίσης» use `liveGuides()`.
+  2. Cover with `scripts/guide-cover.cjs`, story with `node web/scripts/story-image.cjs` (1080×1920 in `public/chrisima/social/<slug>-story.jpg`).
+  3. Friday: story on FB + IG at 11:00 (link sticker, `utm_medium=story`) and a Facebook post at 19:30 (image + link, `utm_medium=social`), `utm_campaign` = the comparison's `campaign`. Prices are «ενδεικτικές» with the month (`PRICES_AS_OF`); check them before each one goes live.
 - All of the week's pieces go to the owner once for approval, then they are scheduled in Meta Business Suite.
-- The Instagram bio link is `https://tutumu.gr` and never changes (no utm: bio visits show as Social / instagram when the app sends the referrer, otherwise as Απευθείας). «Link in bio» posts lead there; the home page shows the newest guide (card under the KTEO box, from `GUIDES[0]`).
+- The Instagram bio link is `https://tutumu.gr` and never changes (no utm: bio visits show as Social / instagram when the app sends the referrer, otherwise as Απευθείας). «Link in bio» posts lead there; the home page shows the newest guide (card under the KTEO box, the newest of `liveGuides()`).
 
 ## Reels (Μύθος ή αλήθεια)
 - Short vertical videos (15–20 s, 1080×1920 MP4, no sound: the owner adds music from Instagram's library). Text over the brand background; each answer is checked against sources first.

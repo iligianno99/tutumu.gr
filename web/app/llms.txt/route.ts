@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { BIZ_TYPES } from "@/lib/biz";
 import { SITE, SOCIAL } from "@/lib/site";
-import { GUIDES } from "@/lib/guides";
+import { liveGuides } from "@/lib/guides";
 import { BIZ_FAQ, HOME_FAQ } from "@/lib/faq";
 
 // /llms.txt (llmstxt.org): a plain Markdown map of the public site for AI search (ChatGPT, Perplexity, Claude, Gemini).
@@ -33,7 +33,7 @@ ${Object.entries(SOCIAL).map(([k, v]) => `- ${k}: ${v}`).join("\n")}
 
 ## Οδηγοί
 
-${GUIDES.map((g) => `- [${g.title}](${SITE}/chrisima/${g.slug}): ${g.desc} (ενημέρωση ${g.updated})`).join("\n")}
+${liveGuides().map((g) => `- [${g.title}](${SITE}/chrisima/${g.slug}): ${g.desc} (ενημέρωση ${g.updated})`).join("\n")}
 
 ## Κατάλογος ανά είδος
 
