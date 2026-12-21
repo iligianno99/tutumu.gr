@@ -31,6 +31,7 @@ export const NAV: Record<Role, NavItem[]> = {
     { href: "/diaxeirisi/xristes", label: "Χρήστες", icon: "users" },
     { href: "/diaxeirisi/leads", label: "CRM", icon: "trophy" },
     { href: "/diaxeirisi/epixeiriseis", label: "Επιχειρήσεις", icon: "store" },
+    { href: "/diaxeirisi/chrisima", label: "Χρήσιμα", icon: "book" },
     { href: "/diaxeirisi/minimata", label: "Μηνύματα", icon: "mail" },
     { href: "/logariasmos", label: "Λογαριασμός", icon: "user" },
   ],

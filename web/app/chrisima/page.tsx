@@ -49,7 +49,6 @@ export default async function Page() {
 
       <section className="gx-hero">
         <div className="gx-hero-t">
-          <span className="gx-pill"><Icon n="spark" s={14} /> Νέος οδηγός κάθε Τετάρτη, σύγκριση κάθε Πέμπτη</span>
           <h1>Χρήσιμα για οδηγούς</h1>
           <p>Προθεσμίες, κόστη και συντήρηση του αυτοκινήτου, απλά και ενημερωμένα. Χωρίς ψιλά γράμματα.</p>
           <nav className="gx-cats" aria-label="Κατηγορίες">
