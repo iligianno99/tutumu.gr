@@ -10,6 +10,7 @@ import { today, fmtDate } from "@/lib/cars";
 import { addDays } from "@/lib/bookings";
 import { channelLabel } from "@/lib/channels";
 import SourceIcon from "@/components/SourceIcon";
+import { revenueStreams, type Readiness } from "@/lib/revenue";
 import "../../garage.css";
 import "../../epixeirisi/biz.css";
 import "../admin.css";
@@ -118,13 +119,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   else if (preset) from = addDays(now, 1 - Number(preset));
   const rangeL = custom ? `${from ? fmtDate(from) : "αρχή"} – ${to ? fmtDate(to) : "σήμερα"}` : PRESETS.find(([k]) => k === preset)![1].replace("Όλα", "από την αρχή");
   const supabase = await createClient();
-  const [{ data, error }, { data: ser }, { data: chs }, { data: eng }, { data: gr }, { data: ac }] = await Promise.all([
+  const [{ data, error }, { data: ser }, { data: chs }, { data: eng }, { data: gr }, { data: ac }, { data: rv }] = await Promise.all([
     supabase.rpc("admin_stats", { p_from: from, p_to: to }),
     supabase.rpc("admin_series", { p_from: from, p_to: to }),
     supabase.rpc("admin_channels", { p_from: from, p_to: to }),
     supabase.rpc("admin_engagement", { p_from: from, p_to: to }),
     supabase.rpc("admin_growth", { p_from: from, p_to: to }),
     supabase.rpc("admin_activity", { p_from: from, p_to: to }),
+    supabase.rpc("admin_revenue_readiness"),
   ]);
   const series = ser as Series | null;
   // «Σύσταση φίλου»: the source is a ref code; show who shared the link.
@@ -237,6 +239,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
         ) : null}
       </section> : null}
 
+      {rv ? <RevenueGates r={rv as Readiness} /> : null}
+
       <section className="panel">
         <h2>Στόχοι επικύρωσης</h2>
         {goalGroups.map(([title, gs]) => (
@@ -306,5 +310,38 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
         <p className="meta">Ποσοστό οδηγών που συνδέθηκαν ξανά την Χ εβδομάδα μετά την εγγραφή τους.</p>
       </section>
     </>
+  );
+}
+
+// «Πότε ξεκινούν τα έσοδα»: each revenue stream opens when all its gates are met (targets in lib/revenue.ts,
+// live numbers from admin_revenue_readiness(); always current totals, not the chosen period).
+function RevenueGates({ r }: { r: Readiness }) {
+  const fmt = (n: number, unit?: string) => `${n.toLocaleString("el-GR")}${unit ?? ""}`;
+  return (
+    <section className="panel" aria-labelledby="rv-h">
+      <h2 id="rv-h">Πότε ξεκινούν τα έσοδα</h2>
+      <p className="meta">Κάθε πηγή εσόδων ανοίγει όταν πιάσει όλα τα όριά της. Σημερινά σύνολα (όχι η περίοδος πάνω), χωρίς δοκιμαστικούς λογαριασμούς. Τα όρια είναι εκτιμήσεις, ίδια με το Project management.</p>
+      <ul className="rv">
+        {revenueStreams(r).map((s) => {
+          const ready = s.gates.every((g) => g.v >= g.of);
+          return (
+            <li key={s.name} className={`rv-s${ready ? " ok" : ""}`}>
+              <div className="rv-t"><b>{s.name}</b><span className="rv-w">{ready ? "Έτοιμο" : s.when}</span></div>
+              <small className="rv-why">{s.why}</small>
+              {s.gates.map((g) => {
+                const p = Math.min(100, Math.round((g.v / g.of) * 100));
+                return (
+                  <div key={g.label} className="rv-g">
+                    <span className="rv-l">{g.label}</span>
+                    <span className="rv-n"><b>{fmt(g.v, g.unit)}</b> / {fmt(g.of, g.unit)}</span>
+                    <span className="rv-bar" aria-hidden><i style={{ width: `${Math.max(p, 2)}%` }} /></span>
+                  </div>
+                );
+              })}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
