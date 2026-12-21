@@ -15,7 +15,7 @@ begin
 
   -- owner A
   perform set_config('request.jwt.claims', json_build_object('sub',a,'role','authenticated')::text, true); execute 'set local role authenticated';
-  insert into cars (owner_id,brand,model,plate,km) values (a,'VW','Polo','ΑΑΑ 1',1000) returning id into ca;
+  insert into cars (owner_id,brand,model,plate,km) values (a,'VW','Polo','ΑΑΑ1111',1000) returning id into ca;
   insert into car_due_dates values (ca,'kteo',current_date+20);
   insert into activities (car_id,kind,title,done_on,km) values (ca,'custom','Δική μου',current_date-5,1000);
   insert into bookings (car_id,owner_id,business_id,starts_at,ends_at) values (ca,a,bx,t,t+interval '1 hour');
@@ -25,7 +25,7 @@ begin
 
   -- owner B
   perform set_config('request.jwt.claims', json_build_object('sub',b,'role','authenticated')::text, true); execute 'set local role authenticated';
-  insert into cars (owner_id,brand,model,plate) values (b,'Opel','Corsa','ΒΒΒ 2') returning id into cb;
+  insert into cars (owner_id,brand,model,plate) values (b,'Opel','Corsa','ΒΒΒ2222') returning id into cb;
   select count(*) into n from activities where car_id=ca; out:=out||'B sees A jobs='||n||' (want 0); ';
   select count(*) into n from cars; out:=out||'B cars='||n||' (want 1); ';
   begin insert into activities (car_id,kind,title,done_on) values (ca,'custom','hack',current_date); out:=out||'FAIL B wrote on A car; '; exception when others then out:=out||'ok B blocked; '; end;
@@ -56,6 +56,11 @@ begin
   select count(*) into n from car_due_dates where car_id=ca and kind='oil'; out:=out||'oil due created='||n||'; ';
   select km into n from cars where id=ca; out:=out||'km='||n||' (want 1500); ';
   select count(*) into n from notifications; out:=out||'A notifications='||n||'; ';
+  -- migration 70: no role/email changes on your own profile, no cron jobs, no other people's cars
+  begin update profiles set email='victim@t.test' where id=a; out:=out||'A email change ALLOWED (want blocked); '; exception when others then out:=out||'ok email locked; '; end;
+  begin update profiles set role='admin' where id=a; out:=out||'A role change ALLOWED (want blocked); '; exception when others then out:=out||'ok role locked; '; end;
+  begin perform booking_reminders(); out:=out||'A ran cron ALLOWED (want blocked); '; exception when others then out:=out||'ok cron locked; '; end;
+  out:=out||'A next km of B car='||coalesce(next_service_km(cb)::text,'null')||' (want null); ';
   execute 'reset role';
   raise exception 'RESULT: %', out;
 end $$;

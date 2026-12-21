@@ -22,7 +22,8 @@ export function fill(t: string, v: Record<string, string>) {
 // Placeholders in a text that the template does not know (typos such as {επιχειρηση}).
 export const unknownVars = (t: string, vars: string[]) => [...new Set([...t.matchAll(/\{([^{}]+)\}/g)].map((m) => m[1]))].filter((k) => !vars.includes(k));
 
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+// The one HTML escape for emails (also used by lib/mail.ts): text and attribute values, quotes included.
+export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 export const emailSubject = (s: string, emoji = "") => (emoji ? `${emoji} ` : "") + (/tutumu\.gr\s*$/i.test(s) ? s : `${s} - tutumu.gr`);
 export function emailHtml(o: { subject: string; body: string; button: string; href: string; footer: string; site: string }) {
   return '<div style="font-family:system-ui,sans-serif;max-width:560px;margin:auto;padding:24px;color:#15132b">'

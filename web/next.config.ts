@@ -1,6 +1,20 @@
 import type { NextConfig } from "next";
 
+// Security headers on every response (HSTS comes from Vercel). frame-ancestors / X-Frame-Options stop other sites
+// from framing Tutumu (clickjacking); no camera/mic/location from the browser (photos use the file picker).
+const SECURITY_HEADERS = [
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), browsing-topics=()" },
+];
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  async headers() {
+    return [{ source: "/:path*", headers: SECURITY_HEADERS }];
+  },
   // Photos are shrunk in the browser before upload; this leaves room for a few per job.
   experimental: { serverActions: { bodySizeLimit: "4mb" } },
   // The old clickable prototype is copied to public/prototype at build time.

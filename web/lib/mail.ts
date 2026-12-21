@@ -1,6 +1,6 @@
 import "server-only";
 import { SITE } from "@/lib/site";
-import { emailSubject } from "@/lib/emailTemplates";
+import { emailSubject, esc } from "@/lib/emailTemplates";
 
 // Email through Brevo (transactional API). Key in BREVO_API_KEY (Vercel).
 // Sender: MAIL_FROM ("Όνομα <email>") or else the first active sender in Brevo, preferring one @tutumu.gr.
@@ -25,8 +25,6 @@ async function sender(): Promise<Sender> {
   cached = { s: { name: "Tutumu", email: pick.email }, at: Date.now() };
   return cached.s;
 }
-
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 // Plain text (paragraphs split by blank lines) → branded HTML.
 export function letter(o: { name?: string | null; body: string; cta?: { label: string; href: string } | null; footer?: string; unsub?: string }) {
