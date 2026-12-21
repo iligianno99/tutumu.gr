@@ -14,6 +14,7 @@ import { addDays } from "@/lib/bookings";
 import { fmtDate, today } from "@/lib/cars";
 import { quickOutcome, setNext, syncBrevo } from "./actions";
 import LeadBoard, { type BoardCard } from "./LeadBoard";
+import Playbooks from "./Playbooks";
 import { Empty, Fact, H, HeatBadge, StageBadge } from "./Bits";
 import type { IconName } from "@/components/Icon";
 import "../../garage.css";
@@ -23,7 +24,7 @@ import "../admin.css";
 export const metadata: Metadata = { title: "CRM" };
 
 type SP = { pl?: string; v?: string; q?: string; stadio?: string; p?: string; ok?: string; error?: string; ola?: string; th?: string; c?: string };
-const VIEWS: [string, string, IconName][] = [["pipeline", "Pipeline", "kanban"], ["simera", "Σήμερα", "sun"], ["lista", "Λίστα", "list"], ["perioxes", "Περιοχές", "map"], ["anafores", "Αναφορές", "chart"]];
+const VIEWS: [string, string, IconName][] = [["pipeline", "Pipeline", "kanban"], ["simera", "Σήμερα", "sun"], ["lista", "Λίστα", "list"], ["perioxes", "Περιοχές", "map"], ["anafores", "Αναφορές", "chart"], ["senaria", "Σενάρια", "book"]];
 const PERIODS: [string, string][] = [["", "Όλα"], ["30", "30 ημέρες"], ["90", "90 ημέρες"]];
 const OKS: Record<string, string> = {
   deleted: "Το lead διαγράφηκε.", noanswer: "Καταγράφηκε: δεν απάντησε. Ξανά την επόμενη εργάσιμη.", tomorrow: "Μετατέθηκε για την επόμενη εργάσιμη.",
@@ -71,7 +72,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
         ))}
       </nav>
 
-      {view === "simera" ? <Today /> : view === "pipeline" ? <Board /> : view === "lista" ? <List /> : view === "perioxes" ? <Areas /> : <Reports />}
+      {view === "simera" ? <Today /> : view === "pipeline" ? <Board /> : view === "lista" ? <List /> : view === "perioxes" ? <Areas /> : view === "senaria" ? <><p className="meta lb-help"><Icon n="info" s={15} /> Σενάρια για κλήσεις, μηνύματα και επισκέψεις. Μέσα σε κάθε lead εμφανίζονται με το όνομα και τη σελίδα του συμπληρωμένα.</p><Playbooks /></> : <Reports />}
     </>
   );
 

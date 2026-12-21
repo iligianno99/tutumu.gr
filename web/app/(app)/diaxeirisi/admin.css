@@ -378,3 +378,13 @@ button.ld-heat{cursor:pointer}
 .rv-bar{grid-column:1/-1;height:7px;border-radius:9px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
 .rv-bar i{display:block;height:100%;border-radius:9px;background:#ffcc0d}.rv-s.ok .rv-bar i{background:#1f9d55}
 @media(min-width:900px){.rv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* CRM playbooks */
+.pb-list{display:grid;gap:10px}
+.pb{background:var(--card,light-dark(#fff,#16131f));border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.pb summary{cursor:pointer;display:flex;align-items:center;gap:8px;list-style:none;color:light-dark(var(--i),var(--y))}.pb summary::-webkit-details-marker{display:none}.pb summary::after{content:"▾";margin-left:auto;color:var(--mut)}.pb[open] summary::after{content:"▴"}
+.pb-meta{display:grid;gap:4px;font-size:13px;color:var(--mut);margin:10px 0 4px}.pb-meta span{display:flex;gap:6px;align-items:flex-start}.pb-meta svg{flex:none;margin-top:2px}
+.pb-steps{margin:8px 0 0;padding-left:20px;display:grid;gap:10px}.pb-steps b small{font-weight:400;color:var(--mut)}.pb-steps p{margin:4px 0 0;line-height:1.5}
+.pb-steps textarea{width:100%;margin-top:6px}.pb-steps .inv-link input{display:none}
+.pb-h{font-size:15px;display:flex;align-items:center;gap:6px;margin:14px 0 6px}
+.pb-obj{margin:0;display:grid;gap:8px}.pb-obj dt{font-weight:700}.pb-obj dd{margin:2px 0 0;line-height:1.5;color:var(--mut)}
+.pb-tip{display:flex;gap:6px;align-items:flex-start;background:light-dark(#fff8d6,#2a2410);border-radius:10px;padding:8px 10px;font-size:14px;margin:12px 0 0}.pb-tip svg{flex:none;margin-top:2px}

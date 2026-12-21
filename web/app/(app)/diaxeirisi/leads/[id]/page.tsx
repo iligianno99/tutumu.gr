@@ -15,6 +15,7 @@ import LeadFields from "../LeadFields";
 import { Fact, H, StageBadge } from "../Bits";
 import HeatPick from "../HeatPick";
 import SocialMsg from "../SocialMsg";
+import Playbooks from "../Playbooks";
 import "../../../garage.css";
 import "../../../epixeirisi/biz.css";
 import "../../admin.css";
@@ -129,6 +130,13 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <CopyLink url={leadLink(l.token)} />
           <p className="meta">Όποιος γραφτεί από αυτόν (ή από την έτοιμη σελίδα) συνδέεται αυτόματα με αυτό το lead και το στάδιο γίνεται «Εγγραφή». Με την πρώτη εργασία ή το πρώτο ραντεβού που περνάει γίνεται «Ενεργή χρήση».</p>
           <details className="ld-pitch"><summary><Icon n="chat" s={16} /> Έτοιμο μήνυμα</summary><textarea readOnly rows={5} defaultValue={pitch(l)} aria-label="Έτοιμο μήνυμα" /></details>
+        </section>
+      ) : null}
+
+      {!blocked ? (
+        <section className="panel" id="senaria">
+          <H i="book">Σενάρια</H>
+          <Playbooks lead={l} />
         </section>
       ) : null}
 
