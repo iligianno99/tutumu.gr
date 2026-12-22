@@ -2,19 +2,20 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Icon from "@/components/Icon";
 import Pending from "@/components/Pending";
-import { setBookingStatus } from "@/app/(app)/epixeirisi/actions";
+import { moveBooking, setBookingStatus } from "@/app/(app)/epixeirisi/actions";
 import { addDays, athens, minText, STATUS, type BookingStatus } from "@/lib/bookings";
-import { dayRanges, type Business } from "@/lib/biz";
+import { dayRanges, type Business, type TimeWindow } from "@/lib/biz";
 
 export type CalEvent = {
   id: string; starts_at: string; ends_at: string; slot_label: string; status: BookingStatus; title: string;
   cust: string; guest: boolean; car: string; phone: string; address: string; note: string; custHref: string | null;
 };
 type View = "day" | "n" | "week" | "month";
-type Hours = Pick<Business, "open_days" | "open_time" | "close_time" | "week_hours">;
+type Hours = Pick<Business, "open_days" | "open_time" | "close_time" | "week_hours" | "closed_dates" | "booking_mode" | "booking_windows">;
+type Drag = { id: string; day: string; s: number; dur: number; ok: boolean };
 
 const VIEWS: [View, string][] = [["day", "Μέρα"], ["n", "μέρες"], ["week", "Εβδομάδα"], ["month", "Μήνας"]];
 const NS = [2, 3, 4, 5, 6];
@@ -27,8 +28,9 @@ const dnum = (ymd: string) => Number(ymd.slice(8, 10));
 const monday = (ymd: string) => addDays(ymd, -((dow(ymd) + 6) % 7));
 const hmMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 
-// Google-Calendar-like view of a business's bookings: day, 3 days, week, month; tap a booking for quick actions,
-// tap an empty slot to add a booking at that time. Data covers [from, to]; going outside reloads from the server.
+// Google-Calendar-like view of a business's bookings: day, N days, week, month; tap a booking for quick actions,
+// tap an empty slot to add a booking at that time, drag an open booking to move it (long press on phones; the
+// move is confirmed first, since the driver is notified), swipe or use the arrow keys to change period. Data covers [from, to]; going outside reloads from the server.
 export default function BizCalendar({ events, hours, today, nowMin, date: d0, view: v0, n: n0, from, to, canAdd }: {
   events: CalEvent[]; hours: Hours; today: string; nowMin: number; date: string; view: View | ""; n: number; from: string; to: string; canAdd: boolean;
 }) {
@@ -37,6 +39,17 @@ export default function BizCalendar({ events, hours, today, nowMin, date: d0, vi
   const [date, setDate] = useState(d0);
   const [open, setOpen] = useState<CalEvent | null>(null);
   const [n, setN] = useState(NS.includes(n0) ? n0 : 3); // days shown by the «N μέρες» view, chosen by the user
+  const [drag, setDrag] = useState<Drag | null>(null);
+  const [move, setMove] = useState<(Drag & { ev: CalEvent }) | null>(null);
+  const [moved, setMoved] = useState<Record<string, { day: string; s: number; e: number }>>({});
+  const [moveErr, setMoveErr] = useState("");
+  const [saving, startSave] = useTransition();
+  const P = useRef<{ ev: CalEvent & { s: number; e: number }; x: number; y: number; off: number; on: boolean; timer?: number } | null>(null);
+  const noClick = useRef(false);
+  const dragNow = useRef<Drag | null>(null);
+  const setD = (d: Drag | null) => { dragNow.current = d; setDrag(d); };
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  useEffect(() => setMoved({}), [events]); // fresh data from the server replaces the optimistic moves
 
   // Phones start on the day view (like Google Calendar) unless the URL names a view.
   useEffect(() => { if (!v0 && window.innerWidth < 700) setView("day"); }, [v0]);
@@ -61,20 +74,30 @@ export default function BizCalendar({ events, hours, today, nowMin, date: d0, vi
     setDate(d);
     if (need[0] < from || need[1] > to) router.push(`/epixeirisi/rantevou?katastasi=imerologio&vw=${view}${view === "n" ? `&n=${n}` : ""}&d=${d}`);
   }
-  const step = (n: number) => {
-    if (view === "month") { const [y, m] = date.split("-").map(Number); const t = new Date(Date.UTC(y, m - 1 + n, 1)); go(t.toISOString().slice(0, 10)); }
-    else go(addDays(date, n * (view === "day" ? 1 : view === "n" ? n : 7)));
+  const step = (k: number) => {
+    if (view === "month") { const [y, m] = date.split("-").map(Number); const t = new Date(Date.UTC(y, m - 1 + k, 1)); go(t.toISOString().slice(0, 10)); }
+    else go(addDays(date, k * (view === "day" ? 1 : view === "n" ? n : 7)));
   };
+  const stepRef = useRef(step); stepRef.current = step;
+  // Arrow keys change the period (not while typing in a field or a dialog is open).
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (open || move || (e.target as HTMLElement).closest("input,select,textarea")) return;
+      if (e.key === "ArrowLeft") stepRef.current(-1); else if (e.key === "ArrowRight") stepRef.current(1);
+    };
+    window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
+  }, [open, move]);
 
   const byDay = useMemo(() => {
     const m: Record<string, (CalEvent & { s: number; e: number })[]> = {};
     for (const ev of events) {
-      const s = athens(ev.starts_at), e = athens(ev.ends_at);
+      const s = athens(ev.starts_at), e = athens(ev.ends_at), o = moved[ev.id];
+      if (o) { (m[o.day] ??= []).push({ ...ev, s: o.s, e: o.e }); continue; }
       (m[s.ymd] ??= []).push({ ...ev, s: s.min, e: e.ymd === s.ymd ? Math.max(e.min, s.min + 15) : 24 * 60 });
     }
     for (const k in m) m[k].sort((x, y) => x.s - y.s || y.e - x.e);
     return m;
-  }, [events]);
+  }, [events, moved]);
 
   // Visible hours: the widest opening hours of the week, widened to fit any booking shown, 1 hour of margin.
   const [h0, h1] = useMemo(() => {
@@ -84,6 +107,71 @@ export default function BizCalendar({ events, hours, today, nowMin, date: d0, vi
     for (const d of days) for (const ev of byDay[d] ?? []) { lo = Math.min(lo, ev.s); hi = Math.max(hi, ev.e); }
     return [Math.max(0, Math.floor(lo / 60) - 1), Math.min(24, Math.ceil(hi / 60) + 1)];
   }, [hours, days, byDay]);
+
+  // ---- drag & drop ----
+  const movable = (ev: CalEvent) => (ev.status === "requested" || ev.status === "approved") && ev.starts_at > new Date().toISOString();
+  const windows: TimeWindow[] = hours.booking_mode === "windows" ? hours.booking_windows ?? [] : [];
+  function place(x: number, y: number): Drag | null {
+    const p = P.current; if (!p) return null;
+    const col = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-day]");
+    if (!col) return dragNow.current;
+    const day = col.dataset.day!, top = col.getBoundingClientRect().top;
+    let dur = p.ev.e - p.ev.s, s = h0 * 60 + ((y - top) / HOUR) * 60 - p.off;
+    if (windows.length) {
+      const w = windows.reduce((a, b) => (Math.abs(hmMin(b.start) - s) < Math.abs(hmMin(a.start) - s) ? b : a));
+      s = hmMin(w.start); dur = hmMin(w.end) - s;
+    } else s = Math.min(Math.max(Math.round(s / 15) * 15, h0 * 60), h1 * 60 - dur);
+    const ok = dayRanges(hours, dow(day)).some(([a, b]) => s >= hmMin(a) && s + dur <= hmMin(b))
+      && !(hours.closed_dates ?? []).includes(day) && (day > today || (day === today && s > nowMin));
+    return { id: p.ev.id, day, s, dur, ok };
+  }
+  function down(e: React.PointerEvent, ev: CalEvent & { s: number; e: number }) {
+    if (!movable(ev) || e.button > 0) return;
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    P.current = { ev, x: e.clientX, y: e.clientY, off: ((e.clientY - r.top) / HOUR) * 60, on: false };
+    if (e.pointerType !== "mouse") P.current.timer = window.setTimeout(() => {
+      const p = P.current; if (!p) return; p.on = true; navigator.vibrate?.(15); setD(place(p.x, p.y));
+    }, 380);
+  }
+  useEffect(() => {
+    const mv = (e: PointerEvent) => {
+      const p = P.current; if (!p) return;
+      if (!p.on) {
+        const far = Math.hypot(e.clientX - p.x, e.clientY - p.y);
+        if (e.pointerType === "mouse" && far > 5) p.on = true;
+        else { if (far > 8) { clearTimeout(p.timer); P.current = null; } return; }
+      }
+      setD(place(e.clientX, e.clientY));
+    };
+    const up = () => {
+      const p = P.current; P.current = null; if (!p) return; clearTimeout(p.timer);
+      if (!p.on) return;
+      noClick.current = true; setTimeout(() => (noClick.current = false), 50);
+      const d = dragNow.current; setD(null);
+      if (d && d.ok && (d.day !== athens(p.ev.starts_at).ymd || d.s !== p.ev.s)) { setMove({ ...d, ev: p.ev }); setMoveErr(""); }
+    };
+    const tm = (e: TouchEvent) => { if (P.current?.on) e.preventDefault(); };
+    window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
+    document.addEventListener("touchmove", tm, { passive: false });
+    return () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); document.removeEventListener("touchmove", tm); };
+  });
+  function saveMove() {
+    if (!move) return;
+    const m = move;
+    startSave(async () => {
+      const r = await moveBooking(m.id, m.day, minText(m.s));
+      if (r.error) { setMoveErr(r.error); return; }
+      setMoved((o) => ({ ...o, [m.id]: { day: m.day, s: m.s, e: m.s + m.dur } }));
+      setMove(null); router.refresh();
+    });
+  }
+  // Swipe left/right on the calendar changes the period (phones).
+  const swipeStart = (e: React.TouchEvent) => { swipe.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; };
+  const swipeEnd = (e: React.TouchEvent) => {
+    const s0 = swipe.current; swipe.current = null; if (!s0 || P.current?.on || drag) return;
+    const dx = e.changedTouches[0].clientX - s0.x, dy = e.changedTouches[0].clientY - s0.y;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy)) step(dx < 0 ? 1 : -1);
+  };
 
   const title = view === "month" ? `${MON[Number(date.slice(5, 7)) - 1]} ${date.slice(0, 4)}`
     : view === "day" ? `${WD[dow(date)]} ${dnum(date)} ${MON_G[Number(date.slice(5, 7)) - 1]}`
@@ -101,9 +189,9 @@ export default function BizCalendar({ events, hours, today, nowMin, date: d0, vi
     <div className="cal">
       <div className="cal-bar">
         <div className="cal-nav">
-          <button type="button" className="btn ghost sm" onClick={() => go(today)}>Σήμερα</button>
-          <button type="button" className="ibtn" aria-label="Προηγούμενο" onClick={() => step(-1)}><Icon n="back" s={18} /></button>
-          <button type="button" className="ibtn cal-fwd" aria-label="Επόμενο" onClick={() => step(1)}><Icon n="back" s={18} /></button>
+          <button type="button" className="cal-arr" aria-label="Προηγούμενο" title="Προηγούμενο (←)" onClick={() => step(-1)}><Icon n="back" s={24} /></button>
+          <button type="button" className="cal-today" onClick={() => go(today)} disabled={days.includes(today) && view !== "month"}>Σήμερα</button>
+          <button type="button" className="cal-arr cal-fwd" aria-label="Επόμενο" title="Επόμενο (→)" onClick={() => step(1)}><Icon n="back" s={24} /></button>
           <h2>{title}</h2>
         </div>
         <div className="cal-views" role="group" aria-label="Προβολή">
@@ -118,7 +206,7 @@ export default function BizCalendar({ events, hours, today, nowMin, date: d0, vi
       </div>
 
       {view === "month" ? (
-        <div className="cal-month">
+        <div className="cal-month" onTouchStart={swipeStart} onTouchEnd={swipeEnd}>
           {[1, 2, 3, 4, 5, 6, 0].map((d) => <div key={d} className="cal-mh">{WD[d]}</div>)}
           {days.map((d) => {
             const evs = byDay[d] ?? [];
@@ -136,7 +224,7 @@ export default function BizCalendar({ events, hours, today, nowMin, date: d0, vi
           })}
         </div>
       ) : (
-        <div className="cal-grid" style={{ ["--cols" as string]: days.length }}>
+        <div className={`cal-grid${drag ? " dragging" : ""}`} style={{ ["--cols" as string]: days.length }} onTouchStart={swipeStart} onTouchEnd={swipeEnd}>
           <div className="cal-head">
             <div className="cal-gut" />
             {days.map((d) => (
@@ -161,7 +249,7 @@ export default function BizCalendar({ events, hours, today, nowMin, date: d0, vi
               if (cluster.length) flush();
               const ranges = dayRanges(hours, dow(d));
               return (
-                <div key={d} className={`cal-col${d === today ? " today" : ""}`}>
+                <div key={d} data-day={d} className={`cal-col${d === today ? " today" : ""}`}>
                   {Array.from({ length: (h1 - h0) * 2 }, (_, i) => {
                     const m = h0 * 60 + i * 30, t = minText(m);
                     const openNow = ranges.some(([s, e]) => m >= hmMin(s) && m < hmMin(e));
@@ -171,11 +259,18 @@ export default function BizCalendar({ events, hours, today, nowMin, date: d0, vi
                       : <span key={i} className={`cal-slot${openNow ? "" : " closed"}`} style={{ top: i * HOUR / 2 }} />;
                   })}
                   {placed.map(({ ev, lane, of }) => (
-                    <button key={ev.id} type="button" className={`cal-ev st-${ev.status}`} onClick={() => setOpen(ev)}
+                    <button key={ev.id} type="button" className={`cal-ev st-${ev.status}${movable(ev) ? " mv" : ""}${drag?.id === ev.id || move?.id === ev.id ? " moving" : ""}`}
+                      onPointerDown={(e) => down(e, ev)} onClick={() => { if (!noClick.current) setOpen(ev); }} onContextMenu={(e) => movable(ev) && e.preventDefault()}
                       style={{ top: ((ev.s - h0 * 60) / 60) * HOUR + 1, height: Math.max(((ev.e - ev.s) / 60) * HOUR - 2, 22), left: `calc(${(lane / of) * 100}% + 2px)`, width: `calc(${100 / of}% - 4px)` }}>
                       <b>{ev.cust}</b><span>{ev.slot_label || `${minText(ev.s)}–${minText(ev.e)}`} · {ev.title}</span>
                     </button>
                   ))}
+                  {[drag, move].map((g, gi) => g && g.day === d ? (
+                    <div key={gi} className={`cal-ev cal-ghost st-${(move && gi === 1 ? move.ev : events.find((x) => x.id === g.id))?.status}${g.ok ? "" : " bad"}`} aria-hidden
+                      style={{ top: ((g.s - h0 * 60) / 60) * HOUR + 1, height: Math.max((g.dur / 60) * HOUR - 2, 22), left: 2, right: 2 }}>
+                      <b>{minText(g.s)}–{minText(g.s + g.dur)}</b>{g.ok ? null : <span>Εκτός ωραρίου</span>}
+                    </div>
+                  ) : null)}
                   {d === today && nowMin >= h0 * 60 && nowMin <= h1 * 60 ? <i className="cal-now" style={{ top: ((nowMin - h0 * 60) / 60) * HOUR }} /> : null}
                 </div>
               );
@@ -187,7 +282,21 @@ export default function BizCalendar({ events, hours, today, nowMin, date: d0, vi
       <p className="cal-legend">
         {(["requested", "approved", "completed", "no_show"] as const).map((s) => <span key={s}><i className={`st-${s}`} /> {STATUS[s].label}</span>)}
         {canAdd ? <span className="meta">Πάτα σε κενή ώρα για νέο ραντεβού.</span> : null}
+        {view !== "month" ? <span className="meta">Σύρε ένα ραντεβού για να αλλάξεις ώρα (στο κινητό κράτα το πατημένο).</span> : null}
       </p>
+
+      {move ? (
+        <div className="cal-move" role="dialog" aria-live="polite" aria-label="Αλλαγή ώρας">
+          <p><b>{move.ev.cust}</b> · {move.ev.title}<br />
+            <s>{(() => { const a = athens(move.ev.starts_at); return `${WD[dow(a.ymd)]} ${dnum(a.ymd)}/${a.ymd.slice(5, 7)} ${minText(a.min)}`; })()}</s> → <b>{WD[dow(move.day)]} {dnum(move.day)}/{move.day.slice(5, 7)} {minText(move.s)}</b></p>
+          <small>Ο πελάτης θα ειδοποιηθεί για τη νέα ώρα.</small>
+          {moveErr ? <p className="cal-err" role="alert">{moveErr}</p> : null}
+          <div className="row">
+            <button type="button" className="btn sm ok" onClick={saveMove} disabled={saving}><Icon n="check" s={16} /> {saving ? "Αποθήκευση…" : "Αλλαγή ώρας"}</button>
+            <button type="button" className="btn ghost sm" onClick={() => setMove(null)} disabled={saving}>Άκυρο</button>
+          </div>
+        </div>
+      ) : null}
 
       {open ? (
         <div className="modal cal-pop" role="dialog" aria-modal="true" aria-labelledby="cal-pop-h">

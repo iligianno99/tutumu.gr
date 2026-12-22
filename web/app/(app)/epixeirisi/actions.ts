@@ -246,6 +246,17 @@ export async function setBookingStatus(form: FormData) {
   redirect(`${base}${BOOK_TO[status]}`);
 }
 
+// Move a booking to another day/time (drag & drop in the calendar). The database checks hours, windows and
+// capacity, keeps the duration and notifies the driver and the business. Called from the client; returns an error text.
+export async function moveBooking(id: string, day: string, time: string): Promise<{ error?: string }> {
+  const { supabase } = await myBiz();
+  if (!/^[0-9a-f-]{36}$/.test(id) || !/^\d{4}-\d\d-\d\d$/.test(day) || !/^\d\d:\d\d$/.test(time)) return { error: "Λάθος ώρα." };
+  const { error } = await supabase.rpc("business_move_booking", { p_id: id, p_start: `${day} ${time} Europe/Athens` });
+  if (error) return { error: dbErr(error.message) };
+  revalidatePath("/epixeirisi", "layout");
+  return {};
+}
+
 // The calendar view keeps its view and date across actions (validated, never a free URL).
 function calBack(form: FormData) {
   const vw = ["day", "n", "week", "month"].includes(txt(form, "vw", 6)) ? txt(form, "vw", 6) : "week";
