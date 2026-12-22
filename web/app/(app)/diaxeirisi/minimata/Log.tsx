@@ -6,7 +6,7 @@ type Sent = {
   at: string; tpl: string; emoji: string; subject: string; user_id: string | null; name: string; role: string; test: boolean;
   email: boolean; status: "sent" | "queued" | "inapp" | "not_sent"; sent_at: string | null; read_at: string | null; clicked_at: string | null;
 };
-type Next = { at: string; tpl: string; user_id: string; name: string; test: boolean; what: string; why: string; link: string };
+type Next = { at: string; tpl: string; user_id: string | null; name: string; test: boolean; what: string; why: string; link: string };
 export type LogData = { recent: Sent[]; upcoming: Next[]; days: number; ahead: number };
 
 const TZ = "Europe/Athens";
