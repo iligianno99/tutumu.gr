@@ -4,12 +4,13 @@ import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { allowedKinds, getBusy, getMyBusiness } from "@/lib/business";
 import { createClient } from "@/lib/supabase/server";
-import { STATUS, bookingWhen, athens, type BookingStatus } from "@/lib/bookings";
+import { STATUS, addDays, bookingWhen, athens, type BookingStatus } from "@/lib/bookings";
 import { JOB_KINDS, jobLabel, kmFmt, today } from "@/lib/cars";
 import Icon from "@/components/Icon";
 import NewEntry from "@/components/NewEntry";
 import DriverTrust from "@/components/DriverTrust";
 import FinishKind from "@/components/FinishKind";
+import BizCalendar, { type CalEvent } from "@/components/BizCalendar";
 import { getRatings, getTrust } from "@/lib/customers";
 import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
@@ -25,7 +26,7 @@ const OK: Record<string, string> = {
   done: "Ολοκληρώθηκε. Η εργασία μπήκε στο βιβλίο service του πελάτη. Αν θες, αξιολόγησε τον πελάτη από το κουμπί του.",
   added: "Το ραντεβού καταχωρήθηκε και επιβεβαιώθηκε. Ο πελάτης πήρε ειδοποίηση.",
 };
-const TABS: [string, string][] = [["nea", "Νέα αιτήματα"], ["epomena", "Επόμενα"], ["istoriko", "Ιστορικό"]];
+const TABS: [string, string][] = [["nea", "Νέα αιτήματα"], ["epomena", "Επόμενα"], ["imerologio", "Ημερολόγιο"], ["istoriko", "Ιστορικό"]];
 
 type Row = {
   id: string; owner_id: string | null; car_id: string | null; activities: { id: string } | { id: string }[] | null; starts_at: string; ends_at: string; slot_label: string; status: BookingStatus; note: string; address: string;
@@ -34,7 +35,7 @@ type Row = {
   invites: { id: string; name: string; phone: string; email: string; brand: string; model: string; plate: string } | null;
 };
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ katastasi?: string; ok?: string; error?: string; oloklirosi?: string; nea?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ katastasi?: string; ok?: string; error?: string; oloklirosi?: string; nea?: string; vw?: string; n?: string; d?: string; ora?: string }> }) {
   const me = await requireRole("business");
   const [data, sp] = await Promise.all([getMyBusiness(me.id), searchParams]);
   if (!data) redirect("/epixeirisi");
@@ -48,7 +49,24 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
   const epomena = all.filter((b) => b.status === "approved");
   const istoriko = all.filter((b) => !nea.includes(b) && !epomena.includes(b)).reverse();
   const tab = TABS.some(([k]) => k === sp.katastasi) ? sp.katastasi! : nea.length ? "nea" : "epomena";
-  const list = tab === "nea" ? nea : tab === "epomena" ? epomena : istoriko;
+  const list = tab === "nea" ? nea : tab === "epomena" ? epomena : tab === "istoriko" ? istoriko : [];
+  // Calendar: bookings around the chosen date (enough for the month grid), cancelled ones left out.
+  const cal = tab === "imerologio";
+  const calDay = /^\d{4}-\d\d-\d\d$/.test(sp.d ?? "") ? sp.d! : today();
+  const calView = (["day", "n", "week", "month"] as const).find((x) => x === sp.vw) ?? "";
+  const calN = Math.min(6, Math.max(2, Number(sp.n) || 3));
+  const calFrom = addDays(calDay, -45), calTo = addDays(calDay, 75);
+  const calRows = cal ? ((await supabase.from("bookings")
+    .select("id, owner_id, car_id, starts_at, ends_at, slot_label, status, note, address, activities(id), services(name, kind, price), cars(brand, model, plate, year, km), profiles!bookings_owner_id_fkey(name, phone), invites(id, name, phone, email, brand, model, plate)")
+    .eq("business_id", data.biz.id).neq("status", "cancelled").gte("starts_at", `${calFrom}T00:00:00Z`).lte("starts_at", `${calTo}T23:59:59Z`).order("starts_at").limit(1500)).data ?? []) as unknown as Row[] : [];
+  const calEvents: CalEvent[] = calRows.map((b) => ({
+    id: b.id, starts_at: b.starts_at, ends_at: b.ends_at, slot_label: b.slot_label, status: b.status, title: b.services?.name ?? "Ραντεβού",
+    cust: b.invites?.name || b.profiles?.name || "Πελάτης", guest: !!b.invites,
+    car: b.cars ? `${b.cars.brand} ${b.cars.model} · ${b.cars.plate}` : b.invites ? `${b.invites.brand} ${b.invites.model} · ${b.invites.plate}` : "",
+    phone: b.profiles?.phone || b.invites?.phone || "", address: b.address, note: b.note,
+    custHref: b.invites ? `/epixeirisi/pelates/i-${b.invites.id}` : b.owner_id ? `/epixeirisi/pelates/${b.owner_id}` : null,
+  }));
+  const nowA = athens(new Date());
   const trust = await getTrust(list.filter((b) => b.status === "requested" || b.status === "approved").map((b) => (b.invites ? null : b.owner_id)));
   // Completed bookings of registered drivers whose job this business has not rated yet.
   const jobOf = (b: Row) => (Array.isArray(b.activities) ? b.activities[0]?.id : b.activities?.id);
@@ -59,7 +77,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
   const [busy, allowed] = adding || finish ? await Promise.all([adding ? getBusy(data.biz.id) : null, allowedKinds(data.biz.types)]) : [null, []];
   const finKinds = JOB_KINDS.filter(([k]) => allowed.includes(k) || k === finish?.services?.kind);
   const finDay = finish ? athens(finish.starts_at).ymd : "";
-  const back = `/epixeirisi/rantevou?katastasi=${tab}`;
+  const back = cal ? `/epixeirisi/rantevou?katastasi=imerologio${calView ? `&vw=${calView}` : ""}${calView === "n" ? `&n=${calN}` : ""}&d=${calDay}` : `/epixeirisi/rantevou?katastasi=${tab}`;
+  const ora = /^(\d{4}-\d\d-\d\d)T(\d\d:\d\d)$/.exec(sp.ora ?? "");
 
   const act = (b: Row, status: string, label: React.ReactNode, cls = "btn ghost sm") => (
     <form action={setBookingStatus}><Pending />
@@ -78,7 +97,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
         {TABS.map(([k, l]) => <Link key={k} href={`/epixeirisi/rantevou?katastasi=${k}`} className={k === tab ? "on" : undefined}>{l}{count[k] ? ` (${count[k]})` : ""}</Link>)}
       </nav>
 
-      {list.length ? (
+      {cal ? <BizCalendar events={calEvents} hours={data.biz} today={nowA.ymd} nowMin={nowA.min} date={calDay} view={calView} n={calN} from={calFrom} to={calTo} canAdd={data.biz.status === "active" && data.biz.booking_mode !== "none"} /> : list.length ? (
         <ul className="bk-list">{list.map((b) => {
           const past = b.ends_at < now;
           const cust = b.invites ? `/epixeirisi/pelates/i-${b.invites.id}` : b.owner_id ? `/epixeirisi/pelates/${b.owner_id}` : null;
@@ -129,20 +148,21 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
           <div className="modal-c">
             <div className="modal-h"><h2 id="ne-h">Νέα καταχώριση</h2><Link className="ibtn dark" href={back} aria-label="Κλείσιμο" scroll={false}><Icon n="x" /></Link></div>
             <p className="meta">Ραντεβού ή εργασία που έγινε, στο αυτοκίνητο ενός πελάτη.</p>
-            <NewEntry hours={data.biz} services={data.services} kinds={JOB_KINDS.filter(([k]) => allowed.includes(k))} busy={busy.busy} now={busy.now} />
+            <NewEntry hours={data.biz} services={data.services} kinds={JOB_KINDS.filter(([k]) => allowed.includes(k))} busy={busy.busy} now={busy.now} start={ora ? { day: ora[1], time: ora[2] } : undefined} />
           </div>
         </div>
       )}
 
       {finish && (
         <div className="modal" role="dialog" aria-modal="true" aria-labelledby="fin-h">
-          <Link href="/epixeirisi/rantevou?katastasi=epomena" className="modal-bg" aria-label="Κλείσιμο" scroll={false} />
+          <Link href={cal ? back : "/epixeirisi/rantevou?katastasi=epomena"} className="modal-bg" aria-label="Κλείσιμο" scroll={false} />
           <div className="modal-c">
-            <div className="modal-h"><h2 id="fin-h">Ολοκλήρωση εργασίας</h2><Link className="ibtn dark" href="/epixeirisi/rantevou?katastasi=epomena" aria-label="Κλείσιμο" scroll={false}><Icon n="x" /></Link></div>
+            <div className="modal-h"><h2 id="fin-h">Ολοκλήρωση εργασίας</h2><Link className="ibtn dark" href={cal ? back : "/epixeirisi/rantevou?katastasi=epomena"} aria-label="Κλείσιμο" scroll={false}><Icon n="x" /></Link></div>
             <p className="meta">{finish.services?.name ?? "Ραντεβού"} · {finish.cars ? `${finish.cars.brand} ${finish.cars.model} · ${finish.cars.plate}` : ""}</p>
             <Notice error={sp.error} />
             <form action={completeBooking} className="job-f"><Pending />
               <input type="hidden" name="id" value={finish.id} />
+              {cal ? <><input type="hidden" name="tab" value="imerologio" /><input type="hidden" name="vw" value={calView || "week"} /><input type="hidden" name="d" value={calDay} /><input type="hidden" name="n" value={calN} /></> : null}
               <FinishKind kinds={finKinds} kind={finish.services?.kind ?? finKinds[0]?.[0] ?? "custom"} day={finDay > today() ? today() : finDay} max={today()} />
               <label htmlFor="title">Περιγραφή εργασίας</label>
               <input id="title" name="title" maxLength={120} defaultValue={finish.services?.name ?? jobLabel(finish.services?.kind ?? finKinds[0]?.[0] ?? "custom")} placeholder="π.χ. Service 60.000 km" required />

@@ -238,12 +238,20 @@ export async function setBookingStatus(form: FormData) {
   const { supabase } = await myBiz();
   const status = txt(form, "status", 20), tab = txt(form, "tab", 20) || "nea";
   // From the dashboard, come back to it.
-  const base = txt(form, "from", 20) === "pinakas" ? "/epixeirisi?" : `/epixeirisi/rantevou?katastasi=${tab}&`;
+  const base = txt(form, "from", 20) === "pinakas" ? "/epixeirisi?" : tab === "imerologio" ? `${calBack(form)}&` : `/epixeirisi/rantevou?katastasi=${tab}&`;
   if (!BOOK_TO[status]) redirect(base);
   const { error } = await supabase.from("bookings").update({ status }).eq("id", txt(form, "id", 40));
   if (error) redirect(`${base}error=${encodeURIComponent(dbErr(error.message))}`);
   revalidatePath("/epixeirisi", "layout");
   redirect(`${base}${BOOK_TO[status]}`);
+}
+
+// The calendar view keeps its view and date across actions (validated, never a free URL).
+function calBack(form: FormData) {
+  const vw = ["day", "n", "week", "month"].includes(txt(form, "vw", 6)) ? txt(form, "vw", 6) : "week";
+  const n = Math.min(6, Math.max(2, Number(txt(form, "n", 1)) || 3));
+  const d = /^\d{4}-\d\d-\d\d$/.test(txt(form, "d", 10)) ? txt(form, "d", 10) : "";
+  return `/epixeirisi/rantevou?katastasi=imerologio&vw=${vw}${vw === "n" ? `&n=${n}` : ""}${d ? `&d=${d}` : ""}`;
 }
 
 // Complete an approved booking: the job goes into the driver's service book and they are asked for a review.
@@ -258,9 +266,10 @@ export async function completeBooking(form: FormData) {
     p_km: km, p_cost: Math.round(cost * 100) / 100, p_comment: txt(form, "comment", 1000), p_important: form.get("important") === "on",
     p_next_months: [12, 24].includes(Number(form.get("next_months"))) ? Number(form.get("next_months")) : null,
   });
-  if (error) redirect(`/epixeirisi/rantevou?katastasi=epomena&oloklirosi=${id}&error=${encodeURIComponent(dbErr(error.message))}`);
+  const cal = txt(form, "tab", 20) === "imerologio";
+  if (error) redirect(`${cal ? calBack(form) : "/epixeirisi/rantevou?katastasi=epomena"}&oloklirosi=${id}&error=${encodeURIComponent(dbErr(error.message))}`);
   revalidatePath("/epixeirisi", "layout");
-  redirect("/epixeirisi/rantevou?katastasi=istoriko&ok=done");
+  redirect(cal ? `${calBack(form)}&ok=done` : "/epixeirisi/rantevou?katastasi=istoriko&ok=done");
 }
 
 // ---------- reviews ----------

@@ -18,8 +18,9 @@ type Hours = Pick<Business, "open_days" | "open_time" | "close_time" | "week_hou
 
 // A business records a booking or a finished job: find the driver (exact email or mobile), pick the car, fill in the rest.
 // Someone without an account gets an invitation.
-export default function NewEntry({ hours, services, kinds, busy, now, preset }: {
+export default function NewEntry({ hours, services, kinds, busy, now, preset, start }: {
   hours: Hours; services: Service[]; kinds: [string, string][]; busy: Busy[]; now: { ymd: string; min: number }; preset?: FoundDriver;
+  start?: { day: string; time: string }; // from a tap on the calendar: preselect that day and time when free
 }) {
   const router = useRouter();
   const [q, setQ] = useState("");
@@ -36,8 +37,12 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset }: 
   const atCustomer = !!services.find((s) => s.id === svc)?.at_customer; // the business goes to the customer
   const days = bookDays(hours);
   const hasFree = (d: string) => (hours.booking_mode === "windows" ? dayWindows(hours.booking_windows ?? [], d, busy, now) : daySlots(hours, d, dur, busy, now)).some((x) => x.free);
-  const [day, setDay] = useState(() => days.find(hasFree) ?? days[0] ?? "");
-  const [time, setTime] = useState("");
+  const [day, setDay] = useState(() => (start && days.includes(start.day) ? start.day : days.find(hasFree) ?? days[0] ?? ""));
+  const [time, setTime] = useState(() => {
+    if (!start || !days.includes(start.day) || wmode) return "";
+    const m = Number(start.time.slice(0, 2)) * 60 + Number(start.time.slice(3, 5));
+    return daySlots(hours, start.day, dur, busy, now).some((x) => x.free && x.t === m) ? start.time : "";
+  });
   const slots = day && !wmode ? daySlots(hours, day, dur, busy, now) : [];
   const dayWins = day && wmode ? dayWindows(hours.booking_windows ?? [], day, busy, now) : [];
   const win = dayWins.find((w) => `${w.start}-${w.end}` === time);
