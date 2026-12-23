@@ -77,7 +77,7 @@ export default async function BizStats({ sp, rating, reviewCount }: { sp: { per?
         <article className="bst-c c-book">
           <h3><span className="bst-i"><Icon n="cal" s={18} /></span> Ραντεβού</h3>
           <p className="bst-big"><b>{s.requests}</b><span>αιτήματα από οδηγούς</span></p>
-          <ul className="bst-rows">{bookingRows.map(([l, n, ic, tone]) => <li key={l}><span><i className={`bst-ic ${tone}`}><Icon n={ic} s={15} /></i>{l}</span><b>{n}</b></li>)}</ul>
+          <ul className="bst-rows">{bookingRows.map(([l, n, ic, tone]) => <li key={l}><span><i className={`bst-ic bi-${tone}`}><Icon n={ic} s={15} /></i>{l}</span><b>{n}</b></li>)}</ul>
           <p className="bst-note">Τα ραντεβού μετράνε με την ημέρα τους, τα αιτήματα με την ημέρα που έγιναν.</p>
         </article>
 
@@ -85,8 +85,8 @@ export default async function BizStats({ sp, rating, reviewCount }: { sp: { per?
           <h3><span className="bst-i"><Icon n="wrench" s={18} /></span> Εργασίες</h3>
           <p className="bst-big"><b>{s.jobs}</b><span>εργασίες στο βιβλίο service</span></p>
           <ul className="bst-rows">
-            <li><span>Τζίρος που καταγράφηκε</span><b>{eur(Number(s.revenue))}</b></li>
-            <li><span>Πελάτες</span><b>{s.customers}</b></li>
+            <li><span><i className="bst-ic bi-job"><Icon n="receipt" s={15} /></i>Τζίρος που καταγράφηκε</span><b>{eur(Number(s.revenue))}</b></li>
+            <li><span><i className="bst-ic bi-job"><Icon n="users" s={15} /></i>Πελάτες</span><b>{s.customers}</b></li>
           </ul>
         </article>
 
@@ -94,8 +94,8 @@ export default async function BizStats({ sp, rating, reviewCount }: { sp: { per?
           <h3><span className="bst-i"><Icon n="star" s={18} /></span> Κριτικές</h3>
           <p className="bst-big"><b>{s.reviews}</b><span>{s.reviews === 1 ? "νέα κριτική" : "νέες κριτικές"}</span></p>
           <ul className="bst-rows">
-            <li><span>Μέσος όρος περιόδου</span><b>{s.rating ? String(s.rating).replace(".", ",") : "–"}</b></li>
-            <li><span>Συνολικά</span><b>{reviewCount ? `${String(rating.toFixed(1)).replace(".", ",")} · ${reviewCount}` : "–"}</b></li>
+            <li><span><i className="bst-ic bi-rev"><Icon n="star" s={15} /></i>Μέσος όρος περιόδου</span><b>{s.rating ? String(s.rating).replace(".", ",") : "–"}</b></li>
+            <li><span><i className="bst-ic bi-rev"><Icon n="trophy" s={15} /></i>Συνολικά</span><b>{reviewCount ? `${String(rating.toFixed(1)).replace(".", ",")} · ${reviewCount}` : "–"}</b></li>
           </ul>
           <Link className="bst-more" href="/epixeirisi/kritikes">Δες τις κριτικές <Icon n="chevron" s={14} /></Link>
         </article>

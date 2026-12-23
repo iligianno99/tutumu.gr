@@ -152,9 +152,15 @@ export default async function Page({ params, searchParams }: P & SP) {
             <h2>Υπηρεσίες και τιμές</h2>
             {services.length ? (
               <ul className="svc-list pub">{services.map((s) => (
-                <li key={s.id}><div className="svc-t"><b>{s.name}</b><span className="meta">{jobLabel(s.kind)} · περίπου {durText(s.duration_min)}{s.at_customer ? " · στον χώρο σου" : ""}</span></div>
-                  <em>{Number(s.price) > 0 ? `από ${eur(Number(s.price))}` : "Κατόπιν εκτίμησης"}</em>
-                  {canBook && <Link className="btn ghost sm" href={`${here}?rantevou=1&y=${s.id}#rantevou`} scroll={false}>Ραντεβού</Link>}</li>
+                <li key={s.id} className="psv">
+                  <span className="psv-i"><Icon n={JOB_ICON[s.kind] ?? "wrench"} s={20} /></span>
+                  <div className="psv-t"><b>{s.name}</b>
+                    <span className="psv-tags">
+                      <span className={Number(s.price) > 0 ? "psv-p" : "psv-p est"}><Icon n="tag" s={13} />{Number(s.price) > 0 ? `από ${eur(Number(s.price))}` : "Κατόπιν εκτίμησης"}</span>
+                      <span><Icon n="clock" s={13} />{durText(s.duration_min)}</span>
+                      {s.at_customer && <span><Icon n="pin" s={13} />στον χώρο σου</span>}
+                    </span></div>
+                  {canBook && <Link className="btn ghost sm psv-b" href={`${here}?rantevou=1&y=${s.id}#rantevou`} scroll={false} aria-label={`Ραντεβού για ${s.name}`}><Icon n="cal" s={16} /> Ραντεβού</Link>}</li>
               ))}</ul>
             ) : <p className="meta">Η επιχείρηση δεν έχει βάλει ακόμα υπηρεσίες. Πάρε τηλέφωνο για τιμή.</p>}
           </section>

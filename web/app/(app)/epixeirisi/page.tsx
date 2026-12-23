@@ -75,11 +75,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
     return (
       <div className="ag-b">
         <p className="ag-svc"><Icon n={JOB_ICON[b.services?.kind ?? ""] ?? "wrench"} s={17} /><b>{b.services?.name ?? "Ραντεβού"}</b></p>
-        <ul className="bkc-rows ag-rows">
-          {car(b) && <li><Icon n="car" s={16} /><span>{car(b)}</span></li>}
-          <li><Icon n="user" s={16} />{c ? <Link href={c}>{who(b)}</Link> : <span>{who(b)}</span>}</li>
-          {phone(b) && <li><Icon n="phone" s={16} /><a href={`tel:${phone(b)}`}>{phone(b)}</a></li>}
-        </ul>
+        <div className="ag-rows">
+          {car(b) && <p><Icon n="car" s={16} /><span>{car(b)}</span></p>}
+          <p><Icon n="user" s={16} />{c ? <Link href={c}>{who(b)}</Link> : <span>{who(b)}</span>}</p>
+          {phone(b) && <p><Icon n="phone" s={16} /><a href={`tel:${phone(b)}`}>{phone(b)}</a></p>}
+        </div>
         {b.address && <p className="meta"><a className="bk-link" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.address)}`} target="_blank" rel="noopener"><Icon n="pin" s={15} /> Στον χώρο του πελάτη: {b.address}</a></p>}
         {b.note && <p className="j-c">«{b.note}»</p>}
         {b.status === "requested" && b.owner_id && <DriverTrust t={trust[b.owner_id]} />}
