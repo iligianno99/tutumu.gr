@@ -375,3 +375,11 @@ export async function addEntry(form: FormData): Promise<{ ok: true; href: string
   if (r.invite) return { ok: true, href: `/epixeirisi/pelates/i-${r.invite}?ok=invite` };
   return { ok: true, href: type === "booking" ? "/epixeirisi/rantevou?katastasi=epomena&ok=added" : `/epixeirisi/pelates/${r.owner}?ok=job` };
 }
+
+// iCal: a new secret link; the old one stops working at once (calendars subscribed to it go empty).
+export async function resetIcal() {
+  await requireRole("business");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("my_ical_token", { p_reset: true });
+  redirect(`/epixeirisi/rantevou/imerologio?${error ? "error=" + encodeURIComponent("Δεν έγινε. Δοκίμασε ξανά.") : "ok=neo"}`);
+}

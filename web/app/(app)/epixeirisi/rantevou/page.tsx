@@ -89,7 +89,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
   return (
     <>
       <div className="head-row"><h1>Ραντεβού</h1>
-        {data.biz.status === "active" && <Link className="btn sm" href={`${back}&nea=1`} scroll={false}><Icon n="plus" s={18} /> Νέα καταχώριση</Link>}</div>
+        <div className="row"><Link className="btn ghost sm" href="/epixeirisi/rantevou/imerologio"><Icon n="cal" s={18} /> Σύνδεση ημερολογίου</Link>
+        {data.biz.status === "active" && <Link className="btn sm" href={`${back}&nea=1`} scroll={false}><Icon n="plus" s={18} /> Νέα καταχώριση</Link>}</div></div>
       {sp.ok && OK[sp.ok] && <p className="toast-msg">{OK[sp.ok]}</p>}
       {!finish && <Notice error={sp.error} />}
       {data.biz.status !== "active" && <p className="biz-status pending"><Icon n="info" s={20} /><span>Οι οδηγοί κλείνουν ραντεβού μόλις εγκριθεί η σελίδα σου.</span></p>}

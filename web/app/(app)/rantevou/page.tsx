@@ -55,6 +55,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         {open && (
           <div className="row bk-act">
             {(b.businesses?.mobile || b.businesses?.phone) && <a className="btn ghost sm" href={`tel:${b.businesses.mobile || b.businesses.phone}`}><Icon n="phone" s={16} /> Κλήση</a>}
+            <a className="btn ghost sm" href={`/api/ics/${b.id}.ics`} download><Icon n="cal" s={16} /> Πρόσθεσε στο ημερολόγιο</a>
             <form action={cancelBooking}><Pending /><input type="hidden" name="id" value={b.id} />
               <button className="btn sm no">Ακύρωση</button></form>
           </div>
