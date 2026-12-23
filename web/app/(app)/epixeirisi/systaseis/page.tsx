@@ -11,6 +11,7 @@ import { athens } from "@/lib/bookings";
 import { BIZ_STEPS, DRIVER_STEPS, bizLink, driverLink, nextStep, type Referrals } from "@/lib/referrals";
 import Icon from "@/components/Icon";
 import CopyLink from "@/components/CopyLink";
+import ShareButtons from "@/components/ShareButtons";
 import "../../garage.css";
 import "../biz.css";
 
@@ -31,7 +32,7 @@ export default async function Page() {
     <>
       <p className="meta"><Link href="/epixeirisi"><Icon n="back" s={16} /> Πίνακας</Link></p>
       <h1>Συστάσεις</h1>
-      <p className="lead">Μοιράσου το Tutumu με τους πελάτες σου και με άλλες επιχειρήσεις. Μετράμε όσους έρχονται από εσένα. Όταν ξεκινήσουν οι συνδρομές, γίνονται έκπτωση στο ετήσιο Pro.</p>
+      <p className="lead">Στείλε το link σου με WhatsApp ή Viber, ή βάλε το QR στον πάγκο. Μοιράσου το Tutumu με τους πελάτες σου και με άλλες επιχειρήσεις. Μετράμε όσους έρχονται από εσένα. Όταν ξεκινήσουν οι συνδρομές, γίνονται έκπτωση στο ετήσιο Pro.</p>
 
       <div className="ref-sum">
         <div className="ref-n"><Icon n="car" s={22} /><b>{r.drivers12}</b><span>οδηγοί τους τελευταίους 12 μήνες</span>{nd && <small>άλλοι {nd - r.drivers12} για το επόμενο σκαλί</small>}</div>
@@ -42,6 +43,7 @@ export default async function Page() {
       <section className="c-sec">
         <h2><Icon n="car" s={20} /> Για τους πελάτες σου (οδηγούς)</h2>
         <p className="meta">Ανοίγει τη σελίδα σου στο Tutumu: ο πελάτης βλέπει τις υπηρεσίες σου, κλείνει ραντεβού και φτιάχνει δωρεάν λογαριασμό για το αυτοκίνητό του. Βάλε το QR στον πάγκο ή στείλε το link με Viber ή WhatsApp.</p>
+        <ShareButtons url={dl} text={`👋 Γεια! Κλείσε το επόμενο ραντεβού σου στο ${data.biz.name} από το Tutumu και κράτα δωρεάν το βιβλίο service και τις λήξεις του αυτοκινήτου σου (ΚΤΕΟ, ασφάλεια, σέρβις).`} />
         <CopyLink url={dl} label="Link για οδηγούς" />
         <div className="ref-qr">
           <span dangerouslySetInnerHTML={{ __html: qr }} />
@@ -53,6 +55,7 @@ export default async function Page() {
       <section className="c-sec">
         <h2><Icon n="store" s={20} /> Για άλλες επιχειρήσεις</h2>
         <p className="meta">Ξέρεις συνεργείο, φανοποιείο ή πλυντήριο που θα ήθελε ραντεβού online; Στείλε του αυτό το link. Η επιχείρηση μετράει μόλις εγκριθεί η σελίδα της.</p>
+        <ShareButtons url={bl} text={`👋 Γεια! Χρησιμοποιώ το Tutumu για τα ραντεβού και τους πελάτες του ${data.biz.name}. Είναι δωρεάν: σελίδα στον κατάλογο, ραντεβού online, ημερολόγιο και ιστορικό πελατών. Δες το εδώ:`} />
         <CopyLink url={bl} label="Link για επιχειρήσεις" />
         {r.biz_list.length > 0 && (
           <ul className="ref-list">{r.biz_list.map((b, i) => (

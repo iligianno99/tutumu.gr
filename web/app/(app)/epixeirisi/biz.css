@@ -334,3 +334,4 @@ a.cal-slot:hover{background:light-dark(#eef0ff,#221d33)}a.cal-slot:hover::after{
 .ref-card>svg{flex:none;color:light-dark(var(--i),var(--y))}.ref-card div{flex:1;min-width:0}.ref-card b{display:block}
 .ical-cta{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:0 0 12px;border:1px dashed var(--line);border-radius:12px;color:inherit;text-decoration:none;font-size:14px}
 .ical-cta>svg{flex:none;color:light-dark(var(--i),var(--y))}.ical-cta span{flex:1;min-width:0}.ical-cta b{display:flex;align-items:center;gap:2px;white-space:nowrap}
+.share-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.share-btns .btn{justify-content:center}

@@ -245,3 +245,17 @@ footer{border-top:1px solid var(--line);padding:18px max(4vw,16px);color:var(--m
 .g-terms{font-size:13px;color:var(--mut);margin:8px 0 0;text-align:center}
 .or-sep{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:16px 0 4px}.or-sep::before,.or-sep::after{content:"";flex:1;height:1px;background:var(--line)}
 .top nav.desk .l-short{display:none}@media(max-width:1440px){.top nav.desk .l-long{display:none}.top nav.desk .l-short{display:inline}}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* Business booking card: time + status, service, icon rows, one-line trust, actions */
+.bkc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.bkc .bk-when{display:flex;align-items:center;gap:6px;font-weight:700;font-size:16px;margin:0}.bkc .bk-when svg{flex:none;color:light-dark(var(--i),var(--y))}
+.bkc-top .bk-st{flex:none}
+.bkc-svc{display:flex;align-items:center;gap:6px;margin:8px 0 6px!important;font-size:16px}.bkc-svc svg{flex:none;color:light-dark(var(--i),var(--y))}
+.bkc-rows{list-style:none;padding:0;margin:0 0 4px;display:grid;gap:5px;font-size:14px}
+.bkc-rows li{display:flex;align-items:center;gap:4px 8px;min-width:0;flex-wrap:wrap}
+.bkc-rows li>svg{flex:none;color:var(--mut)}
+.bkc-rows a{color:inherit;text-decoration:none;font-weight:600}.bkc-rows a:hover{text-decoration:underline}
+.bkc-rows small{color:var(--mut)}
+.trust-c{gap:4px;font-size:12px}.trust-c .tf{padding:2px 7px;gap:3px}.trust-c .trust-b{padding:3px 8px}
+.bkc-main{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.bkc-main form,.bkc-main .btn{width:100%}.bkc-main form{margin:0;display:flex}.bkc-main .btn{min-height:44px;justify-content:center}
+.bkc-more{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.bkc-more:empty{display:none}.bkc-more .btn{flex:1 1 0;min-width:0;justify-content:center}

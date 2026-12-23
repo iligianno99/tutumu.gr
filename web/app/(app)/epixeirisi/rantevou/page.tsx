@@ -5,7 +5,7 @@ import { requireRole } from "@/lib/auth";
 import { allowedKinds, getBusy, getMyBusiness } from "@/lib/business";
 import { createClient } from "@/lib/supabase/server";
 import { STATUS, addDays, bookingWhen, athens, type BookingStatus } from "@/lib/bookings";
-import { JOB_KINDS, jobLabel, kmFmt, today } from "@/lib/cars";
+import { JOB_ICON, JOB_KINDS, jobLabel, kmFmt, today } from "@/lib/cars";
 import Icon from "@/components/Icon";
 import NewEntry from "@/components/NewEntry";
 import DriverTrust from "@/components/DriverTrust";
@@ -105,32 +105,39 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
           const carHref = cust && b.car_id && !b.invites ? `${cust}?oxima=${b.car_id}` : cust;
           const jobId = jobOf(b);
           return (
-            <li key={b.id} className={`bk bk-${STATUS[b.status].tone}`}>
+            <li key={b.id} className={`bk bkc bk-${STATUS[b.status].tone}`}>
               <div className="bk-b">
-                <p className="bk-when">{bookingWhen(b, true)}</p>
-                <p><b>{b.services?.name ?? "Ραντεβού"}</b></p>
-                {(() => {
-                  const car = b.cars ? `${b.cars.brand} ${b.cars.model}${b.cars.year ? ` (${b.cars.year})` : ""} · ${b.cars.plate}${b.cars.km ? ` · ${kmFmt(b.cars.km)}` : ""}`
-                    : b.invites ? `${b.invites.brand} ${b.invites.model} · ${b.invites.plate}` : "";
-                  return <p>{carHref && car ? <Link href={carHref} className="bk-link"><Icon n="car" s={15} /> {car}</Link> : car}</p>;
-                })()}
-                {b.invites ? (
-                  <p className="meta"><Link href={`/epixeirisi/pelates/i-${b.invites.id}`}>{b.invites.name}</Link>{b.invites.phone ? ` · ${b.invites.phone}` : ""} · <span className="tag-inv">χωρίς λογαριασμό</span></p>
-                ) : <p className="meta">{cust ? <Link href={cust}>{b.profiles?.name || "Πελάτης"}</Link> : b.profiles?.name}{b.profiles?.phone ? ` · ${b.profiles.phone}` : ""}</p>}
-                {b.address && <p className="meta"><a className="bk-link" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.address)}`} target="_blank" rel="noopener"><Icon n="pin" s={15} /> Στον χώρο του πελάτη: {b.address}</a></p>}
-                {b.note && <p className="j-c">«{b.note}»</p>}
-                {b.owner_id && !b.invites && <DriverTrust t={trust[b.owner_id]} />}
-                {tab === "istoriko" && <span className={`bk-st ${STATUS[b.status].tone}`}>{STATUS[b.status].label}</span>}
-                <div className="row bk-act">
-                  {b.status === "requested" && <>{act(b, "approved", <><Icon n="check" s={16} /> Επιβεβαίωση</>, "btn sm ok")}{act(b, "cancelled", <><Icon n="x" s={16} /> Απόρριψη</>, "btn sm no")}</>}
-                  {b.status === "approved" && (
-                    <>
+                <div className="bkc-top">
+                  <p className="bk-when"><Icon n="clock" s={17} /> {bookingWhen(b, true)}</p>
+                  <span className={`bk-st ${STATUS[b.status].tone}`}>{STATUS[b.status].label}</span>
+                </div>
+                <p className="bkc-svc"><Icon n={(b.services?.kind && JOB_ICON[b.services.kind]) || "wrench"} s={18} /> <b>{b.services?.name ?? "Ραντεβού"}</b></p>
+                <ul className="bkc-rows">
+                  {(() => {
+                    const car = b.cars ? `${b.cars.brand} ${b.cars.model}${b.cars.year ? ` (${b.cars.year})` : ""} · ${b.cars.plate}` : b.invites ? `${b.invites.brand} ${b.invites.model} · ${b.invites.plate}` : "";
+                    const km = b.cars?.km ? kmFmt(b.cars.km) : "";
+                    return car ? <li><Icon n="car" s={16} />{carHref ? <Link href={carHref}>{car}</Link> : <span>{car}</span>}{km && <small>· {km}</small>}</li> : null;
+                  })()}
+                  {b.invites ? (
+                    <li><Icon n="user" s={16} /><Link href={`/epixeirisi/pelates/i-${b.invites.id}`}>{b.invites.name}</Link><span className="tag-inv">χωρίς λογαριασμό</span></li>
+                  ) : <li><Icon n="user" s={16} />{cust ? <Link href={cust}>{b.profiles?.name || "Πελάτης"}</Link> : <span>{b.profiles?.name}</span>}</li>}
+                  {(b.profiles?.phone || b.invites?.phone) && <li><Icon n="phone" s={16} /><a href={`tel:${b.profiles?.phone || b.invites?.phone}`}>{b.profiles?.phone || b.invites?.phone}</a></li>}
+                  {b.address && <li><Icon n="pin" s={16} /><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.address)}`} target="_blank" rel="noopener">Στον χώρο του πελάτη: {b.address}</a></li>}
+                  {b.note && <li><Icon n="note" s={16} /><span className="j-c">«{b.note}»</span></li>}
+                </ul>
+                {b.owner_id && !b.invites && <DriverTrust t={trust[b.owner_id]} compact />}
+                {(b.status === "requested" || b.status === "approved") && (
+                  <div className="bkc-main">
+                    {b.status === "requested" && <>{act(b, "approved", <><Icon n="check" s={16} /> Επιβεβαίωση</>, "btn sm ok")}{act(b, "cancelled", <><Icon n="x" s={16} /> Απόρριψη</>, "btn sm no")}</>}
+                    {b.status === "approved" && <>
                       <Link className="btn sm ok" href={`/epixeirisi/rantevou?katastasi=epomena&oloklirosi=${b.id}`} scroll={false}><Icon n="check" s={16} /> Ολοκλήρωση</Link>
-                      {past ? act(b, "no_show", "Δεν ήρθε", "btn sm warn") : act(b, "cancelled", "Ακύρωση", "btn sm no")}
-                    </>
-                  )}
-                  {b.status === "completed" && jobId && carHref && <Link className="btn sm" href={`${carHref}${carHref.includes("?") ? "&" : "?"}ergasia=${jobId}#job-${jobId}`}><Icon n="book" s={16} /> Δες την εργασία</Link>}
-                  {b.status === "completed" && jobId && !b.invites && b.owner_id && !rated[jobId] && <Link className="btn ghost sm" href={`/epixeirisi/pelates/${b.owner_id}?axiologisi=${jobId}`} scroll={false}><Icon n="star" s={16} /> Αξιολόγησε τον πελάτη</Link>}
+                      {past ? act(b, "no_show", <><Icon n="alert" s={16} /> Δεν ήρθε</>, "btn sm warn") : act(b, "cancelled", <><Icon n="x" s={16} /> Ακύρωση</>, "btn sm no")}
+                    </>}
+                  </div>
+                )}
+                <div className="bkc-more">
+                  {b.status === "completed" && jobId && carHref && <Link className="btn ghost sm" href={`${carHref}${carHref.includes("?") ? "&" : "?"}ergasia=${jobId}#job-${jobId}`}><Icon n="book" s={16} /> Εργασία</Link>}
+                  {b.status === "completed" && jobId && !b.invites && b.owner_id && !rated[jobId] && <Link className="btn ghost sm" href={`/epixeirisi/pelates/${b.owner_id}?axiologisi=${jobId}`} scroll={false}><Icon n="star" s={16} /> Αξιολόγησε</Link>}
                   {cust && <Link className="btn ghost sm" href={cust}><Icon n="user" s={16} /> Πελάτης</Link>}
                   {(b.profiles?.phone || b.invites?.phone) && b.status !== "completed" && <a className="btn ghost sm" href={`tel:${b.profiles?.phone || b.invites?.phone}`}><Icon n="phone" s={16} /> Κλήση</a>}
                 </div>

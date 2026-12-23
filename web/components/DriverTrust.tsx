@@ -2,9 +2,20 @@ import { CUSTOMER_CRITERIA, RATING_MIN, stars1, trustLevel, type Trust } from "@
 import Icon, { type IconName } from "@/components/Icon";
 
 // How reliable a driver is with bookings, across all businesses on Tutumu (counts only).
-export default function DriverTrust({ t, full = false }: { t?: Trust; full?: boolean }) {
+export default function DriverTrust({ t, full = false, compact = false }: { t?: Trust; full?: boolean; compact?: boolean }) {
   if (!t) return null;
   const lv = trustLevel(t);
+  if (compact) {
+    // One line: the level and the counts as icon + number (labels in the tooltip and for screen readers).
+    const c: [number, string, string, IconName][] = [[t.booked, "ραντεβού από την εφαρμογή", "", "cal"], [t.completed, "ολοκληρώθηκαν", "ok", "check"], [t.driver_cancel, "ακύρωσε ο ίδιος", t.late_cancel ? "mid" : "", "x"], [t.no_show, "δεν ήρθε", "bad", "alert"]];
+    return (
+      <div className="trust trust-c">
+        <span className={`trust-b ${lv.tone}`}><Icon n={lv.tone === "ok" ? "check" : lv.tone === "new" ? "user" : "info"} s={14} /> {lv.label}</span>
+        {c.map(([n, l, cl, i]) => <span key={l} className={`tf${cl && n ? ` tf-${cl}` : ""}`} title={l}><Icon n={i} s={13} /><b>{n}</b><span className="sr-only"> {l}</span></span>)}
+        {t.communication != null && <span className="tf" title="Συνεννόηση / Πληρωμή"><Icon n="star" s={13} /><b>{stars1(Number(t.communication))}</b>/<b>{stars1(Number(t.payment))}</b></span>}
+      </div>
+    );
+  }
   // [count, label, tone, icon]; tones colour only a non-zero count.
   const facts: [number, string, string, IconName][] = [
     [t.booked, "ραντεβού από την εφαρμογή", "", "cal"],
