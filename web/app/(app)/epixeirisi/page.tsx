@@ -128,7 +128,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
             <li key={b.id} className="ag-req">
               <div className="ag-when">{bookingWhen(b)}</div>
               {body(b)}
-              <div className="ag-act">{act(b, "approved", <><Icon n="check" s={16} /> Επιβεβαίωση</>, "btn sm ok")}{act(b, "cancelled", <><Icon n="x" s={16} /> Απόρριψη</>, "btn sm no")}{tel(b)}</div>
+              <div className="ag-act">{act(b, "approved", <><Icon n="check" s={16} /> Αποδοχή</>, "btn sm ok")}{act(b, "cancelled", <><Icon n="x" s={16} /> Απόρριψη</>, "btn sm no")}{tel(b)}</div>
             </li>
           ))}</ul>
         ) : <p className="ag-empty"><Icon n="check" s={18} /> Κανένα αίτημα σε αναμονή.</p>}

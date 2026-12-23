@@ -312,7 +312,7 @@ export default function BizCalendar({ events, hours, today, nowMin, date: d0, vi
               {open.note ? <li><Icon n="note" s={17} /> «{open.note}»</li> : null}
             </ul>
             <div className="row bk-act">
-              {open.status === "requested" ? <>{act(open, "approved", <><Icon n="check" s={16} /> Επιβεβαίωση</>, "btn sm ok")}{act(open, "cancelled", <><Icon n="x" s={16} /> Απόρριψη</>, "btn sm no")}</> : null}
+              {open.status === "requested" ? <>{act(open, "approved", <><Icon n="check" s={16} /> Αποδοχή</>, "btn sm ok")}{act(open, "cancelled", <><Icon n="x" s={16} /> Απόρριψη</>, "btn sm no")}</> : null}
               {open.status === "approved" ? <>
                 <Link className="btn sm ok" href={`/epixeirisi/rantevou?katastasi=imerologio&vw=${view}${q}&d=${date}&oloklirosi=${open.id}`} scroll={false}><Icon n="check" s={16} /> Ολοκλήρωση</Link>
                 {open.ends_at < new Date().toISOString() ? act(open, "no_show", "Δεν ήρθε", "btn sm warn") : act(open, "cancelled", "Ακύρωση", "btn sm no")}
