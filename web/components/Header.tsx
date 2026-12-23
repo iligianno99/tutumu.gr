@@ -69,7 +69,7 @@ export default async function Header() {
           <MobileMenu items={nav} title={p ? "Μενού" : "Tutumu"} footer={footer} />
         </div>
       </header>
-      {p && <TabBar items={NAV[p.role].length > 5 ? NAV[p.role].filter((i) => i.href !== "/logariasmos").slice(0, 5) : NAV[p.role]} />}
+      {p && (() => { const t = NAV[p.role].filter((i) => !i.noTab); return <TabBar items={t.length > 5 ? t.filter((i) => i.href !== "/logariasmos").slice(0, 5) : t} />; })()}
     </>
   );
 }

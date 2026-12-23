@@ -1,7 +1,7 @@
 import type { Role } from "@/lib/auth";
 import type { IconName } from "@/components/Icon";
 
-export type NavItem = { href: string; label: string; icon: IconName; also?: string[]; short?: string; squeeze?: boolean }; // short: tab bar label; squeeze: short label also in the desktop header under 1440px // also: other paths that belong to this item
+export type NavItem = { href: string; label: string; icon: IconName; also?: string[]; short?: string; squeeze?: boolean; noTab?: boolean }; // noTab: drawer and desktop header only; short: tab bar label; squeeze: short label also in the desktop header under 1440px // also: other paths that belong to this item
 
 // "Η σελίδα μου": what drivers see about the business, edited in these sub-pages (tabs in components/BizTabs.tsx).
 export const BIZ_PAGE: [string, string, IconName][] = [
@@ -23,6 +23,7 @@ export const NAV: Record<Role, NavItem[]> = {
     { href: "/epixeirisi/rantevou", label: "Ραντεβού", icon: "cal" },
     { href: "/epixeirisi/pelates", label: "Πελάτες", icon: "users" },
     { href: "/epixeirisi/stoixeia", label: "Η σελίδα μου", icon: "store", also: BIZ_PAGE.map(([h]) => h) },
+    { href: "/epixeirisi/systaseis", label: "Συστάσεις", icon: "userplus", noTab: true },
     { href: "/logariasmos", label: "Λογαριασμός", icon: "user" },
   ],
   admin: [
