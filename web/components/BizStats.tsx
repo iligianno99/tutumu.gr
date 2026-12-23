@@ -1,6 +1,6 @@
 import Link from "next/link";
 import DateInput from "@/components/DateInput";
-import Icon from "@/components/Icon";
+import Icon, { type IconName } from "@/components/Icon";
 import { createClient } from "@/lib/supabase/server";
 import { addDays } from "@/lib/bookings";
 import { eur, fmtDate, today } from "@/lib/cars";
@@ -8,7 +8,7 @@ import { eur, fmtDate, today } from "@/lib/cars";
 // Dashboard statistics of the business for a period: page views, contacts, bookings, jobs and reviews.
 // Period from the URL: ?per=simera|minas|3m, or ?apo=YYYY-MM-DD&eos=YYYY-MM-DD; default this month.
 const PERIODS: [string, string][] = [["simera", "Σήμερα"], ["minas", "Αυτό τον μήνα"], ["3m", "Τελευταίοι 3 μήνες"]];
-const CONTACTS: [string, string, string][] = [["call", "Κλήσεις", "phone"], ["viber", "Viber", "chat"], ["whatsapp", "WhatsApp", "chat"], ["email", "Email", "mail"], ["map", "Οδηγίες χάρτη", "pin"], ["web", "Επισκέψεις site", "globe"]];
+const CONTACTS: [string, string, string][] = [["call", "Κλήσεις", "phone"], ["viber", "Viber", "viber"], ["whatsapp", "WhatsApp", "whatsapp"], ["email", "Email", "mail"], ["map", "Οδηγίες χάρτη", "pin"], ["web", "Επισκέψεις site", "globe"]];
 type S = {
   events: Record<string, number>; since: string | null; requests: number; bookings: Record<string, number>;
   jobs: number; revenue: number; customers: number; reviews: number; rating: number | null;
@@ -39,7 +39,7 @@ export default async function BizStats({ sp, rating, reviewCount }: { sp: { per?
   const maxC = Math.max(1, ...CONTACTS.map(([k]) => ev(k)));
   const rangeL = r.from === r.to ? fmtDate(r.from) : `${fmtShort(r.from)} – ${fmtDate(r.to)}`;
   const early = s.since && r.from < s.since;
-  const bookingRows: [string, number][] = [["Επιβεβαιωμένα", bk("approved")], ["Ολοκληρώθηκαν", bk("completed")], ["Ακυρώθηκαν", bk("cancelled")], ["Δεν ήρθαν", bk("no_show")], ["Σε αναμονή", bk("requested")]];
+  const bookingRows: [string, number, IconName, string][] = [["Επιβεβαιωμένα", bk("approved"), "check", "ok"], ["Ολοκληρώθηκαν", bk("completed"), "trophy", "ok"], ["Ακυρώθηκαν", bk("cancelled"), "x", "no"], ["Δεν ήρθαν", bk("no_show"), "alert", "warn"], ["Σε αναμονή", bk("requested"), "clock", "wait"]];
 
   return (
     <section className="bst" id="statistika">
@@ -69,15 +69,15 @@ export default async function BizStats({ sp, rating, reviewCount }: { sp: { per?
         <article className="bst-c c-contact">
           <h3><span className="bst-i"><Icon n="phone" s={18} /></span> Επικοινωνία</h3>
           <p className="bst-big"><b>{contacts}</b><span>επαφές από οδηγούς</span></p>
-          <ul className="bst-bars">{CONTACTS.map(([k, l]) => (
-            <li key={k}><span>{l}</span><i><em style={{ width: `${(ev(k) / maxC) * 100}%` }} /></i><b>{ev(k)}</b></li>
+          <ul className="bst-bars">{CONTACTS.map(([k, l, ic]) => (
+            <li key={k}><span><Icon n={ic as IconName} s={16} />{l}</span><i><em style={{ width: `${(ev(k) / maxC) * 100}%` }} /></i><b>{ev(k)}</b></li>
           ))}</ul>
         </article>
 
         <article className="bst-c c-book">
           <h3><span className="bst-i"><Icon n="cal" s={18} /></span> Ραντεβού</h3>
           <p className="bst-big"><b>{s.requests}</b><span>αιτήματα από οδηγούς</span></p>
-          <ul className="bst-rows">{bookingRows.map(([l, n]) => <li key={l}><span>{l}</span><b>{n}</b></li>)}</ul>
+          <ul className="bst-rows">{bookingRows.map(([l, n, ic, tone]) => <li key={l}><span><i className={`bst-ic ${tone}`}><Icon n={ic} s={15} /></i>{l}</span><b>{n}</b></li>)}</ul>
           <p className="bst-note">Τα ραντεβού μετράνε με την ημέρα τους, τα αιτήματα με την ημέρα που έγιναν.</p>
         </article>
 

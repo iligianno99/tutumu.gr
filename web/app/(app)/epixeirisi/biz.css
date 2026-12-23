@@ -186,7 +186,7 @@
 .bst-big{display:grid;margin:2px 0}.bst-big b{font-size:34px;line-height:1.1}.bst-big span{font-size:14px;color:var(--mut)}
 .bst-note{margin:0;font-size:13px;color:var(--mut)}.bst-note b{color:var(--ink)}
 .bst-bars,.bst-rows{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:14px}
-.bst-bars li{display:grid;grid-template-columns:110px 1fr 28px;gap:8px;align-items:center}.bst-bars b{text-align:right}
+.bst-bars li{display:grid;grid-template-columns:minmax(130px,auto) 1fr 28px;gap:8px;align-items:center}.bst-bars b{text-align:right}
 .bst-bars i{height:8px;border-radius:99px;background:var(--bg);overflow:hidden;display:block}
 .bst-bars em{display:block;height:100%;border-radius:99px;background:var(--ac);min-width:0}
 .bst-rows li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
@@ -351,3 +351,13 @@ a.cal-slot:hover{background:light-dark(#eef0ff,#221d33)}a.cal-slot:hover::after{
 .qr-x{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;width:48px;height:48px;border-radius:50%;border:0;background:#eef0f6;color:#170a96;display:grid;place-items:center;cursor:pointer}
 .qr-close{background:#170a96;color:#fff;min-width:180px;justify-content:center;min-height:48px}
 .anchor-t{scroll-margin-top:90px}.cust-cars li a b{flex:1 0 100%}
+/* Icons in the dashboard agenda and the stats rows */
+.ag-svc{display:flex;align-items:center;gap:8px;margin:0 0 4px}.ag-svc svg{flex:none;color:light-dark(var(--i),var(--y))}
+.ag-rows{margin:4px 0 0}
+.bst-bars li>span,.bst-rows li>span{display:inline-flex;align-items:center;gap:8px}
+.bst-bars li>span svg{flex:none;color:var(--mut)}
+.bst-ic{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;flex:none;font-style:normal}
+.bst-ic.ok{background:light-dark(#e3f5e8,#183a23);color:light-dark(#1f8a3b,#7ddc95)}
+.bst-ic.no{background:light-dark(#fde8e8,#3a1616);color:light-dark(#a11d1d,#ff9a9a)}
+.bst-ic.warn{background:light-dark(#fff1e0,#3a2610);color:light-dark(#8a4300,#ffb36b)}
+.bst-ic.wait{background:light-dark(#fff8d6,#3a3210);color:light-dark(#8a6d00,#ffd84d)}
