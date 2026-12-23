@@ -24,6 +24,10 @@ const NAMES: [RegExp, string][] = [
 const short = (h: string) => NAMES.find(([re]) => re.test(h))?.[1] ?? h.replace(/^(www|m|l|lm|mobile)\./, "");
 
 /** Channel and source from the referrer and the landing page's query string. */
+export const cleanCampaign = (v: string | null | undefined) => {
+  const t = (v ?? "").trim();
+  return (/^[A-Za-z0-9_.-]+/.exec(t)?.[0] ?? t) || null;
+};
 export function classify(referrer: string, query: string): { channel: Channel; source: string | null; campaign: string | null } {
   const q = new URLSearchParams(query.slice(0, 1000));
   // A friend's share link (?ref=<profiles.ref_code>): the code is the source.
@@ -36,7 +40,8 @@ export function classify(referrer: string, query: string): { channel: Channel; s
   // Instagram adds utm_source=ig to links shared from its app (Facebook sometimes fb): one name per network.
   const src = ((v: string) => ({ ig: "instagram", fb: "facebook" } as Record<string, string>)[v] ?? v)((q.get("utm_source") ?? "").toLowerCase().trim());
   const med = (q.get("utm_medium") ?? "").toLowerCase().trim();
-  const campaign = q.get("utm_campaign")?.trim() || null;
+  // Keep only the slug: when a link is pasted, apps sometimes glue the next word to it (fb-omadesΕίναι).
+  const campaign = cleanCampaign(q.get("utm_campaign"));
   const source = src || (host ? short(host) : null);
   const sk = kind(src) ?? (/^(google|bing|yahoo|duckduckgo|ecosia)$/.test(src) ? "search" : /^(facebook|fb|instagram|ig|twitter|x|linkedin|tiktok|reddit|pinterest|threads|messenger|whatsapp|telegram)$/.test(src) ? "social" : /^(youtube|vimeo)$/.test(src) ? "video" : /^(chatgpt|openai|perplexity|claude|gemini|copilot)$/.test(src) ? "ai" : null) ?? kind(host);
   const out = (channel: Channel) => ({ channel, source: source ?? (channel === "paid_search" ? "google" : channel === "organic_social" && q.has("fbclid") ? "facebook" : null), campaign });
