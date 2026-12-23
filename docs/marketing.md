@@ -34,7 +34,7 @@ channel, source and campaign show on `/diaxeirisi/statistika` → «Από πο�
 - Listings on other sites (directories, classifieds): `utm_source=<site, e.g. vrisko>&utm_medium=referral&utm_campaign=listing` → channel «Παραπομπές»; paid ads there use `utm_medium=display` (banner) or `cpc` (pay per click) with `utm_campaign=<ad name>`.
 
 ## Ready texts (the owner's final wording: use as is)
-All ready messages live in `web/lib/outreach.ts` and are copied with the right UTM link from admin → Μηνύματα → «Έτοιμα κείμενα». Add new ones there.
+All ready messages live in `web/lib/outreach.ts` and are copied with the right UTM link from admin → Μηνύματα → «Έτοιμα κείμενα». Add new ones there. The business intro has a version per business type (`BIZ_PITCH`), so a detailing studio never gets the garage text; its campaign ends with the type (`biz-dm-detailing`).
 ### Facebook groups
 ```
 👋 Γεια! Είμαι ο Ηλίας και έφτιαξα το Tutumu 🚗
