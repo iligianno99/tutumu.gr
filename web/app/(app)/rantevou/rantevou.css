@@ -5,3 +5,7 @@
 .dbk-t svg{color:light-dark(var(--i),var(--y))}
 .dbk-t:active{transform:scale(.97)}
 .dbk-c{flex:1 0 100%;margin:0;display:flex}.dbk-c .btn{width:100%;justify-content:center;min-height:44px}
+a.dbk-c{width:100%;justify-content:center;min-height:44px}
+.cx-warn{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:light-dark(#fff4e5,#3a2610);color:light-dark(#8a4300,#ffb36b);font-size:14px}
+.cx-warn svg{flex:none;margin-top:1px}
+.cx-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.cx-btns form{margin:0;display:flex}.cx-btns .btn{width:100%;justify-content:center;min-height:48px}

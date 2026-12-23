@@ -27,7 +27,7 @@ type Row = {
 };
 type ToReview = { id: string; title: string; done_on: string; businesses: { name: string; slug: string; logo_path: string | null } | null };
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string; kritiki?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string; kritiki?: string; akyrosi?: string }> }) {
   await requireRole("owner");
   const sp = await searchParams;
   const supabase = await createClient();
@@ -43,6 +43,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const upcoming = list.filter((b) => (b.status === "requested" || b.status === "approved") && b.ends_at >= now).reverse();
   const past = list.filter((b) => !upcoming.includes(b));
   const rev = sp.kritiki ? toReview.find((a) => a.id === sp.kritiki) : undefined;
+  const cx = sp.akyrosi ? upcoming.find((b) => b.id === sp.akyrosi) : undefined;
+  const late = cx ? new Date(cx.starts_at).getTime() - Date.now() < 24 * 3600 * 1000 : false;
 
   const card = (b: Row, open: boolean) => (
     <li key={b.id} className={`bk bk-${STATUS[b.status].tone}`}>
@@ -57,8 +59,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
             {(b.businesses?.mobile || b.businesses?.phone) && <a className="dbk-t" href={`tel:${b.businesses.mobile || b.businesses.phone}`}><Icon n="phone" s={20} /><span>Κλήση</span></a>}
             {!b.address && b.businesses?.address && <a className="dbk-t" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${b.businesses.name}, ${b.businesses.address}`)}`} target="_blank" rel="noopener"><Icon n="pin" s={20} /><span>Οδηγίες</span></a>}
             <a className="dbk-t" href={`/api/ics/${b.id}.ics`} download><Icon n="cal" s={20} /><span>Ημερολόγιο</span></a>
-            <form action={cancelBooking} className="dbk-c"><Pending /><input type="hidden" name="id" value={b.id} />
-              <button className="btn ghost sm bkc-x"><Icon n="x" s={16} /> Ακύρωση ραντεβού</button></form>
+            <Link className="btn ghost sm bkc-x dbk-c" href={`/rantevou?akyrosi=${b.id}`} scroll={false}><Icon n="x" s={16} /> Ακύρωση ραντεβού</Link>
           </div>
         )}
       </div>
@@ -98,6 +99,26 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         </section>
       )}
 
+      {cx && (
+        <div className="modal" role="dialog" aria-modal="true" aria-labelledby="cx-h">
+          <Link href="/rantevou" className="modal-bg" aria-label="Κλείσιμο" scroll={false} />
+          <div className="modal-c">
+            <div className="modal-h"><h2 id="cx-h">Ακύρωση ραντεβού;</h2><Link className="ibtn dark" href="/rantevou" aria-label="Κλείσιμο" scroll={false}><Icon n="x" /></Link></div>
+            <ul className="bkc-rows">
+              <li><Icon n="clock" s={18} /><span>{bookingWhen(cx)}</span></li>
+              <li><Icon n="store" s={18} /><span>{cx.businesses?.name}{cx.services ? ` · ${cx.services.name}` : ""}</span></li>
+              {cx.cars && <li><Icon n="car" s={18} /><span>{cx.cars.brand} {cx.cars.model} · {cx.cars.plate}</span></li>}
+            </ul>
+            <p className="meta">Η επιχείρηση θα ενημερωθεί και η ώρα θα ελευθερωθεί για άλλους.</p>
+            {late && <p className="cx-warn"><Icon n="alert" s={18} /> Το ραντεβού είναι σε λιγότερο από 24 ώρες. Οι ακυρώσεις της τελευταίας στιγμής φαίνονται στις επιχειρήσεις όταν κλείνεις ραντεβού.</p>}
+            <div className="cx-btns">
+              <Link className="btn ghost" href="/rantevou" scroll={false}>Πίσω</Link>
+              <form action={cancelBooking}><Pending /><input type="hidden" name="id" value={cx.id} />
+                <button className="btn no"><Icon n="x" s={18} /> Ναι, ακύρωση</button></form>
+            </div>
+          </div>
+        </div>
+      )}
       {rev && (
         <div className="modal" role="dialog" aria-modal="true" aria-labelledby="rv-h">
           <Link href="/rantevou" className="modal-bg" aria-label="Κλείσιμο" scroll={false} />
