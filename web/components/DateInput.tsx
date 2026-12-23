@@ -69,6 +69,7 @@ export default function DateInput({ value, defaultValue = "", onChange, name, id
   const off = (d: string) => (!!min && d < min) || (!!max && d > max);
   const step = (n: number) => setView(({ y, m }) => month ? { y: y + n, m } : { y: m + n > 12 ? y + 1 : m + n < 1 ? y - 1 : y, m: ((m + n + 11) % 12) + 1 });
   const tIso = todayIso();
+  const lead = (new Date(Date.UTC(view.y, view.m - 1, 1)).getUTCDay() + 6) % 7;
 
   return (
     <div className={"dsel " + className} ref={box}>
@@ -92,16 +93,18 @@ export default function DateInput({ value, defaultValue = "", onChange, name, id
           ) : (
             <div className="dsel-g">
               {DOW.map((d) => <span key={d}>{d}</span>)}
-              {Array.from({ length: (new Date(Date.UTC(view.y, view.m - 1, 1)).getUTCDay() + 6) % 7 }, (_, i) => <i key={"e" + i} />)}
+              {Array.from({ length: lead }, (_, i) => <i key={"e" + i} />)}
               {Array.from({ length: daysIn(view.y, view.m) }, (_, i) => {
                 const v = `${view.y}-${p2(view.m)}-${p2(i + 1)}`;
                 return <button type="button" key={v} disabled={off(v)} className={(v === iso ? "on " : "") + (v === tIso ? "now" : "")} onClick={() => pick(v)}>{i + 1}</button>;
               })}
+              {/* Always six weeks, so every month has the same height and the buttons stay put. */}
+              {Array.from({ length: 42 - lead - daysIn(view.y, view.m) }, (_, i) => <i key={"t" + i} />)}
             </div>
           )}
           <div className="dsel-f">
             <button type="button" onClick={() => { set(""); setText(""); setOpen(false); }}>Καθαρισμός</button>
-            {!off(month ? tIso.slice(0, 7) : tIso) && <button type="button" onClick={() => pick(month ? tIso.slice(0, 7) : tIso)}>{month ? "Αυτός ο μήνας" : "Σήμερα"}</button>}
+            <button type="button" disabled={off(month ? tIso.slice(0, 7) : tIso)} onClick={() => pick(month ? tIso.slice(0, 7) : tIso)}>{month ? "Αυτός ο μήνας" : "Σήμερα"}</button>
           </div>
         </div>
       )}

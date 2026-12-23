@@ -53,11 +53,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         <p className="meta">{b.cars ? `${b.cars.brand} ${b.cars.model} · ${b.cars.plate}` : ""}{b.address ? ` · Στη διεύθυνσή σου: ${b.address}` : b.businesses?.address ? ` · ${b.businesses.address}` : ""}</p>
         <span className={`bk-st ${STATUS[b.status].tone}`}>{STATUS[b.status].label}</span>
         {open && (
-          <div className="row bk-act">
-            {(b.businesses?.mobile || b.businesses?.phone) && <a className="btn ghost sm" href={`tel:${b.businesses.mobile || b.businesses.phone}`}><Icon n="phone" s={16} /> Κλήση</a>}
-            <a className="btn ghost sm" href={`/api/ics/${b.id}.ics`} download><Icon n="cal" s={16} /> Πρόσθεσε στο ημερολόγιο</a>
-            <form action={cancelBooking}><Pending /><input type="hidden" name="id" value={b.id} />
-              <button className="btn sm no">Ακύρωση</button></form>
+          <div className="dbk-act">
+            {(b.businesses?.mobile || b.businesses?.phone) && <a className="dbk-t" href={`tel:${b.businesses.mobile || b.businesses.phone}`}><Icon n="phone" s={20} /><span>Κλήση</span></a>}
+            {!b.address && b.businesses?.address && <a className="dbk-t" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${b.businesses.name}, ${b.businesses.address}`)}`} target="_blank" rel="noopener"><Icon n="pin" s={20} /><span>Οδηγίες</span></a>}
+            <a className="dbk-t" href={`/api/ics/${b.id}.ics`} download><Icon n="cal" s={20} /><span>Ημερολόγιο</span></a>
+            <form action={cancelBooking} className="dbk-c"><Pending /><input type="hidden" name="id" value={b.id} />
+              <button className="btn ghost sm bkc-x"><Icon n="x" s={16} /> Ακύρωση ραντεβού</button></form>
           </div>
         )}
       </div>
