@@ -142,6 +142,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   const s = data as Stats;
   const d = s.drivers, b = s.business;
   const g = gr as Growth | null;
+  const act = ac as Activity | null;
   const e = (eng ?? { visitors: 0, views: 0, multi: 0, avg_pages: null }) as Engagement;
   const num = (n: number) => n.toLocaleString("el-GR", { maximumFractionDigits: 1 });
 
@@ -196,35 +197,50 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
       <p className="meta">Περίοδος: <b>{rangeL}</b> · Ζωντανά, χωρίς δοκιμαστικούς λογαριασμούς και χωρίς τις επισκέψεις της ομάδας · ενημέρωση {s.at}{s.visits_since ? ` · επισκέψεις από ${s.visits_since.slice(0, 10)}` : ""}</p>
 
       <nav className="jump" aria-label="Μετάβαση σε ενότητα">
-        {([["synopsi", "Σύνοψη", true], ["grafima", "Γράφημα", !!series], ["north-star", "North Star", !!g], ["energoi", "Ενεργοί οδηγοί", !!ac], ["piges", "Από πού ήρθαν", !!ch],
-          ["ypenthymiseis", "Υπενθυμίσεις", !!g], ["esoda", "Έσοδα", !!rv], ["stoxoi", "Στόχοι", true], ["odigoi", "Πορεία οδηγών", true], ["epix", "Πορεία επιχειρήσεων", true], ["epistrofi", "Επιστροφή", true]] as [string, string, boolean][])
+        {([["synopsi", "Σύνοψη", true], ["g-anaptyxi", "Ανάπτυξη", true], ["g-odigoi", "Οδηγοί", true], ["g-epix", "Επιχειρήσεις", true], ["g-business", "Business", true]] as [string, string, boolean][])
           .filter(([, , on]) => on).map(([id, l]) => <a key={id} href={`#${id}`}>{l}</a>)}
       </nav>
 
       <div className="kp-wrap jump-t" id="synopsi">
-        <section aria-labelledby="kp-site"><h2 id="kp-site" className="kp-h">Επισκέψεις στο site</h2>
+        <section aria-labelledby="kp-site"><h2 id="kp-site" className="kp-h"><Icon n="globe" s={16} /> Site</h2>
           <div className="kp">
             <Kpi icon="globe" tone="v" label="Επισκέπτες" value={s.sessions30} sub={rangeL} />
-            <Kpi icon="spark" tone="pv" label="Είδαν 2+ σελίδες" value={e.multi} pctOf={[e.multi, e.visitors]} sub={`από ${e.visitors} επισκέπτες`} />
-            <Kpi icon="book" tone="pv" label="Σελίδες ανά επισκέπτη" value={e.avg_pages != null ? num(e.avg_pages) : "—"} sub={`${e.views} προβολές σελίδων`} />
+            <Kpi icon="spark" tone="v" label="Είδαν 2+ σελίδες" value={e.multi} pctOf={[e.multi, e.visitors]} sub={`από ${e.visitors} επισκέπτες`} />
+            <Kpi icon="book" tone="v" label="Σελίδες ανά επισκέπτη" value={e.avg_pages != null ? num(e.avg_pages) : "—"} sub={`${e.views} προβολές σελίδων`} />
+            <Kpi icon="userplus" tone="v" label="Επισκέπτης → εγγραφή" value={s.sessions30 ? `${pct(s.converted30, s.sessions30)}%` : "—"} sub={`${s.converted30} εγγραφές από επίσκεψη`} />
           </div>
         </section>
-        <section aria-labelledby="kp-users"><h2 id="kp-users" className="kp-h">Χρήστες και ραντεβού</h2>
+        <section aria-labelledby="kp-drv"><h2 id="kp-drv" className="kp-h"><Icon n="car" s={16} /> Οδηγοί</h2>
           <div className="kp">
             <Kpi icon="car" tone="s" label="Νέοι οδηγοί" value={d.signed} sub={`${d.total} συνολικά · +${d.signed7} σε 7 μέρες`} />
-            <Kpi icon="store" tone="s" label="Νέες επιχειρήσεις" value={b.active} sub={`${b.active_total} ενεργές · ${b.pending_total} προς έγκριση`} />
-            <Kpi icon="cal" tone="b" label="Ραντεβού" value={b.bookings} pctOf={b.bookings ? [b.completed, b.bookings] : undefined} sub={`${b.completed} ολοκληρώθηκαν`} />
+            <Kpi icon="users" tone="s" label="Ενεργοί αυτή την εβδομάδα" value={act ? act.wau : "—"} sub={act ? `${act.mau} σε 30 μέρες` : "χωρίς δεδομένα"} />
+            <Kpi icon="check" tone="s" label="Έβαλαν αυτοκίνητο" value={d.car} pctOf={d.signed ? [d.car, d.signed] : undefined} sub={`από ${d.signed} νέους`} />
+            <Kpi icon="bell" tone="s" label="Γύρισαν από υπενθύμιση" value={g ? g.reminders.back3 : "—"} pctOf={g && g.reminders.sent ? [g.reminders.back3, g.reminders.sent] : undefined} sub={g ? `${g.reminders.sent} υπενθυμίσεις στάλθηκαν` : "χωρίς δεδομένα"} />
+          </div>
+        </section>
+        <section aria-labelledby="kp-biz"><h2 id="kp-biz" className="kp-h"><Icon n="store" s={16} /> Επιχειρήσεις</h2>
+          <div className="kp">
+            <Kpi icon="store" tone="pv" label="Νέες επιχειρήσεις" value={b.active} sub={`${b.signed} εγγράφηκαν στην περίοδο`} />
+            <Kpi icon="badge" tone="pv" label="Ενεργές" value={b.active_total} sub="σελίδες στον κατάλογο" />
+            <Kpi icon="alert" tone="pv" label="Προς έγκριση" value={b.pending_total} sub={b.pending_total ? "Πάτα για έγκριση →" : "τίποτα σε αναμονή"} href={b.pending_total ? "/diaxeirisi/epixeiriseis?k=pending" : undefined} alert={b.pending_total > 0} />
+            <Kpi icon="mail" tone="pv" label="Προσκλήσεις σε πελάτες" value={g ? g.invites.created : "—"} pctOf={g && g.invites.created ? [g.invites.claimed, g.invites.created] : undefined} pctLabel="αποδοχή" sub={g ? `${g.invites.claimed} αποδέχτηκαν` : "χωρίς δεδομένα"} />
+          </div>
+        </section>
+        <section aria-labelledby="kp-bk"><h2 id="kp-bk" className="kp-h"><Icon n="cal" s={16} /> Ραντεβού</h2>
+          <div className="kp">
+            <Kpi icon="cal" tone="b" label="Ραντεβού" value={b.bookings} sub={`${b.bookings_driver} από οδηγούς της πλατφόρμας`} />
+            <Kpi icon="check" tone="b" label="Ολοκληρώθηκαν" value={b.completed} pctOf={b.bookings ? [b.completed, b.bookings] : undefined} sub={`από ${b.bookings} ραντεβού`} />
+            <Kpi icon="phoneoff" tone="b" label="Δεν ήρθαν" value={b.no_show} pctOf={b.bookings ? [b.no_show, b.bookings] : undefined} sub="στην περίοδο" />
+            <Kpi icon="star" tone="b" label="Κριτικές" value={b.reviews} pctOf={b.completed ? [b.reviews, b.completed] : undefined} sub="μετά από ολοκληρωμένα" />
           </div>
         </section>
       </div>
-
+      <h2 className="grp jump-t" id="g-anaptyxi"><Icon n="chart" s={20} /> Ανάπτυξη <small>επισκέψεις, εγγραφές και από πού ήρθαν</small></h2>
       {series ? <div id="grafima" className="jump-t"><AdminChart data={series} nowHour={nowHour} /></div> : null}
-
+      {ch ? <div id="piges" className="jump-t"><Sources c={ch} /></div> : null}
+      <h2 className="grp jump-t" id="g-odigoi"><Icon n="car" s={20} /> Οδηγοί <small>χρήση, υπενθυμίσεις και επιστροφή</small></h2>
       {g ? <div id="north-star" className="jump-t"><NorthStar g={g} /></div> : null}
       {ac ? <div id="energoi" className="jump-t"><ActiveDrivers a={ac as Activity} /></div> : null}
-
-      {ch ? <div id="piges" className="jump-t"><Sources c={ch} /></div> : null}
-
       {g ? <section className="panel jump-t" id="ypenthymiseis">
         <h2>Υπενθυμίσεις και προσκλήσεις</h2>
         <p className="meta"><b>Υπενθυμίσεις:</b> email λήξης που στάλθηκαν στην περίοδο → πάτησαν το κουμπί → μπήκαν συνδεδεμένοι έως 3 μέρες μετά (καταγραφή από {g.reminders.days_since ? fmtDate(g.reminders.days_since) : "σήμερα"}). <b>Προσκλήσεις:</b> όσες έφτιαξαν οι επιχειρήσεις για πελάτες χωρίς λογαριασμό· «Ενεργοί» = αποδέχτηκαν και παίρνουν υπενθυμίσεις.</p>
@@ -244,32 +260,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
           </div>
         ) : null}
       </section> : null}
-
-      {rv ? <div id="esoda" className="jump-t"><RevenueGates r={rv as Readiness} /></div> : null}
-
-      <section className="panel jump-t" id="stoxoi">
-        <h2>Στόχοι επικύρωσης</h2>
-        {goalGroups.map(([title, gs]) => (
-          <div key={title} className="adm-gsec">
-            <h3>{title} <small>{gs.filter((g) => g.ok).length}/{gs.length} πετυχαίνουν</small></h3>
-            <ul className="adm-goals">
-              {gs.map((g) => {
-                const st = g.ok ? "ok" : g.warn ? "warn" : "bad";
-                return (
-                  <li key={g.t} className={`adm-g ${st}`}>
-                    <span className="adm-dot" aria-hidden>{g.ok ? "✓" : g.warn ? "!" : "✕"}</span>
-                    <div><b>{g.t}</b><small>{g.note}</small></div>
-                    <strong>{g.v}</strong>
-                    <span className="sr-only">{g.ok ? "πετυχαίνει" : g.warn ? "κοντά" : "μακριά"}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
-        <p className="meta">Οι υπόλοιποι στόχοι (συνεντεύξεις, πληρωμή) σημειώνονται χειροκίνητα στο PM.</p>
-      </section>
-
       <section className="panel jump-t" id="odigoi">
         <h2>Πορεία οδηγών</h2>
         <p className="meta">Οι οδηγοί που γράφτηκαν στην περίοδο· η πρόοδός τους μετριέται μέχρι σήμερα.</p>
@@ -279,18 +269,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
           { name: "Χρήση", icon: "wrench", tone: "c", steps: [["Έγραψαν εργασία", d.job, d.signed], ["Έκλεισαν ραντεβού", d.booking, d.signed], ["Ξαναμπήκαν", d.came_back, d.signed]] },
         ]} />
       </section>
-
-      <section className="panel jump-t" id="epix">
-        <h2>Πορεία επιχειρήσεων</h2>
-        <p className="meta">Προφίλ: όσες γράφτηκαν στην περίοδο. Ζήτηση και αποτέλεσμα: όλες οι επιχειρήσεις, ό,τι έγινε στην περίοδο{from ? ` (προβολές και επαφές ανά ημέρα μετρώνται ${s.events_since ? `από ${s.events_since}` : "από σήμερα"})` : ""}.</p>
-        <Funnel phases={[
-          { name: "Προφίλ", icon: "store", tone: "a", steps: [["Εγγράφηκαν", b.signed], ["Ενεργές", b.active, b.signed], ["Με υπηρεσίες", b.services, b.active], ["Με λογότυπο", b.logo, b.active]] },
-          { name: "Ζήτηση", icon: "search", tone: "b", steps: [["Προβολές σελίδων", b.views], ["Επαφές (κλήση/οδηγίες)", b.contacts, b.views], ["Ραντεβού", b.bookings, b.views]] },
-          { name: "Αποτέλεσμα", icon: "star", tone: "c", steps: [["Ολοκληρώθηκαν", b.completed, b.bookings], ["Κριτικές", b.reviews, b.completed]] },
-        ]} />
-        <p className="meta">{b.no_show} δεν ήρθαν · {b.jobs} εργασίες καταχωρήθηκαν από συνεργεία · {b.bookings_driver} ραντεβού από οδηγούς της πλατφόρμας</p>
-      </section>
-
       <section className="panel jump-t" id="epistrofi">
         <h2>Επιστροφή ανά εβδομάδα εγγραφής</h2>
         {s.cohorts.length ? (
@@ -315,6 +293,41 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
         ) : <p className="meta">Δεν υπάρχουν ακόμα εγγραφές τις τελευταίες 8 εβδομάδες.</p>}
         <p className="meta">Ποσοστό οδηγών που συνδέθηκαν ξανά την Χ εβδομάδα μετά την εγγραφή τους.</p>
       </section>
+      <h2 className="grp jump-t" id="g-epix"><Icon n="store" s={20} /> Επιχειρήσεις <small>σελίδες, ζήτηση και ραντεβού</small></h2>
+      <section className="panel jump-t" id="epix">
+        <h2>Πορεία επιχειρήσεων</h2>
+        <p className="meta">Προφίλ: όσες γράφτηκαν στην περίοδο. Ζήτηση και αποτέλεσμα: όλες οι επιχειρήσεις, ό,τι έγινε στην περίοδο{from ? ` (προβολές και επαφές ανά ημέρα μετρώνται ${s.events_since ? `από ${s.events_since}` : "από σήμερα"})` : ""}.</p>
+        <Funnel phases={[
+          { name: "Προφίλ", icon: "store", tone: "a", steps: [["Εγγράφηκαν", b.signed], ["Ενεργές", b.active, b.signed], ["Με υπηρεσίες", b.services, b.active], ["Με λογότυπο", b.logo, b.active]] },
+          { name: "Ζήτηση", icon: "search", tone: "b", steps: [["Προβολές σελίδων", b.views], ["Επαφές (κλήση/οδηγίες)", b.contacts, b.views], ["Ραντεβού", b.bookings, b.views]] },
+          { name: "Αποτέλεσμα", icon: "star", tone: "c", steps: [["Ολοκληρώθηκαν", b.completed, b.bookings], ["Κριτικές", b.reviews, b.completed]] },
+        ]} />
+        <p className="meta">{b.no_show} δεν ήρθαν · {b.jobs} εργασίες καταχωρήθηκαν από συνεργεία · {b.bookings_driver} ραντεβού από οδηγούς της πλατφόρμας</p>
+      </section>
+      <h2 className="grp jump-t" id="g-business"><Icon n="euro" s={20} /> Business <small>στόχοι επικύρωσης και έσοδα</small></h2>
+      <section className="panel jump-t" id="stoxoi">
+        <h2>Στόχοι επικύρωσης</h2>
+        {goalGroups.map(([title, gs]) => (
+          <div key={title} className="adm-gsec">
+            <h3>{title} <small>{gs.filter((g) => g.ok).length}/{gs.length} πετυχαίνουν</small></h3>
+            <ul className="adm-goals">
+              {gs.map((g) => {
+                const st = g.ok ? "ok" : g.warn ? "warn" : "bad";
+                return (
+                  <li key={g.t} className={`adm-g ${st}`}>
+                    <span className="adm-dot" aria-hidden>{g.ok ? "✓" : g.warn ? "!" : "✕"}</span>
+                    <div><b>{g.t}</b><small>{g.note}</small></div>
+                    <strong>{g.v}</strong>
+                    <span className="sr-only">{g.ok ? "πετυχαίνει" : g.warn ? "κοντά" : "μακριά"}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+        <p className="meta">Οι υπόλοιποι στόχοι (συνεντεύξεις, πληρωμή) σημειώνονται χειροκίνητα στο PM.</p>
+      </section>
+      {rv ? <div id="esoda" className="jump-t"><RevenueGates r={rv as Readiness} /></div> : null}
     </>
   );
 }

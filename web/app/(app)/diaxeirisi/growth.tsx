@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Icon, { type IconName } from "@/components/Icon";
 
 // Shared by the admin dashboard (/diaxeirisi) and /diaxeirisi/statistika.
@@ -57,15 +58,17 @@ export function ActiveDrivers({ a }: { a: Activity }) {
 }
 
 // One headline number: coloured icon, label, big value, optional percentage chip and a line of context.
-export function Kpi({ icon, tone, label, value, sub, pctOf, pctLabel }: { icon: IconName; tone: "v" | "pv" | "s" | "b"; label: string; value: number | string; sub: string; pctOf?: [number, number]; pctLabel?: string }) {
-  return (
-    <div className={`kp-c m-${tone}`}>
+export function Kpi({ icon, tone, label, value, sub, pctOf, pctLabel, href, alert }: { icon: IconName; tone: "v" | "pv" | "s" | "b"; label: string; value: number | string; sub: string; pctOf?: [number, number]; pctLabel?: string; href?: string; alert?: boolean }) {
+  const body = (
+    <>
       <span className="kp-ic" aria-hidden><Icon n={icon} s={20} /></span>
       <div className="kp-t">
         <span className="kp-l">{label}</span>
         <b className="kp-n">{value}{pctOf && pctOf[1] > 0 ? <em className="kp-p">{pct(pctOf[0], pctOf[1])}%{pctLabel ? ` ${pctLabel}` : ""}</em> : null}</b>
         <small>{sub}</small>
       </div>
-    </div>
+    </>
   );
+  const cls = `kp-c m-${tone}${alert ? " kp-alert" : ""}`;
+  return href ? <Link href={href} className={`${cls} kp-a`}>{body}</Link> : <div className={cls}>{body}</div>;
 }
