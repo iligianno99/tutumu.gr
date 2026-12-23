@@ -1,10 +1,10 @@
 // Story image (1080x1920 JPEG in public/chrisima/social/<name>.jpg) for Facebook/Instagram stories, same style as the
 // guide covers. The lower third stays free for the link sticker. Needs Playwright.
-// node scripts/story-image.cjs <name> "<title>" "<pill>" "<subtitle>"
+// node scripts/story-image.cjs <name> "<title>" "<pill>" "<subtitle>" ["<link sticker hint>"]
 const { chromium } = require("playwright");
 const fs = require("fs");
 const path = require("path");
-const [name, title, pill, sub] = process.argv.slice(2);
+const [name, title, pill, sub, cta = "👆 Πάτα για τη σύγκριση"] = process.argv.slice(2);
 if (!name || !title) { console.error('usage: node scripts/story-image.cjs <name> "<title>" "<pill>" "<subtitle>"'); process.exit(1); }
 const logo = fs.readFileSync(path.join(__dirname, "../public/logo-mark.png")).toString("base64");
 const esc = (s = "") => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -20,7 +20,7 @@ p{font-size:52px;margin-top:36px;opacity:.9;line-height:1.2}
 .ring{position:absolute;right:-220px;top:-160px;width:760px;height:760px;border-radius:50%;border:90px solid rgba(255,204,13,.12)}
 </style></head><body><div class="ring"></div><div class="top"><img src="data:image/png;base64,${logo}">tutumu</div>
 ${pill ? `<span class="pill">${esc(pill)}</span>` : ""}<h1>${esc(title)}</h1>${sub ? `<p>${esc(sub)}</p>` : ""}
-<div class="link">👆 Πάτα για τη σύγκριση</div><div class="url">tutumu.gr/chrisima</div></body></html>`;
+<div class="link">${esc(cta)}</div><div class="url">tutumu.gr/chrisima</div></body></html>`;
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });

@@ -111,3 +111,9 @@
 .cmp-pick li{display:flex;gap:8px;align-items:flex-start;padding:4px 0}.cmp-pick li svg{flex:none;margin-top:4px;color:var(--ok,#16a34a)}
 .cmp-verdict{background:var(--ys);border-radius:16px;padding:14px 16px;margin-top:14px}
 .cmp-sched{display:flex;gap:8px;align-items:center;background:#fff4d1;color:#5c4400;border:1px solid #f0d070;border-radius:12px;padding:10px 14px;font-weight:700;font-size:15px!important}
+
+.gd-kit{list-style:none;padding:0;margin:10px 0;counter-reset:k;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.gd-kit li{counter-increment:k;display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line)}.gd-kit li:first-child{border-top:0}
+.gd-kit li::before{content:counter(k);flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:light-dark(#eceafd,#26214d);color:light-dark(var(--i),var(--y))}
+.gd-kit li div{flex:1;min-width:0;display:flex;flex-direction:column}.gd-kit li b{font-size:15px;line-height:1.3}.gd-kit li span{font-size:13px;color:var(--mut)}
+.gd-kit li em{font-style:normal;font-weight:800;font-size:15px;white-space:nowrap}
