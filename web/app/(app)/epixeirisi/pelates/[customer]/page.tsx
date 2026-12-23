@@ -95,9 +95,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       <h2>Αυτοκίνητα</h2>
       <ul className="cust-cars">
         {c.kind === "driver" ? c.cars.map((x) => (
-          <li key={x.id} className={only?.id === x.id ? "on" : undefined}><Link href={only?.id === x.id ? here : `${here}?oxima=${x.id}`} scroll={false}>
-            <b>{x.brand} {x.model}</b> <span className="meta">· {x.plate}{x.year ? ` · ${x.year}` : ""}{x.km ? ` · ${kmFmt(x.km)}` : ""}</span>
-            <span className="cc-go">{only?.id === x.id ? "Όλα ✕" : "Ιστορικό ›"}</span></Link></li>))
+          <li key={x.id} className={only?.id === x.id ? "on" : undefined}><Link href={c.cars.length < 2 ? "#istoriko" : only?.id === x.id ? `${here}#istoriko` : `${here}?oxima=${x.id}#istoriko`} scroll={c.cars.length < 2}>
+            <b>{x.brand} {x.model}</b> <span className="meta">{x.plate}{x.year ? ` · ${x.year}` : ""}{x.km ? ` · ${kmFmt(x.km)}` : ""}</span>
+            <span className="cc-go">{c.cars.length > 1 && only?.id === x.id ? "Όλα τα αυτοκίνητα ✕" : "Ιστορικό ›"}</span></Link></li>))
           : <li><b>{c.invite!.brand} {c.invite!.model}</b> <span className="meta">· {c.invite!.plate}{c.invite!.year ? ` · ${c.invite!.year}` : ""}</span></li>}
       </ul>
 
@@ -115,7 +115,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         </>
       )}
 
-      <h2>Ιστορικό εργασιών</h2>
+      <h2 id="istoriko" className="anchor-t">Ιστορικό εργασιών{only && c.cars.length > 1 ? ` · ${only.brand} ${only.model}` : ""}</h2>
       {jobs.length ? (
         <ol className="jobs">{jobs.map((j) => {
           const other = j.business_id !== data.biz.id;

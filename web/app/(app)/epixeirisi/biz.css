@@ -350,3 +350,4 @@ a.cal-slot:hover{background:light-dark(#eef0ff,#221d33)}a.cal-slot:hover::after{
 .qr-box p{margin:0;font-weight:800;font-size:20px;text-align:center}
 .qr-x{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;width:48px;height:48px;border-radius:50%;border:0;background:#eef0f6;color:#170a96;display:grid;place-items:center;cursor:pointer}
 .qr-close{background:#170a96;color:#fff;min-width:180px;justify-content:center;min-height:48px}
+.anchor-t{scroll-margin-top:90px}.cust-cars li a b{flex:1 0 100%}
