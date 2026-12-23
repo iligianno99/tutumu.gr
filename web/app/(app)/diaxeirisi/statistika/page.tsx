@@ -327,6 +327,7 @@ function RevenueGates({ r }: { r: Readiness }) {
     <section className="panel" aria-labelledby="rv-h">
       <h2 id="rv-h">Πότε ξεκινούν τα έσοδα</h2>
       <p className="meta">Κάθε πηγή εσόδων ανοίγει όταν πιάσει όλα τα όριά της. Σημερινά σύνολα (όχι η περίοδος πάνω), χωρίς δοκιμαστικούς λογαριασμούς. Τα όρια είναι εκτιμήσεις, ίδια με το Project management.</p>
+      <p className="meta">Τιμές από το Project management → Τιμολόγηση (23/12): Free δωρεάν για πάντα (μαζί με τις Κριτικές Google), Pro 19 €/μήνα ή 190 €/χρόνο. Ιδρυτικά μέλη: όλα δωρεάν εκτός από τα μηνύματα σε οδηγούς.</p>
       <ul className="rv">
         {revenueStreams(r).map((s) => {
           const ready = s.gates.every((g) => g.v >= g.of);
