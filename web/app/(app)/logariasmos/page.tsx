@@ -20,6 +20,8 @@ const OK: Record<string, string> = {
   "news-off": "Δεν θα λαμβάνεις τα νέα του Tutumu με email. Θα τα βλέπεις μόνο στις ειδοποιήσεις.",
 };
 
+const initials = (n: string) => n.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("") || "?";
+
 export default async function Page({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const p = (await getProfile())!;
   const sp = await searchParams;
@@ -34,43 +36,54 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
       <h1>Λογαριασμός</h1>
       <Notice error={sp.error} info={sp.ok ? OK[sp.ok] : undefined} />
 
+      <section className="panel acc-head">
+        <span className="acc-av" aria-hidden="true">{initials(p.name || p.email)}</span>
+        <div><b>{p.name || "—"}</b><span className="acc-role"><Icon n={p.role === "business" ? "store" : p.role === "admin" ? "shield" : "car"} s={14} /> {ROLE[p.role]}</span></div>
+      </section>
+
       <section className="panel">
-        <h2>Στοιχεία</h2>
-        {[["Όνομα", p.name], ["Email", p.email], ["Κινητό", p.phone], ["Ρόλος", ROLE[p.role]]].map(([k, v]) => (
-          <p key={k} className="acc-row"><span className="meta">{k}</span><span>{v || "—"}</span></p>
-        ))}
-        <div className="row" style={{ marginTop: 12 }}>
-          <Link className="btn ghost sm" href="/neos-kodikos">Αλλαγή κωδικού</Link>
-          <form action={signOut}><Pending /><button className="btn ghost sm">Έξοδος</button></form>
-        </div>
+        <h2><Icon n="user" s={20} /> Στοιχεία</h2>
+        <ul className="acc-list">
+          {([["user", "Όνομα", p.name], ["mail", "Email", p.email], ["phone", "Κινητό", p.phone]] as const).map(([i, k, v]) => (
+            <li key={k}><span className="acc-ic"><Icon n={i} s={18} /></span><span className="acc-k">{k}</span><span className="acc-v">{v || "—"}</span></li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="panel">
+        <h2><Icon n="shield" s={20} /> Σύνδεση</h2>
+        <ul className="acc-list acc-links">
+          <li><Link href="/neos-kodikos"><span className="acc-ic"><Icon n="redo" s={18} /></span><span className="acc-k">Αλλαγή κωδικού</span><Icon n="chevron" s={18} /></Link></li>
+          <li><form action={signOut}><Pending /><button><span className="acc-ic"><Icon n="logout" s={18} /></span><span className="acc-k">Έξοδος</span><Icon n="chevron" s={18} /></button></form></li>
+        </ul>
       </section>
 
       {owner && (
         <form action={saveMarketing} className="panel"><Pending />
-          <h2>Προσφορές</h2>
-          <label className="check">
+          <h2><Icon n="tag" s={20} /> Προσφορές</h2>
+          <label className="check acc-opt">
             <input type="checkbox" name="marketing" defaultChecked={!!mk?.marketing_opt_in} />
             <span>Θέλω να λαμβάνω προσφορές από επιχειρήσεις για τα αυτοκίνητά μου (το πολύ 1 την εβδομάδα)</span>
           </label>
-          <p className="meta">Οι επιχειρήσεις δεν βλέπουν ποτέ το όνομα, το email ή την πινακίδα σου. Τις υπενθυμίσεις για ΚΤΕΟ, ασφάλεια και service τις λαμβάνεις πάντα.
-            {mk?.marketing_opt_in && mk.marketing_opt_in_at ? ` Ενεργό από ${fmtDate(mk.marketing_opt_in_at.slice(0, 10))}.` : ""}</p>
+          <p className="meta acc-note"><Icon n="info" s={15} /> <span>Οι επιχειρήσεις δεν βλέπουν ποτέ το όνομα, το email ή την πινακίδα σου. Τις υπενθυμίσεις για ΚΤΕΟ, ασφάλεια και service τις λαμβάνεις πάντα.
+            {mk?.marketing_opt_in && mk.marketing_opt_in_at ? ` Ενεργό από ${fmtDate(mk.marketing_opt_in_at.slice(0, 10))}.` : ""}</span></p>
           <button className="btn sm">Αποθήκευση</button>
         </form>
       )}
 
       <form action={saveNews} className="panel"><Pending />
-        <h2>Νέα του Tutumu</h2>
-        <label className="check">
+        <h2><Icon n="mail" s={20} /> Νέα του Tutumu</h2>
+        <label className="check acc-opt">
           <input type="checkbox" name="news" defaultChecked={!mk?.news_opt_out} />
           <span>Θέλω να λαμβάνω με email τα νέα και τις ενημερώσεις του Tutumu</span>
         </label>
-        <p className="meta">Χωρίς αυτό τις βλέπεις μόνο στις ειδοποιήσεις της εφαρμογής. Τα email για λήξεις και ραντεβού έρχονται πάντα.</p>
+        <p className="meta acc-note"><Icon n="bell" s={15} /> <span>Χωρίς αυτό τις βλέπεις μόνο στις ειδοποιήσεις της εφαρμογής. Τα email για λήξεις και ραντεβού έρχονται πάντα.</span></p>
         <button className="btn sm">Αποθήκευση</button>
       </form>
 
       {owner && (
         <section className="panel">
-          <h2>Πώς σε αξιολογούν οι επιχειρήσεις</h2>
+          <h2><Icon n="star" s={20} /> Πώς σε αξιολογούν οι επιχειρήσεις</h2>
           {mr && mr.communication != null ? (
             <div className="acc-rate">{CUSTOMER_CRITERIA.map(([k, l]) => <p key={k} className="acc-row"><span className="meta">{l}</span><Stars value={Number(mr[k])} s={16} count={mr.rated} /></p>)}</div>
           ) : <p className="meta">{mr?.rated ? `Έχεις ${mr.rated} ${mr.rated === 1 ? "αξιολόγηση" : "αξιολογήσεις"}. ` : ""}Ο μέσος όρος φαίνεται από {RATING_MIN} αξιολογήσεις και πάνω.</p>}
@@ -79,14 +92,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
       )}
 
       <section className="panel">
-        <h2>Τα δεδομένα σου</h2>
+        <h2><Icon n="receipt" s={20} /> Τα δεδομένα σου</h2>
         <p className="meta">Κατέβασε σε ένα αρχείο ό,τι έχεις στο Tutumu: στοιχεία, αυτοκίνητα, λήξεις, βιβλίο service και ειδοποιήσεις.</p>
         <a className="btn ghost sm" href="/logariasmos/dedomena" download><Icon n="receipt" s={16} /> Λήψη δεδομένων</a>
       </section>
 
       {p.role !== "admin" && (
         <form action={deleteAccount} id="diagrafi" className="panel danger-zone"><Pending />
-          <h2>Διαγραφή λογαριασμού</h2>
+          <h2><Icon n="trash" s={20} /> Διαγραφή λογαριασμού</h2>
           <p className="meta">Σβήνονται για πάντα ο λογαριασμός, τα αυτοκίνητα, οι λήξεις, το βιβλίο service και οι φωτογραφίες{p.role === "business" ? ", καθώς και η σελίδα της επιχείρησης" : ""}. Δεν αναιρείται. Αν θες, κατέβασε πρώτα τα δεδομένα σου.</p>
           <label htmlFor="confirm">Γράψε <b>ΔΙΑΓΡΑΦΗ</b> για να επιβεβαιώσεις</label>
           <input id="confirm" name="confirm" required autoComplete="off" pattern="\s*[ΔδΔ][ΙιΊί][ΑαΆά][ΓγΓ][ΡρΡ][ΑαΆά][ΦφΦ][ΗηΉή]\s*" data-err="Γράψε ΔΙΑΓΡΑΦΗ για να επιβεβαιώσεις." />

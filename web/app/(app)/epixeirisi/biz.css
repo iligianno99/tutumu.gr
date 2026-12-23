@@ -276,8 +276,11 @@ a.cal-slot:hover{background:light-dark(#eef0ff,#221d33)}a.cal-slot:hover::after{
 @media (max-width:699px){.cal-nd select{font-size:16px}}
 @media (max-width:699px){.cal-views{gap:0}.cal-views button{padding-inline:4px}.cal-nd{flex:none;padding:3px 10px 3px 4px}.cal-nd select{min-width:44px;padding:3px 2px}}
 
-/* Στοιχεία: every field label, legend and choice carries its icon. */
-.biz-f label>svg,.biz-f legend>svg,.biz-f .f-sec>svg,.biz-f label>.src-ic,.biz-f .chk span>svg,.biz-f .chk span>.src-ic{vertical-align:-3px;margin-right:4px}
-.biz-f label>svg,.biz-f legend>svg,.biz-f .f-sec>svg,.biz-f .chk span>svg{color:var(--acc,#a99cff)}
-.biz-f .src-ic{display:inline-flex}
+/* Στοιχεία: every field label, legend and choice carries its icon (brands in their own colour). */
+.biz-f label>svg,.biz-f legend>svg,.biz-f .f-sec>svg,.biz-f .chk span>svg,.biz-f .b-ic{vertical-align:-3px;margin-right:4px;color:light-dark(var(--i),var(--y))}
+.biz-f .b-ic{display:inline-flex}.biz-f .b-ic svg{display:block}
+.biz-f .b-facebook{color:#1877f2}.biz-f .b-instagram{color:#d62976}.biz-f .b-viber{color:#7360f2}.biz-f .b-whatsapp{color:#25d366}
 .biz-sec a svg{vertical-align:-3px;margin-right:2px}
+.mob-grp .mob-q{margin:8px 0 0;font-size:13px;color:var(--mut)}
+.mob-grp .mob-apps{grid-template-columns:1fr 1fr;margin-top:6px}
+.mob-grp .mob-apps .chk{font-size:14px}

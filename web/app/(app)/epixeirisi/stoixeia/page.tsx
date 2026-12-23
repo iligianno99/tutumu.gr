@@ -6,7 +6,6 @@ import { BRANDS } from "@/lib/cars";
 
 const ABC = [...BRANDS].sort((a, b) => a.localeCompare(b, "el"));
 import Icon from "@/components/Icon";
-import SourceIcon from "@/components/SourceIcon";
 import AreaInput from "@/components/AreaInput";
 import BizTabs from "@/components/BizTabs";
 import { getAreas } from "@/lib/directory";
@@ -61,21 +60,22 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         <input id="address" name="address" defaultValue={b.address} required maxLength={160} placeholder="π.χ. Αγ. Παρασκευής 112, Χαλάνδρι 152 34" autoComplete="street-address" />
         <label htmlFor="area"><Icon n="map" s={17} /> Περιοχή <span className="opt">έτσι σε βρίσκουν στην αναζήτηση</span></label>
         <AreaInput areas={areas} defaultValue={b.area} />
-        <div className="two">
-          <div><label htmlFor="mobile"><Icon n="phone" s={17} /> Κινητό</label><input id="mobile" name="mobile" type="tel" inputMode="tel" defaultValue={b.mobile} maxLength={20} placeholder="69…" /></div>
-          <div><label htmlFor="phone"><Icon n="phone" s={17} /> Σταθερό <span className="opt">προαιρετικό</span></label><input id="phone" name="phone" type="tel" inputMode="tel" defaultValue={b.phone} maxLength={20} placeholder="21…" /></div>
+        <div className="mob-grp">
+          <label htmlFor="mobile"><Icon n="phone" s={17} /> Κινητό</label><input id="mobile" name="mobile" type="tel" inputMode="tel" defaultValue={b.mobile} maxLength={20} placeholder="69…" />
+          <p className="mob-q">Απαντάς σε αυτό το κινητό και σε:</p>
+          <div className="chk-grid mob-apps">
+          <label className="chk"><input type="checkbox" name="viber" defaultChecked={b.viber} /><span><span className="b-ic b-viber"><Icon n="viber" s={18} /></span> Viber</span></label>
+          <label className="chk"><input type="checkbox" name="whatsapp" defaultChecked={b.whatsapp} /><span><span className="b-ic b-whatsapp"><Icon n="whatsapp" s={18} /></span> WhatsApp</span></label>
+          </div>
         </div>
-        <div className="chk-grid">
-          <label className="chk"><input type="checkbox" name="viber" defaultChecked={b.viber} /><span><SourceIcon source="viber" s={18} /> Απαντάω σε Viber στο κινητό</span></label>
-          <label className="chk"><input type="checkbox" name="whatsapp" defaultChecked={b.whatsapp} /><span><SourceIcon source="whatsapp" s={18} /> Απαντάω σε WhatsApp στο κινητό</span></label>
-        </div>
+        <label htmlFor="phone"><Icon n="phone" s={17} /> Σταθερό <span className="opt">προαιρετικό</span></label><input id="phone" name="phone" type="tel" inputMode="tel" defaultValue={b.phone} maxLength={20} placeholder="21…" />
         <label htmlFor="email"><Icon n="mail" s={17} /> Email <span className="opt">προαιρετικό</span></label>
         <input id="email" name="email" type="email" defaultValue={b.email} maxLength={120} autoComplete="email" />
         <label htmlFor="website"><Icon n="globe" s={17} /> Ιστοσελίδα <span className="opt">προαιρετικό</span></label>
         <input id="website" name="website" defaultValue={b.website} maxLength={200} inputMode="url" placeholder="π.χ. www.synergeio.gr" />
         <div className="two">
-          <div><label htmlFor="facebook"><SourceIcon source="facebook" s={17} /> Facebook <span className="opt">προαιρετικό</span></label><input id="facebook" name="facebook" defaultValue={b.facebook} maxLength={200} inputMode="url" placeholder="Σύνδεσμος σελίδας" /></div>
-          <div><label htmlFor="instagram"><SourceIcon source="instagram" s={17} /> Instagram <span className="opt">προαιρετικό</span></label><input id="instagram" name="instagram" defaultValue={b.instagram} maxLength={200} inputMode="url" placeholder="Σύνδεσμος ή @όνομα" /></div>
+          <div><label htmlFor="facebook"><span className="b-ic b-facebook"><Icon n="facebook" s={17} /></span> Facebook <span className="opt">προαιρετικό</span></label><input id="facebook" name="facebook" defaultValue={b.facebook} maxLength={200} inputMode="url" placeholder="Σύνδεσμος σελίδας" /></div>
+          <div><label htmlFor="instagram"><span className="b-ic b-instagram"><Icon n="instagram" s={17} /></span> Instagram <span className="opt">προαιρετικό</span></label><input id="instagram" name="instagram" defaultValue={b.instagram} maxLength={200} inputMode="url" placeholder="Σύνδεσμος ή @όνομα" /></div>
         </div>
         <button className="btn full lg" style={{ marginTop: 18 }}>Αποθήκευση</button>
       </form>
