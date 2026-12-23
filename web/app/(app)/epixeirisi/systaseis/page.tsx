@@ -12,6 +12,7 @@ import { BIZ_STEPS, DRIVER_STEPS, bizLink, driverLink, nextStep, type Referrals 
 import Icon from "@/components/Icon";
 import CopyLink from "@/components/CopyLink";
 import ShareButtons from "@/components/ShareButtons";
+import QrFull from "@/components/QrFull";
 import "../../garage.css";
 import "../biz.css";
 
@@ -45,10 +46,8 @@ export default async function Page() {
         <p className="meta">Ανοίγει τη σελίδα σου στο Tutumu: ο πελάτης βλέπει τις υπηρεσίες σου, κλείνει ραντεβού και φτιάχνει δωρεάν λογαριασμό για το αυτοκίνητό του. Βάλε το QR στον πάγκο ή στείλε το link με Viber ή WhatsApp.</p>
         <ShareButtons url={dl} text={`👋 Γεια! Κλείσε το επόμενο ραντεβού σου στο ${data.biz.name} από το Tutumu και κράτα δωρεάν το βιβλίο service και τις λήξεις του αυτοκινήτου σου (ΚΤΕΟ, ασφάλεια, σέρβις).`} />
         <CopyLink url={dl} label="Link για οδηγούς" />
-        <div className="ref-qr">
-          <span dangerouslySetInnerHTML={{ __html: qr }} />
-          <p className="meta">Κράτα το QR με στιγμιότυπο οθόνης ή τύπωσέ το από τον υπολογιστή.</p>
-        </div>
+        <QrFull svg={qr} title={`Σκάναρε για ραντεβού στο ${data.biz.name}`} />
+        <p className="meta">Άνοιξέ το στον πάγκο για να το σκανάρει ο πελάτης, ή κράτα το με στιγμιότυπο οθόνης.</p>
         <p className="meta">Μετράνε και οι πελάτες που γράφονται από τις προσκλήσεις που τους στέλνεις όταν τους καταχωρείς.</p>
       </section>
 
