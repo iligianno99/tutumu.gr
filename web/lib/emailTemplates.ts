@@ -17,7 +17,7 @@ export function fill(t: string, v: Record<string, string>) {
   let s = t ?? "";
   for (const [k, x] of Object.entries(v)) s = s.split(`{${k}}`).join(x ?? "");
   return s.replace(/«\s*»/g, "").replace(/( · )( · )+/g, " · ").replace(/^\s*·\s*|\s*·\s*$/g, "")
-    .replace(/\s*·\s*([.,])/g, "$1").replace(/:\s*$/, "").replace(/  +/g, " ").trim();
+    .replace(/\s*·\s*([.,])/g, "$1").replace(/:\s*$/, "").replace(/ +!/g, "!").replace(/  +/g, " ").trim();
 }
 // Placeholders in a text that the template does not know (typos such as {επιχειρηση}).
 export const unknownVars = (t: string, vars: string[]) => [...new Set([...t.matchAll(/\{([^{}]+)\}/g)].map((m) => m[1]))].filter((k) => !vars.includes(k));

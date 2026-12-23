@@ -98,7 +98,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <label htmlFor="subject">Θέμα</label>
           <input id="subject" name="subject" required maxLength={200} placeholder="π.χ. Καλωσόρισες στο Tutumu" />
           <label htmlFor="mbody">Μήνυμα</label>
-          <textarea id="mbody" name="body" required rows={6} maxLength={4000} placeholder={"Γράψε το μήνυμα. Αφήνε κενή γραμμή για νέα παράγραφο.\nΤο «Γεια σου " + ((u.name || "").split(" ")[0] || "…") + "» μπαίνει αυτόματα στο email."} />
+          <textarea id="mbody" name="body" required rows={6} maxLength={4000} placeholder={"Γράψε το μήνυμα. Αφήνε κενή γραμμή για νέα παράγραφο.\nΤο «👋 Γεια " + ((u.name || "").split(" ")[0] || "…") + "» μπαίνει αυτόματα στο email."} />
           <label htmlFor="link">Σύνδεσμος στο μήνυμα</label>
           <select id="link" name="link">{links.map(([v, l]) => <option key={v} value={v}>{l}{v ? ` (${v})` : ""}</option>)}</select>
           <p className="meta">Η ειδοποίηση ανοίγει αυτή τη σελίδα· το email έχει κουμπί «Άνοιξε το Tutumu».</p>

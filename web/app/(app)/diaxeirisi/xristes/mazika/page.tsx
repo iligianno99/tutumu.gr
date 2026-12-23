@@ -71,7 +71,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             <label htmlFor="subject">Θέμα</label>
             <input id="subject" name="subject" required maxLength={200} placeholder="π.χ. Νέο: κλείσε ραντεβού online" />
             <label htmlFor="mbody">Μήνυμα</label>
-            <textarea id="mbody" name="body" required rows={7} maxLength={4000} placeholder={"Γράψε το μήνυμα. Αφήνε κενή γραμμή για νέα παράγραφο.\nΤο «Γεια σου {όνομα}» μπαίνει αυτόματα στο email."} />
+            <textarea id="mbody" name="body" required rows={7} maxLength={4000} placeholder={"Γράψε το μήνυμα. Αφήνε κενή γραμμή για νέα παράγραφο.\nΤο «👋 Γεια {όνομα}» μπαίνει αυτόματα στο email."} />
             <label htmlFor="link">Σύνδεσμος στο μήνυμα</label>
             <select id="link" name="link">{links.map(([v, l]) => <option key={v} value={v}>{l}{v ? ` (${v})` : ""}</option>)}</select>
             <p className="meta">Κάθε email έχει στο τέλος «Δεν θέλω τέτοια email». Όποιος το πατήσει δεν παίρνει ξανά μαζικά email, μόνο ειδοποιήσεις στην εφαρμογή.</p>

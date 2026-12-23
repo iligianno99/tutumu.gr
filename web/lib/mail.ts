@@ -29,7 +29,7 @@ async function sender(): Promise<Sender> {
 // Plain text (paragraphs split by blank lines) → branded HTML.
 export function letter(o: { name?: string | null; body: string; cta?: { label: string; href: string } | null; footer?: string; unsub?: string }) {
   const paras = o.body.trim().split(/\n\s*\n/).map((p) => `<p style="margin:0 0 14px">${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
-  const hi = o.name ? `<p style="margin:0 0 14px">Γεια σου ${esc(o.name.split(" ")[0])},</p>` : "";
+  const hi = o.name ? `<p style="margin:0 0 14px">👋 Γεια ${esc(o.name.split(" ")[0])},</p>` : "";
   const cta = o.cta ? `<p style="margin:22px 0;text-align:center"><a href="${esc(o.cta.href)}" style="background:#170a96;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:700;display:inline-block">${esc(o.cta.label)}</a></p>` : "";
   return `<!doctype html><html lang="el"><body style="margin:0;background:#f4f4f8;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1a1a2e">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">

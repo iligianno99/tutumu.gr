@@ -80,7 +80,7 @@ export const leadLink = (token: string) => `${SITE}/eggrafi/epixeirisi?lead=${to
 /** The lead's ready page (preview of its Tutumu page, built from leads.profile), shared in calls and messages. */
 export const pageLink = (token: string) => `${SITE}/selida/${token}`;
 export const pitch = (l: Pick<Lead, "contact_name" | "name" | "token">) =>
-  `Καλησπέρα${l.contact_name ? ` ${l.contact_name.split(" ")[0]}` : ""}! Είμαι από το Tutumu, την εφαρμογή για οδηγούς και συνεργεία. ` +
+  `👋 Γεια${l.contact_name ? ` ${l.contact_name.split(" ")[0]}` : ""}! Είμαι από το Tutumu, την εφαρμογή για οδηγούς και συνεργεία. ` +
   `Ετοιμάσαμε δωρεάν τη σελίδα της ${l.name} με τις υπηρεσίες σας: ${pageLink(l.token)} ` +
   `Με την εγγραφή (2 λεπτά, χωρίς κάρτα) δημοσιεύεται: οι πελάτες σας παίρνουν υπενθύμιση για το επόμενο service και ξαναγυρίζουν σε εσάς, και οι οδηγοί της περιοχής κλείνουν ραντεβού online.`;
 

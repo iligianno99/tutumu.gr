@@ -39,7 +39,7 @@ export async function sendUserMessage(f: FormData) {
     const res = await sendEmail({
       to: r.email, toName: r.name, subject, tags: ["admin-message"],
       html: letter({ name: r.name, body, cta: link ? { label: "Άνοιξε το Tutumu", href: SITE + link } : { label: "Άνοιξε το Tutumu", href: SITE } }),
-      text: `${r.name ? `Γεια σου ${r.name.split(" ")[0]},\n\n` : ""}${body}\n\n${SITE}${link}`,
+      text: `${r.name ? `👋 Γεια ${r.name.split(" ")[0]},\n\n` : ""}${body}\n\n${SITE}${link}`,
     });
     await supabase.from("admin_messages").update(res.ok ? { email_status: "sent", provider_id: res.id } : { email_status: "failed", email_error: res.error }).eq("id", r.id);
     revalidatePath(path);
@@ -94,7 +94,7 @@ export async function sendBulk(f: FormData) {
       const out = await sendEmail({
         to: x.email, toName: x.name, subject, tags: ["admin-broadcast"], unsub,
         html: letter({ name: x.name, body, cta: { label: "Άνοιξε το Tutumu", href }, unsub }),
-        text: `${x.name ? `Γεια σου ${x.name.split(" ")[0]},\n\n` : ""}${body}\n\n${href}\n\nΔεν θέλεις τέτοια email; ${unsub}`,
+        text: `${x.name ? `👋 Γεια ${x.name.split(" ")[0]},\n\n` : ""}${body}\n\n${href}\n\nΔεν θέλεις τέτοια email; ${unsub}`,
       });
       if (out.ok) sent++; else failed++;
       await supabase.from("admin_messages").update(out.ok ? { email_status: "sent", provider_id: out.id } : { email_status: "failed", email_error: out.error }).eq("id", x.m);

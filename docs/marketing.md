@@ -37,7 +37,7 @@ channel, source and campaign show on `/diaxeirisi/statistika` → «Από πο�
 All ready messages live in `web/lib/outreach.ts` and are copied with the right UTM link from admin → Μηνύματα → «Έτοιμα κείμενα». Add new ones there.
 ### Facebook groups
 ```
-Γεια σας! Είμαι ο Ηλίας και έφτιαξα το Tutumu 🚗
+👋 Γεια! Είμαι ο Ηλίας και έφτιαξα το Tutumu 🚗
 Είναι μια δωρεάν εφαρμογή που σου θυμίζει πότε λήγει το ΚΤΕΟ, η ασφάλεια, τα τέλη και πότε θέλει service το αυτοκίνητο.
 Κρατάς και όλες τις εργασίες του αυτοκινήτου σε ένα σημείο, στο κινητό σου.
 Ανοίγει από τον browser, δεν κατεβάζεις τίποτα.

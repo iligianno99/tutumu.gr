@@ -55,7 +55,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   let share: { link: string; text: string } | null = null;
   if (c.invite && !c.invite.claimed_at) {
     const link = `${await siteUrl()}/prosklisi/${c.invite.token}`;
-    share = { link, text: `Γεια σου ${c.invite.name.split(" ")[0]}! Η ${data.biz.name} κατέγραψε ${c.invite.summary || "μια εργασία"} για το ${c.invite.brand} ${c.invite.model} (${c.invite.plate}). Δες το και κράτα το βιβλίο service του αυτοκινήτου σου στο Tutumu: ${link}` };
+    share = { link, text: `👋 Γεια ${c.invite.name.split(" ")[0]}! Η ${data.biz.name} κατέγραψε ${c.invite.summary || "μια εργασία"} για το ${c.invite.brand} ${c.invite.model} (${c.invite.plate}). Δες το και κράτα το βιβλίο service του αυτοκινήτου σου στο Tutumu: ${link}` };
   }
   const t = share ? encodeURIComponent(share.text) : "";
   const wa = phone.replace(/\D/g, "").slice(-10);
