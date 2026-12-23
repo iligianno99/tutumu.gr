@@ -54,3 +54,4 @@ tutumu logo top left; yellow pill for deadlines and tags.
 |---|---|---|
 | 09/12/2026 | Τέλη κυκλοφορίας 2027 | `teli2027` |
 | 13/12/2026 | Ταξίδι για τις γιορτές | `taxidi-giortes` |
+| 23/12/2026 | Φαρμακείο αυτοκινήτου 2027 | `farmakeio` |
