@@ -48,7 +48,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
     ...TABS.map(([x]) => supabase.from("businesses").select("id", { count: "exact", head: true }).eq("status", x)),
   ]);
   const use = new Map(((setup ?? []) as Setup[]).map((u) => [u.business_id, u]));
-  const inTab = (data ?? []).map((b) => use.get(b.id)).filter(Boolean) as Setup[];
+  const isTest = (name: string) => /\(test\)/i.test(name);
+  const tests = (data ?? []).filter((b) => isTest(b.name)).length;
+  const inTab = (data ?? []).filter((b) => !isTest(b.name)).map((b) => use.get(b.id)).filter(Boolean) as Setup[];
   const count = Object.fromEntries(TABS.map(([x], i) => [x, counts[i].count ?? 0]));
   const act = (id: string, status: string, label: React.ReactNode, cls: string) => (
     <form action={setBusinessStatus}><Pending /><input type="hidden" name="id" value={id} /><input type="hidden" name="status" value={status} /><button className={cls}>{label}</button></form>
@@ -63,6 +65,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
         <section className="ab-sum">
           <h2><Icon n="chart" s={18} /> Τι χρησιμοποιούν</h2>
           <ul>{USES.map(([l, ic, f]) => { const n = inTab.filter(f).length; return <li key={l} className={n ? "on" : undefined}><Icon n={ic} s={16} /><span>{l}</span><b>{n}/{inTab.length}</b></li>; })}</ul>
+          {tests > 0 && <p className="ab-note">Χωρίς {tests === 1 ? "τη δοκιμαστική επιχείρηση" : `${tests} δοκιμαστικές επιχειρήσεις`} (όνομα με «(Test)»).</p>}
         </section>
       )}
       {(data ?? []).length ? (
