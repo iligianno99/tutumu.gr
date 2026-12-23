@@ -30,9 +30,9 @@ export async function updateSession(request: NextRequest) {
     url.search = "?next=" + encodeURIComponent(path);
     return NextResponse.redirect(url);
   }
-  // Signed-in users have no use for the sign-in and sign-up pages: send them to their home page
-  // (/garage forwards businesses and admins to theirs).
-  if (user && AUTH_PAGES.some((p) => path === p || path.startsWith(p + "/"))) {
+  // Signed-in users have no use for the landing page or the sign-in and sign-up pages: send them to
+  // their home page (/garage forwards businesses and admins to theirs).
+  if (user && (path === "/" || AUTH_PAGES.some((p) => path === p || path.startsWith(p + "/")))) {
     const url = request.nextUrl.clone();
     url.pathname = "/garage";
     url.search = "";
