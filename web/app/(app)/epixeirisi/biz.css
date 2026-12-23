@@ -370,3 +370,5 @@ a.cal-slot:hover{background:light-dark(#eef0ff,#221d33)}a.cal-slot:hover::after{
 .ag-rows p svg{flex:none;margin-top:2px;color:var(--mut)}
 .ag-rows a{color:inherit;font-weight:600;text-decoration:none}
 .ag-svc{margin:0 0 2px}
+.bt-3{grid-template-columns:repeat(3,minmax(0,1fr))}.bt-3 a{font-size:13px}@media (min-width:700px){.bt-3 a{font-size:15px}}
+.ab-top{display:flex;align-items:center;gap:12px;margin-bottom:10px}.ab-name{min-width:0;display:flex;flex-direction:column}.ab-name b{font-size:17px;line-height:1.25}.ab-name span{font-size:13px;color:var(--mut)}.adm-biz .bkc-rows a{overflow-wrap:anywhere}
