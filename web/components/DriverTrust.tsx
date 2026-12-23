@@ -7,7 +7,7 @@ export default function DriverTrust({ t, full = false, compact = false }: { t?: 
   const lv = trustLevel(t);
   if (compact) {
     // One line: the level and the counts as icon + number (labels in the tooltip and for screen readers).
-    const c: [number, string, string, IconName][] = [[t.booked, "ραντεβού από την εφαρμογή", "", "cal"], [t.completed, "ολοκληρώθηκαν", "ok", "check"], [t.driver_cancel, "ακύρωσε ο ίδιος", t.late_cancel ? "mid" : "", "x"], [t.no_show, "δεν ήρθε", "bad", "alert"]];
+    const c: [number, string, string, IconName][] = [[t.booked, "ραντεβού από την εφαρμογή", "", "cal"], [t.completed, t.completed === 1 ? "ολοκληρώθηκε" : "ολοκληρώθηκαν", "ok", "check"], [t.driver_cancel, "ακύρωσε ο ίδιος", t.late_cancel ? "mid" : "", "x"], [t.no_show, "δεν ήρθε", "bad", "alert"]];
     return (
       <div className="trust trust-c">
         <span className={`trust-b ${lv.tone}`}><Icon n={lv.tone === "ok" ? "check" : lv.tone === "new" ? "user" : "info"} s={14} /> {lv.label}</span>
@@ -28,8 +28,8 @@ export default function DriverTrust({ t, full = false, compact = false }: { t?: 
       <span className={`trust-b ${lv.tone}`}><Icon n={lv.tone === "ok" ? "check" : lv.tone === "new" ? "user" : "info"} s={14} /> {lv.label}</span>
       <span className="trust-f">
         {facts.map(([n, l, c, i]) => <span key={l} className={`tf${c && n ? ` tf-${c}` : ""}`}><Icon n={i} s={13} /><b>{n}</b> {l}</span>)}
-        {t.late_cancel > 0 && <span className="tf tf-mid"><Icon n="clock" s={13} /><b>{t.late_cancel}</b> την τελευταία μέρα</span>}
-        {full && t.biz_cancel > 0 && <span className="tf"><Icon n="store" s={13} /><b>{t.biz_cancel}</b> ακύρωσαν επιχειρήσεις</span>}
+        {t.late_cancel > 0 && <span className="tf tf-mid"><Icon n="clock" s={13} /><b>{t.late_cancel}</b> {t.late_cancel === 1 ? "ακύρωση" : "ακυρώσεις"} την τελευταία μέρα</span>}
+        {full && t.biz_cancel > 0 && <span className="tf"><Icon n="store" s={13} /><b>{t.biz_cancel}</b> {t.biz_cancel === 1 ? "ακυρώθηκε" : "ακυρώθηκαν"} από την επιχείρηση</span>}
       </span>
       {t.communication != null && (
         <span className="trust-f trust-r">
