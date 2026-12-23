@@ -361,3 +361,4 @@ a.cal-slot:hover{background:light-dark(#eef0ff,#221d33)}a.cal-slot:hover::after{
 .bst-ic.no{background:light-dark(#fde8e8,#3a1616);color:light-dark(#a11d1d,#ff9a9a)}
 .bst-ic.warn{background:light-dark(#fff1e0,#3a2610);color:light-dark(#8a4300,#ffb36b)}
 .bst-ic.wait{background:light-dark(#fff8d6,#3a3210);color:light-dark(#8a6d00,#ffd84d)}
+.bt-6{grid-template-columns:repeat(3,minmax(0,1fr))}.bt-6 a{font-size:13px}@media (min-width:700px){.bt-6 a{font-size:15px}}
