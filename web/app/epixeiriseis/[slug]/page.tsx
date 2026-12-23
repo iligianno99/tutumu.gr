@@ -13,7 +13,7 @@ import Stars from "@/components/Stars";
 import { CRITERIA, avg, stars1 } from "@/lib/bookings";
 import { listAreas, listBusinesses } from "@/lib/directory";
 import { BIZ_TYPES, DAYS, WEEK, bizImg, dayRanges, durText, hoursText, intl, mapsUrl, openNow, typeBySlug, withHttp } from "@/lib/biz";
-import { eur, fmtDate, jobLabel, today } from "@/lib/cars";
+import { JOB_ICON, eur, fmtDate, today } from "@/lib/cars";
 import { SITE, crumbs, ldJson } from "@/lib/site";
 import "../../(app)/garage.css";
 import "../dir.css";
