@@ -97,7 +97,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
         {TABS.map(([k, l]) => <Link key={k} href={`/epixeirisi/rantevou?katastasi=${k}`} className={k === tab ? "on" : undefined}>{l}{count[k] ? ` (${count[k]})` : ""}</Link>)}
       </nav>
 
-      {cal && <Link className="ical-cta" href="/epixeirisi/rantevou/imerologio"><Icon n="phone" s={18} /><span>Δες τα ραντεβού σου στο ημερολόγιο</span><b>Σύνδεση <Icon n="chevron" s={16} /></b></Link>}
+      {cal && <Link className="ical-cta" href="/epixeirisi/rantevou/imerologio"><Icon n="cal" s={18} /><span>Δες τα ραντεβού σου στο ημερολόγιο</span><b>Σύνδεση <Icon n="chevron" s={16} /></b></Link>}
       {cal ? <BizCalendar events={calEvents} hours={data.biz} today={nowA.ymd} nowMin={nowA.min} date={calDay} view={calView} n={calN} from={calFrom} to={calTo} canAdd={data.biz.status === "active" && data.biz.booking_mode !== "none"} /> : list.length ? (
         <ul className="bk-list">{list.map((b) => {
           const past = b.ends_at < now;
