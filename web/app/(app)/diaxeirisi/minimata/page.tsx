@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { fmtDate } from "@/lib/cars";
 import { AUDIENCES, fill, TPL_COLS, type Tpl } from "@/lib/emailTemplates";
 import Log, { type LogData } from "./Log";
+import Outreach from "./Outreach";
+import { liveGuides } from "@/lib/guides";
 import "../admin.css";
 
 export const metadata: Metadata = { title: "Μηνύματα" };
@@ -12,7 +14,7 @@ export const metadata: Metadata = { title: "Μηνύματα" };
 export default async function Page({ searchParams }: { searchParams: Promise<{ v?: string; d?: string }> }) {
   await requireRole("admin");
   const sp = await searchParams;
-  const view = sp.v === "apostoles" ? "apostoles" : "keimena";
+  const view = sp.v === "apostoles" ? "apostoles" : sp.v === "etoima" ? "etoima" : "keimena";
   const supabase = await createClient();
   const { data } = await supabase.from("email_templates").select(TPL_COLS).order("position");
   const all = (data ?? []) as Tpl[];
@@ -20,8 +22,18 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ v
     <div className="nl-tabs" aria-label="Ενότητες">
       <Link href="/diaxeirisi/minimata" className={view === "keimena" ? "on" : undefined} aria-current={view === "keimena" ? "page" : undefined}>Κείμενα</Link>
       <Link href="/diaxeirisi/minimata?v=apostoles" className={view === "apostoles" ? "on" : undefined} aria-current={view === "apostoles" ? "page" : undefined}>Αποστολές</Link>
+      <Link href="/diaxeirisi/minimata?v=etoima" className={view === "etoima" ? "on" : undefined} aria-current={view === "etoima" ? "page" : undefined}>Έτοιμα κείμενα</Link>
     </div>
   );
+  if (view === "etoima") {
+    return (
+      <>
+        <h1>Μηνύματα</h1>
+        {tabs}
+        <Outreach guides={liveGuides().map((g) => ({ slug: g.slug, title: g.title, desc: g.desc }))} />
+      </>
+    );
+  }
   if (view === "apostoles") {
     const { data: log, error } = await supabase.rpc("admin_notification_log", { p_days: sp.d === "30" ? 30 : 7, p_ahead: 7 });
     return (

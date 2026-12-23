@@ -195,7 +195,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
       </div>
       <p className="meta">Περίοδος: <b>{rangeL}</b> · Ζωντανά, χωρίς δοκιμαστικούς λογαριασμούς και χωρίς τις επισκέψεις της ομάδας · ενημέρωση {s.at}{s.visits_since ? ` · επισκέψεις από ${s.visits_since.slice(0, 10)}` : ""}</p>
 
-      <div className="kp-wrap">
+      <nav className="jump" aria-label="Μετάβαση σε ενότητα">
+        {([["synopsi", "Σύνοψη", true], ["grafima", "Γράφημα", !!series], ["north-star", "North Star", !!g], ["energoi", "Ενεργοί οδηγοί", !!ac], ["piges", "Από πού ήρθαν", !!ch],
+          ["ypenthymiseis", "Υπενθυμίσεις", !!g], ["esoda", "Έσοδα", !!rv], ["stoxoi", "Στόχοι", true], ["odigoi", "Πορεία οδηγών", true], ["epix", "Πορεία επιχειρήσεων", true], ["epistrofi", "Επιστροφή", true]] as [string, string, boolean][])
+          .filter(([, , on]) => on).map(([id, l]) => <a key={id} href={`#${id}`}>{l}</a>)}
+      </nav>
+
+      <div className="kp-wrap jump-t" id="synopsi">
         <section aria-labelledby="kp-site"><h2 id="kp-site" className="kp-h">Επισκέψεις στο site</h2>
           <div className="kp">
             <Kpi icon="globe" tone="v" label="Επισκέπτες" value={s.sessions30} sub={rangeL} />
@@ -212,14 +218,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
         </section>
       </div>
 
-      {series ? <AdminChart data={series} nowHour={nowHour} /> : null}
+      {series ? <div id="grafima" className="jump-t"><AdminChart data={series} nowHour={nowHour} /></div> : null}
 
-      {g ? <NorthStar g={g} /> : null}
-      {ac ? <ActiveDrivers a={ac as Activity} /> : null}
+      {g ? <div id="north-star" className="jump-t"><NorthStar g={g} /></div> : null}
+      {ac ? <div id="energoi" className="jump-t"><ActiveDrivers a={ac as Activity} /></div> : null}
 
-      {ch ? <Sources c={ch} /> : null}
+      {ch ? <div id="piges" className="jump-t"><Sources c={ch} /></div> : null}
 
-      {g ? <section className="panel">
+      {g ? <section className="panel jump-t" id="ypenthymiseis">
         <h2>Υπενθυμίσεις και προσκλήσεις</h2>
         <p className="meta"><b>Υπενθυμίσεις:</b> email λήξης που στάλθηκαν στην περίοδο → πάτησαν το κουμπί → μπήκαν συνδεδεμένοι έως 3 μέρες μετά (καταγραφή από {g.reminders.days_since ? fmtDate(g.reminders.days_since) : "σήμερα"}). <b>Προσκλήσεις:</b> όσες έφτιαξαν οι επιχειρήσεις για πελάτες χωρίς λογαριασμό· «Ενεργοί» = αποδέχτηκαν και παίρνουν υπενθυμίσεις.</p>
         <Funnel phases={[
@@ -239,9 +245,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
         ) : null}
       </section> : null}
 
-      {rv ? <RevenueGates r={rv as Readiness} /> : null}
+      {rv ? <div id="esoda" className="jump-t"><RevenueGates r={rv as Readiness} /></div> : null}
 
-      <section className="panel">
+      <section className="panel jump-t" id="stoxoi">
         <h2>Στόχοι επικύρωσης</h2>
         {goalGroups.map(([title, gs]) => (
           <div key={title} className="adm-gsec">
@@ -264,7 +270,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
         <p className="meta">Οι υπόλοιποι στόχοι (συνεντεύξεις, πληρωμή) σημειώνονται χειροκίνητα στο PM.</p>
       </section>
 
-      <section className="panel">
+      <section className="panel jump-t" id="odigoi">
         <h2>Πορεία οδηγών</h2>
         <p className="meta">Οι οδηγοί που γράφτηκαν στην περίοδο· η πρόοδός τους μετριέται μέχρι σήμερα.</p>
         <Funnel phases={[
@@ -274,7 +280,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
         ]} />
       </section>
 
-      <section className="panel">
+      <section className="panel jump-t" id="epix">
         <h2>Πορεία επιχειρήσεων</h2>
         <p className="meta">Προφίλ: όσες γράφτηκαν στην περίοδο. Ζήτηση και αποτέλεσμα: όλες οι επιχειρήσεις, ό,τι έγινε στην περίοδο{from ? ` (προβολές και επαφές ανά ημέρα μετρώνται ${s.events_since ? `από ${s.events_since}` : "από σήμερα"})` : ""}.</p>
         <Funnel phases={[
@@ -285,7 +291,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
         <p className="meta">{b.no_show} δεν ήρθαν · {b.jobs} εργασίες καταχωρήθηκαν από συνεργεία · {b.bookings_driver} ραντεβού από οδηγούς της πλατφόρμας</p>
       </section>
 
-      <section className="panel">
+      <section className="panel jump-t" id="epistrofi">
         <h2>Επιστροφή ανά εβδομάδα εγγραφής</h2>
         {s.cohorts.length ? (
           <div className="adm-coh-w">

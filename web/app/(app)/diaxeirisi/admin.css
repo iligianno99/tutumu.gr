@@ -388,3 +388,31 @@ button.ld-heat{cursor:pointer}
 .pb-h{font-size:15px;display:flex;align-items:center;gap:6px;margin:14px 0 6px}
 .pb-obj{margin:0;display:grid;gap:8px}.pb-obj dt{font-weight:700}.pb-obj dd{margin:2px 0 0;line-height:1.5;color:var(--mut)}
 .pb-tip{display:flex;gap:6px;align-items:flex-start;background:light-dark(#fff8d6,#2a2410);border-radius:10px;padding:8px 10px;font-size:14px;margin:12px 0 0}.pb-tip svg{flex:none;margin-top:2px}
+/* Ready messages with UTM links (minimata/Outreach.tsx) */
+.nl-tabs{flex-wrap:wrap}
+.otr{max-width:760px}
+.otr-h{font-size:16px;margin:18px 0 8px}
+.otr-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.otr-chips button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:10px 12px;text-align:left;font:inherit;cursor:pointer;display:grid;gap:2px}
+.otr-chips button small{color:var(--mut);font-size:12px}
+.otr-chips button.on{border-color:var(--i);box-shadow:0 0 0 2px var(--i) inset}
+.otr-chips.ch{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.otr-chips.ch button{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;padding:9px 10px}
+.otr-row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:10px}
+.otr-seg{display:flex;background:var(--card);border-radius:99px;padding:3px}
+.otr-seg button{border:0;background:none;border-radius:99px;padding:8px 12px;font:inherit;font-size:13px;font-weight:700;color:var(--mut);cursor:pointer}
+.otr-seg button.on{background:var(--i);color:#fff}
+.otr-f{display:grid;gap:4px;font-size:13px;font-weight:700;margin-top:8px}.otr-f.sm{flex:1;min-width:180px;margin:0}
+.otr-f input,.otr-f select{font-weight:400}
+.otr-tip{margin:6px 0 0}
+.otr-text{width:100%;font:inherit;font-size:15px;line-height:1.5;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);color:var(--ink);resize:vertical}
+.otr-act{margin-top:8px}
+.otr-link code{word-break:break-all}
+/* Jump bar: quick links to the sections of a long admin page (Στατιστικά) */
+.jump{position:sticky;top:0;z-index:20;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:8px -4px 12px;padding:8px 4px;background:var(--bg);border-bottom:1px solid var(--line)}
+.jump::-webkit-scrollbar{display:none}
+.jump a{flex:none;border:1.5px solid var(--line);border-radius:99px;padding:9px 14px;font-size:14px;font-weight:700;color:var(--ink);text-decoration:none;background:var(--bg);white-space:nowrap}
+.jump a:hover,.jump a:focus-visible{border-color:var(--i);color:var(--i)}
+.jump-t{scroll-margin-top:72px}
+@media (max-width:720px){.jump{top:60px}.jump-t{scroll-margin-top:132px}}
+html:has(.jump){scroll-behavior:smooth}

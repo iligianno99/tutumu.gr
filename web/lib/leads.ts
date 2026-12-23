@@ -23,7 +23,7 @@ export const HEAT_ICON: Record<string, IconName> = Object.fromEntries(HEATS.map(
 export const heatRank = (k: string) => Math.max(0, HEATS.findIndex(([h]) => h === k));
 export const STAGE_ICON: Record<string, IconName> = { new: "list", attempt: "redo", contacted: "chat", signed: "userplus", active: "bolt", paying: "euro", lost: "x" };
 export const KIND_ICON: Record<string, IconName> = { call: "phone", email: "mail", viber: "chat", whatsapp: "chat", sms: "chat", messenger: "facebook", instagram: "instagram", tiktok: "tiktok", meeting: "users", note: "note", stage: "flag", system: "info" };
-export const SOURCE_ICON: Record<string, IconName> = { "Google Maps": "map", "Κατάλογος online": "list", "Σύσταση": "users", "Επίσκεψη": "pin", "Τηλέφωνο": "phone", "Facebook/Instagram": "globe", "Εκδήλωση": "star", "Άλλο": "tag" };
+export const SOURCE_ICON: Record<string, IconName> = { "Google Maps": "map", "Κατάλογος online": "list", "Σύσταση": "users", "Επίσκεψη": "pin", "Τηλέφωνο": "phone", "Facebook/Instagram": "globe", "Instagram DM": "instagram", "Εκδήλωση": "star", "Άλλο": "tag" };
 export const stageIx = (s: string) => STAGES.findIndex((x) => x.k === s);
 /** Open = still in the pipeline (not paying, not lost): must always have a next action with a date. */
 export const isOpen = (s: string) => !["paying", "lost"].includes(s);
@@ -63,7 +63,7 @@ export const PLATFORMS: [string, string][] = [
 export const PLATFORM_L: Record<string, string> = Object.fromEntries(PLATFORMS);
 export const platformsText = (l: Pick<Lead, "platforms" | "platforms_other">) =>
   (l.platforms ?? []).map((k) => (k === "other" && l.platforms_other ? l.platforms_other : PLATFORM_L[k] ?? k)).join(", ");
-export const SOURCES = ["Google Maps", "Κατάλογος online", "Σύσταση", "Επίσκεψη", "Τηλέφωνο", "Facebook/Instagram", "Εκδήλωση", "Άλλο"];
+export const SOURCES = ["Google Maps", "Κατάλογος online", "Σύσταση", "Επίσκεψη", "Τηλέφωνο", "Facebook/Instagram", "Instagram DM", "Εκδήλωση", "Άλλο"];
 
 export type Lead = {
   id: string; name: string; type: string | null; area: string | null; address: string | null; contact_name: string | null;
