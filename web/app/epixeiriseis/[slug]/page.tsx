@@ -80,7 +80,7 @@ export default async function Page({ params, searchParams }: P & SP) {
   const ig = b.instagram ? (b.instagram.startsWith("@") ? `https://instagram.com/${b.instagram.slice(1)}` : withHttp(b.instagram)) : "";
   const typeOf = BIZ_TYPES.find((x) => b.types.includes(x.name));
   const ld = {
-    "@context": "https://schema.org", "@type": b.types.includes("Γενικό συνεργείο") || b.types.includes("Ηλεκτρολογείο") ? "AutoRepair" : b.types.includes("Πλυντήριο") || b.types.includes("Car detailing") ? "AutoWash" : "AutomotiveBusiness",
+    "@context": "https://schema.org", "@type": b.types.includes("Γενικό συνεργείο") || b.types.includes("Ηλεκτρολογείο") ? "AutoRepair" : b.types.includes("Πλυντήριο") || b.types.includes("Car detailing") ? "AutoWash" : b.types.includes("Ενοικίαση αυτοκινήτων") ? "AutoRental" : "AutomotiveBusiness",
     name: b.name, url: `${SITE}/epixeiriseis/${b.slug}`, description: b.description || undefined,
     telephone: mob ? `+${intl(mob)}` : undefined, email: b.email || undefined, image: b.cover_path ? bizImg(b.cover_path) : undefined,
     logo: b.logo_path ? bizImg(b.logo_path) : undefined,

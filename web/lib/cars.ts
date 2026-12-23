@@ -50,13 +50,13 @@ export const JOB_KINDS: [string, string][] = [
   ["road_tax", "Πληρωμή τελών κυκλοφορίας"], ["tyres", "Αλλαγή ελαστικών"], ["battery", "Αλλαγή μπαταρίας"], ["wipers", "Αλλαγή υαλοκαθαριστήρων"],
   ["emissions", "Ανανέωση κάρτας καυσαερίων"], ["brakes", "Αλλαγή τακακιών / δισκόπλακων"], ["diag", "Διαγνωστικός έλεγχος"],
   ["ac", "Service κλιματισμού"], ["align", "Ζυγοστάθμιση / ευθυγράμμιση"], ["body", "Φανοποιία / βαφή"], ["wash", "Πλύσιμο"],
-  ["detailing", "Detailing"], ["audio", "Εγκατάσταση ηχοσυστήματος / πολυμέσων"], ["repair", "Επισκευή βλάβης"], ["custom", "Άλλη εργασία"],
+  ["detailing", "Detailing"], ["audio", "Εγκατάσταση ηχοσυστήματος / πολυμέσων"], ["rental", "Ενοικίαση αυτοκινήτου"], ["repair", "Επισκευή βλάβης"], ["custom", "Άλλη εργασία"],
 ];
 // Icon per job kind (business services, service book).
 export const JOB_ICON: Record<string, IconName> = {
   service: "wrench", oil: "drop", kteo: "badge", insurance: "shield", road_tax: "receipt", tyres: "tyre", battery: "bolt", wipers: "drop",
   emissions: "spark", brakes: "gauge", diag: "engine", ac: "snow", align: "tyre", body: "car", wash: "drop", detailing: "star",
-  audio: "speaker", repair: "wrench", custom: "tag",
+  audio: "speaker", rental: "key", repair: "wrench", custom: "tag",
 };
 export const jobLabel = (kind: string) => JOB_KINDS.find(([k]) => k === kind)?.[1] ?? kind;
 // Months after which a job's due date comes round again (mirrors job_kinds.months in the database).
