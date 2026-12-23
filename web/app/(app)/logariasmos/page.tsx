@@ -36,9 +36,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
       <h1>Λογαριασμός</h1>
       <Notice error={sp.error} info={sp.ok ? OK[sp.ok] : undefined} />
 
+      <div className="acc-grid"><div className="acc-col">
       <section className="panel acc-head">
         <span className="acc-av" aria-hidden="true">{initials(p.name || p.email)}</span>
-        <div><b>{p.name || "—"}</b><span className="acc-role"><Icon n={p.role === "business" ? "store" : p.role === "admin" ? "shield" : "car"} s={14} /> {ROLE[p.role]}</span></div>
+        <div><b>{p.name || "—"}</b><span className="acc-mail">{p.email}</span><span className="acc-role"><Icon n={p.role === "business" ? "store" : p.role === "admin" ? "shield" : "car"} s={14} /> {ROLE[p.role]}</span></div>
       </section>
 
       <section className="panel">
@@ -58,6 +59,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         </ul>
       </section>
 
+      </div><div className="acc-col">
       {owner && (
         <form action={saveMarketing} className="panel"><Pending />
           <h2><Icon n="tag" s={20} /> Προσφορές</h2>
@@ -106,6 +108,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
           <button className="btn danger-btn">Διαγραφή λογαριασμού</button>
         </form>
       )}
+      </div></div>
     </div>
   );
 }
