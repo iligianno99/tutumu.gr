@@ -6,7 +6,7 @@ import { allowedKinds, getBusy, getMyBusiness } from "@/lib/business";
 import { createClient } from "@/lib/supabase/server";
 import { STATUS, addDays, bookingWhen, athens, type BookingStatus } from "@/lib/bookings";
 import { JOB_ICON, JOB_KINDS, jobLabel, kmFmt, today } from "@/lib/cars";
-import Icon from "@/components/Icon";
+import Icon, { type IconName } from "@/components/Icon";
 import NewEntry from "@/components/NewEntry";
 import DriverTrust from "@/components/DriverTrust";
 import FinishKind from "@/components/FinishKind";
@@ -26,7 +26,7 @@ const OK: Record<string, string> = {
   done: "Ολοκληρώθηκε. Η εργασία μπήκε στο βιβλίο service του πελάτη. Αν θες, αξιολόγησε τον πελάτη από το κουμπί του.",
   added: "Το ραντεβού καταχωρήθηκε και επιβεβαιώθηκε. Ο πελάτης πήρε ειδοποίηση.",
 };
-const TABS: [string, string][] = [["nea", "Νέα αιτήματα"], ["epomena", "Επόμενα"], ["imerologio", "Ημερολόγιο"], ["istoriko", "Ιστορικό"]];
+const TABS: [string, string, IconName][] = [["nea", "Αιτήματα", "bell"], ["epomena", "Επόμενα", "clock"], ["imerologio", "Ημερολόγιο", "cal"], ["istoriko", "Ιστορικό", "book"]];
 
 type Row = {
   id: string; owner_id: string | null; car_id: string | null; activities: { id: string } | { id: string }[] | null; starts_at: string; ends_at: string; slot_label: string; status: BookingStatus; note: string; address: string;
@@ -93,8 +93,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
       {sp.ok && OK[sp.ok] && <p className="toast-msg">{OK[sp.ok]}</p>}
       {!finish && <Notice error={sp.error} />}
       {data.biz.status !== "active" && <p className="biz-status pending"><Icon n="info" s={20} /><span>Οι οδηγοί κλείνουν ραντεβού μόλις εγκριθεί η σελίδα σου.</span></p>}
-      <nav className="biz-tabs" aria-label="Ραντεβού">
-        {TABS.map(([k, l]) => <Link key={k} href={`/epixeirisi/rantevou?katastasi=${k}`} className={k === tab ? "on" : undefined}>{l}{count[k] ? ` (${count[k]})` : ""}</Link>)}
+      <nav className="biz-tabs bk-tabs" aria-label="Ραντεβού">
+        {TABS.map(([k, l, ic]) => <Link key={k} href={`/epixeirisi/rantevou?katastasi=${k}`} className={k === tab ? "on" : undefined} aria-current={k === tab ? "page" : undefined}><Icon n={ic} s={18} /><span>{l}</span>{count[k] ? <b className="bk-tabn">{count[k]}</b> : null}</Link>)}
       </nav>
 
       {cal && <Link className="ical-cta" href="/epixeirisi/rantevou/imerologio"><Icon n="cal" s={18} /><span>Δες τα ραντεβού σου στο ημερολόγιο</span><b>Σύνδεση <Icon n="chevron" s={16} /></b></Link>}
