@@ -5,6 +5,8 @@ import { BIZ_TYPES } from "@/lib/biz";
 import { BRANDS } from "@/lib/cars";
 
 const ABC = [...BRANDS].sort((a, b) => a.localeCompare(b, "el"));
+import Icon from "@/components/Icon";
+import SourceIcon from "@/components/SourceIcon";
 import AreaInput from "@/components/AreaInput";
 import BizTabs from "@/components/BizTabs";
 import { getAreas } from "@/lib/directory";
@@ -29,21 +31,21 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
       {sp.ok && <p className="toast-msg">Τα στοιχεία αποθηκεύτηκαν.</p>}
       <Notice error={sp.error} />
       <form action={saveDetails} className="panel biz-f"><Pending />
-        <label htmlFor="name">Επωνυμία</label>
+        <label htmlFor="name"><Icon n="store" s={17} /> Επωνυμία</label>
         <input id="name" name="name" defaultValue={b.name} required maxLength={80} />
 
-        <fieldset><legend>Τι κάνεις <span className="opt">διάλεξε όσα ισχύουν</span></legend>
+        <fieldset><legend><Icon n="wrench" s={17} /> Τι κάνεις <span className="opt">διάλεξε όσα ισχύουν</span></legend>
           <div className="chk-grid">{BIZ_TYPES.map((t) => (
-            <label key={t.slug} className="chk"><input type="checkbox" name="types" value={t.name} defaultChecked={b.types.includes(t.name)} /><span>{t.name}</span></label>
+            <label key={t.slug} className="chk"><input type="checkbox" name="types" value={t.name} defaultChecked={b.types.includes(t.name)} /><span><Icon n={t.icon} s={18} /> {t.name}</span></label>
           ))}</div>
         </fieldset>
 
-        <h2 id="perigrafi" className="f-sec">Περιγραφή</h2>
+        <h2 id="perigrafi" className="f-sec"><Icon n="note" s={20} /> Περιγραφή</h2>
         <label htmlFor="description">Πες στους οδηγούς τι σε κάνει να ξεχωρίζεις <span className="opt">έως 1.500 χαρακτήρες</span></label>
         <textarea id="description" name="description" rows={5} maxLength={1500} defaultValue={b.description}
           placeholder="π.χ. Οικογενειακό συνεργείο από το 1998. Service όλων των μαρκών με γνήσια ανταλλακτικά, διαγνωστικό, κλιματισμός. Σε περιμένουμε με καφέ." />
 
-        <fieldset><legend>Μάρκες που εξυπηρετείς</legend>
+        <fieldset><legend><Icon n="car" s={17} /> Μάρκες που εξυπηρετείς</legend>
           <label className="chk all"><input type="checkbox" name="all_brands" defaultChecked={!b.brands.length} /><span>Όλες τις μάρκες</span></label>
           <details className="brands-pick" open={b.brands.length > 0}>
             <summary>{b.brands.length ? `${b.brands.length} μάρκες: ${b.brands.slice(0, 4).join(", ")}${b.brands.length > 4 ? "…" : ""}` : "Ή διάλεξε συγκεκριμένες μάρκες"}</summary>
@@ -54,26 +56,26 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
           </details>
         </fieldset>
 
-        <h2 id="epikoinonia" className="f-sec">Πού βρίσκεσαι και πώς σε βρίσκουν</h2>
-        <label htmlFor="address">Διεύθυνση</label>
+        <h2 id="epikoinonia" className="f-sec"><Icon n="pin" s={20} /> Πού βρίσκεσαι και πώς σε βρίσκουν</h2>
+        <label htmlFor="address"><Icon n="pin" s={17} /> Διεύθυνση</label>
         <input id="address" name="address" defaultValue={b.address} required maxLength={160} placeholder="π.χ. Αγ. Παρασκευής 112, Χαλάνδρι 152 34" autoComplete="street-address" />
-        <label htmlFor="area">Περιοχή <span className="opt">έτσι σε βρίσκουν στην αναζήτηση</span></label>
+        <label htmlFor="area"><Icon n="map" s={17} /> Περιοχή <span className="opt">έτσι σε βρίσκουν στην αναζήτηση</span></label>
         <AreaInput areas={areas} defaultValue={b.area} />
         <div className="two">
-          <div><label htmlFor="mobile">Κινητό</label><input id="mobile" name="mobile" type="tel" inputMode="tel" defaultValue={b.mobile} maxLength={20} placeholder="69…" /></div>
-          <div><label htmlFor="phone">Σταθερό <span className="opt">προαιρετικό</span></label><input id="phone" name="phone" type="tel" inputMode="tel" defaultValue={b.phone} maxLength={20} placeholder="21…" /></div>
+          <div><label htmlFor="mobile"><Icon n="phone" s={17} /> Κινητό</label><input id="mobile" name="mobile" type="tel" inputMode="tel" defaultValue={b.mobile} maxLength={20} placeholder="69…" /></div>
+          <div><label htmlFor="phone"><Icon n="phone" s={17} /> Σταθερό <span className="opt">προαιρετικό</span></label><input id="phone" name="phone" type="tel" inputMode="tel" defaultValue={b.phone} maxLength={20} placeholder="21…" /></div>
         </div>
         <div className="chk-grid">
-          <label className="chk"><input type="checkbox" name="viber" defaultChecked={b.viber} /><span>Απαντάω σε Viber στο κινητό</span></label>
-          <label className="chk"><input type="checkbox" name="whatsapp" defaultChecked={b.whatsapp} /><span>Απαντάω σε WhatsApp στο κινητό</span></label>
+          <label className="chk"><input type="checkbox" name="viber" defaultChecked={b.viber} /><span><SourceIcon source="viber" s={18} /> Απαντάω σε Viber στο κινητό</span></label>
+          <label className="chk"><input type="checkbox" name="whatsapp" defaultChecked={b.whatsapp} /><span><SourceIcon source="whatsapp" s={18} /> Απαντάω σε WhatsApp στο κινητό</span></label>
         </div>
-        <label htmlFor="email">Email <span className="opt">προαιρετικό</span></label>
+        <label htmlFor="email"><Icon n="mail" s={17} /> Email <span className="opt">προαιρετικό</span></label>
         <input id="email" name="email" type="email" defaultValue={b.email} maxLength={120} autoComplete="email" />
-        <label htmlFor="website">Ιστοσελίδα <span className="opt">προαιρετικό</span></label>
+        <label htmlFor="website"><Icon n="globe" s={17} /> Ιστοσελίδα <span className="opt">προαιρετικό</span></label>
         <input id="website" name="website" defaultValue={b.website} maxLength={200} inputMode="url" placeholder="π.χ. www.synergeio.gr" />
         <div className="two">
-          <div><label htmlFor="facebook">Facebook <span className="opt">προαιρετικό</span></label><input id="facebook" name="facebook" defaultValue={b.facebook} maxLength={200} inputMode="url" placeholder="Σύνδεσμος σελίδας" /></div>
-          <div><label htmlFor="instagram">Instagram <span className="opt">προαιρετικό</span></label><input id="instagram" name="instagram" defaultValue={b.instagram} maxLength={200} inputMode="url" placeholder="Σύνδεσμος ή @όνομα" /></div>
+          <div><label htmlFor="facebook"><SourceIcon source="facebook" s={17} /> Facebook <span className="opt">προαιρετικό</span></label><input id="facebook" name="facebook" defaultValue={b.facebook} maxLength={200} inputMode="url" placeholder="Σύνδεσμος σελίδας" /></div>
+          <div><label htmlFor="instagram"><SourceIcon source="instagram" s={17} /> Instagram <span className="opt">προαιρετικό</span></label><input id="instagram" name="instagram" defaultValue={b.instagram} maxLength={200} inputMode="url" placeholder="Σύνδεσμος ή @όνομα" /></div>
         </div>
         <button className="btn full lg" style={{ marginTop: 18 }}>Αποθήκευση</button>
       </form>

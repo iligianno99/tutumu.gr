@@ -9,7 +9,7 @@ export default function BizTabs({ slug }: { slug: string }) {
   const path = usePathname();
   return (
     <>
-    <div className="biz-sec"><span>Η σελίδα μου</span><Link href={`/epixeiriseis/${slug}`}>Δες την όπως οι οδηγοί</Link></div>
+    <div className="biz-sec"><span>Η σελίδα μου</span><Link href={`/epixeiriseis/${slug}`}><Icon n="eye" s={16} /> Δες την όπως οι οδηγοί</Link></div>
     <nav className="biz-tabs" aria-label="Η σελίδα μου">
       {BIZ_PAGE.map(([href, label, icon]) => <Link key={href} href={href} className={path === href ? "on" : undefined} aria-current={path === href ? "page" : undefined}><Icon n={icon} s={17} />{label}</Link>)}
     </nav>

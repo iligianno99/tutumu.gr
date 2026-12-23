@@ -163,8 +163,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
       </section>
 
       <div className="biz-quick">
-        <Link className="btn ghost" href={`/epixeiriseis/${biz.slug}`}><Icon n="store" s={18} /> {live ? "Δες τη σελίδα σου" : "Προεπισκόπηση σελίδας"}</Link>
-        <Link className="btn ghost" href="/epixeirisi/stoixeia"><Icon n="edit" s={18} /> Επεξεργασία σελίδας</Link>
+        <Link className="btn ghost" href={`/epixeiriseis/${biz.slug}`}><Icon n="store" s={22} /> {live ? "Δες τη σελίδα σου" : "Προεπισκόπηση"}</Link>
+        <Link className="btn ghost" href="/epixeirisi/stoixeia"><Icon n="edit" s={22} /> Επεξεργασία</Link>
       </div>
 
       <BizStats sp={sp} rating={Number(biz.rating)} reviewCount={biz.review_count} />

@@ -90,7 +90,11 @@
 .biz-sec{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:4px;font-size:14px}
 .biz-sec span{color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:13px}
 .biz-sec+.biz-tabs{margin-top:8px}
-.biz-quick{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px}.biz-quick .btn{flex:1 1 180px}
+.biz-quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 18px}
+/* Icon above a centred label: two buttons side by side on a phone without a clumsy wrap. */
+.biz-quick .btn{flex-direction:column;gap:6px;min-height:76px;padding:12px 10px;font-size:15px;line-height:1.25;text-align:center;white-space:normal}
+.biz-quick .btn svg{flex:none}
+@media (min-width:721px){.biz-quick .btn{flex-direction:row;min-height:0;gap:8px}}
 .mode-pick{display:grid;gap:8px;margin-top:6px}.mode-pick label{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;font-weight:400}.mode-pick label.on{border-color:var(--y);background:var(--ys)}.mode-pick input{margin-top:3px;flex:none;width:18px;height:18px;accent-color:var(--i)}.mode-pick span{display:grid;gap:2px}.mode-pick small{color:var(--mut);font-size:14px}
 .win-ed{display:grid;gap:10px;margin-top:6px}.win-row{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:'l l l' 's e c';gap:8px;align-items:end;background:var(--card);border-radius:12px;padding:10px}.win-row label{margin-top:0}.win-l{grid-area:l}.win-s{grid-area:s}.win-e{grid-area:e}.win-c{grid-area:c}.win-row:has(.win-x) .win-l{padding-right:52px}.win-x.ibtn{position:absolute;top:34px;right:10px;background:var(--bg);color:var(--mut);border:1px solid var(--line)}.win-row select{padding-left:10px;padding-right:4px}
 @media(min-width:720px){.win-row{grid-template-columns:2fr 1fr 1fr 1fr;grid-template-areas:'l s e c'}.win-row:has(.win-x){padding-right:62px}.win-row:has(.win-x) .win-l{padding-right:0}.win-x.ibtn{top:auto;bottom:10px}}
@@ -271,3 +275,9 @@ a.cal-slot:hover{background:light-dark(#eef0ff,#221d33)}a.cal-slot:hover::after{
 .cal-nd select{min-width:50px;padding:3px 6px;font-size:15px;text-align:center}
 @media (max-width:699px){.cal-nd select{font-size:16px}}
 @media (max-width:699px){.cal-views{gap:0}.cal-views button{padding-inline:4px}.cal-nd{flex:none;padding:3px 10px 3px 4px}.cal-nd select{min-width:44px;padding:3px 2px}}
+
+/* Στοιχεία: every field label, legend and choice carries its icon. */
+.biz-f label>svg,.biz-f legend>svg,.biz-f .f-sec>svg,.biz-f label>.src-ic,.biz-f .chk span>svg,.biz-f .chk span>.src-ic{vertical-align:-3px;margin-right:4px}
+.biz-f label>svg,.biz-f legend>svg,.biz-f .f-sec>svg,.biz-f .chk span>svg{color:var(--acc,#a99cff)}
+.biz-f .src-ic{display:inline-flex}
+.biz-sec a svg{vertical-align:-3px;margin-right:2px}
