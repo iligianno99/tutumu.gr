@@ -125,7 +125,10 @@ export async function saveService(form: FormData) {
   const id = txt(form, "id", 40);
   const back = (e: string) => redirect(`/epixeirisi/ypiresies?${id ? `edit=${id}&` : "nea=1&"}error=${encodeURIComponent(e)}`);
   const name = txt(form, "name", 80), kind = txt(form, "kind", 20);
-  const price = Number(txt(form, "price", 12).replace(",", ".") || 0), dur = Number(form.get("duration_min") || 60);
+  const quote = form.get("price_mode") === "quote";
+  const price = quote ? 0 : Number(txt(form, "price", 12).replace(",", ".") || 0);
+  const dRaw = String(form.get("duration_min") || 60), dur = Number(dRaw === "other" ? form.get("duration_other") || 60 : dRaw);
+  if (!quote && !(price > 0)) back("Γράψε την τιμή ή διάλεξε «Κατόπιν εκτίμησης».");
   if (!name) back("Γράψε το όνομα της υπηρεσίας.");
   if (!Number.isFinite(price) || price < 0 || price > 100000) back("Η τιμή δεν είναι σωστή.");
   if (!Number.isInteger(dur) || dur < 15 || dur > 600) back("Η διάρκεια πρέπει να είναι από 15 λεπτά έως 10 ώρες.");
@@ -140,6 +143,24 @@ export async function saveService(form: FormData) {
   if (error) back("Δεν αποθηκεύτηκε. Δοκίμασε ξανά.");
   refresh(biz.slug);
   redirect(`/epixeirisi/ypiresies?ok=${id ? "edit" : "new"}`);
+}
+
+// Move a service up or down within its kind (the order drivers see on the page). Renumbers the whole list.
+export async function moveService(form: FormData) {
+  const { supabase, biz } = await myBiz();
+  const id = String(form.get("id")), dir = form.get("dir") === "up" ? -1 : 1;
+  const { data } = await supabase.from("services").select("id, kind").eq("business_id", biz.id).order("position").order("created_at");
+  const list = data ?? [], i = list.findIndex((x) => x.id === id);
+  if (i >= 0) {
+    let j = i + dir;
+    while (j >= 0 && j < list.length && list[j].kind !== list[i].kind) j += dir;
+    if (j >= 0 && j < list.length) {
+      [list[i], list[j]] = [list[j], list[i]];
+      await Promise.all(list.map((x, n) => supabase.from("services").update({ position: n }).eq("id", x.id).eq("business_id", biz.id)));
+      refresh(biz.slug);
+    }
+  }
+  redirect(`/epixeirisi/ypiresies#s-${id}`);
 }
 
 export async function deleteService(form: FormData) {

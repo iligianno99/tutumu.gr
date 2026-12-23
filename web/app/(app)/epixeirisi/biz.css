@@ -284,3 +284,37 @@ a.cal-slot:hover{background:light-dark(#eef0ff,#221d33)}a.cal-slot:hover::after{
 .mob-grp .mob-q{margin:8px 0 0;font-size:13px;color:var(--mut)}
 .mob-grp .mob-apps{grid-template-columns:1fr 1fr;margin-top:6px}
 .mob-grp .mob-apps .chk{font-size:14px}
+
+/* Υπηρεσίες: groups per job kind, tags, order arrows; the form picks with chips. */
+.svc-intro{display:flex;gap:8px;align-items:flex-start}.svc-intro svg{flex:none;margin-top:3px}
+.svc-add{margin:4px 0 8px}
+@media(max-width:720px){.svc-add{width:100%}}
+.svc-g{margin-top:18px}
+.svc-gh{display:flex;align-items:center;gap:10px;font-size:16px;margin:0 0 4px}
+.svc-gh small{margin-left:auto;color:var(--mut);font-weight:600;font-size:13px}
+.svc-ic{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--card);color:light-dark(var(--i),var(--y));flex:none}
+.svc-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.svc-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;background:var(--bg);color:var(--mut);font-size:13px;font-weight:600}
+.svc-tag.strong{color:var(--ink);font-weight:800}
+.svc-tag svg{color:light-dark(var(--i),var(--y))}
+.svc-list li{scroll-margin-top:90px}
+.svc-ord{display:flex;flex-direction:column;gap:2px;flex:none}.svc-ord form{margin:0}
+.svc-ord .ibtn{width:34px;height:30px}.svc-ord .ibtn svg{transform:rotate(-90deg)}.svc-ord .ibtn.down svg{transform:rotate(90deg)}
+.svc-ord .ibtn:disabled{opacity:.3;cursor:default}
+@media(max-width:520px){.svc-list li{flex-wrap:nowrap;align-items:flex-start}.svc-t{flex-basis:auto}}
+.svc-fs{border:0;padding:0;margin:14px 0 0}
+.svc-fs legend,.job-f>label:not(.check){display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.svc-fs legend svg,.job-f>label:not(.check)>svg{color:light-dark(var(--i),var(--y))}
+.svc-pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.svc-pick label{margin:0;cursor:pointer}
+.svc-pick input[type=radio]{position:absolute;opacity:0;width:1px;height:1px}
+.svc-pick span{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;font-size:14px}
+.svc-pick span svg{color:light-dark(var(--i),var(--y))}
+.svc-pick input:checked+span{color:var(--ink);border-color:light-dark(var(--i),var(--y));background:light-dark(#ecebff,#2a2560)}
+.svc-pick input:focus-visible+span{outline:2px solid light-dark(var(--i),var(--y));outline-offset:2px}
+.svc-pick.kinds{display:grid;grid-template-columns:1fr 1fr}.svc-pick.kinds span{width:100%;min-height:48px;line-height:1.2;padding:6px 10px}
+.svc-other,.svc-price{display:none;width:100%}
+.svc-pick.dur:has(input[value=other]:checked) .svc-other{display:block}
+.svc-pick.price:has(input[value=from]:checked) .svc-price{display:flex;align-items:center;gap:8px}
+.svc-price input{flex:1}.svc-price span{border:0;background:none;padding:0;min-height:0;font-weight:800}
+.svc-cust{margin-top:14px;align-items:center;flex-wrap:nowrap}.svc-cust span{display:flex;gap:6px;align-items:center}.svc-cust svg{color:light-dark(var(--i),var(--y));flex:none}
