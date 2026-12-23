@@ -8,7 +8,7 @@ import { moveStage } from "./actions";
 import { StageBadge } from "./Bits";
 import HeatPick from "./HeatPick";
 
-export type BoardCard = { id: string; name: string; type: string; area: string; comp: string; next: string; nextTone: string; days: number; ageTone: string; noNext: boolean; stage: string; phone: string; heat: string };
+export type BoardCard = { id: string; name: string; type: string; area: string; comp: string; next: string; nextTone: string; days: number; ageTone: string; noNext: boolean; stage: string; phone: string; heat: string; contact: string };
 type Col = { k: string; l: string; max: number };
 
 // Pipeline board: one column per stage. Drag a card to another column (desktop) or tap → (phone).
@@ -43,7 +43,7 @@ export default function LeadBoard({ cols, cards }: { cols: Col[]; cards: BoardCa
             {list.map((c) => (
               <article key={c.id} className={`lb-card${c.noNext ? " nonext" : ""}`} draggable onDragStart={(e) => e.dataTransfer.setData("text/plain", c.id)}>
                 <Link href={`/diaxeirisi/leads/${c.id}`}><b>{c.name}</b></Link>
-                {c.type || c.area ? <span className="ld-facts">{c.type ? <span className="ld-fact"><Icon n="store" s={13} />{c.type}</span> : null}{c.area ? <span className="ld-fact"><Icon n="pin" s={13} />{c.area}</span> : null}</span> : null}
+                {c.type || c.area || c.contact ? <span className="ld-facts">{c.contact ? <span className="ld-fact"><Icon n="user" s={13} />{c.contact}</span> : null}{c.type ? <span className="ld-fact"><Icon n="store" s={13} />{c.type}</span> : null}{c.area ? <span className="ld-fact"><Icon n="pin" s={13} />{c.area}</span> : null}</span> : null}
                 <span className="lb-tags"><HeatPick id={c.id} k={c.heat} compact />{c.comp ? <span className="ld-comp"><Icon n="store" s={13} /> Σε: {c.comp}</span> : null}</span>
                 {c.phone ? <a className="lb-tel" href={`tel:${c.phone.replace(/[^\d+]/g, "")}`}><Icon n="phone" s={13} /> {c.phone}</a> : null}
                 {c.noNext ? <span className="ld-nonext"><Icon n="alert" s={13} /> Χωρίς επόμενο βήμα</span> : c.next ? <span className={`ld-next${c.nextTone ? ` ${c.nextTone}` : ""}`}><Icon n="cal" s={13} /> {c.next}</span> : null}
