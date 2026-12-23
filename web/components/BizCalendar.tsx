@@ -311,14 +311,13 @@ export default function BizCalendar({ events, hours, today, nowMin, date: d0, vi
               {open.address ? <li><Icon n="pin" s={17} /> <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(open.address)}`} target="_blank" rel="noopener">{open.address}</a></li> : null}
               {open.note ? <li><Icon n="note" s={17} /> «{open.note}»</li> : null}
             </ul>
-            <div className="row bk-act">
-              {open.status === "requested" ? <>{act(open, "approved", <><Icon n="check" s={16} /> Αποδοχή</>, "btn sm ok")}{act(open, "cancelled", <><Icon n="x" s={16} /> Απόρριψη</>, "btn sm no")}</> : null}
-              {open.status === "approved" ? <>
-                <Link className="btn sm ok" href={`/epixeirisi/rantevou?katastasi=imerologio&vw=${view}${q}&d=${date}&oloklirosi=${open.id}`} scroll={false}><Icon n="check" s={16} /> Ολοκλήρωση</Link>
-                {open.ends_at < new Date().toISOString() ? act(open, "no_show", "Δεν ήρθε", "btn sm warn") : act(open, "cancelled", "Ακύρωση", "btn sm no")}
-              </> : null}
-              {open.phone && open.status !== "completed" ? <a className="btn ghost sm" href={`tel:${open.phone}`}><Icon n="phone" s={16} /> Κλήση</a> : null}
+            {open.status === "requested" ? <div className="bkc-main">{act(open, "approved", <><Icon n="check" s={20} /> Αποδοχή</>, "btn ok")}</div> : null}
+            {open.status === "approved" ? <div className="bkc-main"><Link className="btn ok" href={`/epixeirisi/rantevou?katastasi=imerologio&vw=${view}${q}&d=${date}&oloklirosi=${open.id}`} scroll={false}><Icon n="check" s={20} /> Ολοκλήρωση</Link></div> : null}
+            <div className="bkc-more">
               {open.custHref ? <Link className="btn ghost sm" href={open.custHref}><Icon n="user" s={16} /> Πελάτης</Link> : null}
+              {open.phone && open.status !== "completed" ? <a className="btn ghost sm" href={`tel:${open.phone}`}><Icon n="phone" s={16} /> Κλήση</a> : null}
+              {open.status === "requested" ? act(open, "cancelled", <><Icon n="x" s={16} /> Απόρριψη</>, "btn ghost sm bkc-x") : null}
+              {open.status === "approved" ? (open.ends_at < new Date().toISOString() ? act(open, "no_show", <><Icon n="alert" s={16} /> Δεν ήρθε</>, "btn ghost sm bkc-w") : act(open, "cancelled", <><Icon n="x" s={16} /> Ακύρωση</>, "btn ghost sm bkc-x")) : null}
             </div>
           </div>
         </div>
