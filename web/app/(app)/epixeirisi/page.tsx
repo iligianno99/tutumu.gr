@@ -14,6 +14,7 @@ import { createClient } from "@/lib/supabase/server";
 import { addDays, athens, bookingWhen, dayLong, minText } from "@/lib/bookings";
 import { today } from "@/lib/cars";
 import { setBookingStatus } from "./actions";
+import type { Referrals } from "@/lib/referrals";
 import "../garage.css";
 import "./biz.css";
 
@@ -49,6 +50,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
     .eq("business_id", biz.id).in("status", ["requested", "approved"]).gte("ends_at", new Date(Date.now() - 864e5).toISOString())
     .order("starts_at").limit(200);
   const all = (rows ?? []) as unknown as Row[];
+  const refs = (await supabase.rpc("my_referrals")).data as Referrals | null;
   const requests = all.filter((b) => b.status === "requested" && b.ends_at >= now);
   const approved = all.filter((b) => b.status === "approved");
   const todays = approved.filter((b) => athens(b.starts_at).ymd === t);
@@ -166,6 +168,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         <Link className="btn ghost" href={`/epixeiriseis/${biz.slug}`}><Icon n="store" s={22} /> {live ? "Δες τη σελίδα σου" : "Προεπισκόπηση"}</Link>
         <Link className="btn ghost" href="/epixeirisi/stoixeia"><Icon n="edit" s={22} /> Επεξεργασία</Link>
       </div>
+
+      <Link className="ref-card" href="/epixeirisi/systaseis"><Icon n="userplus" s={26} />
+        <div><b>Συστάσεις</b><span className="meta">{refs ? `Έφερες ${refs.drivers12} ${refs.drivers12 === 1 ? "οδηγό" : "οδηγούς"} και ${refs.biz12} ${refs.biz12 === 1 ? "επιχείρηση" : "επιχειρήσεις"} · ` : ""}Μοιράσου το link σου με πελάτες και επιχειρήσεις</span></div>
+        <Icon n="chevron" s={20} /></Link>
 
       <BizStats sp={sp} rating={Number(biz.rating)} reviewCount={biz.review_count} />
       {!live && <p className="meta">Οι προβολές και οι επαφές αρχίζουν να μετράνε μόλις εγκριθεί η σελίδα.</p>}

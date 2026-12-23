@@ -424,3 +424,4 @@ button.ld-heat{cursor:pointer}
 html:has(.jump){scroll-behavior:smooth}
 
 .otr-sub{margin:12px 0 6px;font-weight:700;font-size:14px}
+.ref-adm{margin:6px 0 0;padding-left:18px;font-size:13px;display:grid;gap:4px}

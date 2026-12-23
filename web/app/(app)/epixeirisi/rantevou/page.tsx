@@ -89,8 +89,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
   return (
     <>
       <div className="head-row"><h1>Ραντεβού</h1>
-        <div className="row"><Link className="btn ghost sm" href="/epixeirisi/rantevou/imerologio"><Icon n="cal" s={18} /> Σύνδεση ημερολογίου</Link>
-        {data.biz.status === "active" && <Link className="btn sm" href={`${back}&nea=1`} scroll={false}><Icon n="plus" s={18} /> Νέα καταχώριση</Link>}</div></div>
+        {data.biz.status === "active" && <Link className="btn sm" href={`${back}&nea=1`} scroll={false}><Icon n="plus" s={18} /> Νέα καταχώριση</Link>}</div>
       {sp.ok && OK[sp.ok] && <p className="toast-msg">{OK[sp.ok]}</p>}
       {!finish && <Notice error={sp.error} />}
       {data.biz.status !== "active" && <p className="biz-status pending"><Icon n="info" s={20} /><span>Οι οδηγοί κλείνουν ραντεβού μόλις εγκριθεί η σελίδα σου.</span></p>}
@@ -98,6 +97,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
         {TABS.map(([k, l]) => <Link key={k} href={`/epixeirisi/rantevou?katastasi=${k}`} className={k === tab ? "on" : undefined}>{l}{count[k] ? ` (${count[k]})` : ""}</Link>)}
       </nav>
 
+      {cal && <Link className="ical-cta" href="/epixeirisi/rantevou/imerologio"><Icon n="phone" s={18} /><span>Δες τα ραντεβού στο ημερολόγιο του κινητού σου</span><b>Σύνδεση <Icon n="chevron" s={16} /></b></Link>}
       {cal ? <BizCalendar events={calEvents} hours={data.biz} today={nowA.ymd} nowMin={nowA.min} date={calDay} view={calView} n={calN} from={calFrom} to={calTo} canAdd={data.biz.status === "active" && data.biz.booking_mode !== "none"} /> : list.length ? (
         <ul className="bk-list">{list.map((b) => {
           const past = b.ends_at < now;

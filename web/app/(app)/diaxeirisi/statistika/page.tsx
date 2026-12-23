@@ -119,6 +119,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   else if (preset) from = addDays(now, 1 - Number(preset));
   const rangeL = custom ? `${from ? fmtDate(from) : "αρχή"} – ${to ? fmtDate(to) : "σήμερα"}` : PRESETS.find(([k]) => k === preset)![1].replace("Όλα", "από την αρχή");
   const supabase = await createClient();
+  type RefRow = { business_id: string; business: string; slug: string; kind: string; user_id: string; name: string; signed_at: string; counted: boolean; why: string | null };
+  const refRows = ((await supabase.rpc("admin_referrals")).data ?? []) as RefRow[];
+  const refMap = new Map<string, { id: string; name: string; slug: string; d: number; b: number; no: number; rows: RefRow[] }>();
+  for (const r of refRows) {
+    const x = refMap.get(r.business_id) ?? { id: r.business_id, name: r.business, slug: r.slug, d: 0, b: 0, no: 0, rows: [] };
+    if (!r.counted) x.no++; else if (r.kind === "driver") x.d++; else x.b++;
+    x.rows.push(r); refMap.set(r.business_id, x);
+  }
+  const refByBiz = [...refMap.values()].sort((a, z) => z.d + z.b * 5 - (a.d + a.b * 5));
+  const ymdGr = (ts: string) => new Intl.DateTimeFormat("el-GR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Athens" }).format(new Date(ts));
   const [{ data, error }, { data: ser }, { data: chs }, { data: eng }, { data: gr }, { data: ac }, { data: rv }] = await Promise.all([
     supabase.rpc("admin_stats", { p_from: from, p_to: to }),
     supabase.rpc("admin_series", { p_from: from, p_to: to }),
@@ -303,6 +313,22 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
           { name: "Αποτέλεσμα", icon: "star", tone: "c", steps: [["Ολοκληρώθηκαν", b.completed, b.bookings], ["Κριτικές", b.reviews, b.completed]] },
         ]} />
         <p className="meta">{b.no_show} δεν ήρθαν · {b.jobs} εργασίες καταχωρήθηκαν από συνεργεία · {b.bookings_driver} ραντεβού από οδηγούς της πλατφόρμας</p>
+      </section>
+      <section className="panel jump-t" id="systaseis">
+        <h2>Συστάσεις ανά επιχείρηση</h2>
+        <p className="meta">Οδηγοί (με αυτοκίνητο και νέα πινακίδα) και επιχειρήσεις (εγκεκριμένες) που έφερε κάθε επιχείρηση με το link, το QR ή τις προσκλήσεις της. Όλες τις εποχές, όχι μόνο την περίοδο. Βάση για τις εκπτώσεις όταν μπουν συνδρομές.</p>
+        {refByBiz.length ? (
+          <table className="adm-coh">
+            <thead><tr><th>Επιχείρηση</th><th>Οδηγοί</th><th>Επιχειρήσεις</th><th>Δεν μετράνε</th></tr></thead>
+            <tbody>{refByBiz.map((x) => (
+              <tr key={x.id}><td><Link href={`/epixeiriseis/${x.slug}`}>{x.name}</Link>
+                <details><summary className="meta">λεπτομέρειες</summary><ul className="ref-adm">{x.rows.map((r) => (
+                  <li key={r.user_id}><Link href={`/diaxeirisi/xristes/${r.user_id}`}>{r.name}</Link> · {r.kind === "driver" ? "οδηγός" : "επιχείρηση"} · {ymdGr(r.signed_at)}{r.counted ? " · ✅" : ` · ${r.why ?? "δεν μετράει"}`}</li>
+                ))}</ul></details></td>
+                <td>{x.d}</td><td>{x.b}</td><td>{x.no}</td></tr>
+            ))}</tbody>
+          </table>
+        ) : <p className="meta">Καμία εγγραφή από σύσταση επιχείρησης ακόμα.</p>}
       </section>
       <h2 className="grp jump-t" id="g-business"><Icon n="euro" s={20} /> Business <small>στόχοι επικύρωσης και έσοδα</small></h2>
       <section className="panel jump-t" id="stoxoi">
