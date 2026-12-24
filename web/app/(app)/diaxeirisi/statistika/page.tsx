@@ -132,7 +132,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   }
   const refByBiz = [...refMap.values()].sort((a, z) => z.d + z.b * 5 - (a.d + a.b * 5));
   const ymdGr = (ts: string) => new Intl.DateTimeFormat("el-GR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Athens" }).format(new Date(ts));
-  const [{ data, error }, { data: ser }, { data: chs }, { data: eng }, { data: gr }, { data: ac }, { data: rv }, { data: au }, { data: jb }, { data: bu }] = await Promise.all([
+  const [{ data, error }, { data: ser }, { data: chs }, { data: eng }, { data: gr }, { data: ac }, { data: rv }, { data: au }, { data: jb }, { data: bu }, { data: dt }] = await Promise.all([
     supabase.rpc("admin_stats", { p_from: from, p_to: to }),
     supabase.rpc("admin_series", { p_from: from, p_to: to }),
     supabase.rpc("admin_channels", { p_from: from, p_to: to }),
@@ -143,7 +143,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
     supabase.rpc("admin_users"),
     supabase.rpc("admin_jobs", { p_from: from, p_to: to }),
     supabase.rpc("admin_biz_usage"),
+    supabase.rpc("admin_drivers_dated", { p_from: from, p_to: to }),
   ]);
+  const dated = (dt ?? { with_car: 0, dated: 0 }) as { with_car: number; dated: number };
   // Business usage to date (migration 92): sign-up → first job/booking, active in 7/30 days, customers with an account vs invitations.
   const use = (bu ?? null) as null | (Record<"n" | "used" | "used_7d" | "waiting_7d" | "active_7" | "active_30" | "work_7" | "cust_app" | "cust_inv" | "inv_claimed" | "with_customers", number> & { days_median: number | null; days_avg: number | null });
   const daysL = (d: number | null) => (d === null ? "—" : d < 1 ? "την ίδια μέρα με την εγγραφή" : `${Math.round(d)} ${Math.round(d) === 1 ? "μέρα" : "μέρες"} μετά την εγγραφή`);
@@ -185,7 +187,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
       goal("Εγγραφές οδηγών", d.signed, 30, 15, "στόχος 30 πραγματικοί οδηγοί", "", `${d.signed} / 30`),
       goal("Έβαλαν αυτοκίνητο", pct(d.car, d.signed), 70, 50, "στόχος ≥ 70%"),
       goal("Μέση συμπλήρωση αυτοκινήτου", d.avg_score ?? 0, 60, 40, "στόχος ≥ 60% · το «Το όχημα είναι στο X%» του γκαράζ"),
-      goal("ΚΤΕΟ & ασφάλεια", pct(d.kteo_ins, d.car), 50, 30, "στόχος ≥ 50% των αυτοκινήτων"),
+      goal("Έβαλαν τουλάχιστον 1 ημερομηνία", pct(dated.dated, dated.with_car), 50, 30, `στόχος ≥ 50% των οδηγών με αυτοκίνητο · ${dated.dated} από ${dated.with_car}`),
       goal("Έγραψαν εργασία", pct(d.job, d.signed), 30, 15, "στόχος ≥ 30%"),
       d.old_enough ? goal("Επέστρεψαν σε 30 μέρες", pct(d.back30, d.old_enough), 40, 20, `στόχος ≥ 40% · από ${d.old_enough} με 30+ μέρες`)
         : { t: "Επέστρεψαν σε 30 μέρες", v: "—", ok: false, warn: true, note: "κανείς δεν έχει 30 μέρες ακόμα" },
