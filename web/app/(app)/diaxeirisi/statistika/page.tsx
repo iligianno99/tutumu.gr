@@ -240,7 +240,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
       <div className="kp-wrap jump-t" id="synopsi">
         <section aria-labelledby="kp-site"><h2 id="kp-site" className="kp-h"><Icon n="globe" s={16} /> Site</h2>
           <div className="kp">
-            <Kpi icon="globe" tone="v" label="Επισκέπτες" value={s.sessions30} sub={rangeL} />
+            <Kpi icon="globe" tone="v" label="Επισκέπτες" value={s.sessions30} sub={!from && s.visits_since ? `από την αρχή, ${s.visits_since}` : rangeL} />
             <Kpi icon="spark" tone="v" label="Είδαν 2+ σελίδες" value={e.multi} pctOf={[e.multi, e.visitors]} sub={`από ${e.visitors} επισκέπτες`} />
             <Kpi icon="book" tone="v" label="Σελίδες ανά επισκέπτη" value={e.avg_pages != null ? num(e.avg_pages) : "—"} sub={`${e.views} προβολές σελίδων`} />
             <Kpi icon="userplus" tone="v" label="Επισκέπτης → εγγραφή" value={s.sessions30 ? `${pct(s.converted30, s.sessions30)}%` : "—"} sub={`${s.converted30} εγγραφές από επίσκεψη`} />
