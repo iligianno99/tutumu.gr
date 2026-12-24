@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { fetchAll } from "@/lib/fetchAll";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -18,7 +19,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   await requireRole("admin");
   const { error } = await searchParams;
   const supabase = await createClient();
-  const { data } = await supabase.from("leads").select("area").not("area", "is", null).limit(5000);
+  const { data } = { data: await fetchAll((a, b) => supabase.from("leads").select("area").not("area", "is", null).order("id").range(a, b)) };
   const areas = [...new Set((data ?? []).map((r) => r.area as string))].sort((a, b) => a.localeCompare(b, "el"));
   return (
     <div className="narrow-m">

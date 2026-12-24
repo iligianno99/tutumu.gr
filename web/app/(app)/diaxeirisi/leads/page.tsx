@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { fetchAll } from "@/lib/fetchAll";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -21,6 +22,7 @@ import { DEAL_COLS, DEAL_PRODUCTS, DEAL_STAGES, HEALTH, PIPES, dealAmount, dealN
 import Playbooks from "./Playbooks";
 import AreaMap from "./AreaMap";
 import { locateAreas } from "./mapActions";
+import GeoFill from "./GeoFill";
 import { Empty, Fact, H, HeatBadge, StageBadge } from "./Bits";
 import type { IconName } from "@/components/Icon";
 import "../../garage.css";
@@ -28,7 +30,7 @@ import "../../epixeirisi/biz.css";
 import "../admin.css";
 
 export const metadata: Metadata = { title: "CRM" };
-export const maxDuration = 60; // «Βρες τες» on the map looks up up to 20 areas, 1 a second
+export const maxDuration = 60; // «Βρες τες» on the map works in rounds of ~45 seconds (1 OpenStreetMap request a second)
 
 type SP = { gr?: string; vw?: string; per?: string; typ?: string; pipe?: string; pl?: string; v?: string; q?: string; stadio?: string; p?: string; ok?: string; error?: string; ola?: string; th?: string; c?: string };
 const VIEWS: [string, string, IconName][] = [["pipeline", "Pipeline", "kanban"], ["simera", "Σήμερα", "sun"], ["ygeia", "Υγεία", "gauge"], ["anafores", "Αναφορές", "chart"], ["senaria", "Σενάρια", "book"]];
@@ -52,7 +54,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   const view = sp.v === "lista" || sp.v === "perioxes" ? "pipeline" : VIEWS.some(([k]) => k === sp.v) ? sp.v! : "pipeline";
   const vw = sp.v === "lista" ? "lista" : sp.v === "perioxes" ? "xartis" : ["lista", "xartis"].includes(sp.vw ?? "") ? sp.vw! : "pinakas";
   const supabase = await createClient();
-  const { data } = await supabase.from("leads").select(LEAD_COLS).order("created_at", { ascending: false }).limit(2000);
+  const { data } = { data: await fetchAll((a, b) => supabase.from("leads").select(LEAD_COLS).order("created_at", { ascending: false }).order("id").range(a, b)) };
   const all = (data ?? []) as Lead[];
   const open = all.filter((l) => isOpen(l.stage));
   const due = all.filter((l) => l.next_at && l.next_at <= now && l.stage !== "paying").sort((a, b) => a.next_at!.localeCompare(b.next_at!) || a.created_at.localeCompare(b.created_at));
@@ -73,7 +75,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   const pipe: Pipe = PIPES.some(([k]) => k === sp.pipe) ? sp.pipe as Pipe : "sales";
   // Map: coordinates per area name (migration 87) and the areas of businesses already on Tutumu
   const [{ data: gd }, { data: bd }] = view === "pipeline" && pipe === "sales" && vw === "xartis"
-    ? await Promise.all([supabase.from("area_geo").select("key, name, lat, lon, shape, shape_name, shape_at"), supabase.from("businesses").select("area, name").eq("status", "active")])
+    ? await Promise.all([fetchAll((a, b) => supabase.from("area_geo").select("key, name, lat, lon, shape, shape_name, shape_at").order("key").range(a, b)).then((data) => ({ data })), fetchAll((a, b) => supabase.from("businesses").select("area, name").eq("status", "active").order("id").range(a, b)).then((data) => ({ data }))])
     : [{ data: [] }, { data: [] }];
   const geo = new Map(((gd ?? []) as { key: string; name: string; lat: number | null; lon: number | null; shape: unknown; shape_name: string | null; shape_at: string | null }[]).map((g) => [g.key, g]));
   const bizAreas = ((bd ?? []) as { area: string | null; name: string }[]).filter((b) => b.area && !/\(test\)/i.test(b.name)).map((b) => b.area!);
@@ -564,7 +566,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
         {missing.length || noShape.length ? (
           <form action={locateAreas} className="ld-nonext-bar"><Pending /><input type="hidden" name="back" value={href()} />
             <Icon n="alert" s={18} /> <span>{missing.length ? <><b>{missing.length} περιοχές δεν είναι ακόμα στον χάρτη</b> ({missing.slice(0, 4).map((a) => a.name).join(", ")}{missing.length > 4 ? "…" : ""}).</> : <><b>{noShape.length} περιοχές χωρίς όρια</b> ({noShape.slice(0, 4).map((a) => a.name).join(", ")}{noShape.length > 4 ? "…" : ""}).</>}</span>
-            <button className="btn ghost sm"><Icon n="pin" s={16} /> Βρες τες</button>
+            <GeoFill total={missing.length + noShape.length} />
           </form>
         ) : null}
         <section className="panel">
@@ -593,7 +595,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     const rows = since ? all.filter((l) => l.created_at.slice(0, 10) >= since) : all;
     const c = conversions(rows);
     const { data: ev } = rows.length
-      ? await supabase.from("lead_events").select("lead_id, from_stage, to_stage, at").eq("kind", "stage").order("at").limit(10000)
+      ? { data: await fetchAll((a, b) => supabase.from("lead_events").select("lead_id, from_stage, to_stage, at").eq("kind", "stage").order("at").order("id").range(a, b)) }
       : { data: [] };
     const st = stageStats(rows, (ev ?? []) as StageEvent[]);
     const lost = rows.filter((l) => l.stage === "lost");

@@ -1,4 +1,5 @@
 "use server";
+import { fetchAll } from "@/lib/fetchAll";
 import { leadProfile } from "@/lib/leadProfile";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -64,7 +65,7 @@ export async function importLeads(f: FormData) {
   if (!rows.length) back("/diaxeirisi/leads/neo", "Δεν βρέθηκαν γραμμές για εισαγωγή.");
   const supabase = await createClient();
   // Skip rows that match an existing lead (or an earlier row) by phone or name.
-  const { data: ex } = await supabase.from("leads").select("name, phone").limit(5000);
+  const { data: ex } = { data: await fetchAll((a, b) => supabase.from("leads").select("name, phone").order("id").range(a, b)) };
   const names = new Set((ex ?? []).map((e) => nameKey(e.name))), phones = new Set((ex ?? []).map((e) => phoneKey(e.phone)).filter((p) => p.length >= 8));
   const fresh = rows.filter((r) => {
     const n = nameKey(r.name), p = phoneKey(r.phone);
@@ -169,7 +170,7 @@ async function duplicates(name: string, phone: string | null, exclude?: string) 
   const n = nameKey(name), p = phoneKey(phone);
   if (n.length < 3 && p.length < 8) return [];
   const supabase = await createClient();
-  const { data } = await supabase.from("leads").select("id, name, area, phone, stage").limit(5000);
+  const { data } = { data: await fetchAll((a, b) => supabase.from("leads").select("id, name, area, phone, stage").order("id").range(a, b)) };
   return (data ?? []).filter((d) => d.id !== exclude && ((p.length >= 8 && phoneKey(d.phone) === p)
     || (n.length >= 3 && (nameKey(d.name) === n || (n.length >= 6 && nameKey(d.name).includes(n)) || (nameKey(d.name).length >= 6 && n.includes(nameKey(d.name))))))).slice(0, 5)
     .map(({ id, name, area, stage }) => ({ id, name, area, stage }));
@@ -225,7 +226,7 @@ export type ImportRow = { name: string; type?: string; area?: string; address?: 
 export async function checkImport(keys: { n: string; p: string }[]) {
   await requireRole("admin");
   const supabase = await createClient();
-  const { data } = await supabase.from("leads").select("name, phone").limit(20000);
+  const { data } = { data: await fetchAll((a, b) => supabase.from("leads").select("name, phone").order("id").range(a, b)) };
   const names = new Set((data ?? []).map((e) => nameKey(e.name))), phones = new Set((data ?? []).map((e) => phoneKey(e.phone)).filter((p) => p.length >= 8));
   return keys.slice(0, 5000).map(({ n, p }) => {
     const nk = nameKey(n), pk = phoneKey(p);
@@ -278,7 +279,7 @@ export async function startBatch(f: FormData) {
   await requireRole("admin");
   const n = Math.min(50, Math.max(1, Math.round(Number(s(f, "n", 3)) || 10)));
   const supabase = await createClient();
-  const { data } = await supabase.from("leads").select("id, heat, area, name").eq("stage", "new").is("next_at", null).limit(5000);
+  const { data } = { data: await fetchAll((a, b) => supabase.from("leads").select("id, heat, area, name").eq("stage", "new").is("next_at", null).order("id").range(a, b)) };
   const rank: Record<string, number> = { hot: 0, normal: 1, cold: 2 };
   const ids = (data ?? []).sort((a, b) => rank[a.heat] - rank[b.heat] || (a.area ?? "~").localeCompare(b.area ?? "~", "el") || a.name.localeCompare(b.name, "el")).slice(0, n).map((r) => r.id);
   if (ids.length) await supabase.from("leads").update({ next_action: "Πρώτη επαφή", next_at: today() }).in("id", ids);

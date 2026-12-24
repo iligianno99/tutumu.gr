@@ -1,4 +1,5 @@
 import "server-only";
+import { fetchAll } from "@/lib/fetchAll";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 // «Συγχρονισμός Brevo»: takes the most recent sent email campaign and reads, for the CRM leads that were emailed
@@ -23,7 +24,7 @@ export async function syncLeadsFromBrevo(supabase: SupabaseClient): Promise<Brev
   const campId = camp.id, campName = camp.name;
   out.campaign = campName;
   const inCamp = (a?: Ev[]) => (a ?? []).some((e) => e.campaignId === campId);
-  const { data: ev } = await supabase.from("lead_events").select("lead_id").eq("kind", "email").limit(10000);
+  const { data: ev } = { data: await fetchAll((a, b) => supabase.from("lead_events").select("lead_id").eq("kind", "email").order("id").range(a, b)) };
   const ids = [...new Set((ev ?? []).map((e) => e.lead_id as string))];
   if (!ids.length) return out;
   const leads: Lead[] = [];
