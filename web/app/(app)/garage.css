@@ -412,9 +412,11 @@ label.btn{display:inline-flex;font-size:inherit;color:inherit;margin:0}
 .ds-spin{width:16px;height:16px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:ld-spin .7s linear infinite;flex:none}
 /* Daily tiles on the garage home: parking and fuel */
 .gh-daily{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}
-.gh-dl{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card,var(--bg));color:var(--ink);text-decoration:none;min-height:58px}
-.gh-dl svg{flex:none;color:var(--i)}.gh-dl span{display:grid;gap:1px;min-width:0}.gh-dl b{font-size:14.5px}.gh-dl small{color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gh-dl.on{border-color:var(--y);background:color-mix(in srgb,var(--y) 12%,transparent)}.gh-dl.on svg{color:var(--y)}
+.gh-dl{display:flex;gap:9px;align-items:center;padding:10px 9px;border:1.5px solid var(--line);border-radius:14px;background:var(--card,var(--bg));color:var(--ink);text-decoration:none;min-height:62px}
+.gh-dl:active{transform:scale(.98)}
+.gh-dl-ic{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--y);color:#170a96;font-style:normal}
+.gh-dl span{display:grid;gap:2px;min-width:0}.gh-dl b{font-size:14.5px;line-height:1.2;white-space:nowrap}.gh-dl small{color:var(--mut);font-size:12.5px;line-height:1.25}
+.gh-dl.on{border-color:var(--y);background:color-mix(in srgb,var(--y) 12%,transparent)}
 .gh-dl.low{border-color:#ff6b6b}.gh-dl.low small{color:#ff8a80;font-weight:600}
 .c-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 /* «Πού πάρκαρα» */
@@ -471,3 +473,13 @@ label.btn{display:inline-flex;font-size:inherit;color:inherit;margin:0}
 .m-sheet .modal-h h2{font-size:18px}
 @media(min-width:700px){.m-sheet{place-items:center;padding:16px}.m-sheet .modal-c{border-radius:22px}}
 .m-sheet .ds-h{position:sticky;top:-16px;z-index:3;background:var(--card);margin:-16px 0 6px;padding:16px 0 10px}
+
+/* Fuel: «Πώς λειτουργεί» and icon labels */
+.fu-how{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 14px;background:var(--card,var(--bg))}
+.fu-how summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font-weight:700}.fu-how summary::-webkit-details-marker{display:none}
+.fu-how summary::after{content:"▾";margin-left:auto;color:var(--mut)}.fu-how[open] summary::after{content:"▴"}
+.fu-how summary svg,.fu-how li svg{color:light-dark(var(--i),var(--y));flex:none}
+.fu-how ol{list-style:none;margin:10px 0 2px;padding:0;display:grid;gap:10px}
+.fu-how li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.4;color:var(--mut)}.fu-how li b{color:var(--ink)}
+.fu-form label svg,.fu-form .meta svg{vertical-align:-2px;color:light-dark(var(--i),var(--y))}
+.fu-list h2 svg{align-self:center;color:light-dark(var(--i),var(--y))}

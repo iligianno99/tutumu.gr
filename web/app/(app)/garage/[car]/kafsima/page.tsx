@@ -37,32 +37,42 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
       {rows.length > 0 && (
         <div className="fu-stats">
-          <div><Icon n="euro" s={18} /><b>{eur(st.month)}</b><span>αυτόν τον μήνα</span></div>
+          <div><Icon n="euro" s={18} /><b>{eur(st.month)}</b><span>τον μήνα</span></div>
           <div><Icon n="cal" s={18} /><b>{eur(st.year)}</b><span>φέτος</span></div>
-          <div><Icon n="drop" s={18} /><b>{st.per100 ? `${num(st.per100)} λ.` : "—"}</b><span>{st.per100 ? "ανά 100 km" : "κατανάλωση: θέλει 2 γεμίσματα «γεμάτο» με λίτρα"}</span></div>
-          <div><Icon n="gauge" s={18} /><b>{st.perKm ? `${num(st.perKm * 100, 2)} ευρώ` : "—"}</b><span>{st.perKm ? "ανά 100 km" : "κόστος ανά km: θέλει 2 γεμίσματα"}</span></div>
+          <div><Icon n="drop" s={18} /><b>{st.per100 ? `${num(st.per100)} λίτρα` : "—"}</b><span>{st.per100 ? "καίει στα 100 km" : "καίει: μετά από 2 γεμάτα"}</span></div>
+          <div><Icon n="gauge" s={18} /><b>{st.perKm ? `${num(st.perKm * 100, 2)} ευρώ` : "—"}</b><span>{st.perKm ? "κοστίζουν τα 100 km" : "ανά 100 km: μετά από 2 γεμίσματα"}</span></div>
         </div>
       )}
+
+      <details className="fu-how" open={rows.length === 0}>
+        <summary><Icon n="info" s={18} /> Πώς λειτουργεί</summary>
+        <ol>
+          <li><Icon n="fuel" s={20} /><span><b>Έβαλες καύσιμα;</b> Γράψε πόσα πλήρωσες και τα χιλιόμετρα.</span></li>
+          <li><Icon n="drop" s={20} /><span><b>Γέμισες;</b> Γράψε και τα λίτρα. Από το δεύτερο γέμισμα βλέπεις πόσο καίει.</span></li>
+          <li><Icon n="chart" s={20} /><span><b>Δες τα σύνολα.</b> Πόσα δίνεις τον μήνα, τον χρόνο και ανά 100 km.</span></li>
+          <li><Icon n="car" s={20} /><span><b>Τα χιλιόμετρα ενημερώνονται</b> και στο αυτοκίνητο, για τις υπενθυμίσεις service.</span></li>
+        </ol>
+      </details>
 
       <form action={addFuel} className="panel fu-form"><Pending />
         <h2><Icon n="fuel" s={20} /> Νέο γέμισμα</h2>
         <input type="hidden" name="car" value={car.id} />
         <div className="two">
-          <div><label htmlFor="cost">Πλήρωσα (ευρώ)</label><input id="cost" name="cost" inputMode="decimal" maxLength={9} placeholder="π.χ. 50" required autoFocus={!rows.length} /></div>
-          <div><label htmlFor="km">Χιλιόμετρα κοντέρ</label><input id="km" name="km" inputMode="numeric" maxLength={9} defaultValue={car.km || ""} placeholder="π.χ. 85000" required /></div>
+          <div><label htmlFor="cost"><Icon n="euro" s={15} /> Πλήρωσα</label><input id="cost" name="cost" inputMode="decimal" maxLength={9} placeholder="ευρώ, π.χ. 50" required autoFocus={!rows.length} /></div>
+          <div><label htmlFor="km"><Icon n="gauge" s={15} /> Χιλιόμετρα</label><input id="km" name="km" inputMode="numeric" maxLength={9} defaultValue={car.km || ""} placeholder="π.χ. 85000" required /></div>
         </div>
         <div className="two">
-          <div><label htmlFor="liters">Λίτρα <span className="opt">προαιρετικό</span></label><input id="liters" name="liters" inputMode="decimal" maxLength={7} placeholder="π.χ. 28,5" /></div>
-          <div><label htmlFor="filled_on">Ημερομηνία</label><DateInput id="filled_on" name="filled_on" defaultValue={today()} max={today()} required /></div>
+          <div><label htmlFor="liters"><Icon n="drop" s={15} /> Λίτρα <span className="opt">αν θες</span></label><input id="liters" name="liters" inputMode="decimal" maxLength={7} placeholder="π.χ. 28,5" /></div>
+          <div><label htmlFor="filled_on"><Icon n="cal" s={15} /> Ημερομηνία</label><DateInput id="filled_on" name="filled_on" defaultValue={today()} max={today()} required /></div>
         </div>
-        <label className="check"><input type="checkbox" name="full_tank" defaultChecked /> <span><b>Γέμισα το ρεζερβουάρ</b><small>Με τα λίτρα και δύο «γεμάτα» στη σειρά βγαίνει η κατανάλωση.</small></span></label>
-        <p className="meta">Τα χιλιόμετρα ενημερώνουν και το αυτοκίνητο, για τις υπενθυμίσεις service.{last ? ` Τελευταίο: ${kmFmt(last.km)} στις ${fmtDate(last.filled_on)}.` : ""}</p>
+        <label className="check"><input type="checkbox" name="full_tank" defaultChecked /> <span><b>Γέμισα το ρεζερβουάρ</b><small>Χρειάζεται για να βγει πόσο καίει.</small></span></label>
+        {last && <p className="meta"><Icon n="history" s={14} /> Τελευταίο: {kmFmt(last.km)} στις {fmtDate(last.filled_on)}</p>}
         <button className="btn yel full lg"><Icon n="check" s={18} /> Καταγραφή</button>
       </form>
 
       {rows.length > 0 ? (
         <section className="fu-list">
-          <h2>Ιστορικό <small className="meta">{rows.length} γεμίσματα{st.distance ? ` · ${kmFmt(st.distance)}` : ""}</small></h2>
+          <h2><Icon n="history" s={18} /> Ιστορικό <small className="meta">{rows.length} γεμίσματα{st.distance ? ` · ${kmFmt(st.distance)}` : ""}</small></h2>
           <ul>
             {rows.slice(0, 60).map((r) => (
               <li key={r.id}>
@@ -75,7 +85,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           </ul>
           {st.perLiter && <p className="meta">Μέση τιμή: {num(st.perLiter, 3)} ευρώ το λίτρο.</p>}
         </section>
-      ) : <p className="meta">Γράψε κάθε φορά που βάζεις καύσιμα: σε 10 δευτερόλεπτα βλέπεις πόσα δίνεις τον μήνα και πόσο καίει το αυτοκίνητο.</p>}
+      ) : null}
     </div>
   );
 }

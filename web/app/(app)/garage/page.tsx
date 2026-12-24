@@ -103,12 +103,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
           </div>
           <div className="gh-daily">
             <Link href={`/garage/parkarisma?car=${c.id}`} className={`gh-dl${spot ? " on" : ""}${paidLeft !== null && paidLeft < 10 * 60000 ? " low" : ""}`}>
-              <Icon n="parking" s={22} />
+              <i className="gh-dl-ic"><Icon n="parking" s={22} /></i>
               <span><b>{spot ? "Πού πάρκαρα" : "Πάρκαρα εδώ"}</b>
-                <small>{!spot ? "Θυμήσου το σημείο" : paidLeft !== null ? (paidLeft > 0 ? `Λήγει στις ${hm(spot.paid_until!)}` : "Ο χρόνος έληξε") : `Από τις ${hm(spot.created_at)}`}</small></span>
+                <small>{!spot ? "Κράτα το σημείο" : paidLeft !== null ? (paidLeft > 0 ? `Λήγει στις ${hm(spot.paid_until!)}` : "Ο χρόνος έληξε") : `Από τις ${hm(spot.created_at)}`}</small></span>
             </Link>
             <Link href={`/garage/${c.id}/kafsima`} className="gh-dl">
-              <Icon n="fuel" s={22} />
+              <i className="gh-dl-ic"><Icon n="fuel" s={22} /></i>
               <span><b>Καύσιμα</b><small>{fuelMonth ? `${eur(fuelMonth)} τον μήνα` : "Γράψε το γέμισμα"}</small></span>
             </Link>
           </div>
