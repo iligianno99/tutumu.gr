@@ -230,7 +230,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
       <p className="meta">Περίοδος: <b>{rangeL}</b> · Ζωντανά, χωρίς δοκιμαστικούς λογαριασμούς και χωρίς τις επισκέψεις της ομάδας · ενημέρωση {s.at}{s.visits_since ? ` · επισκέψεις από ${s.visits_since.slice(0, 10)}` : ""}</p>
 
       <nav className="jump" aria-label="Μετάβαση σε ενότητα">
-        {([["synopsi", "Σύνοψη", true], ["g-anaptyxi", "Ανάπτυξη", true], ["g-odigoi", "Οδηγοί", true], ["g-epix", "Επιχειρήσεις", true], ["g-business", "Business", true]] as [string, string, boolean][])
+        {([["synopsi", "Σύνοψη", true], ["g-anaptyxi", "Επισκεψιμότητα", true], ["g-odigoi", "Οδηγοί", true], ["g-epix", "Επιχειρήσεις", true], ["g-business", "Business Validation", true]] as [string, string, boolean][])
           .filter(([, , on]) => on).map(([id, l]) => <a key={id} href={`#${id}`}>{l}</a>)}
       </nav>
 
@@ -288,7 +288,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
           </section>
         ) : null}
       </div>
-      <h2 className="grp jump-t" id="g-anaptyxi"><Icon n="chart" s={20} /> Ανάπτυξη <small>επισκέψεις, εγγραφές και από πού ήρθαν</small></h2>
+      <h2 className="grp jump-t" id="g-anaptyxi"><Icon n="chart" s={20} /> Ανάλυση επισκεψιμότητας <small>επισκέψεις, εγγραφές και από πού ήρθαν</small></h2>
       {series ? <div id="grafima" className="jump-t"><AdminChart data={series} nowHour={nowHour} /></div> : null}
       {ch ? <div id="piges" className="jump-t"><Sources c={ch} /></div> : null}
       <h2 className="grp jump-t" id="g-odigoi"><Icon n="car" s={20} /> Οδηγοί <small>χρήση, υπενθυμίσεις και επιστροφή</small></h2>
@@ -391,7 +391,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
           </table>
         ) : <p className="meta">Καμία εγγραφή από σύσταση επιχείρησης ακόμα.</p>}
       </section>
-      <h2 className="grp jump-t" id="g-business"><Icon n="euro" s={20} /> Business <small>στόχοι επικύρωσης και έσοδα</small></h2>
+      <h2 className="grp jump-t" id="g-business"><Icon n="euro" s={20} /> Business Validation <small>στόχοι επικύρωσης και έσοδα</small></h2>
       <section className="panel jump-t" id="stoxoi">
         <h2>Στόχοι επικύρωσης</h2>
         {goalGroups.map(([title, gs]) => (
