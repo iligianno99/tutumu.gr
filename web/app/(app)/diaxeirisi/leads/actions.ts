@@ -9,6 +9,7 @@ import { STAGES, KINDS, CONSENT, LOST_L, PLATFORM_L, HEAT_L, isOpen, nameKey, ph
 import { addDays } from "@/lib/bookings";
 import { today } from "@/lib/cars";
 import { syncLeadsFromBrevo } from "@/lib/brevoLeads";
+import { PLAN_PRICE } from "@/lib/deals";
 
 const s = (f: FormData, k: string, max = 300) => String(f.get(k) ?? "").trim().slice(0, max);
 const orNull = (v: string) => (v ? v : null);
@@ -21,7 +22,6 @@ const back = (path: string, msg: string): never => redirect(`${path}${path.inclu
 
 function fields(f: FormData) {
   const consent = s(f, "consent");
-  const mrr = Number(s(f, "mrr").replace(",", "."));
   const row = {
     name: s(f, "name", 160), type: orNull(s(f, "type")), area: orNull(s(f, "area", 80)), address: orNull(s(f, "address")),
     contact_name: orNull(s(f, "contact_name", 120)), phone: orNull(s(f, "phone", 30)), email: orNull(s(f, "email", 160).toLowerCase()),
@@ -31,7 +31,7 @@ function fields(f: FormData) {
     next_action: orNull(s(f, "next_action", 200)), next_at: ymd(s(f, "next_at")),
     platforms: [...new Set(f.getAll("platforms").map(String).filter((k) => k in PLATFORM_L))],
     platforms_other: f.getAll("platforms").includes("other") ? orNull(s(f, "platforms_other", 160)) : null,
-    notes: orNull(s(f, "notes", 4000)), plan: orNull(s(f, "plan", 80)), mrr: Number.isFinite(mrr) && mrr > 0 ? mrr : null,
+    notes: orNull(s(f, "notes", 4000)), plan: orNull(s(f, "plan", 80)),
   };
   return { ...row, profile: leadProfile(row) };
 }
@@ -108,13 +108,21 @@ export async function setStage(f: FormData) {
     Object.assign(upd, { lost_code: code, lost_reason: detail ? `${LOST_L[code]}: ${detail}` : LOST_L[code],
       next_action: days > 0 ? "Επανεπικοινωνία" : null, next_at: days > 0 ? addDays(today(), days) : null });
   }
+  let plan: { title: string; price: number; discount_pct: number; starts_on: string } | null = null;
   if (stage === "paying") {
-    const mrr = Number(s(f, "mrr").replace(",", ".")); if (mrr > 0) upd.mrr = mrr; const plan = s(f, "plan", 80); if (plan) upd.plan = plan;
-    const months = Number(s(f, "renew_months", 2)); if ([1, 3, 6, 12, 24].includes(months)) upd.renew_months = months;
-    // end of the paid period: given, or start + period; the CRM opens a renewal 45 days before it (crm_sync)
-    upd.renews_at = ymd(s(f, "renews_at")) ?? addDays(today(), Math.round((months || 12) * 30.4));
+    // yearly subscription: the plan becomes the first subscription item; it renews a year after it starts (or on the date given)
+    const title = s(f, "plan", 80) || "Pro", price = Number(s(f, "price").replace(",", ".")), disc = Number(s(f, "discount_pct", 8).replace(",", "."));
+    const starts = ymd(s(f, "starts_on")) ?? today();
+    upd.plan = title;
+    upd.renews_at = ymd(s(f, "renews_at")) ?? `${Number(starts.slice(0, 4)) + 1}${starts.slice(4)}`;
+    plan = { title, price: Number.isFinite(price) && price >= 0 ? Math.round(price * 100) / 100 : PLAN_PRICE, discount_pct: Number.isFinite(disc) && disc > 0 ? Math.min(100, disc) : 0, starts_on: starts };
   }
   await supabase.from("leads").update(upd).eq("id", id);
+  if (plan) {
+    const { data: live } = await supabase.from("subscription_items").select("id").eq("lead_id", id).eq("kind", "plan").is("ended_on", null).limit(1);
+    if (live?.length) await supabase.from("subscription_items").update(plan).eq("id", live[0].id);
+    else await supabase.from("subscription_items").insert({ lead_id: id, kind: "plan", ...plan });
+  }
   revalidatePath("/diaxeirisi/leads", "layout");
   redirect(`/diaxeirisi/leads/${id}?ok=stage`);
 }

@@ -64,10 +64,7 @@ export default function LeadFields({ l, areas = [] }: { l?: Lead; areas?: string
       <label className="ld-lbl" htmlFor="consent_note">Πώς και πότε δόθηκε η άδεια</label>
       <input id="consent_note" name="consent_note" defaultValue={l?.consent_note ?? ""} placeholder="π.χ. προφορικά στο τηλέφωνο 12/12" />
       <label className="check" style={{ marginTop: 10 }}><input type="checkbox" name="do_not_contact" defaultChecked={l?.do_not_contact} /> <span>Ζήτησε να μην επικοινωνήσουμε ξανά</span></label>
-      <div className="two">
-        <div><label className="ld-lbl" htmlFor="plan"><Icon n="badge" s={15} /> Πακέτο</label><input id="plan" name="plan" defaultValue={l?.plan ?? ""} placeholder="π.χ. Pro" /></div>
-        <div><label className="ld-lbl" htmlFor="mrr"><Icon n="euro" s={15} /> Μηνιαίο ποσό (€)</label><input id="mrr" name="mrr" inputMode="decimal" defaultValue={l?.mrr ?? ""} /></div>
-      </div>
+      <label className="ld-lbl" htmlFor="plan"><Icon n="badge" s={15} /> Πακέτο</label><input id="plan" name="plan" defaultValue={l?.plan ?? ""} placeholder="π.χ. Pro" />
       <label className="ld-lbl" htmlFor="notes"><Icon n="note" s={15} /> Σημειώσεις</label>
       <textarea id="notes" name="notes" rows={3} defaultValue={l?.notes ?? ""} />
     </>

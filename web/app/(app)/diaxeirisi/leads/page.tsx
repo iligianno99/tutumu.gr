@@ -18,7 +18,7 @@ import { quickOutcome, setNext, syncBrevo } from "./actions";
 import LeadBoard, { type BoardCard } from "./LeadBoard";
 import DealBoard, { type DealCard } from "./DealBoard";
 import { dealOutcome, healthNext, healthUpsell } from "./dealActions";
-import { DEAL_COLS, DEAL_PRODUCTS, DEAL_STAGES, HEALTH, PIPES, dealAmount, dealName, dealStageL, healthAction, isDealOpen, type Deal, type Health, type Pipe } from "@/lib/deals";
+import { DEAL_COLS, DEAL_PRODUCTS, DEAL_STAGES, HEALTH, PIPES, dealAmount, net, perL, yearly, type SubItem, dealName, dealStageL, healthAction, isDealOpen, type Deal, type Health, type Pipe } from "@/lib/deals";
 import Playbooks from "./Playbooks";
 import AreaMap from "./AreaMap";
 import IconSelect, { type IconOpt } from "./IconSelect";
@@ -255,8 +255,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     });
     const cols = DEAL_STAGES[p].map(({ k, l, icon }) => ({ k, l, icon }));
     const won = mine.filter((d) => d.stage === "won"), lost = mine.filter((d) => d.stage === "lost");
-    const sum = (xs: Deal[]) => xs.reduce((a, d) => a + Number(d.amount ?? 0) * (d.monthly ? 1 : 0), 0);
-    const onceSum = (xs: Deal[]) => xs.reduce((a, d) => a + Number(d.amount ?? 0) * (d.monthly ? 0 : 1), 0);
+    const sum = (xs: Deal[]) => xs.reduce((a, d) => a + (d.period === "year" ? net(d.amount, d.discount_pct) : 0), 0);
+    const onceSum = (xs: Deal[]) => xs.reduce((a, d) => a + (d.period === "once" ? net(d.amount, d.discount_pct) : 0), 0);
     const openMine = mine.filter((d) => isDealOpen(d.stage));
     // Upselling ideas: healthy businesses with a lead and no open upsell; renewals: customers without a renewal date
     const ideas = p === "upsell" ? health.filter((h) => h.level === "good" && h.lead_id && !openMine.some((d) => d.lead_id === h.lead_id)) : [];
@@ -264,12 +264,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     return (
       <>
         <p className="meta lb-help"><Icon n="info" s={15} /> {p === "renewal"
-          ? "Κάθε πελάτης μπαίνει εδώ μόνος του 45 μέρες πριν λήξει η περίοδος που πλήρωσε. «Ανανεώθηκε» μεταφέρει τη λήξη στην επόμενη περίοδο· «Δεν ανανέωσε» (από τη σελίδα του lead, με λόγο) τον βγάζει από τους πελάτες."
-          : "Πρόσθετα και αναβαθμίσεις σε επιχειρήσεις που ήδη χρησιμοποιούν το Tutumu. Όταν κερδηθεί ένα μηνιαίο πρόσθετο, το ποσό προστίθεται στο μηνιαίο του πελάτη."}</p>
+          ? "Κάθε πελάτης μπαίνει εδώ μόνος του 45 μέρες πριν την ετήσια ανανέωση, με ποσό = πακέτο + ετήσια πρόσθετα + ό,τι οφείλεται αναλογικά από upsellings. «Ανανεώθηκε» πάει την ανανέωση έναν χρόνο μετά· «Δεν ανανέωσε» (από τη σελίδα του lead, με λόγο) τον βγάζει από τους πελάτες."
+          : "Πρόσθετα και αναβαθμίσεις σε επιχειρήσεις που ήδη χρησιμοποιούν το Tutumu. Ένα ετήσιο πρόσθετο που κερδίζεται μπαίνει στη συνδρομή: μέχρι την ανανέωση χρεώνεται αναλογικά (ή δικό σου ποσό, ή δώρο) και το ποσό προστίθεται στην επόμενη ανανέωση. Τα εφάπαξ πληρώνονται αμέσως."}</p>
         <div className="crm-nums deal-nums">
           <span><Icon n="kanban" s={15} /> <b>{openMine.length}</b> ανοιχτές</span>
-          {sum(openMine) ? <span><Icon n="euro" s={15} /> <b>{eur(sum(openMine))}</b>/μήνα σε εξέλιξη</span> : null}
-          <span><Icon n="check" s={15} /> <b>{won.length}</b> {p === "renewal" ? "ανανεώθηκαν" : "κερδήθηκαν"} (90 ημ.){sum(won) || onceSum(won) ? ` · ${[sum(won) ? `${eur(sum(won))}/μήνα` : "", onceSum(won) ? eur(onceSum(won)) : ""].filter(Boolean).join(" + ")}` : ""}</span>
+          {sum(openMine) ? <span><Icon n="euro" s={15} /> <b>{eur(sum(openMine))}</b>/χρόνο σε εξέλιξη</span> : null}
+          <span><Icon n="check" s={15} /> <b>{won.length}</b> {p === "renewal" ? "ανανεώθηκαν" : "κερδήθηκαν"} (90 ημ.){sum(won) || onceSum(won) ? ` · ${[sum(won) ? `${eur(sum(won))}/χρόνο` : "", onceSum(won) ? `${eur(onceSum(won))} εφάπαξ` : ""].filter(Boolean).join(" + ")}` : ""}</span>
           <span><Icon n="x" s={15} /> <b>{lost.length}</b> {p === "renewal" ? "δεν ανανέωσαν" : "χάθηκαν"}</span>
         </div>
         {noDate.length ? <p className="ld-nonext-bar"><Icon n="alert" s={18} /> <b>{noDate.length} πελάτες χωρίς ημερομηνία ανανέωσης.</b> {noDate.slice(0, 5).map((l, i) => <span key={l.id}>{i ? ", " : ""}<Link href={`/diaxeirisi/leads/${l.id}?plironei=1#stage-pay`}>{l.name}</Link></span>)}</p> : null}
@@ -286,7 +286,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
               <li key={h.business_id}>
                 <div className="ld-row"><Link href={`/diaxeirisi/leads/${h.lead_id}`}><b>{h.name}</b></Link><HealthBadge h={h} /></div>
                 <form action={healthUpsell} className="ld-setnext"><Pending /><input type="hidden" name="lead_id" value={h.lead_id!} />
-                  <select name="product" aria-label="Τι να του προτείνεις" defaultValue="messages">{DEAL_PRODUCTS.map((x) => <option key={x.k} value={x.k}>{x.l}{x.amount ? ` · ${eur(x.amount)}${x.monthly ? "/μήνα" : ""}` : ""}</option>)}</select>
+                  <select name="product" aria-label="Τι να του προτείνεις" defaultValue="messages">{DEAL_PRODUCTS.map((x) => <option key={x.k} value={x.k}>{x.l}{x.amount ? ` · ${eur(x.amount)}${perL(x.period)}` : ""}</option>)}</select>
                   <button className="btn sm"><Icon n="plus" s={16} /> Άνοιξε ευκαιρία</button>
                 </form>
               </li>
@@ -599,6 +599,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     const since = period ? addDays(now, -Number(period)) : "";
     const rows = since ? all.filter((l) => l.created_at.slice(0, 10) >= since) : all;
     const c = conversions(rows);
+    const payIds = new Set(rows.filter((l) => l.stage === "paying").map((l) => l.id));
+    const { data: subs } = payIds.size ? await supabase.from("subscription_items").select("lead_id, kind, price, discount_pct, ended_on").neq("kind", "once").is("ended_on", null) : { data: [] };
+    const arr = yearly(((subs ?? []) as (SubItem & { lead_id: string })[]).filter((x) => payIds.has(x.lead_id)));
     const { data: ev } = rows.length
       ? { data: await fetchAll((a, b) => supabase.from("lead_events").select("lead_id, from_stage, to_stage, at").eq("kind", "stage").order("at").order("id").range(a, b)) }
       : { data: [] };
@@ -632,7 +635,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
               ))}</tbody>
             </table>
           </div>
-          <p className="meta ld-sum"><Icon n="trophy" s={15} /> Από lead σε εγγραφή: <b>{pct(c.signed, c.n)}%</b> · σε πελάτη που πληρώνει: <b>{pct(c.paying, c.n)}%</b> · χάθηκαν {c.lost} · μηνιαία έσοδα <b>{eur(c.mrr)}</b></p>
+          <p className="meta ld-sum"><Icon n="trophy" s={15} /> Από lead σε εγγραφή: <b>{pct(c.signed, c.n)}%</b> · σε πελάτη που πληρώνει: <b>{pct(c.paying, c.n)}%</b> · χάθηκαν {c.lost} · έσοδα συνδρομών <b>{eur(arr)}</b>/χρόνο</p>
         </section>
 
         <section className="panel">

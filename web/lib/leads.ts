@@ -138,15 +138,14 @@ export const routeLink = (ls: Pick<Lead, "name" | "address" | "area">[]) =>
   `https://www.google.com/maps/dir/${ls.slice(0, 10).map((l) => encodeURIComponent(mapsQuery(l))).join("/")}`;
 
 /** Conversion counts for a set of leads: reached each stage at any time (lost leads keep the stages they reached). */
-export function conversions(rows: Pick<Lead, "contacted_at" | "signed_at" | "active_at" | "paying_at" | "lost_at" | "mrr" | "stage">[]) {
+export function conversions(rows: Pick<Lead, "contacted_at" | "signed_at" | "active_at" | "paying_at" | "lost_at" | "stage">[]) {
   const n = rows.length;
   const contacted = rows.filter((r) => r.contacted_at).length;
   const signed = rows.filter((r) => r.signed_at).length;
   const active = rows.filter((r) => r.active_at).length;
   const paying = rows.filter((r) => r.paying_at && r.stage === "paying").length;
   const lost = rows.filter((r) => r.stage === "lost").length;
-  const mrr = rows.filter((r) => r.stage === "paying").reduce((a, r) => a + Number(r.mrr ?? 0), 0);
-  return { n, contacted, signed, active, paying, lost, mrr };
+  return { n, contacted, signed, active, paying, lost };
 }
 
 const REACHED: Record<string, (r: Lead) => boolean> = {
