@@ -121,6 +121,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   const supabase = await createClient();
   type RefRow = { business_id: string; business: string; slug: string; kind: string; user_id: string; name: string; signed_at: string; counted: boolean; why: string | null };
   const refRows = ((await supabase.rpc("admin_referrals")).data ?? []) as RefRow[];
+  const brands = ((await supabase.rpc("admin_brands")).data ?? []) as { brand: string; cars: number; drivers: number; models: [string, number][] }[];
+  const brandCars = brands.reduce((a, b) => a + b.cars, 0), brandMax = Math.max(1, ...brands.map((b) => b.cars));
   const refMap = new Map<string, { id: string; name: string; slug: string; d: number; b: number; no: number; rows: RefRow[] }>();
   for (const r of refRows) {
     const x = refMap.get(r.business_id) ?? { id: r.business_id, name: r.business, slug: r.slug, d: 0, b: 0, no: 0, rows: [] };
@@ -278,6 +280,22 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
           { name: "Ενεργοποίηση", icon: "car", tone: "b", steps: [["Νέοι οδηγοί", d.signed], ["Έβαλαν αυτοκίνητο", d.car, d.signed], ["Σκορ ≥ 60", d.score60, d.car], ["ΚΤΕΟ & ασφάλεια", d.kteo_ins, d.car]] },
           { name: "Χρήση", icon: "wrench", tone: "c", steps: [["Έγραψαν εργασία", d.job, d.signed], ["Έκλεισαν ραντεβού", d.booking, d.signed], ["Ξαναμπήκαν", d.came_back, d.signed]] },
         ]} />
+      </section>
+      <section className="panel jump-t" id="markes">
+        <h2>Αυτοκίνητα ανά μάρκα</h2>
+        <p className="meta">Όλα τα αυτοκίνητα πραγματικών οδηγών μέχρι σήμερα (όχι μόνο της περιόδου): {brandCars} αυτοκίνητα σε {brands.length} μάρκες. Δίπλα τα πιο συχνά μοντέλα.</p>
+        {brands.length ? (
+          <table className="adm-ch adm-br">
+            <thead><tr><th>Μάρκα</th><th className="n">Αυτοκίνητα</th><th className="n">Οδηγοί</th></tr></thead>
+            <tbody>{brands.map((b) => (
+              <tr key={b.brand}>
+                <td><span className="adm-ch-l"><Icon n="car" s={15} /> {b.brand}</span>{b.models.length > 0 && <small className="adm-br-m">{b.models.map(([m, n]) => n > 1 ? `${m} (${n})` : m).join(" · ")}</small>}<span className="adm-ch-bar" style={{ width: `${(b.cars / brandMax) * 100}%` }} /></td>
+                <td className="n"><b>{b.cars}</b> <small>{pct(b.cars, brandCars)}%</small></td>
+                <td className="n">{b.drivers}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        ) : <p className="meta">Δεν υπάρχουν ακόμα αυτοκίνητα.</p>}
       </section>
       <section className="panel jump-t" id="epistrofi">
         <h2>Επιστροφή ανά εβδομάδα εγγραφής</h2>
