@@ -115,6 +115,8 @@ export function missions(car: Car, dues: Due[], hasPhoto: boolean, jobCount: num
     { key: "firstjob", label: "Πρώτη εργασία στο βιβλίο", points: 10, done: jobCount > 0, step: "service" },
   ];
 }
+// Points a due date adds to the score when it is first set (same as the missions above).
+export const DUE_POINTS: Record<string, number> = { kteo: 15, insurance: 15, road_tax: 10, service: 10, oil: 5, tyres: 5 };
 export const score = (ms: Mission[]) => ms.filter((m) => m.done).reduce((s, m) => s + m.points, 0);
 
 export function level(s: number) {

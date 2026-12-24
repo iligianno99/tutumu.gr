@@ -38,7 +38,7 @@ export default function DueSheet(p: Props) {
       const r = await saveDueInline(p.carId, p.kind, due, f.has("insurance_no") ? String(f.get("insurance_no")) : null);
       if (!r.ok) { setErr(r.error); return; }
       router.refresh();
-      done(`${p.label}: αποθηκεύτηκε. Θα σου θυμίσουμε έγκαιρα.`);
+      done(`${!p.dueOn && p.points ? `+${p.points} πόντοι! ` : ""}${p.label}: αποθηκεύτηκε. Θα σου θυμίσουμε έγκαιρα.`);
     });
   };
   const remove = () => {
@@ -56,7 +56,7 @@ export default function DueSheet(p: Props) {
       {p.variant === "home" ? (
         <button type="button" className="gh-tile" onClick={open} aria-haspopup="dialog">
           <span><Icon n={p.icon} s={15} /> {p.label}</span>
-          {p.dueOn ? <><b>{p.dateText}</b><em>{p.chip}</em></> : <b className="gh-miss"><Icon n="plus" s={14} /> Προσθήκη</b>}
+          {p.dueOn ? <><b>{p.dateText}</b><em>{p.chip}</em></> : <b className="gh-miss"><Icon n="plus" s={14} /> Προσθήκη{p.points ? ` +${p.points}` : ""}</b>}
         </button>
       ) : (
         <button type="button" className="d-tile" onClick={open} aria-haspopup="dialog">

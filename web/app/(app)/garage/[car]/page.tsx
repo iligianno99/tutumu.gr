@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { getCar } from "@/lib/garage";
-import { DUE_KINDS, dueLabel, dueState, dueText, eur, fmtDate, jobLabel, kmFmt, level, today, DUE_ICON, nextServiceKm } from "@/lib/cars";
+import { DUE_KINDS, dueLabel, dueState, dueText, eur, fmtDate, jobLabel, kmFmt, level, today, DUE_ICON, DUE_POINTS, nextServiceKm } from "@/lib/cars";
 import CarArt from "@/components/CarArt";
 import ScoreRing from "@/components/ScoreRing";
 import Confetti from "@/components/Confetti";
@@ -18,7 +18,6 @@ import "../../garage.css";
 
 export const metadata: Metadata = { title: "Αυτοκίνητο" };
 
-const POINTS: Record<string, number> = { kteo: 15, insurance: 15, road_tax: 10, service: 10, oil: 5, tyres: 5 };
 
 type SP = { foto?: string; aporripsi?: string; ok?: string; kind?: string; next?: string; first?: string; nea?: string; job?: string; error?: string };
 
@@ -56,7 +55,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     return (
       <DueSheet key={k} carId={car.id} kind={k} label={label} hint={hint} icon={DUE_ICON[k]} tone={d ? `st-${dueState(d.due_on)}` : "st-none"}
         dueOn={d?.due_on} dateText={d ? fmtDate(d.due_on) : undefined} chip={d ? dueText(d.due_on) : undefined}
-        extra={d && k === "service" && nk ? ` ή στα ${kmFmt(nk)}` : undefined} points={POINTS[k]} insuranceNo={car.insurance_no || undefined} />
+        extra={d && k === "service" && nk ? ` ή στα ${kmFmt(nk)}` : undefined} points={DUE_POINTS[k]} insuranceNo={car.insurance_no || undefined} />
     );
   };
 
