@@ -461,3 +461,13 @@ label.btn{display:inline-flex;font-size:inherit;color:inherit;margin:0}
 .j-sheet{--st:light-dark(var(--i),var(--y))}.j-sheet .d-ic{color:var(--st)}
 .j-sheet a.ds-save{display:inline-flex;text-decoration:none}.j-sheet .ds-rm{text-decoration:none}
 .js-ask{display:grid;gap:8px}.js-ask p{margin:0;font-size:15px;line-height:1.45}.js-ask .danger-btn{margin-top:4px;color:#fff}
+
+/* Job forms (new, edit, reject) as the same window as the due dates: bottom sheet on phones, centred from 700px */
+.m-sheet{place-items:end center;padding:0}
+.m-sheet .modal-bg{background:rgba(8,6,30,.6);backdrop-filter:blur(2px)}
+.m-sheet .modal-c{background:var(--card);color:var(--ink);width:min(520px,100%);max-height:92dvh;border-radius:22px 22px 0 0;border-top:5px solid light-dark(var(--i),var(--y));
+  padding:16px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.35);overscroll-behavior:contain;animation:ds-up .22s ease-out}
+.m-sheet .ds-h{margin-bottom:6px}.m-sheet .ds-h p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m-sheet .modal-h h2{font-size:18px}
+@media(min-width:700px){.m-sheet{place-items:center;padding:16px}.m-sheet .modal-c{border-radius:22px}}
+.m-sheet .ds-h{position:sticky;top:-16px;z-index:3;background:var(--card);margin:-16px 0 6px;padding:16px 0 10px}

@@ -169,10 +169,12 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       </section>
 
       {sp.nea && (
-        <div className="modal" role="dialog" aria-modal="true" aria-labelledby="nea-h">
+        <div className="modal m-sheet" role="dialog" aria-modal="true" aria-labelledby="nea-h">
           <Link href={`/garage/${car.id}#vivlio`} className="modal-bg" aria-label="Κλείσιμο" scroll={false} />
           <div className="modal-c">
-            <div className="modal-h"><h2 id="nea-h">Νέα εργασία</h2><Link className="ibtn dark" href={`/garage/${car.id}#vivlio`} aria-label="Κλείσιμο" scroll={false}><Icon n="x" /></Link></div>
+            <header className="ds-h"><span className="d-ic"><Icon n="plus" s={22} /></span>
+              <div><h3 id="nea-h">Νέα εργασία</h3><p>{car.brand} {car.model}{car.plate ? ` · ${car.plate}` : ""}</p></div>
+              <Link className="ds-x" href={`/garage/${car.id}#vivlio`} aria-label="Κλείσιμο" scroll={false}><Icon n="x" s={20} /></Link></header>
             <JobForm carId={car.id} km={car.km} first={jobs.length === 0} dues={dues} />
           </div>
         </div>
@@ -181,7 +183,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       {sp.foto && <CarPhotoEdit carId={car.id} name={`${car.brand} ${car.model}`} photo={cover?.url} close={`/garage/${car.id}`} />}
 
       {rejectJob && (
-        <div className="modal" role="alertdialog" aria-modal="true" aria-labelledby="rej-h" aria-describedby="rej-d">
+        <div className="modal m-sheet" role="alertdialog" aria-modal="true" aria-labelledby="rej-h" aria-describedby="rej-d">
           <Link href={`/garage/${car.id}#job-${rejectJob.id}`} className="modal-bg" aria-label="Άκυρο" scroll={false} />
           <div className="modal-c narrow-m">
             <div className="modal-h"><h2 id="rej-h">Δεν αναγνωρίζεις αυτή την εργασία;</h2><Link className="ibtn dark" href={`/garage/${car.id}#job-${rejectJob.id}`} aria-label="Άκυρο" scroll={false}><Icon n="x" /></Link></div>
@@ -196,10 +198,12 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       )}
 
       {editJob && (
-        <div className="modal" role="dialog" aria-modal="true" aria-labelledby="edit-h">
+        <div className="modal m-sheet" role="dialog" aria-modal="true" aria-labelledby="edit-h">
           <Link href={`/garage/${car.id}#job-${editJob.id}`} className="modal-bg" aria-label="Κλείσιμο" scroll={false} />
           <div className="modal-c">
-            <div className="modal-h"><h2 id="edit-h">Επεξεργασία εργασίας</h2><Link className="ibtn dark" href={`/garage/${car.id}#job-${editJob.id}`} aria-label="Κλείσιμο" scroll={false}><Icon n="x" /></Link></div>
+            <header className="ds-h"><span className="d-ic"><Icon n={JOB_ICON[editJob.kind] ?? "wrench"} s={22} /></span>
+              <div><h3 id="edit-h">Επεξεργασία εργασίας</h3><p>{editJob.title || jobLabel(editJob.kind)} · {fmtDate(editJob.done_on)}</p></div>
+              <Link className="ds-x" href={`/garage/${car.id}#job-${editJob.id}`} aria-label="Κλείσιμο" scroll={false}><Icon n="x" s={20} /></Link></header>
             <JobForm carId={car.id} km={car.km} first={false} dues={dues} job={editJob} photos={photos.filter((p) => p.activity_id === editJob.id)} />
           </div>
         </div>
