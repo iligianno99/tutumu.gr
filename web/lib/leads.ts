@@ -6,7 +6,7 @@ import type { IconName } from "@/components/Icon";
 // Sales leads (admin). Stages in order; "lost" sits outside the line.
 // `max`: days a lead may sit in the stage before it shows as stuck (orange; red at twice that).
 export const STAGES = [
-  { k: "new", l: "Λίστα", d: "Δεν το έχεις ξεκινήσει", max: 3 },
+  { k: "new", l: "Νέο", d: "Μπήκε στο pipeline, δεν έγινε ακόμα επαφή", max: 3 },
   { k: "attempt", l: "Προσπάθεια", d: "Καλέσαμε ή πήγαμε, δεν μιλήσαμε ακόμα με τον υπεύθυνο", max: 7 },
   { k: "contacted", l: "Επικοινωνία", d: "Μιλήσαμε με τον υπεύθυνο", max: 7 },
   { k: "signed", l: "Εγγραφή", d: "Έφτιαξε λογαριασμό (αυτόματα με τον σύνδεσμο)", max: 14 },
@@ -21,9 +21,17 @@ export const HEATS: [string, string, IconName][] = [["hot", "Ζεστό", "flame
 export const HEAT_L: Record<string, string> = Object.fromEntries(HEATS.map(([k, l]) => [k, l]));
 export const HEAT_ICON: Record<string, IconName> = Object.fromEntries(HEATS.map(([k, , i]) => [k, i]));
 export const heatRank = (k: string) => Math.max(0, HEATS.findIndex(([h]) => h === k));
-export const STAGE_ICON: Record<string, IconName> = { new: "list", attempt: "redo", contacted: "chat", signed: "userplus", active: "bolt", paying: "euro", lost: "x" };
+export const STAGE_ICON: Record<string, IconName> = { vasi: "users", new: "plus", attempt: "redo", contacted: "chat", signed: "userplus", active: "bolt", paying: "euro", lost: "x" };
 export const KIND_ICON: Record<string, IconName> = { call: "phone", email: "mail", viber: "chat", whatsapp: "chat", sms: "chat", messenger: "facebook", instagram: "instagram", tiktok: "tiktok", meeting: "users", note: "note", stage: "flag", system: "info" };
 export const SOURCE_ICON: Record<string, IconName> = { "Google Maps": "map", "Κατάλογος online": "list", "Σύσταση": "users", "Επίσκεψη": "pin", "Τηλέφωνο": "phone", "Facebook/Instagram": "globe", "Instagram DM": "instagram", "Αναζήτηση Google": "search", "Φυλλάδιο / QR": "note", "Απευθείας (tutumu.gr)": "globe", "Εκδήλωση": "star", "Άλλο": "tag" };
+/** The one list of stages every CRM view shows (filter, totals, board, map): «Βάση» (untouched rows, `isPool`), the pipeline stages, «Χάθηκε». */
+export const FUNNEL: { k: string; l: string; icon: IconName; tone: string }[] = [
+  { k: "vasi", l: "Βάση", icon: "users", tone: "base" },
+  ...STAGES.map((s) => ({ k: s.k as string, l: s.l as string, icon: STAGE_ICON[s.k], tone: s.k === "new" ? "lead" : s.k === "attempt" || s.k === "contacted" ? "work" : "good" })),
+  { k: "lost", l: "Χάθηκε", icon: "x", tone: "bad" },
+];
+/** Which «FUNNEL» stage a lead is in: «vasi» for untouched rows, otherwise its stage. */
+export const funnelKey = (l: { stage: string; next_at?: string | null }) => (isPool(l) ? "vasi" : l.stage);
 /** Area coverage colour class (c0..c4, admin.css): share of the area's businesses already on Tutumu. */
 export function coverTone(won: number, den: number) {
   const p = den ? won / den : 0;

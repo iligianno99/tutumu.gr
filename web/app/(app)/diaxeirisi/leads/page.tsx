@@ -8,7 +8,7 @@ import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
 import DateInput from "@/components/DateInput";
 import {
-  LEAD_COLS, LOST, LOST_REASONS, PLATFORMS, SOURCE_ICON, platformsText, STAGES, STAGE_ICON, aging, areaKey, bySource, contactLinks, conversions, isOpen, isPool, heatRank, HEATS, routeLink, stageStats, coverTone, STAGE_L,
+  LEAD_COLS, LOST, LOST_REASONS, PLATFORMS, SOURCE_ICON, platformsText, STAGES, STAGE_ICON, aging, areaKey, bySource, contactLinks, conversions, isOpen, isPool, heatRank, HEATS, routeLink, stageStats, coverTone, STAGE_L, FUNNEL, funnelKey,
   type Lead, type StageEvent,
 } from "@/lib/leads";
 import { addDays } from "@/lib/bookings";
@@ -21,6 +21,8 @@ import { dealOutcome, healthNext, healthUpsell } from "./dealActions";
 import { DEAL_COLS, DEAL_PRODUCTS, DEAL_STAGES, HEALTH, PIPES, dealAmount, dealName, dealStageL, healthAction, isDealOpen, type Deal, type Health, type Pipe } from "@/lib/deals";
 import Playbooks from "./Playbooks";
 import AreaMap from "./AreaMap";
+import IconSelect, { type IconOpt } from "./IconSelect";
+import { typeByName } from "@/lib/biz";
 import { locateAreas } from "./mapActions";
 import GeoFill from "./GeoFill";
 import { Empty, Fact, H, HeatBadge, StageBadge } from "./Bits";
@@ -362,7 +364,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     };
     const match = (l: Lead, skip?: FK) => (skip === "th" || !th || l.heat === th)
       && (skip === "pl" || !pl || (pl === "any" ? l.platforms?.length : l.platforms?.includes(pl)))
-      && (skip === "stadio" || !stage || (stage === "vasi" ? isPool(l) : stage === "leads" ? !isPool(l) : stage === "open" ? isOpen(l.stage) && !isPool(l) : stage === "nonext" ? isOpen(l.stage) && !l.next_at && !isPool(l) : l.stage === stage))
+      && (skip === "stadio" || !stage || (stage === "vasi" ? isPool(l) : stage === "new" ? l.stage === "new" && !isPool(l) : stage === "leads" ? !isPool(l) : stage === "open" ? isOpen(l.stage) && !isPool(l) : stage === "nonext" ? isOpen(l.stage) && !l.next_at && !isPool(l) : l.stage === stage))
       && (skip === "per" || !per || areaKey(l.area) === per)
       && (skip === "typ" || !typ || (l.type ?? "") === typ)
       && (!ql || [l.name, l.area, l.contact_name, l.phone, l.email, l.type, l.address, l.source].some((x) => x?.toLowerCase().includes(ql)));
@@ -376,17 +378,20 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     const areas = opts("per", (l) => areaKey(l.area), (l) => l.area!.trim());
     const types = opts("typ", (l) => l.type ?? "", (l) => l.type!);
     const cnt = (f: (l: Lead) => boolean) => rows.filter(f).length;
-    const g = { pool: cnt(isPool), leads: cnt((l) => !isPool(l)), work: cnt((l) => l.stage === "attempt" || l.stage === "contacted"), onT: cnt((l) => l.stage === "signed" || l.stage === "active"), paying: cnt((l) => l.stage === "paying"), lost: cnt((l) => l.stage === "lost") };
+    // per stage, under the other filters (so every stage keeps its number while one is picked)
+    const byStage = new Map<string, number>();
+    for (const l of all) if (match(l, "stadio")) byStage.set(funnelKey(l), (byStage.get(funnelKey(l)) ?? 0) + 1);
     const active = (Object.keys(F) as FK[]).filter((k) => F[k]);
     const chipL: Record<FK, string> = {
       q: `«${q}»`, per: areas.find(([k]) => k === per)?.[1].l ?? per, typ, th: HEATS.find(([k]) => k === th)?.[1] ?? th,
       pl: pl === "any" ? "Σε ανταγωνιστή" : PLATFORMS.find(([k]) => k === pl)?.[1] ?? pl,
-      stadio: stage === "vasi" ? "Βάση" : stage === "leads" ? "Leads" : stage === "open" ? "Ανοιχτά" : stage === "nonext" ? "Χωρίς επόμενο βήμα" : [...STAGES, LOST].find((x) => x.k === stage)?.l ?? stage,
+      stadio: stage === "leads" ? "Leads" : stage === "open" ? "Ανοιχτά" : stage === "nonext" ? "Χωρίς επόμενο βήμα" : FUNNEL.find((x) => x.k === stage)?.l ?? stage,
     };
-    const sum: [string, string, number, IconName, string][] = [
-      ["vasi", "Βάση", g.pool, "users", "base"], ["leads", "Leads", g.leads, "kanban", "lead"], ["open", "Σε εξέλιξη", g.work, "phone", "work"],
-      ["active", "Στο Tutumu", g.onT, "bolt", "good"], ["paying", "Πελάτες", g.paying, "euro", "good"], ["lost", "Χάθηκαν", g.lost, "x", "bad"],
-    ];
+    const stageOpts: IconOpt[] = [{ v: "", l: "Όλα", i: "kanban" }, ...FUNNEL.map((x) => ({ v: x.k, l: x.l, i: x.icon, n: byStage.get(x.k) ?? 0, tone: x.tone }))];
+    // older links (totals of before, «Σήμερα») may still ask for these groups
+    if (["leads", "open", "nonext"].includes(stage)) stageOpts.push({ v: stage, l: chipL.stadio, i: "funnel" });
+    const heatOpts: IconOpt[] = [{ v: "", l: "Όλα", i: "thermo" }, ...HEATS.map(([k, t, ic]) => ({ v: k, l: t, i: ic, tone: `h-${k}` }))];
+    const typeOpts: IconOpt[] = [{ v: "", l: "Όλοι", i: "store" }, ...types.map(([k, o]) => ({ v: k, l: o.l, i: (typeByName(o.l)?.icon ?? "store") as IconName, n: o.n }))];
     return (
       <>
         <nav className="pipe-vw" aria-label="Εμφάνιση">
@@ -400,9 +405,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
           <div className="pl-q"><label className="sr-only" htmlFor="q">Αναζήτηση</label><Icon n="search" s={18} /><input id="q" name="q" type="search" defaultValue={q} placeholder="Όνομα, περιοχή, τηλέφωνο, email" /></div>
           <div className="pl-sel">
             <label className={per ? "set" : ""}><span>Περιοχή</span><i><Icon n="pin" s={16} /><select name="per" defaultValue={per}><option value="">Όλες ({areas.length})</option>{areas.map(([k, o]) => <option key={k} value={k}>{o.l} · {o.n}</option>)}</select></i></label>
-            <label className={stage ? "set" : ""}><span>Στάδιο</span><i><Icon n="kanban" s={16} /><select name="stadio" defaultValue={stage}><option value="">Όλα</option><option value="vasi">Βάση (δεν ξεκίνησαν)</option><option value="leads">Leads στο pipeline</option><option value="open">Ανοιχτά leads</option><option value="nonext">Χωρίς επόμενο βήμα</option>{[...STAGES, LOST].map((x) => <option key={x.k} value={x.k}>{x.l}</option>)}</select></i></label>
-            <label className={th ? "set" : ""}><span>Ενδιαφέρον</span><i><Icon n="flame" s={16} /><select name="th" defaultValue={th}><option value="">Όλα</option>{HEATS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></i></label>
-            <label className={typ ? "set" : ""}><span>Τύπος</span><i><Icon n="store" s={16} /><select name="typ" defaultValue={typ}><option value="">Όλοι</option>{types.map(([k, o]) => <option key={k} value={k}>{o.l} · {o.n}</option>)}</select></i></label>
+            <div className={stage ? "set" : ""}><span>Στάδιο</span><IconSelect name="stadio" value={stage} opts={stageOpts} icon="kanban" /></div>
+            <div className={th ? "set" : ""}><span>Ενδιαφέρον</span><IconSelect name="th" value={th} opts={heatOpts} icon="flame" /></div>
+            <div className={typ ? "set" : ""}><span>Τύπος</span><IconSelect name="typ" value={typ} opts={typeOpts} icon="store" /></div>
             <label className={pl ? "set" : ""}><span>Ανταγωνιστής</span><i><Icon n="flag" s={16} /><select name="pl" defaultValue={pl}><option value="">Αδιάφορο</option><option value="any">Σε οποιονδήποτε</option>{PLATFORMS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></i></label>
           </div>
           <button className="btn sm pl-go"><Icon n="funnel" s={16} /> Εφαρμογή</button>
@@ -414,9 +419,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
           </div>
         ) : null}
         <div className="pl-sum" role="group" aria-label="Σύνολα με τα φίλτρα">
-          {sum.map(([k, t, n, ic, tone]) => (
-            <Link key={t} href={href({ stadio: k === "" ? "" : k === "active" ? (stage === "active" ? "" : "active") : stage === k ? "" : k })} className={`${tone}${k && stage === k ? " on" : ""}`}>
-              <span className="pl-ic"><Icon n={ic} s={18} /></span><b>{n}</b><small>{t}</small>
+          {FUNNEL.map(({ k, l: t, icon: ic, tone }) => (
+            <Link key={k} href={href({ stadio: stage === k ? "" : k })} className={`${tone}${stage === k ? " on" : ""}`}>
+              <span className="pl-ic"><Icon n={ic} s={18} /></span><b>{byStage.get(k) ?? 0}</b><small>{t}</small>
             </Link>
           ))}
         </div>
