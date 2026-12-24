@@ -426,3 +426,21 @@ html:has(.jump){scroll-behavior:smooth}
 .otr-sub{margin:12px 0 6px;font-weight:700;font-size:14px}
 .ref-adm{margin:6px 0 0;padding-left:18px;font-size:13px;display:grid;gap:4px}
 .adm-br-m{display:block;color:var(--mut);font-size:12px;margin-top:2px;overflow-wrap:anywhere}
+/* Επιστροφή ανά εβδομάδα: heatmap, one hue light to dark */
+.coh-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:8px 0 14px}
+.coh-sum div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:2px}
+.coh-sum b{font-size:22px;line-height:1.1}.coh-sum small{color:var(--mut);font-size:12px}
+.coh,.coh-key{--h:light-dark(#170a96,#ffcc0d)}
+.coh{display:grid;gap:4px;overflow-x:auto}
+.coh-r{display:grid;grid-template-columns:76px repeat(var(--wk),minmax(46px,1fr));gap:4px;align-items:stretch}
+.coh-hd span{font-size:12px;color:var(--mut);font-weight:600;text-align:center;padding:2px 0}.coh-hd span:first-child{text-align:left}
+.coh-l{display:grid;align-content:center;font-weight:600;font-size:14px;white-space:nowrap}.coh-l small{color:var(--mut);font-weight:400;font-size:12px}
+.coh-c{display:grid;place-content:center;text-align:center;min-height:48px;border-radius:10px;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;
+  background:color-mix(in srgb,var(--h) var(--a),var(--card));color:var(--ink)}
+.coh-c small{font-weight:400;font-size:11px;opacity:.75}
+.coh-c.hi{color:light-dark(#fff,#170a96)}
+.coh-c.z{background:transparent;border:1px solid var(--line);color:var(--mut)}
+.coh-c.na{background:repeating-linear-gradient(135deg,transparent 0 5px,var(--line) 5px 6px);opacity:.6}
+.coh-key{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 2px;font-size:12px;color:var(--mut)}
+.coh-key>i{display:block;flex:none;width:90px;height:8px;border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--h) 8%,var(--card)),var(--h))}
+.coh-key-na{display:inline-flex;align-items:center;gap:6px;margin-left:8px}.coh-key-na i{display:block;width:14px;height:14px;border-radius:4px;background:repeating-linear-gradient(135deg,transparent 0 3px,var(--line) 3px 4px)}

@@ -187,7 +187,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
         : { t: "Κριτικές μετά από ραντεβού", v: "—", ok: false, warn: true, note: "κανένα ολοκληρωμένο ραντεβού ακόμα" },
     ]],
   ];
-  const weeks = Math.max(0, ...s.cohorts.map((c) => c.ret?.length ?? 0));
+  // cohorts start at the first week with sign-ups; columns only as far as any week can be measured
+  const firstCoh = s.cohorts.findIndex((c) => c.n > 0);
+  const cohorts = firstCoh < 0 ? [] : s.cohorts.slice(firstCoh);
+  const weeks = Math.max(0, ...cohorts.map((c) => (c.n ? c.ret?.length ?? 0 : 0)));
+  const avgRet = Array.from({ length: weeks }, (_, i) => {
+    const had = cohorts.filter((c) => c.n && c.ret?.[i] !== undefined);
+    const n = had.reduce((a, c) => a + c.n, 0);
+    return n ? pct(had.reduce((a, c) => a + (c.ret?.[i] ?? 0), 0), n) : null;
+  });
 
   return (
     <>
@@ -299,27 +307,29 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
       </section>
       <section className="panel jump-t" id="epistrofi">
         <h2>Επιστροφή ανά εβδομάδα εγγραφής</h2>
-        {s.cohorts.length ? (
-          <div className="adm-coh-w">
-            <table className="adm-coh">
-              <thead><tr><th>Εβδομάδα</th><th className="n">Νέοι</th>{Array.from({ length: weeks }, (_, i) => <th key={i} className="n">Εβδ {i + 1}</th>)}</tr></thead>
-              <tbody>
-                {s.cohorts.map((c) => (
-                  <tr key={c.w}>
-                    <td>{ymd(c.w)}</td><td className="n">{c.n}</td>
-                    {Array.from({ length: weeks }, (_, i) => {
-                      const v = c.ret?.[i];
-                      if (v === undefined || !c.n) return <td key={i} className="n na">·</td>;
-                      const p = pct(v, c.n);
-                      return <td key={i} className="n" style={{ ["--a" as string]: `${p}%` }} title={`${v} από ${c.n}`}>{p}%</td>;
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        {cohorts.length && weeks ? (<>
+          <div className="coh-sum">
+            {avgRet.slice(0, 4).map((v, i) => v === null ? null : (
+              <div key={i}><b>{v}%</b><small>ξαναμπήκαν την {i + 1}η εβδομάδα</small></div>
+            ))}
           </div>
-        ) : <p className="meta">Δεν υπάρχουν ακόμα εγγραφές τις τελευταίες 8 εβδομάδες.</p>}
-        <p className="meta">Ποσοστό οδηγών που συνδέθηκαν ξανά την Χ εβδομάδα μετά την εγγραφή τους.</p>
+          <div className="coh" style={{ ["--wk" as string]: weeks }} role="table" aria-label="Επιστροφή ανά εβδομάδα εγγραφής">
+            <div className="coh-r coh-hd" role="row"><span role="columnheader">Εγγραφή</span>{Array.from({ length: weeks }, (_, i) => <span key={i} role="columnheader">Εβδ {i + 1}</span>)}</div>
+            {cohorts.map((c) => (
+              <div className="coh-r" role="row" key={c.w}>
+                <span className="coh-l" role="rowheader">{ymd(c.w)}<small>{c.n} {c.n === 1 ? "νέος" : "νέοι"}</small></span>
+                {Array.from({ length: weeks }, (_, i) => {
+                  const v = c.ret?.[i];
+                  if (v === undefined || !c.n) return <span key={i} className="coh-c na" role="cell" title="Δεν έχει περάσει ακόμα" />;
+                  const p = pct(v, c.n);
+                  return <span key={i} className={`coh-c${p ? "" : " z"}${p >= 50 ? " hi" : ""}`} role="cell" style={{ ["--a" as string]: `${Math.max(p, 8)}%` }} title={`${v} από ${c.n} οδηγούς`}>{p}%<small>{v}/{c.n}</small></span>;
+                })}
+              </div>
+            ))}
+          </div>
+          <div className="coh-key"><span>0%</span><i /><span>100%</span><span className="coh-key-na"><i /> δεν έχει περάσει ακόμα</span></div>
+        </>) : <p className="meta">Δεν υπάρχουν ακόμα εγγραφές τις τελευταίες 8 εβδομάδες.</p>}
+        <p className="meta">Κάθε γραμμή είναι οι οδηγοί μιας εβδομάδας εγγραφής· κάθε κουτί, τι ποσοστό τους συνδέθηκε ξανά την 1η, 2η… εβδομάδα μετά. Πάνω, ο μέσος όρος όλων.</p>
       </section>
       <h2 className="grp jump-t" id="g-epix"><Icon n="store" s={20} /> Επιχειρήσεις <small>σελίδες, ζήτηση και ραντεβού</small></h2>
       <section className="panel jump-t" id="epix">
