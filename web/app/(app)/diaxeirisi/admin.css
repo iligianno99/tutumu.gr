@@ -417,7 +417,7 @@ button.ld-heat{cursor:pointer}
 /* Jump bar: quick links to the sections of a long admin page (Στατιστικά) */
 .jump{position:sticky;top:0;z-index:20;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:8px -4px 12px;padding:8px 4px;background:var(--bg);border-bottom:1px solid var(--line)}
 .jump::-webkit-scrollbar{display:none}
-.jump a{flex:none;border:1.5px solid var(--line);border-radius:99px;padding:9px 14px;font-size:14px;font-weight:700;color:var(--ink);text-decoration:none;background:var(--bg);white-space:nowrap}
+.jump a{flex:none;display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:99px;padding:9px 14px;font-size:14px;font-weight:700;color:var(--ink);text-decoration:none;background:var(--bg);white-space:nowrap}
 .jump a:hover,.jump a:focus-visible{border-color:var(--i);color:var(--i)}
 .jump-t{scroll-margin-top:72px}
 @media (max-width:720px){.jump{top:60px}.jump-t{scroll-margin-top:132px}}

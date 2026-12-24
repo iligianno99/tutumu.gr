@@ -233,8 +233,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
       <p className="meta">Περίοδος: <b>{rangeL}</b> · Ζωντανά, χωρίς δοκιμαστικούς λογαριασμούς και χωρίς τις επισκέψεις της ομάδας · ενημέρωση {s.at}{s.visits_since ? ` · επισκέψεις από ${s.visits_since.slice(0, 10)}` : ""}</p>
 
       <nav className="jump" aria-label="Μετάβαση σε ενότητα">
-        {([["synopsi", "Σύνοψη", true], ["g-anaptyxi", "Επισκεψιμότητα", true], ["g-odigoi", "Οδηγοί", true], ["g-epix", "Επιχειρήσεις", true], ["g-business", "Business Validation", true]] as [string, string, boolean][])
-          .filter(([, , on]) => on).map(([id, l]) => <a key={id} href={`#${id}`}>{l}</a>)}
+        {([["synopsi", "Σύνοψη", "gauge"], ["g-anaptyxi", "Επισκεψιμότητα", "chart"], ["g-odigoi", "Οδηγοί", "car"], ["g-epix", "Επιχειρήσεις", "store"], ["g-business", "Business Validation", "euro"]] as const)
+          .map(([id, l, ic]) => <a key={id} href={`#${id}`}><Icon n={ic} s={16} /> {l}</a>)}
       </nav>
 
       <div className="kp-wrap jump-t" id="synopsi">
