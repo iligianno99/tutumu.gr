@@ -476,3 +476,38 @@ html:has(.jump){scroll-behavior:smooth}
 .hl-act{margin:0;display:flex;gap:6px;align-items:flex-start;font-size:14px}.hl-act svg{flex:none;margin-top:2px;color:light-dark(var(--i),var(--y))}
 .hl-box{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:14px;margin:10px 0;border:1px solid var(--line);background:var(--bg)}.hl-box>div{display:grid;gap:6px;min-width:0}
 .hl-box.risk{border-color:color-mix(in srgb,var(--r) 45%,var(--line))}
+/* CRM Sales pipeline: displays Πίνακας / Λίστα / Χάρτης, shared filters and totals (Λίστα and Περιοχές were tabs before) */
+.pipe-vw{display:inline-flex;gap:2px;padding:3px;margin:0 0 10px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.pipe-vw a{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:9px;font-weight:700;font-size:14px;color:var(--mut);text-decoration:none}
+.pipe-vw a.on{background:light-dark(var(--i),var(--y));color:light-dark(#fff,#170a96)}
+.pl-filters{display:grid;gap:8px;margin:0 0 8px;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.pl-filters .btn{justify-self:start}
+.pl-sel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pl-sel label{display:grid;gap:3px;margin:0;font-size:12px;font-weight:700;color:var(--mut)}.pl-sel select{width:100%;min-width:0}
+@media(min-width:900px){.pl-filters{grid-template-columns:minmax(0,1.3fr) minmax(0,3fr) auto;align-items:end}.pl-sel{grid-template-columns:repeat(5,minmax(0,1fr))}.pl-filters .btn{align-self:end}}
+.pl-on{margin:0 0 8px}.pl-on .chip svg{margin-left:2px}
+.pl-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.pl-sum a{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:6px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}
+.pl-sum a b{font-size:20px;line-height:1.1}.pl-sum a small{grid-column:1/-1;font-size:12px;color:var(--mut);font-weight:600}
+.pl-sum a svg{color:var(--mut)}.pl-sum a.good svg{color:#1f8a4c}.pl-sum a.bad svg{color:var(--r)}
+.pl-sum a.on{border-color:light-dark(var(--i),var(--y));box-shadow:inset 0 0 0 1px light-dark(var(--i),var(--y))}
+@media(min-width:700px){.pl-sum{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.pl-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}.pl-group .meta{margin:0}
+.pl-groups{display:grid;gap:8px}.pl-g{margin:0}.pl-g>summary{cursor:pointer;list-style:none;display:grid;gap:4px}
+.pl-g>summary::-webkit-details-marker{display:none}
+.pl-gh{display:flex;align-items:center;gap:6px;font-size:16px}.pl-gh small{background:var(--line);border-radius:99px;padding:0 8px;font-weight:700;font-size:12px}
+.pl-gh::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:transform .15s}
+.pl-g[open] .pl-gh::after{transform:rotate(-135deg)}.pl-g .crm-nums{color:var(--mut);font-size:13px}
+.pl-gact{gap:6px;margin:8px 0 0;flex-wrap:wrap}
+.am-g{color:light-dark(#156b3a,#7fd6a4);font-weight:700}
+/* map */
+.am-map{height:min(62vh,520px);min-height:320px;border-radius:14px;overflow:hidden;border:1px solid var(--line);z-index:0;background:#e8eef3}
+.am-key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:6px 2px 12px}.am-key span{display:inline-flex;align-items:center;gap:6px}
+.am-dot{width:14px;height:14px;border-radius:50%;background:#170a96;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}.am-dot.won{border:3px solid #1f8a4c}
+.am-pop{font:14px/1.4 inherit;min-width:180px}.am-pop ul{margin:6px 0;padding-left:16px}.am-pop a{font-weight:700}
+.leaflet-container{font-family:inherit}
+.am-tbl{width:100%;border-collapse:collapse;font-size:14px}.am-tbl th,.am-tbl td{padding:7px 6px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+.am-tbl th:first-child,.am-tbl td:first-child{text-align:left;white-space:normal}.am-tbl th{font-size:12px;color:var(--mut);font-weight:700;border-top:0}
+.am-tbl td .btn{padding:4px 8px}
+.tbl-wrap{overflow-x:auto;margin:0 -4px;padding:0 4px}
+@media(max-width:600px){.am-tbl{font-size:13px}.am-tbl th,.am-tbl td{padding:6px 4px}.am-tbl .am-x{display:none}}

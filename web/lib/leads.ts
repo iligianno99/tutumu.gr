@@ -58,7 +58,7 @@ export const KIND_L: Record<string, string> = { ...Object.fromEntries(KINDS), st
 /** Competitor platforms (from the competitor analysis in Project management). "other" = free text in platforms_other. */
 export const PLATFORMS: [string, string][] = [
   ["vroum", "VROUM"], ["autoduder", "Autoduder"], ["tirect", "Tirect"], ["esynergeio", "e-synergeio"],
-  ["myauto", "myAuto"], ["myservicebook", "MyServiceBook"], ["carall", "CarAll"], ["servicebook", "ServiceBook"], ["fixlio", "Fixlio"], ["other", "Άλλη"],
+  ["myauto", "myAuto"], ["myservicebook", "MyServiceBook"], ["carall", "CarAll"], ["servicebook", "ServiceBook"], ["fixlio", "Fixlio"], ["plisimo", "Plisimo"], ["other", "Άλλη"],
 ];
 export const PLATFORM_L: Record<string, string> = Object.fromEntries(PLATFORMS);
 export const platformsText = (l: Pick<Lead, "platforms" | "platforms_other">) =>

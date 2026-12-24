@@ -121,7 +121,7 @@ export default function FileImport() {
     const res = await importFile({ rows: valid.filter((r) => !dups?.[rows.indexOf(r)]), source, platforms: plats, platforms_other: platOther, next_action: nextAction, start, perDay });
     setBusy(false);
     if (!res.ok) { setErr(res.error ?? "Η εισαγωγή απέτυχε."); return; }
-    router.push(`/diaxeirisi/leads?v=lista&ok=${res.added}${res.skipped ? `_${res.skipped}` : ""}`);
+    router.push(`/diaxeirisi/leads?vw=lista&ok=${res.added}${res.skipped ? `_${res.skipped}` : ""}`);
   }
 
   return (

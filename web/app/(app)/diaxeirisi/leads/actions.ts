@@ -76,7 +76,7 @@ export async function importLeads(f: FormData) {
   const { error } = await supabase.from("leads").insert(fresh);
   if (error) back("/diaxeirisi/leads/neo", "Η εισαγωγή απέτυχε. Έλεγξε τη μορφή των γραμμών.");
   revalidatePath("/diaxeirisi/leads");
-  redirect(`/diaxeirisi/leads?v=lista&ok=${fresh.length}${rows.length > fresh.length ? `_${rows.length - fresh.length}` : ""}`);
+  redirect(`/diaxeirisi/leads?vw=lista&ok=${fresh.length}${rows.length > fresh.length ? `_${rows.length - fresh.length}` : ""}`);
 }
 
 export async function updateLead(f: FormData) {

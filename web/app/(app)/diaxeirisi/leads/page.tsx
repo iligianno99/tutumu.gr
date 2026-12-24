@@ -7,7 +7,7 @@ import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
 import DateInput from "@/components/DateInput";
 import {
-  LEAD_COLS, LOST, LOST_REASONS, PLATFORMS, SOURCE_ICON, platformsText, STAGES, STAGE_ICON, aging, areaKey, bySource, contactLinks, conversions, isOpen, isPool, heatRank, HEATS, mapsLink, routeLink, stageStats,
+  LEAD_COLS, LOST, LOST_REASONS, PLATFORMS, SOURCE_ICON, platformsText, STAGES, STAGE_ICON, aging, areaKey, bySource, contactLinks, conversions, isOpen, isPool, heatRank, HEATS, routeLink, stageStats,
   type Lead, type StageEvent,
 } from "@/lib/leads";
 import { addDays } from "@/lib/bookings";
@@ -18,6 +18,8 @@ import DealBoard, { type DealCard } from "./DealBoard";
 import { dealOutcome, healthNext, healthUpsell } from "./dealActions";
 import { DEAL_COLS, DEAL_PRODUCTS, DEAL_STAGES, HEALTH, PIPES, dealAmount, dealName, dealStageL, healthAction, isDealOpen, type Deal, type Health, type Pipe } from "@/lib/deals";
 import Playbooks from "./Playbooks";
+import AreaMap from "./AreaMap";
+import { locateAreas } from "./mapActions";
 import { Empty, Fact, H, HeatBadge, StageBadge } from "./Bits";
 import type { IconName } from "@/components/Icon";
 import "../../garage.css";
@@ -25,13 +27,14 @@ import "../../epixeirisi/biz.css";
 import "../admin.css";
 
 export const metadata: Metadata = { title: "CRM" };
+export const maxDuration = 60; // «Βρες τες» on the map looks up up to 20 areas, 1 a second
 
-type SP = { pipe?: string; pl?: string; v?: string; q?: string; stadio?: string; p?: string; ok?: string; error?: string; ola?: string; th?: string; c?: string };
-const VIEWS: [string, string, IconName][] = [["pipeline", "Pipeline", "kanban"], ["simera", "Σήμερα", "sun"], ["ygeia", "Υγεία", "gauge"], ["lista", "Λίστα", "list"], ["perioxes", "Περιοχές", "map"], ["anafores", "Αναφορές", "chart"], ["senaria", "Σενάρια", "book"]];
+type SP = { gr?: string; vw?: string; per?: string; typ?: string; pipe?: string; pl?: string; v?: string; q?: string; stadio?: string; p?: string; ok?: string; error?: string; ola?: string; th?: string; c?: string };
+const VIEWS: [string, string, IconName][] = [["pipeline", "Pipeline", "kanban"], ["simera", "Σήμερα", "sun"], ["ygeia", "Υγεία", "gauge"], ["anafores", "Αναφορές", "chart"], ["senaria", "Σενάρια", "book"]];
 const PERIODS: [string, string][] = [["", "Όλα"], ["30", "30 ημέρες"], ["90", "90 ημέρες"]];
 const OKS: Record<string, string> = {
   deleted: "Το lead διαγράφηκε.", noanswer: "Καταγράφηκε: δεν απάντησε. Ξανά την επόμενη εργάσιμη.", tomorrow: "Μετατέθηκε για την επόμενη εργάσιμη.",
-  week: "Μετατέθηκε για σε μία εβδομάδα.", deal_new: "Η ευκαιρία αποθηκεύτηκε.", health_next: "Μπήκε στο «Σήμερα» με την προτεινόμενη ενέργεια.", next: "Η επόμενη ενέργεια αποθηκεύτηκε.", batch_0: "Δεν έμεινε κανένα lead στη λίστα.",
+  week: "Μετατέθηκε για σε μία εβδομάδα.",  deal_new: "Η ευκαιρία αποθηκεύτηκε.", health_next: "Μπήκε στο «Σήμερα» με την προτεινόμενη ενέργεια.", next: "Η επόμενη ενέργεια αποθηκεύτηκε.", batch_0: "Δεν έμεινε κανένα lead στη λίστα.",
 };
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
 const eur = (n: number) => n.toLocaleString("el-GR", { style: "currency", currency: "EUR" });
@@ -41,7 +44,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   await requireRole("admin");
   const sp = await searchParams;
   const now = today(), ms = Date.now();
-  const view = VIEWS.some(([k]) => k === sp.v) ? sp.v! : "pipeline";
+  // «Λίστα» and «Περιοχές» are displays of the Sales pipeline now (old links ?v=lista / ?v=perioxes still work)
+  const view = sp.v === "lista" || sp.v === "perioxes" ? "pipeline" : VIEWS.some(([k]) => k === sp.v) ? sp.v! : "pipeline";
+  const vw = sp.v === "lista" ? "lista" : sp.v === "perioxes" ? "xartis" : ["lista", "xartis"].includes(sp.vw ?? "") ? sp.vw! : "pinakas";
   const supabase = await createClient();
   const { data } = await supabase.from("leads").select(LEAD_COLS).order("created_at", { ascending: false }).limit(2000);
   const all = (data ?? []) as Lead[];
@@ -62,6 +67,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   const dealsDue = openDeals.filter((d) => d.next_at && d.next_at <= now).sort((a, b) => a.next_at!.localeCompare(b.next_at!));
   const risk = health.filter((h) => h.level === "risk");
   const pipe: Pipe = PIPES.some(([k]) => k === sp.pipe) ? sp.pipe as Pipe : "sales";
+  // Map: coordinates per area name (migration 87) and the areas of businesses already on Tutumu
+  const [{ data: gd }, { data: bd }] = view === "pipeline" && pipe === "sales" && vw === "xartis"
+    ? await Promise.all([supabase.from("area_geo").select("key, name, lat, lon"), supabase.from("businesses").select("area, name").eq("status", "active")])
+    : [{ data: [] }, { data: [] }];
+  const geo = new Map(((gd ?? []) as { key: string; name: string; lat: number | null; lon: number | null }[]).map((g) => [g.key, g]));
+  const bizAreas = ((bd ?? []) as { area: string | null; name: string }[]).filter((b) => b.area && !/\(test\)/i.test(b.name)).map((b) => b.area!);
 
   const nextText = (l: Lead) => `${l.next_action || "Επόμενη ενέργεια"}${l.next_at ? ` · ${l.next_at === now ? "σήμερα" : fmtDate(l.next_at)}` : ""}`;
   const nextTone = (l: Lead) => (l.next_at && l.next_at < now ? "late" : l.next_at === now ? "today" : "");
@@ -74,8 +85,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
       {l.contact_name ? <Fact i="user">{l.contact_name}</Fact> : null}{phone && l.phone ? <Fact i="phone">{l.phone}</Fact> : null}
     </span>) : null;
   const Comp = ({ l }: { l: Lead }) => l.platforms?.length ? <span className="ld-comp"><Icon n="store" s={13} /> Σε: {platformsText(l)}</span> : null;
+  const gm = /^geo_(\d+)_(\d+)$/.exec(sp.ok ?? "");
   const bv = /^brevo_(\d+)_(\d+)_(\d+)_(\d+)_(\d+)_(\d+)_(\d+)$/.exec(sp.ok ?? "");
-  const okMsg = bv ? `Brevo${sp.c ? ` «${sp.c}»` : ""}: ελέγχθηκαν ${bv[1]} · άνοιξαν ${bv[2]} · πάτησαν ${bv[3]}. Έγιναν Κανονικό ${bv[4]}, Ζεστό ${bv[5]}${+bv[6] ? `, διαγράφηκαν ${bv[6]}` : ""}${+bv[7] ? `, γύρισαν πίσω ${bv[7]}` : ""}.` : sp.ok ? OKS[sp.ok] ?? (/^batch_\d+$/.test(sp.ok) ? `Ξεκίνησαν ${sp.ok.slice(6)} leads: είναι παρακάτω, για σήμερα.` : undefined) ?? (/^\d+(_\d+)?$/.test(sp.ok) ? `Προστέθηκαν ${sp.ok.split("_")[0]} leads.${sp.ok.includes("_") ? ` Παραλείφθηκαν ${sp.ok.split("_")[1]} που υπήρχαν ήδη.` : ""}` : undefined) : undefined;
+  const okMsg = gm ? `Βρέθηκαν ${gm[1]} περιοχές στον χάρτη${+gm[2] ? `· ${gm[2]} δεν βρέθηκαν (διόρθωσε το όνομα στο lead)` : ""}.` : bv ? `Brevo${sp.c ? ` «${sp.c}»` : ""}: ελέγχθηκαν ${bv[1]} · άνοιξαν ${bv[2]} · πάτησαν ${bv[3]}. Έγιναν Κανονικό ${bv[4]}, Ζεστό ${bv[5]}${+bv[6] ? `, διαγράφηκαν ${bv[6]}` : ""}${+bv[7] ? `, γύρισαν πίσω ${bv[7]}` : ""}.` : sp.ok ? OKS[sp.ok] ?? (/^batch_\d+$/.test(sp.ok) ? `Ξεκίνησαν ${sp.ok.slice(6)} leads: είναι παρακάτω, για σήμερα.` : undefined) ?? (/^\d+(_\d+)?$/.test(sp.ok) ? `Προστέθηκαν ${sp.ok.split("_")[0]} leads.${sp.ok.includes("_") ? ` Παραλείφθηκαν ${sp.ok.split("_")[1]} που υπήρχαν ήδη.` : ""}` : undefined) : undefined;
 
   return (
     <>
@@ -89,7 +101,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
         ))}
       </nav>
 
-      {view === "simera" ? <Today /> : view === "ygeia" ? <HealthView /> : view === "pipeline" ? <><PipeSwitch />{pipe === "sales" ? <Board /> : <Deals p={pipe} />}</> : view === "lista" ? <List /> : view === "perioxes" ? <Areas /> : view === "senaria" ? <><p className="meta lb-help"><Icon n="info" s={15} /> Σενάρια για κλήσεις, μηνύματα και επισκέψεις. Μέσα σε κάθε lead εμφανίζονται με το όνομα και τη σελίδα του συμπληρωμένα.</p><Playbooks /></> : <Reports />}
+      {view === "simera" ? <Today /> : view === "ygeia" ? <HealthView /> : view === "pipeline" ? <><PipeSwitch />{pipe === "sales" ? <Sales /> : <Deals p={pipe} />}</> : view === "senaria" ? <><p className="meta lb-help"><Icon n="info" s={15} /> Σενάρια για κλήσεις, μηνύματα και επισκέψεις. Μέσα σε κάθε lead εμφανίζονται με το όνομα και τη σελίδα του συμπληρωμένα.</p><Playbooks /></> : <Reports />}
     </>
   );
 
@@ -122,7 +134,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
                 );
               })}
             </ul>
-          ) : open.length ? <Empty i="check" title="Τίποτα για σήμερα">Καμία ενέργεια δεν λήγει σήμερα. Νέα leads που δεν έχεις ξεκινήσει θα βρεις στις <Link href="/diaxeirisi/leads?v=perioxes">Περιοχές</Link> ή στη <Link href="/diaxeirisi/leads?v=lista&stadio=new">Λίστα</Link>.</Empty>
+          ) : open.length ? <Empty i="check" title="Τίποτα για σήμερα">Καμία ενέργεια δεν λήγει σήμερα. Νέα leads που δεν έχεις ξεκινήσει θα βρεις στο Pipeline, στη <Link href="/diaxeirisi/leads?vw=lista&stadio=new&gr=perioxi">Λίστα ανά περιοχή</Link> ή στον <Link href="/diaxeirisi/leads?vw=xartis">Χάρτη</Link>.</Empty>
             : <Empty i="userplus" title="Δεν υπάρχουν leads ακόμα">Πρόσθεσε την πρώτη επιχείρηση που θέλεις να φέρεις στο Tutumu. <Link href="/diaxeirisi/leads/neo">Νέο lead</Link></Empty>}
           {due.length > 40 ? <p className="meta">Και {due.length - 40} ακόμα.</p> : null}
         </section>
@@ -325,71 +337,116 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     );
   }
 
-  function Board() {
+  // Sales pipeline: one set of filters (area, stage, heat, type, competitor, search) for three displays: board, list, map.
+  function Sales() {
+    const q = (sp.q ?? "").trim();
+    const ql = q.toLowerCase();
+    const stage = [...STAGES.map((s) => s.k), "lost", "open", "nonext"].includes(sp.stadio ?? "") ? sp.stadio! : "";
+    const pl = sp.pl === "any" || PLATFORMS.some(([k]) => k === sp.pl) ? sp.pl! : "";
     const th = HEATS.some(([k]) => k === sp.th) ? sp.th! : "";
-    const onBoard = open.filter((l) => !isPool(l));
-    const cards: BoardCard[] = onBoard.filter((l) => !th || l.heat === th).sort((x, y) => heatRank(x.heat) - heatRank(y.heat)).map((l) => {
-      const a = aging(l, ms);
-      return { id: l.id, name: l.name, type: l.type ?? "", area: l.area ?? "", comp: platformsText(l), next: isPool(l) ? "" : nextText(l), nextTone: nextTone(l), days: a.days, ageTone: a.tone, noNext: isOpen(l.stage) && !l.next_at && !isPool(l), stage: l.stage, phone: l.phone ?? "", heat: l.heat, contact: l.contact_name ?? "" };
-    });
-    const cols = STAGES.filter((s) => s.k !== "paying").map(({ k, l, max }) => ({ k, l, max }));
-    const paying = all.filter((l) => l.stage === "paying"), lost = all.filter((l) => l.stage === "lost");
+    const per = sp.per ?? "";
+    const typ = sp.typ ?? "";
+    const F = { q, stadio: stage, pl, th, per, typ };
+    type FK = keyof typeof F;
+    const gr = ["perioxi", "typos"].includes(sp.gr ?? "") ? sp.gr! : "";
+    const href = (o: Partial<Record<FK | "vw" | "gr", string>> = {}) => {
+      const v = { vw: vw === "pinakas" ? "" : vw, gr: vw === "lista" ? gr : "", ...F, ...o };
+      const u = new URLSearchParams(Object.entries(v).filter(([, x]) => x) as [string, string][]).toString();
+      return `/diaxeirisi/leads${u ? `?${u}` : ""}`;
+    };
+    const match = (l: Lead, skip?: FK) => (skip === "th" || !th || l.heat === th)
+      && (skip === "pl" || !pl || (pl === "any" ? l.platforms?.length : l.platforms?.includes(pl)))
+      && (skip === "stadio" || !stage || (stage === "open" ? isOpen(l.stage) : stage === "nonext" ? isOpen(l.stage) && !l.next_at && !isPool(l) : l.stage === stage))
+      && (skip === "per" || !per || areaKey(l.area) === per)
+      && (skip === "typ" || !typ || (l.type ?? "") === typ)
+      && (!ql || [l.name, l.area, l.contact_name, l.phone, l.email, l.type, l.address].some((x) => x?.toLowerCase().includes(ql)));
+    const rows = all.filter((l) => match(l));
+    // options with counts under the other filters
+    const opts = (k: FK, key: (l: Lead) => string, label: (l: Lead) => string) => {
+      const m = new Map<string, { l: string; n: number }>();
+      for (const l of all) { if (!match(l, k)) continue; const x = key(l); if (!x) continue; const o = m.get(x) ?? { l: label(l), n: 0 }; o.n++; m.set(x, o); }
+      return [...m].sort((a, b) => b[1].n - a[1].n || a[1].l.localeCompare(b[1].l, "el"));
+    };
+    const areas = opts("per", (l) => areaKey(l.area), (l) => l.area!.trim());
+    const types = opts("typ", (l) => l.type ?? "", (l) => l.type!);
+    const cnt = (f: (l: Lead) => boolean) => rows.filter(f).length;
+    const g = { pool: cnt((l) => l.stage === "new"), work: cnt((l) => l.stage === "attempt" || l.stage === "contacted"), onT: cnt((l) => l.stage === "signed" || l.stage === "active"), paying: cnt((l) => l.stage === "paying"), lost: cnt((l) => l.stage === "lost") };
+    const active = (Object.keys(F) as FK[]).filter((k) => F[k]);
+    const chipL: Record<FK, string> = {
+      q: `«${q}»`, per: areas.find(([k]) => k === per)?.[1].l ?? per, typ, th: HEATS.find(([k]) => k === th)?.[1] ?? th,
+      pl: pl === "any" ? "Σε ανταγωνιστή" : PLATFORMS.find(([k]) => k === pl)?.[1] ?? pl,
+      stadio: stage === "open" ? "Ανοιχτά" : stage === "nonext" ? "Χωρίς επόμενο βήμα" : [...STAGES, LOST].find((x) => x.k === stage)?.l ?? stage,
+    };
+    const sum: [string, string, number, IconName, string][] = [
+      ["", "Leads", rows.length, "list", ""], ["new", "Δεν ξεκίνησαν", g.pool, STAGE_ICON.new, ""], ["open", "Σε εξέλιξη", g.work, "phone", ""],
+      ["active", "Στο Tutumu", g.onT, "bolt", "good"], ["paying", "Πελάτες", g.paying, "euro", "good"], ["lost", "Χάθηκαν", g.lost, "x", "bad"],
+    ];
     return (
       <>
-        <p className="meta lb-help"><Icon n="info" s={15} /> Σύρε μια κάρτα σε άλλη στήλη ή πάτα το κουμπί με το επόμενο στάδιο. Η ένδειξη «μέρες εδώ» γίνεται πορτοκαλί ή κόκκινη όταν ένα lead κολλάει.</p>
-        <div className="chips crm-chips ld-heats" role="group" aria-label="Φίλτρο θερμοκρασίας">
-          <Link href="/diaxeirisi/leads" className={`chip${!th ? " on" : ""}`}><Icon n="kanban" s={15} /> Όλα <small>{onBoard.length}</small></Link>
-          {HEATS.map(([k, t, ic]) => <Link key={k} href={th === k ? "/diaxeirisi/leads" : `/diaxeirisi/leads?th=${k}`} className={`chip h-${k}${th === k ? " on" : ""}`}><Icon n={ic} s={15} /> {t} <small>{onBoard.filter((l) => l.heat === k).length}</small></Link>)}
+        <nav className="pipe-vw" aria-label="Εμφάνιση">
+          {([["pinakas", "Πίνακας", "kanban"], ["lista", "Λίστα", "list"], ["xartis", "Χάρτης", "map"]] as [string, string, IconName][]).map(([k, t, ic]) => (
+            <Link key={k} href={href({ vw: k === "pinakas" ? "" : k })} className={vw === k ? "on" : ""} aria-current={vw === k ? "page" : undefined}><Icon n={ic} s={16} /> {t}</Link>
+          ))}
+        </nav>
+        <form className="pl-filters" action="/diaxeirisi/leads">
+          {vw !== "pinakas" ? <input type="hidden" name="vw" value={vw} /> : null}
+          {vw === "lista" && gr ? <input type="hidden" name="gr" value={gr} /> : null}
+          <div className="pl-q"><label className="sr-only" htmlFor="q">Αναζήτηση</label><input id="q" name="q" type="search" defaultValue={q} placeholder="Όνομα, περιοχή, τηλέφωνο, email" /></div>
+          <div className="pl-sel">
+            <label><span>Περιοχή</span><select name="per" defaultValue={per}><option value="">Όλες ({areas.length})</option>{areas.map(([k, o]) => <option key={k} value={k}>{o.l} · {o.n}</option>)}</select></label>
+            <label><span>Στάδιο</span><select name="stadio" defaultValue={stage}><option value="">Όλα</option><option value="open">Ανοιχτά</option><option value="nonext">Χωρίς επόμενο βήμα</option>{[...STAGES, LOST].map((x) => <option key={x.k} value={x.k}>{x.l}</option>)}</select></label>
+            <label><span>Θερμοκρασία</span><select name="th" defaultValue={th}><option value="">Όλες</option>{HEATS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
+            <label><span>Τύπος</span><select name="typ" defaultValue={typ}><option value="">Όλοι</option>{types.map(([k, o]) => <option key={k} value={k}>{o.l} · {o.n}</option>)}</select></label>
+            <label><span>Ανταγωνιστής</span><select name="pl" defaultValue={pl}><option value="">Αδιάφορο</option><option value="any">Σε οποιονδήποτε</option>{PLATFORMS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
+          </div>
+          <button className="btn sm"><Icon n="search" s={16} /> Εφαρμογή</button>
+        </form>
+        {active.length ? (
+          <div className="chips crm-chips pl-on">
+            {active.map((k) => <Link key={k} className="chip on" href={href({ [k]: "" })} aria-label={`Αφαίρεση φίλτρου ${chipL[k]}`}>{chipL[k]} <Icon n="x" s={13} /></Link>)}
+            {active.length > 1 ? <Link className="chip" href={vw === "pinakas" ? "/diaxeirisi/leads" : `/diaxeirisi/leads?vw=${vw}`}>Καθαρισμός</Link> : null}
+          </div>
+        ) : null}
+        <div className="pl-sum" role="group" aria-label="Σύνολα με τα φίλτρα">
+          {sum.map(([k, t, n, ic, tone]) => (
+            <Link key={t} href={href({ stadio: k === "" ? "" : k === "active" ? (stage === "active" ? "" : "active") : stage === k ? "" : k })} className={`${tone}${k && stage === k ? " on" : ""}`}>
+              <Icon n={ic} s={15} /><b>{n}</b><small>{t}</small>
+            </Link>
+          ))}
         </div>
-        <LeadBoard cols={[...cols, { k: "paying", l: "Πελάτης", max: 0 }]} cards={cards} />
-        <div className="chips crm-chips">
-          <Link className="chip" href="/diaxeirisi/leads?v=lista&stadio=paying"><Icon n="euro" s={15} /> Πελάτες <small>{paying.length}</small></Link>
-          <Link className="chip" href="/diaxeirisi/leads?v=lista&stadio=lost"><Icon n="x" s={15} /> {LOST.l} <small>{lost.length}</small></Link>
-        </div>
+        {vw === "lista" ? <>
+          <div className="pl-group" role="group" aria-label="Ομαδοποίηση"><span className="meta">Ομαδοποίηση:</span>
+            {([["", "Καμία"], ["perioxi", "Περιοχή"], ["typos", "Τύπος"]] as const).map(([k, t]) => <Link key={k} href={href({ gr: k })} className={`chip${gr === k ? " on" : ""}`}>{t}</Link>)}
+          </div>
+          {gr ? <GroupedList rows={rows} by={gr} href={href} /> : <SalesList rows={rows} />}
+        </> : vw === "xartis" ? <SalesMap rows={rows} href={href} /> : <Board rows={rows} />}
       </>
     );
   }
 
-  function List() {
-    const q = (sp.q ?? "").trim().toLowerCase();
-    const stage = [...STAGES.map((s) => s.k), "lost", "open", "nonext"].includes(sp.stadio ?? "") ? sp.stadio! : "";
-    const counts: Record<string, number> = Object.fromEntries([...STAGES, LOST].map((s) => [s.k, all.filter((l) => l.stage === s.k).length]));
-    const pl = sp.pl === "any" || PLATFORMS.some(([k]) => k === sp.pl) ? sp.pl! : "";
-    const th = HEATS.some(([k]) => k === sp.th) ? sp.th! : "";
-    const rows = all.filter((l) => (!th || l.heat === th) && (!pl || (pl === "any" ? l.platforms?.length : l.platforms?.includes(pl))) && (!stage || (stage === "open" ? isOpen(l.stage) : stage === "nonext" ? isOpen(l.stage) && !l.next_at && !isPool(l) : l.stage === stage))
-      && (!q || [l.name, l.area, l.contact_name, l.phone, l.email, l.type].some((v) => v?.toLowerCase().includes(q))));
-    const href = (st: string, p = pl, h = th) => `/diaxeirisi/leads?v=lista${st ? `&stadio=${st}` : ""}${p ? `&pl=${p}` : ""}${h ? `&th=${h}` : ""}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
-    const inComp = all.filter((l) => l.platforms?.length).length;
-    const plCount = (k: string) => all.filter((l) => l.platforms?.includes(k)).length;
+  function Board({ rows }: { rows: Lead[] }) {
+    const onBoard = rows.filter((l) => (isOpen(l.stage) || l.stage === "paying") && !isPool(l));
+    const pool = rows.filter(isPool).length;
+    const cards: BoardCard[] = onBoard.filter((l) => l.stage !== "paying").sort((x, y) => heatRank(x.heat) - heatRank(y.heat)).map((l) => {
+      const a = aging(l, ms);
+      return { id: l.id, name: l.name, type: l.type ?? "", area: l.area ?? "", comp: platformsText(l), next: nextText(l), nextTone: nextTone(l), days: a.days, ageTone: a.tone, noNext: isOpen(l.stage) && !l.next_at, stage: l.stage, phone: l.phone ?? "", heat: l.heat, contact: l.contact_name ?? "" };
+    });
+    const cols = STAGES.filter((s) => s.k !== "paying").map(({ k, l, max }) => ({ k, l, max }));
     return (
       <>
-        <form className="crm-tools" action="/diaxeirisi/leads">
-          <input type="hidden" name="v" value="lista" />
-          <label className="sr-only" htmlFor="q">Αναζήτηση</label>
-          <input id="q" name="q" type="search" defaultValue={sp.q ?? ""} placeholder="Όνομα, περιοχή, τηλέφωνο, email" />
-          {stage ? <input type="hidden" name="stadio" value={stage} /> : null}
-          {pl ? <input type="hidden" name="pl" value={pl} /> : null}
-          {th ? <input type="hidden" name="th" value={th} /> : null}
-          <button className="btn sm crm-apply"><Icon n="search" s={16} /> Αναζήτηση</button>
-        </form>
-        <div className="chips crm-chips">
-          <Link href={href("")} className={`chip${!stage ? " on" : ""}`}><Icon n="list" s={15} /> Όλα <small>{all.length}</small></Link>
-          <Link href={href("open")} className={`chip${stage === "open" ? " on" : ""}`}><Icon n="kanban" s={15} /> Ανοιχτά <small>{open.length}</small></Link>
-          <Link href={href("nonext")} className={`chip${stage === "nonext" ? " on" : ""}${noNext.length ? " ld-chip-warn" : ""}`}><Icon n="alert" s={15} /> Χωρίς επόμενο βήμα <small>{noNext.length}</small></Link>
-          {[...STAGES, LOST].map((s) => <Link key={s.k} href={href(s.k)} className={`chip${stage === s.k ? " on" : ""}`}><Icon n={STAGE_ICON[s.k]} s={15} /> {s.l} <small>{counts[s.k]}</small></Link>)}
-        </div>
-        <div className="chips crm-chips ld-heats" role="group" aria-label="Πόσο ζεστό">
-          {HEATS.map(([k, t, ic]) => <Link key={k} href={href(stage, pl, th === k ? "" : k)} className={`chip h-${k}${th === k ? " on" : ""}`}><Icon n={ic} s={15} /> {t} <small>{all.filter((l) => l.heat === k).length}</small></Link>)}
-        </div>
-        {inComp ? (
-          <div className="chips crm-chips ld-plchips" role="group" aria-label="Ανταγωνιστική πλατφόρμα">
-            <Link href={href(stage, pl === "any" ? "" : "any")} className={`chip${pl === "any" ? " on" : ""}`}><Icon n="store" s={15} /> Σε ανταγωνιστή <small>{inComp}</small></Link>
-            {PLATFORMS.filter(([k]) => plCount(k)).map(([k, t]) => <Link key={k} href={href(stage, pl === k ? "" : k)} className={`chip${pl === k ? " on" : ""}`}>{t} <small>{plCount(k)}</small></Link>)}
-          </div>
-        ) : null}
-        <p className="meta crm-count">{rows.length} leads</p>
+        <p className="meta lb-help"><Icon n="info" s={15} /> Σύρε μια κάρτα σε άλλη στήλη ή πάτα το κουμπί με το επόμενο στάδιο. Η ένδειξη «μέρες εδώ» γίνεται πορτοκαλί ή κόκκινη όταν ένα lead κολλάει.{pool ? <> {pool} leads της Λίστας που δεν ξεκίνησαν δεν μπαίνουν στον πίνακα: <Link href={`/diaxeirisi/leads?vw=lista&stadio=new${sp.per ? `&per=${encodeURIComponent(sp.per)}` : ""}`}>δες τα στη Λίστα</Link>.</> : null}</p>
+        <LeadBoard cols={[...cols, { k: "paying", l: "Πελάτης", max: 0 }]} cards={cards} />
+      </>
+    );
+  }
+
+  function SalesList({ rows }: { rows: Lead[] }) {
+    const shown = rows.slice(0, 300);
+    return (
+      <>
+        <p className="meta crm-count">{rows.length} leads{rows.length > shown.length ? ` · εμφανίζονται τα πρώτα ${shown.length}, βάλε φίλτρο για τα υπόλοιπα` : ""}</p>
         <ul className="ld-list">
-          {rows.map((l) => (
+          {shown.map((l) => (
             <li key={l.id}>
               <Link href={`/diaxeirisi/leads/${l.id}`} className="panel">
                 <div className="ld-row"><b>{l.name}</b><StageBadge k={l.stage} /></div>
@@ -405,37 +462,104 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     );
   }
 
-  function Areas() {
-    const showAll = sp.ola === "1";
-    const pool = showAll ? all : open;
-    const groups = new Map<string, Lead[]>();
-    for (const l of pool) { const k = areaKey(l.area); (groups.get(k) ?? groups.set(k, []).get(k)!).push(l); }
-    const list = [...groups].sort(([ka, a], [kb, b]) => (!ka ? 1 : !kb ? -1 : b.length - a.length));
+  // List grouped by area or business type: one collapsible block per group with its own totals.
+  function GroupedList({ rows, by, href }: { rows: Lead[]; by: string; href: (o?: Record<string, string>) => string }) {
+    const m = new Map<string, { l: string; ls: Lead[] }>();
+    for (const l of rows) {
+      const k = by === "perioxi" ? areaKey(l.area) : (l.type ?? "");
+      const g = m.get(k) ?? { l: k ? (by === "perioxi" ? l.area!.trim() : l.type!) : by === "perioxi" ? "Χωρίς περιοχή" : "Χωρίς τύπο", ls: [] };
+      g.ls.push(l); m.set(k, g);
+    }
+    const groups = [...m].sort(([ka, a], [kb, b]) => (!ka ? 1 : !kb ? -1 : b.ls.length - a.ls.length || a.l.localeCompare(b.l, "el")));
     return (
       <>
-        <div className="chips crm-chips">
-          <Link href="/diaxeirisi/leads?v=perioxes" className={`chip${!showAll ? " on" : ""}`}><Icon n="kanban" s={15} /> Ανοιχτά <small>{open.length}</small></Link>
-          <Link href="/diaxeirisi/leads?v=perioxes&ola=1" className={`chip${showAll ? " on" : ""}`}><Icon n="list" s={15} /> Όλα <small>{all.length}</small></Link>
+        <p className="meta crm-count">{rows.length} leads σε {groups.length} {by === "perioxi" ? "περιοχές" : "τύπους"}</p>
+        <div className="pl-groups">
+          {groups.map(([k, g], i) => {
+            const c = (f: (l: Lead) => boolean) => g.ls.filter(f).length;
+            const openLs = g.ls.filter((l) => isOpen(l.stage));
+            return (
+              <details key={k || "-"} className="panel pl-g" open={groups.length <= 3 || i === 0}>
+                <summary>
+                  <span className="pl-gh"><Icon n={by === "perioxi" ? "pin" : "store"} s={16} /> <b>{g.l}</b> <small>{g.ls.length}</small></span>
+                  <span className="crm-nums">
+                    {c((l) => l.stage === "new") ? <span>{c((l) => l.stage === "new")} δεν ξεκίνησαν</span> : null}
+                    {c((l) => l.stage === "attempt" || l.stage === "contacted") ? <span>{c((l) => l.stage === "attempt" || l.stage === "contacted")} σε επαφή</span> : null}
+                    {c((l) => l.stage === "signed" || l.stage === "active") ? <span className="am-g">{c((l) => l.stage === "signed" || l.stage === "active")} στο Tutumu</span> : null}
+                    {c((l) => l.stage === "paying") ? <span className="am-g">{c((l) => l.stage === "paying")} πελάτες</span> : null}
+                    {c((l) => l.heat === "hot") ? <span>{c((l) => l.heat === "hot")} ζεστά</span> : null}
+                  </span>
+                </summary>
+                <div className="row pl-gact">
+                  {k ? <Link className="btn ghost sm" href={href(by === "perioxi" ? { per: k, gr: "" } : { typ: k, gr: "" })}><Icon n="funnel" s={15} /> Μόνο αυτά</Link> : null}
+                  {by === "perioxi" && k && openLs.length > 1 ? <a className="btn ghost sm" href={routeLink(openLs)} target="_blank" rel="noopener"><Icon n="map" s={15} /> Διαδρομή</a> : null}
+                </div>
+                <ul className="ld-mini">
+                  {g.ls.slice(0, 100).map((l) => (
+                    <li key={l.id}>
+                      <Link href={`/diaxeirisi/leads/${l.id}`}><b>{l.name}</b> <StageBadge k={l.stage} /></Link>
+                      {by === "typos" && l.area ? <Fact i="pin">{l.area}</Fact> : by === "perioxi" && l.type ? <Fact i="store">{l.type}</Fact> : null}
+                      <HeatBadge k={l.heat} /><Next l={l} />
+                    </li>
+                  ))}
+                </ul>
+                {g.ls.length > 100 ? <p className="meta">…και {g.ls.length - 100} ακόμα. Πάτα «Μόνο αυτά».</p> : null}
+              </details>
+            );
+          })}
         </div>
-        <p className="meta">Οργάνωσε τις επισκέψεις μιας μέρας στην ίδια περιοχή. «Διαδρομή» ανοίγει τους Χάρτες Google με έως 10 στάσεις.</p>
-        <div className="ld-areas">
-          {list.map(([k, ls]) => (
-            <section key={k || "-"} className="panel">
-              <div className="ld-h"><H i="pin" n={ls.length}>{k ? ls.find((l) => l.area)!.area : "Χωρίς περιοχή"}</H>
-                {k && ls.length > 1 ? <a className="btn ghost sm" href={routeLink(ls)} target="_blank" rel="noopener"><Icon n="map" s={16} /> Διαδρομή</a> : null}</div>
-              <ul className="ld-mini">
-                {ls.map((l) => (
-                  <li key={l.id}>
-                    <Link href={`/diaxeirisi/leads/${l.id}`}><b>{l.name}</b> <StageBadge k={l.stage} /></Link>
-                    {l.address || l.area ? <a className="ld-map" href={mapsLink(l)} target="_blank" rel="noopener" aria-label={`Χάρτης: ${l.name}`}><Icon n="pin" s={14} /> {l.address || "Χάρτης"}</a> : null}
-                    <Next l={l} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
-        {!list.length ? <Empty i="map" title="Δεν υπάρχουν leads ακόμα" /> : null}
+        {!rows.length ? <Empty i="search" title="Κανένα lead με αυτά τα κριτήρια" /> : null}
+      </>
+    );
+  }
+
+  function SalesMap({ rows, href }: { rows: Lead[]; href: (o?: Record<string, string>) => string }) {
+    const by = new Map<string, Lead[]>();
+    for (const l of rows) { const k = areaKey(l.area); if (k) (by.get(k) ?? by.set(k, []).get(k)!).push(l); }
+    const bizBy = new Map<string, number>();
+    for (const b of bizAreas) { const k = areaKey(b); if (k) bizBy.set(k, (bizBy.get(k) ?? 0) + 1); }
+    const filtered = Object.values({ q: sp.q, stadio: sp.stadio, th: sp.th, pl: sp.pl, typ: sp.typ }).some(Boolean);
+    const keys = new Set([...by.keys(), ...(filtered ? [] : bizBy.keys())]);
+    const list = [...keys].map((k) => {
+      const ls = by.get(k) ?? [];
+      const c = (f: (l: Lead) => boolean) => ls.filter(f).length;
+      const gg = geo.get(k);
+      return {
+        key: k, name: gg?.name ?? ls[0]?.area?.trim() ?? k, lat: gg?.lat ?? null, lon: gg?.lon ?? null, total: ls.length, ls,
+        pool: c((l) => l.stage === "new"), work: c((l) => l.stage === "attempt" || l.stage === "contacted"), onT: c((l) => l.stage === "signed" || l.stage === "active"),
+        paying: c((l) => l.stage === "paying"), lost: c((l) => l.stage === "lost"), biz: bizBy.get(k) ?? 0,
+      };
+    }).sort((a, b) => b.total - a.total || b.biz - a.biz);
+    const onMap = list.filter((a) => a.lat !== null && a.lon !== null).map((a) => ({ key: a.key, name: a.name, lat: a.lat!, lon: a.lon!, total: a.total, pool: a.pool, work: a.work, onT: a.onT, paying: a.paying, lost: a.lost, biz: a.biz }));
+    const missing = list.filter((a) => !geo.has(a.key));
+    const notFound = list.filter((a) => geo.has(a.key) && a.lat === null);
+    const listHref = href({ vw: "lista", per: "" });
+    return (
+      <>
+        <p className="meta lb-help"><Icon n="info" s={15} /> Κάθε κύκλος είναι μία περιοχή: όσο μεγαλύτερος, τόσο περισσότερα leads με τα φίλτρα σου. Πράσινο περίγραμμα: εκεί υπάρχουν ήδη επιχειρήσεις στο Tutumu. Πάτα έναν κύκλο για τα νούμερα.</p>
+        <AreaMap areas={onMap} listHref={listHref} />
+        <div className="am-key" aria-hidden="true"><span><i className="am-dot" /> leads</span><span><i className="am-dot won" /> με επιχειρήσεις στο Tutumu</span></div>
+        {missing.length ? (
+          <form action={locateAreas} className="ld-nonext-bar"><Pending /><input type="hidden" name="back" value={href()} />
+            <Icon n="alert" s={18} /> <span><b>{missing.length} περιοχές δεν είναι ακόμα στον χάρτη</b> ({missing.slice(0, 4).map((a) => a.name).join(", ")}{missing.length > 4 ? "…" : ""}).</span>
+            <button className="btn ghost sm"><Icon n="pin" s={16} /> Βρες τες</button>
+          </form>
+        ) : null}
+        <section className="panel">
+          <H i="pin" n={list.length}>Ανά περιοχή</H>
+          <div className="tbl-wrap"><table className="am-tbl">
+            <thead><tr><th>Περιοχή</th><th title="Leads με τα φίλτρα">Leads</th><th title="Στη Λίστα, δεν ξεκίνησαν">Νέα</th><th>Σε επαφή</th><th>Στο Tutumu</th><th className="am-x">Πελάτες</th><th></th></tr></thead>
+            <tbody>{list.map((a) => (
+              <tr key={a.key}>
+                <td><Link href={href({ vw: "lista", per: a.key })}>{a.name}</Link>{a.lat === null ? <small className="meta"> · όχι στον χάρτη</small> : null}</td>
+                <td><b>{a.total}</b></td><td>{a.pool || "—"}</td><td>{a.work || "—"}</td><td>{a.onT + a.biz ? <span className="am-g">{Math.max(a.onT, a.biz)}</span> : "—"}</td><td className="am-x">{a.paying || "—"}</td>
+                <td>{a.ls.length > 1 ? <a className="btn ghost sm" href={routeLink(a.ls.filter((l) => isOpen(l.stage)).length > 1 ? a.ls.filter((l) => isOpen(l.stage)) : a.ls)} target="_blank" rel="noopener" aria-label={`Διαδρομή στην περιοχή ${a.name}`}><Icon n="map" s={15} /></a> : null}</td>
+              </tr>
+            ))}</tbody>
+          </table></div>
+          {notFound.length ? <p className="meta">Δεν βρέθηκαν στον χάρτη: {notFound.map((a) => a.name).join(", ")}. Διόρθωσε την περιοχή στο lead.</p> : null}
+          <p className="meta">«Διαδρομή» ανοίγει τους Χάρτες Google με έως 10 ανοιχτά leads της περιοχής.</p>
+        </section>
       </>
     );
   }
