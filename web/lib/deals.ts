@@ -7,8 +7,8 @@ import type { IconName } from "@/components/Icon";
 export type Pipe = "sales" | "renewal" | "upsell";
 export const PIPES: [Pipe, string, IconName, string][] = [
   ["sales", "Sales", "kanban", "Μέχρι να γίνει πελάτης"],
-  ["renewal", "Ανανεώσεις", "redo", "Πελάτες που λήγει η συνδρομή τους"],
-  ["upsell", "Upselling", "spark", "Πρόσθετα και αναβαθμίσεις σε επιχειρήσεις που ήδη χρησιμοποιούν το Tutumu"],
+  ["renewal", "Renewals", "redo", "Πελάτες που λήγει η συνδρομή τους"],
+  ["upsell", "Upsellings", "spark", "Πρόσθετα και αναβαθμίσεις σε επιχειρήσεις που ήδη χρησιμοποιούν το Tutumu"],
 ];
 
 export type DealStage = { k: string; l: string; d: string; icon: IconName };

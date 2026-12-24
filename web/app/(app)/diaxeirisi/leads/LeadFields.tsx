@@ -34,7 +34,7 @@ export default function LeadFields({ l, areas = [] }: { l?: Lead; areas?: string
         <input name="platforms_other" aria-label="Ποια άλλη πλατφόρμα" placeholder="Άλλη: ποια;" defaultValue={l?.platforms_other ?? ""} maxLength={160} className="ld-plat-o" />
       </fieldset>
       <fieldset className="ld-fs">
-        <legend className="ld-lbl"><Icon n="thermo" s={15} /> Πόσο ζεστό είναι;</legend>
+        <legend className="ld-lbl"><Icon n="thermo" s={15} /> Ενδιαφέρον: πόσο ζεστό είναι;</legend>
         <div className="chips ld-kinds ld-heats">
           {HEATS.map(([k, t, ic]) => <label key={k} className={`chip h-${k}`}><input type="radio" name="heat" value={k} defaultChecked={(l?.heat ?? "normal") === k} /><Icon n={ic} s={14} /> {t}</label>)}
         </div>

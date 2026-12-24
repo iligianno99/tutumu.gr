@@ -378,13 +378,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
       stadio: stage === "vasi" ? "Βάση" : stage === "leads" ? "Leads" : stage === "open" ? "Ανοιχτά" : stage === "nonext" ? "Χωρίς επόμενο βήμα" : [...STAGES, LOST].find((x) => x.k === stage)?.l ?? stage,
     };
     const sum: [string, string, number, IconName, string][] = [
-      ["vasi", "Βάση", g.pool, "users", ""], ["leads", "Leads στο pipeline", g.leads, "kanban", ""], ["open", "Σε εξέλιξη", g.work, "phone", ""],
+      ["vasi", "Βάση", g.pool, "users", ""], ["leads", "Leads", g.leads, "kanban", ""], ["open", "Σε εξέλιξη", g.work, "phone", ""],
       ["active", "Στο Tutumu", g.onT, "bolt", "good"], ["paying", "Πελάτες", g.paying, "euro", "good"], ["lost", "Χάθηκαν", g.lost, "x", "bad"],
     ];
     return (
       <>
         <nav className="pipe-vw" aria-label="Εμφάνιση">
-          {([["pinakas", "Πίνακας", "kanban"], ["lista", "Λίστα", "list"], ["xartis", "Χάρτης", "map"]] as [string, string, IconName][]).map(([k, t, ic]) => (
+          {([["pinakas", "Pipeline", "kanban"], ["lista", "Λίστα", "list"], ["xartis", "Χάρτης", "map"]] as [string, string, IconName][]).map(([k, t, ic]) => (
             <Link key={k} href={href({ vw: k === "pinakas" ? "" : k })} className={vw === k ? "on" : ""} aria-current={vw === k ? "page" : undefined}><Icon n={ic} s={16} /> {t}</Link>
           ))}
         </nav>
@@ -395,7 +395,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
           <div className="pl-sel">
             <label><span>Περιοχή</span><select name="per" defaultValue={per}><option value="">Όλες ({areas.length})</option>{areas.map(([k, o]) => <option key={k} value={k}>{o.l} · {o.n}</option>)}</select></label>
             <label><span>Στάδιο</span><select name="stadio" defaultValue={stage}><option value="">Όλα</option><option value="vasi">Βάση (δεν ξεκίνησαν)</option><option value="leads">Leads στο pipeline</option><option value="open">Ανοιχτά leads</option><option value="nonext">Χωρίς επόμενο βήμα</option>{[...STAGES, LOST].map((x) => <option key={x.k} value={x.k}>{x.l}</option>)}</select></label>
-            <label><span>Θερμοκρασία</span><select name="th" defaultValue={th}><option value="">Όλες</option>{HEATS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
+            <label><span>Ενδιαφέρον</span><select name="th" defaultValue={th}><option value="">Όλα</option>{HEATS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
             <label><span>Τύπος</span><select name="typ" defaultValue={typ}><option value="">Όλοι</option>{types.map(([k, o]) => <option key={k} value={k}>{o.l} · {o.n}</option>)}</select></label>
             <label><span>Ανταγωνιστής</span><select name="pl" defaultValue={pl}><option value="">Αδιάφορο</option><option value="any">Σε οποιονδήποτε</option>{PLATFORMS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
           </div>

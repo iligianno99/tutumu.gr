@@ -102,7 +102,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
               <div><label htmlFor="pmrr">Μηνιαίο ποσό (€)</label><input id="pmrr" name="mrr" inputMode="decimal" defaultValue={l.mrr ?? ""} /></div></div>
             <div className="two"><div><label htmlFor="pmon">Περίοδος που πλήρωσε</label><select id="pmon" name="renew_months" defaultValue={String(l.renew_months ?? 12)}>{[[1, "1 μήνας"], [3, "3 μήνες"], [6, "6 μήνες"], [12, "12 μήνες"], [24, "24 μήνες"]].map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></div>
               <div><label htmlFor="pren">Λήγει στις (αν το ξέρεις)</label><DateInput id="pren" name="renews_at" defaultValue={l.renews_at ?? ""} /></div></div>
-            <p className="meta">Αν δεν βάλεις ημερομηνία, η λήξη μετριέται από σήμερα. 45 μέρες πριν, ο πελάτης μπαίνει μόνος του στο pipeline «Ανανεώσεις».</p>
+            <p className="meta">Αν δεν βάλεις ημερομηνία, η λήξη μετριέται από σήμερα. 45 μέρες πριν, ο πελάτης μπαίνει μόνος του στο pipeline «Renewals».</p>
             <button className="btn sm ok"><Icon n="euro" s={16} /> Έγινε πελάτης</button>
           </form>
         ) : null}

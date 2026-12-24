@@ -26,7 +26,7 @@ export default function HeatPick({ id, k, compact = false }: { id: string; k: st
     );
   }
   return (
-    <div className="chips ld-heats" role="group" aria-label="Πόσο ζεστό είναι">
+    <div className="chips ld-heats" role="group" aria-label="Ενδιαφέρον">
       {HEATS.map(([h, t, ic]) => (
         <button key={h} type="button" className={`chip h-${h}${cur === h ? " on" : ""}`} aria-pressed={cur === h} onClick={() => pick(h)}><Icon n={ic} s={14} /> {t}</button>
       ))}
