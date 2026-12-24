@@ -10,6 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 import CarArt from "@/components/CarArt";
 import ScoreRing from "@/components/ScoreRing";
 import Icon, { type IconName } from "@/components/Icon";
+import { energy } from "@/lib/fuel";
 import "../garage.css";
 
 export const metadata: Metadata = { title: "Γκαράζ" };
@@ -106,8 +107,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
                 {spot && <small>{paidLeft !== null ? (paidLeft > 0 ? `Λήγει στις ${hm(spot.paid_until!)}` : "Ο χρόνος έληξε") : `Από τις ${hm(spot.created_at)}`}</small>}</span>
             </Link>
             <Link href={`/garage/${c.id}/kafsima`} className="gh-dl">
-              <i className="gh-dl-ic"><Icon n="fuel" s={22} /></i>
-              <span><b>Έβαλα καύσιμα</b></span>
+              <i className="gh-dl-ic"><Icon n={energy(c.fuel).icon} s={22} /></i>
+              <span><b>{energy(c.fuel).tile}</b></span>
             </Link>
           </div>
 

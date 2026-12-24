@@ -35,3 +35,19 @@ export function fuelStats(rows: Fuel[], today: string): FuelStats {
 }
 
 export const num = (n: number, d = 1) => new Intl.NumberFormat("el-GR", { minimumFractionDigits: d, maximumFractionDigits: d }).format(n);
+
+/** Wording for the log by the car's fuel: an electric car logs charges in kWh (stored in `fuel_logs.liters`),
+ *  every other car (plug-in hybrids too) logs fill-ups in litres. */
+export type Energy = {
+  ev: boolean; title: string; tile: string; icon: "fuel" | "bolt"; add: string; one: string; many: string; done: string;
+  unit: string; u: string; full: string; fullHint: string; fullShort: string; per100: string; needFull: string;
+};
+export function energy(fuel: string | null | undefined): Energy {
+  return fuel === "Ηλεκτρικό"
+    ? { ev: true, title: "Φορτίσεις", tile: "Φόρτισα", icon: "bolt", add: "Νέα φόρτιση", one: "φόρτιση", many: "φορτίσεις", done: "Η φόρτιση καταγράφηκε.",
+        unit: "kWh", u: "kWh", full: "Φόρτισα ως το όριό μου", fullHint: "Το ίδιο ποσοστό κάθε φορά (π.χ. 80% ή 100%). Χρειάζεται για να βγει πόσο καταναλώνει.",
+        fullShort: "ως το όριο", per100: "καταναλώνει στα 100 km", needFull: "κατανάλωση: μετά από 2 φορτίσεις ως το όριο" }
+    : { ev: false, title: "Καύσιμα", tile: "Έβαλα καύσιμα", icon: "fuel", add: "Νέο γέμισμα", one: "γέμισμα", many: "γεμίσματα", done: "Το γέμισμα καταγράφηκε.",
+        unit: "λίτρα", u: "λ.", full: "Γέμισα το ρεζερβουάρ", fullHint: "Χρειάζεται για να βγει πόσο καίει.",
+        fullShort: "γεμάτο", per100: "καίει στα 100 km", needFull: "καίει: μετά από 2 γεμάτα" };
+}

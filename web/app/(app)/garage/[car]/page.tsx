@@ -15,6 +15,7 @@ import CarPhotoEdit from "@/components/CarPhotoEdit";
 import { rejectBusinessJob } from "../actions";
 import DueSheet from "@/components/DueSheet";
 import JobSheet from "@/components/JobSheet";
+import { energy } from "@/lib/fuel";
 import "../../garage.css";
 
 export const metadata: Metadata = { title: "Αυτοκίνητο" };
@@ -78,7 +79,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <p className="meta">{[car.year, car.km ? kmFmt(car.km) : null, car.fuel].filter(Boolean).join(" · ")}</p>
           <div className="c-btns">
             <Link className="btn ghost sm" href={`/garage/${car.id}/edit`}><Icon n="edit" s={16} /> Επεξεργασία</Link>
-            <Link className="btn ghost sm" href={`/garage/${car.id}/kafsima`}><Icon n="fuel" s={16} /> Καύσιμα</Link>
+            <Link className="btn ghost sm" href={`/garage/${car.id}/kafsima`}><Icon n={energy(car.fuel).icon} s={16} /> {energy(car.fuel).title}</Link>
             <Link className="btn ghost sm" href={`/garage/parkarisma?car=${car.id}`}><Icon n="parking" s={16} /> Πάρκινγκ</Link>
           </div>
         </div>

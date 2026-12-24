@@ -84,7 +84,7 @@ export async function addFuel(form: FormData) {
   const err = !/^\d{4}-\d{2}-\d{2}$/.test(date) || date > today() ? "Η ημερομηνία δεν μπορεί να είναι στο μέλλον."
     : !Number.isFinite(km) || km <= 0 || km >= 10_000_000 ? "Γράψε τα χιλιόμετρα του κοντέρ."
     : !Number.isFinite(cost) || cost <= 0 || cost >= 100000 ? "Γράψε πόσα πλήρωσες."
-    : liters !== null && (!Number.isFinite(liters) || liters <= 0 || liters >= 1000) ? "Έλεγξε τα λίτρα." : "";
+    : liters !== null && (!Number.isFinite(liters) || liters <= 0 || liters >= 1000) ? "Έλεγξε την ποσότητα (λίτρα ή kWh)." : "";
   if (err) redirect(`${back}?error=${encodeURIComponent(err)}`);
   const supabase = await ownCar(carId);
   if (!supabase) redirect("/garage");
