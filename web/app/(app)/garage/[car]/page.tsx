@@ -75,7 +75,11 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <h1>{car.brand} {car.model}</h1>
           <p><span className="plate-s"><i>GR</i>{car.plate}</span></p>
           <p className="meta">{[car.year, car.km ? kmFmt(car.km) : null, car.fuel].filter(Boolean).join(" · ")}</p>
-          <Link className="btn ghost sm" href={`/garage/${car.id}/edit`}><Icon n="edit" s={16} /> Επεξεργασία</Link>
+          <div className="c-btns">
+            <Link className="btn ghost sm" href={`/garage/${car.id}/edit`}><Icon n="edit" s={16} /> Επεξεργασία</Link>
+            <Link className="btn ghost sm" href={`/garage/${car.id}/kafsima`}><Icon n="fuel" s={16} /> Καύσιμα</Link>
+            <Link className="btn ghost sm" href={`/garage/parkarisma?car=${car.id}`}><Icon n="parking" s={16} /> Πάρκινγκ</Link>
+          </div>
         </div>
       </section>
 

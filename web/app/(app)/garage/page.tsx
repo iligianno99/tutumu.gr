@@ -44,7 +44,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const { car: c, dues, cover, missions: ms, score: sc } = car;
   const supabase = await createClient();
   const now = new Date().toISOString(), d0 = today();
-  const [{ data: bk }, { data: jobs }, { data: promos }, { count: toReview }] = await Promise.all([
+  const [{ data: bk }, { data: jobs }, { data: promos }, { count: toReview }, { data: spot }, { data: fuel }] = await Promise.all([
     supabase.from("bookings").select("id, starts_at, ends_at, slot_label, status, car_id, businesses(name, slug), services(name)")
       .in("status", ["requested", "approved"]).gte("ends_at", now).order("starts_at").limit(4),
     supabase.from("activities").select("id, kind, title, done_on, cost, businesses(name)").eq("car_id", c.id)
@@ -53,7 +53,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
       .eq("businesses.status", "active").gte("valid_until", d0)
       .or(`brands.eq.{},brands.cs.{"${c.brand.replace(/"/g, "")}"}`).order("created_at", { ascending: false }).limit(3),
     supabase.from("activities").select("id", { count: "exact", head: true }).not("business_id", "is", null).eq("reviewed", false),
+    supabase.from("parking").select("created_at, paid_until").eq("car_id", c.id).maybeSingle(),
+    supabase.from("fuel_logs").select("cost, filled_on").eq("car_id", c.id).gte("filled_on", `${d0.slice(0, 7)}-01`),
   ]);
+  // Daily tiles: where the car is parked, fuel spent this month.
+  const hm = (iso: string) => new Intl.DateTimeFormat("el-GR", { timeZone: "Europe/Athens", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(iso));
+  const paidLeft = spot?.paid_until ? new Date(spot.paid_until).getTime() - Date.now() : null;
+  const fuelMonth = (fuel ?? []).reduce((s, f) => s + Number(f.cost), 0);
   const bookings = (bk ?? []) as unknown as Bk[];
   const recent = (jobs ?? []) as unknown as Jb[];
   const offers = (promos ?? []) as unknown as Pr[];
@@ -94,6 +100,17 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
             <Link className="btn yel" href="/epixeiriseis"><Icon n="cal" s={18} /> Κλείσε ραντεβού</Link>
             <Link className="btn ghost" href={`/garage/${c.id}?nea=1#vivlio`}><Icon n="plus" s={18} /> Εργασία</Link>
             <Link className="btn ghost" href={`/garage/${c.id}#vivlio`}><Icon n="book" s={18} /> Βιβλίο service</Link>
+          </div>
+          <div className="gh-daily">
+            <Link href={`/garage/parkarisma?car=${c.id}`} className={`gh-dl${spot ? " on" : ""}${paidLeft !== null && paidLeft < 10 * 60000 ? " low" : ""}`}>
+              <Icon n="parking" s={22} />
+              <span><b>{spot ? "Πού πάρκαρα" : "Πάρκαρα εδώ"}</b>
+                <small>{!spot ? "Θυμήσου το σημείο" : paidLeft !== null ? (paidLeft > 0 ? `Λήγει στις ${hm(spot.paid_until!)}` : "Ο χρόνος έληξε") : `Από τις ${hm(spot.created_at)}`}</small></span>
+            </Link>
+            <Link href={`/garage/${c.id}/kafsima`} className="gh-dl">
+              <Icon n="fuel" s={22} />
+              <span><b>Καύσιμα</b><small>{fuelMonth ? `${eur(fuelMonth)} τον μήνα` : "Γράψε το γέμισμα"}</small></span>
+            </Link>
           </div>
 
           {todo.length > 0 && (

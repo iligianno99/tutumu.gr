@@ -15,7 +15,7 @@ export const NAV: Record<Role, NavItem[]> = {
     { href: "/garage", label: "Γκαράζ", icon: "car" },
     { href: "/rantevou", label: "Ραντεβού", icon: "cal" },
     { href: "/epixeiriseis", label: "Επιχειρήσεις", icon: "store" },
-    { href: "/chrisima", label: "Χρήσιμες πληροφορίες", short: "Χρήσιμα", icon: "book" },
+    { href: "/chrisima", label: "Χρήσιμα", short: "Χρήσιμα", icon: "book" },
     { href: "/logariasmos", label: "Λογαριασμός", icon: "user" },
   ],
   business: [
@@ -43,7 +43,7 @@ export const PUBLIC_NAV: NavItem[] = [
   { href: "/#ofeli", label: "Οφέλη", icon: "star" },
   { href: "/#pos", label: "Πώς δουλεύει", icon: "info" },
   { href: "/epixeiriseis", label: "Βρες επιχειρήσεις", icon: "search" },
-  { href: "/chrisima", label: "Χρήσιμες πληροφορίες", short: "Χρήσιμα", squeeze: true, icon: "book" },
+  { href: "/chrisima", label: "Χρήσιμα", short: "Χρήσιμα", squeeze: true, icon: "book" },
 ];
 // Separate, highlighted link for business owners (header and drawer).
 export const BIZ_CTA = { href: "/gia-epixeiriseis", label: "Έχεις επιχείρηση;" };
