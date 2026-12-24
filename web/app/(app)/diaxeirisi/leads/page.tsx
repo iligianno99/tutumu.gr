@@ -378,7 +378,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
       stadio: stage === "vasi" ? "Βάση" : stage === "leads" ? "Leads" : stage === "open" ? "Ανοιχτά" : stage === "nonext" ? "Χωρίς επόμενο βήμα" : [...STAGES, LOST].find((x) => x.k === stage)?.l ?? stage,
     };
     const sum: [string, string, number, IconName, string][] = [
-      ["vasi", "Βάση", g.pool, "users", ""], ["leads", "Leads", g.leads, "kanban", ""], ["open", "Σε εξέλιξη", g.work, "phone", ""],
+      ["vasi", "Βάση", g.pool, "users", "base"], ["leads", "Leads", g.leads, "kanban", "lead"], ["open", "Σε εξέλιξη", g.work, "phone", "work"],
       ["active", "Στο Tutumu", g.onT, "bolt", "good"], ["paying", "Πελάτες", g.paying, "euro", "good"], ["lost", "Χάθηκαν", g.lost, "x", "bad"],
     ];
     return (
@@ -391,15 +391,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
         <form className="pl-filters" action="/diaxeirisi/leads">
           {vw !== "pinakas" ? <input type="hidden" name="vw" value={vw} /> : null}
           {vw === "lista" && gr ? <input type="hidden" name="gr" value={gr} /> : null}
-          <div className="pl-q"><label className="sr-only" htmlFor="q">Αναζήτηση</label><input id="q" name="q" type="search" defaultValue={q} placeholder="Όνομα, περιοχή, τηλέφωνο, email" /></div>
+          <div className="pl-q"><label className="sr-only" htmlFor="q">Αναζήτηση</label><Icon n="search" s={18} /><input id="q" name="q" type="search" defaultValue={q} placeholder="Όνομα, περιοχή, τηλέφωνο, email" /></div>
           <div className="pl-sel">
-            <label><span>Περιοχή</span><select name="per" defaultValue={per}><option value="">Όλες ({areas.length})</option>{areas.map(([k, o]) => <option key={k} value={k}>{o.l} · {o.n}</option>)}</select></label>
-            <label><span>Στάδιο</span><select name="stadio" defaultValue={stage}><option value="">Όλα</option><option value="vasi">Βάση (δεν ξεκίνησαν)</option><option value="leads">Leads στο pipeline</option><option value="open">Ανοιχτά leads</option><option value="nonext">Χωρίς επόμενο βήμα</option>{[...STAGES, LOST].map((x) => <option key={x.k} value={x.k}>{x.l}</option>)}</select></label>
-            <label><span>Ενδιαφέρον</span><select name="th" defaultValue={th}><option value="">Όλα</option>{HEATS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
-            <label><span>Τύπος</span><select name="typ" defaultValue={typ}><option value="">Όλοι</option>{types.map(([k, o]) => <option key={k} value={k}>{o.l} · {o.n}</option>)}</select></label>
-            <label><span>Ανταγωνιστής</span><select name="pl" defaultValue={pl}><option value="">Αδιάφορο</option><option value="any">Σε οποιονδήποτε</option>{PLATFORMS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
+            <label className={per ? "set" : ""}><span>Περιοχή</span><i><Icon n="pin" s={16} /><select name="per" defaultValue={per}><option value="">Όλες ({areas.length})</option>{areas.map(([k, o]) => <option key={k} value={k}>{o.l} · {o.n}</option>)}</select></i></label>
+            <label className={stage ? "set" : ""}><span>Στάδιο</span><i><Icon n="kanban" s={16} /><select name="stadio" defaultValue={stage}><option value="">Όλα</option><option value="vasi">Βάση (δεν ξεκίνησαν)</option><option value="leads">Leads στο pipeline</option><option value="open">Ανοιχτά leads</option><option value="nonext">Χωρίς επόμενο βήμα</option>{[...STAGES, LOST].map((x) => <option key={x.k} value={x.k}>{x.l}</option>)}</select></i></label>
+            <label className={th ? "set" : ""}><span>Ενδιαφέρον</span><i><Icon n="flame" s={16} /><select name="th" defaultValue={th}><option value="">Όλα</option>{HEATS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></i></label>
+            <label className={typ ? "set" : ""}><span>Τύπος</span><i><Icon n="store" s={16} /><select name="typ" defaultValue={typ}><option value="">Όλοι</option>{types.map(([k, o]) => <option key={k} value={k}>{o.l} · {o.n}</option>)}</select></i></label>
+            <label className={pl ? "set" : ""}><span>Ανταγωνιστής</span><i><Icon n="flag" s={16} /><select name="pl" defaultValue={pl}><option value="">Αδιάφορο</option><option value="any">Σε οποιονδήποτε</option>{PLATFORMS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></i></label>
           </div>
-          <button className="btn sm"><Icon n="search" s={16} /> Εφαρμογή</button>
+          <button className="btn sm pl-go"><Icon n="funnel" s={16} /> Εφαρμογή</button>
         </form>
         {active.length ? (
           <div className="chips crm-chips pl-on">
@@ -410,7 +410,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
         <div className="pl-sum" role="group" aria-label="Σύνολα με τα φίλτρα">
           {sum.map(([k, t, n, ic, tone]) => (
             <Link key={t} href={href({ stadio: k === "" ? "" : k === "active" ? (stage === "active" ? "" : "active") : stage === k ? "" : k })} className={`${tone}${k && stage === k ? " on" : ""}`}>
-              <Icon n={ic} s={15} /><b>{n}</b><small>{t}</small>
+              <span className="pl-ic"><Icon n={ic} s={18} /></span><b>{n}</b><small>{t}</small>
             </Link>
           ))}
         </div>
