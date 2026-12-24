@@ -132,7 +132,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   }
   const refByBiz = [...refMap.values()].sort((a, z) => z.d + z.b * 5 - (a.d + a.b * 5));
   const ymdGr = (ts: string) => new Intl.DateTimeFormat("el-GR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Athens" }).format(new Date(ts));
-  const [{ data, error }, { data: ser }, { data: chs }, { data: eng }, { data: gr }, { data: ac }, { data: rv }, { data: au }, { data: jb }] = await Promise.all([
+  const [{ data, error }, { data: ser }, { data: chs }, { data: eng }, { data: gr }, { data: ac }, { data: rv }, { data: au }, { data: jb }, { data: bu }] = await Promise.all([
     supabase.rpc("admin_stats", { p_from: from, p_to: to }),
     supabase.rpc("admin_series", { p_from: from, p_to: to }),
     supabase.rpc("admin_channels", { p_from: from, p_to: to }),
@@ -142,9 +142,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
     supabase.rpc("admin_revenue_readiness"),
     supabase.rpc("admin_users"),
     supabase.rpc("admin_jobs", { p_from: from, p_to: to }),
+    supabase.rpc("admin_biz_usage"),
   ]);
+  // Business usage to date (migration 92): sign-up → first job/booking, active in 7/30 days, customers with an account vs invitations.
+  const use = (bu ?? null) as null | (Record<"n" | "used" | "used_7d" | "waiting_7d" | "active_7" | "active_30" | "cust_app" | "cust_inv" | "inv_claimed" | "with_customers", number> & { days_median: number | null; days_avg: number | null });
+  const daysL = (d: number | null) => (d === null ? "—" : d < 1 ? "την ίδια μέρα" : `${Math.round(d)} ${Math.round(d) === 1 ? "μέρα" : "μέρες"}`);
   // Jobs can be entered without a booking: who entered them and how many are tied to a booking or a business (migration 91).
-  const jobs = (jb ?? null) as null | Record<"total" | "by_driver" | "by_business" | "with_booking" | "business_no_booking" | "driver_with_business" | "driver_alone" | "for_invite" | "with_cost" | "with_km" | "backdated" | "drivers" | "businesses", number>;
+  const jobs = (jb ?? null) as null | Record<"total" | "by_driver" | "by_business" | "with_booking" | "business_no_booking" | "driver_with_business" | "driver_alone" | "for_invite" | "with_cost" | "with_km" | "backdated" | "with_review" | "drivers" | "businesses", number>;
   // Page onboarding of real businesses (almost all get approved, so this matters more than the approval queue):
   // average of the 7 checklist items (biz_complete, bizChecklist) and how many reached 100%.
   const bizU = ((au ?? []) as AdminUser[]).filter((u) => u.role === "business" && !u.test && !/\(test\)/i.test(u.business ?? "") && u.business_status !== "rejected");
@@ -251,10 +255,20 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
           <div className="kp">
             <Kpi icon="store" tone="pv" label="Νέες επιχειρήσεις" value={b.active} sub={`${b.signed} εγγράφηκαν στην περίοδο`} />
             <Kpi icon="badge" tone="pv" label="Ενεργές" value={b.active_total} sub={b.pending_total ? `σελίδες στον κατάλογο · ${b.pending_total} προς έγκριση →` : "σελίδες στον κατάλογο"} href={b.pending_total ? "/diaxeirisi/epixeiriseis?k=pending" : undefined} alert={b.pending_total > 0} />
-            <Kpi icon="gauge" tone="pv" label="Onboarding σελίδας" value={`${onb.avg}%`} sub={onb.n ? `${onb.full} από ${onb.n} ολοκλήρωσαν τη σελίδα${onb.full < onb.n ? " · δες ποιες λείπουν →" : ""}` : "καμία επιχείρηση ακόμα"} href={onb.full < onb.n ? "/diaxeirisi/xristes?rolos=business&plir=lt100" : undefined} />
+            <Kpi icon="gauge" tone="pv" label="Έκαναν onboarding" value={`${onb.full}/${onb.n}`} pctOf={onb.n ? [onb.full, onb.n] : undefined} sub={onb.n ? `σελίδα 100% (και τα 7 βήματα) · μέσος όρος ${onb.avg}%${onb.full < onb.n ? " · δες ποιες λείπουν →" : ""}` : "καμία επιχείρηση ακόμα"} href={onb.full < onb.n ? "/diaxeirisi/xristes?rolos=business&plir=lt100" : undefined} />
             <Kpi icon="mail" tone="pv" label="Προσκλήσεις σε πελάτες" value={g ? g.invites.created : "—"} pctOf={g && g.invites.created ? [g.invites.claimed, g.invites.created] : undefined} pctLabel="αποδοχή" sub={g ? `${g.invites.claimed} αποδέχτηκαν` : "χωρίς δεδομένα"} />
           </div>
         </section>
+        {use ? (
+          <section aria-labelledby="kp-bu"><h2 id="kp-bu" className="kp-h"><Icon n="gauge" s={16} /> Χρήση από επιχειρήσεις</h2>
+            <div className="kp">
+              <Kpi icon="flag" tone="pv" label="Ξεκίνησαν να το χρησιμοποιούν" value={`${use.used}/${use.n}`} pctOf={[use.used, use.n]} sub={use.used ? `πρώτη εργασία ή ραντεβού σε ${daysL(use.days_median)} (διάμεσος) · ${use.used_7d} μέσα σε 7 μέρες` : "καμία ακόμα"} />
+              <Kpi icon="clock" tone="pv" label="Χωρίς χρήση πάνω από 7 μέρες" value={use.waiting_7d} sub={use.waiting_7d ? "Πάτα για την υγεία πελατών →" : "καμία δεν περιμένει"} href={use.waiting_7d ? "/diaxeirisi/leads?v=ygeia" : undefined} alert={use.waiting_7d > 0} />
+              <Kpi icon="users" tone="pv" label="Ενεργές αυτή την εβδομάδα" value={use.active_7} pctOf={[use.active_7, use.n]} sub={`${use.active_30} σε 30 μέρες · εργασία ή ραντεβού`} />
+              <Kpi icon="userplus" tone="pv" label="Πελάτες επιχειρήσεων" value={use.cust_app + use.cust_inv} sub={`${use.cust_app} με λογαριασμό · ${use.cust_inv} προσκλήσεις (${use.inv_claimed} αποδέχτηκαν) · ${use.with_customers} επιχειρήσεις`} />
+            </div>
+          </section>
+        ) : null}
         <section aria-labelledby="kp-bk"><h2 id="kp-bk" className="kp-h"><Icon n="cal" s={16} /> Ραντεβού</h2>
           <div className="kp">
             <Kpi icon="cal" tone="b" label="Ραντεβού" value={b.bookings} sub={`${b.bookings_driver} από οδηγούς της πλατφόρμας`} />
@@ -268,8 +282,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
             <div className="kp">
               <Kpi icon="wrench" tone="s" label="Εργασίες" value={jobs.total} sub={`${jobs.with_booking} από ραντεβού · ${jobs.total - jobs.with_booking} χωρίς ραντεβού`} />
               <Kpi icon="store" tone="s" label="Από επιχειρήσεις" value={jobs.by_business} pctOf={[jobs.by_business, jobs.total]} sub={`${jobs.businesses} επιχειρήσεις · ${jobs.business_no_booking} χωρίς ραντεβού${jobs.for_invite ? ` · ${jobs.for_invite} σε πελάτες χωρίς λογαριασμό` : ""}`} />
-              <Kpi icon="car" tone="s" label="Από οδηγούς" value={jobs.by_driver} pctOf={[jobs.by_driver, jobs.total]} sub={`${jobs.drivers} οδηγοί · ${jobs.driver_with_business} σε επιχείρηση του Tutumu`} />
-              <Kpi icon="euro" tone="s" label="Με κόστος" value={jobs.with_cost} pctOf={[jobs.with_cost, jobs.total]} sub={`${jobs.backdated} παλιές εργασίες (ιστορικό)`} />
+              <Kpi icon="car" tone="s" label="Από οδηγούς" value={jobs.by_driver} pctOf={[jobs.by_driver, jobs.total]} sub={`${jobs.drivers} οδηγοί · ${jobs.driver_with_business} σε επιχείρηση του Tutumu · ${jobs.backdated} ιστορικό`} />
+              <Kpi icon="star" tone="s" label="Με κριτική" value={jobs.with_review} pctOf={jobs.by_business ? [jobs.with_review, jobs.by_business] : undefined} sub={jobs.by_business ? `από ${jobs.by_business} εργασίες επιχειρήσεων (μόνο αυτές παίρνουν κριτική)` : "κριτική παίρνουν μόνο οι εργασίες επιχειρήσεων"} />
             </div>
           </section>
         ) : null}
