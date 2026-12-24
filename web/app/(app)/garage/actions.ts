@@ -161,6 +161,8 @@ function jobFields(form: FormData) {
     next_months: kind === "kteo" ? nm : null,
     kind, done_on: doneOn, km: Math.round(km), cost, title: title || JOB_KINDS.find(([k]) => k === kind)![1],
     owner_comment: String(form.get("comment") ?? "").trim(), important: form.get("important") === "on",
+    // Due dates the driver chose not to move with this job (unticked in JobForm).
+    keep_due: [...new Set(form.getAll("keep_due").map(String))].filter((k) => isDueKind(k)),
   };
 }
 const newPhotos = (form: FormData) => form.getAll("photos").filter((f): f is File => f instanceof File);
@@ -175,7 +177,7 @@ export async function addJob(form: FormData): Promise<Result & { next?: string |
   const { data, error } = await supabase.from("activities").insert({ car_id: carId, ...job }).select("id").single();
   if (error) return fail("Δεν αποθηκεύτηκε. Δοκίμασε ξανά.");
   await storePhotos(supabase, newPhotos(form), `activities/${data.id}`, { activity_id: data.id });
-  const { data: due } = await supabase.from("car_due_dates").select("due_on").eq("car_id", carId).eq("kind", kind).maybeSingle();
+  const { data: due } = job.keep_due.includes(kind) ? { data: null } : await supabase.from("car_due_dates").select("due_on").eq("car_id", carId).eq("kind", kind).maybeSingle();
   revalidatePath(`/garage/${carId}`);
   revalidatePath("/garage");
   return { ok: true, id: data.id, next: due?.due_on ?? null };

@@ -11,7 +11,7 @@ export type Due = { car_id: string; kind: string; due_on: string };
 export type Job = {
   id: string; car_id: string; kind: string; title: string; done_on: string; km: number; cost: number;
   owner_comment: string; business_comment: string; business_id: string | null; created_by: string | null; important: boolean;
-  next_months?: number | null;
+  next_months?: number | null; keep_due?: string[];
   reviewed?: boolean; businesses?: { name: string; slug: string } | null;
 };
 

@@ -34,6 +34,8 @@ export default function JobForm({ carId, km, first, job, photos = [], dues = [] 
   const [doneOn, setDoneOn] = useState(job?.done_on ?? today());
   const [kteoM, setKteoM] = useState(job?.next_months ?? 24);
   const changes = dueChanges(kind, doneOn, dues, kteoM);
+  // Due kinds the driver does not want this job to move (editing an old job keeps its earlier choice).
+  const [keep, setKeep] = useState<string[]>(job?.keep_due ?? []);
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -110,9 +112,19 @@ export default function JobForm({ carId, km, first, job, photos = [], dues = [] 
         </fieldset>
       )}
       <div className="due-prev" aria-live="polite">
-        {changes.length ? changes.map((c) => (
-          <p key={c.kind}><Icon n="cal" s={16} /> <span><b>{c.label}:</b> {c.keep ? <>μένει {fmtDate(c.cur!)} (είναι πιο μετά από {fmtDate(c.next)})</> : c.cur ? <>η λήξη αλλάζει από {fmtDate(c.cur)} σε <b>{fmtDate(c.next)}</b></> : <>νέα λήξη <b>{fmtDate(c.next)}</b></>}</span></p>
-        )) : <p className="meta">Αυτή η εργασία δεν αλλάζει καμία λήξη.</p>}
+        {changes.length ? <>
+          <p className="due-prev-h"><Icon n="cal" s={16} /> <b>Αλλάζουν ημερομηνίες στο γκαράζ</b></p>
+          {changes.map((c) => c.keep ? (
+            <p key={c.kind} className="due-keep"><span><b>{c.label}:</b> μένει {fmtDate(c.cur!)} (είναι πιο μετά από {fmtDate(c.next)})</span></p>
+          ) : (
+            <label key={c.kind} className={`check due-opt${keep.includes(c.kind) ? " off" : ""}`}>
+              <input type="checkbox" checked={!keep.includes(c.kind)} onChange={(e) => setKeep(e.target.checked ? keep.filter((k) => k !== c.kind) : [...keep, c.kind])} />
+              <span><b>{c.label}</b>{c.cur ? <> από {fmtDate(c.cur)} σε <b>{fmtDate(c.next)}</b></> : <>: νέα λήξη <b>{fmtDate(c.next)}</b></>}
+                <small>{keep.includes(c.kind) ? (c.cur ? `Δεν αλλάζει: μένει ${fmtDate(c.cur)}.` : "Δεν μπαίνει ημερομηνία.") : "Τσέκαρε για να ενημερωθεί. Ξετσέκαρε αν δεν θέλεις την αλλαγή."}</small></span>
+            </label>
+          ))}
+          {keep.filter((k) => changes.some((c) => c.kind === k && !c.keep)).map((k) => <input key={k} type="hidden" name="keep_due" value={k} />)}
+        </> : <p className="meta">Αυτή η εργασία δεν αλλάζει καμία λήξη.</p>}
       </div>
       <label htmlFor="comment">Σημειώσεις <span className="opt">προαιρετικό</span></label>
       <textarea id="comment" name="comment" rows={2} defaultValue={job?.owner_comment} placeholder="π.χ. Συνεργείο, εγγύηση, τι να προσέξω" />
