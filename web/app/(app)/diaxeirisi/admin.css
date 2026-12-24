@@ -563,3 +563,13 @@ html:has(.jump){scroll-behavior:smooth}
 .isel-l .t-good{--tone:light-dark(#1f8a4c,#4cc77f)}.isel-l .t-bad{--tone:light-dark(#c62828,#ef6b6b)}
 .isel-l .t-h-hot{--tone:light-dark(#b3311b,#ff9a85)}.isel-l .t-h-normal{--tone:light-dark(#4a4a55,#d0d0da)}.isel-l .t-h-cold{--tone:light-dark(#1d5fae,#8ec2ff)}
 @media(min-width:1000px){.pl-sum{gap:6px}.pl-sum a{padding:10px;column-gap:7px}.pl-sum .pl-ic{width:28px;height:28px}.pl-sum a b{font-size:20px;overflow:visible}}
+
+/* CRM payments (lead page #pay) and subscription box */
+.sub-box{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;display:grid;gap:6px;background:var(--card)}
+.sub-box ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}.sub-box li{display:flex;justify-content:space-between;gap:10px;font-size:14px}.sub-box li small{color:var(--mut)}
+.pay-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
+.pay-sum span{display:grid;gap:2px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;min-width:0}.pay-sum small{font-size:12px;color:var(--mut);font-weight:700}.pay-sum b{font-size:18px}
+.pay-sum .ok b{color:light-dark(#1f8a4c,#4cc77f)}.pay-sum .late{border-color:light-dark(#c62828,#ef6b6b)}.pay-sum .late b{color:light-dark(#c62828,#ef6b6b)}
+.pay-st{font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;white-space:nowrap;background:light-dark(#eceaf6,#2a2650)}
+.pay-st.paid{background:light-dark(#1f8a4c,#2e9d5e);color:#fff}.pay-st.late{background:light-dark(#fde3e3,#4a1f25);color:light-dark(#c62828,#ff8a8a)}.pay-st.today{background:var(--y);color:#170a96}
+.pay-list>li.paid{opacity:.8}.pay-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pay-acts form{display:contents}

@@ -121,10 +121,15 @@ export async function setStage(f: FormData) {
   if (plan) {
     const { data: live } = await supabase.from("subscription_items").select("id").eq("lead_id", id).eq("kind", "plan").is("ended_on", null).limit(1);
     if (live?.length) await supabase.from("subscription_items").update(plan).eq("id", live[0].id);
-    else await supabase.from("subscription_items").insert({ lead_id: id, kind: "plan", ...plan });
+    else {
+      await supabase.from("subscription_items").insert({ lead_id: id, kind: "plan", ...plan });
+      // the first year is owed from the start date (split it into instalments or mark it paid on the lead page)
+      const first = Math.round(plan.price * (1 - plan.discount_pct / 100) * 100) / 100;
+      if (first > 0) await supabase.from("payments").insert({ lead_id: id, title: `Συνδρομή ${plan.title} · 1ος χρόνος`, amount: first, due_on: plan.starts_on });
+    }
   }
   revalidatePath("/diaxeirisi/leads", "layout");
-  redirect(`/diaxeirisi/leads/${id}?ok=stage`);
+  redirect(`/diaxeirisi/leads/${id}?ok=stage${plan ? "#pay" : ""}`);
 }
 
 // Log a contact (call, message, meeting, note) and optionally set the next action. The first contact moves "Νέο" to "Επαφή".

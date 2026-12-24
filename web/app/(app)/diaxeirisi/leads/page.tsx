@@ -18,6 +18,7 @@ import { quickOutcome, setNext, syncBrevo } from "./actions";
 import LeadBoard, { type BoardCard } from "./LeadBoard";
 import DealBoard, { type DealCard } from "./DealBoard";
 import { dealOutcome, healthNext, healthUpsell } from "./dealActions";
+import { PAY_COLS, PAY_STATE, payName, payState, type Payment } from "@/lib/payments";
 import { DEAL_COLS, DEAL_PRODUCTS, DEAL_STAGES, HEALTH, PIPES, dealAmount, net, perL, yearly, type SubItem, dealName, dealStageL, healthAction, isDealOpen, type Deal, type Health, type Pipe } from "@/lib/deals";
 import Playbooks from "./Playbooks";
 import AreaMap from "./AreaMap";
@@ -63,11 +64,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   const noNext = open.filter((l) => !l.next_at && !isPool(l));
   // Renewal / Upselling deals (renewals open on their own 45 days before the paid period ends) and customer health.
   await Promise.all([supabase.rpc("crm_sync"), fillLeadProfiles(supabase)]);
-  const [{ data: dl }, { data: hl }] = await Promise.all([
+  const [{ data: dl }, { data: hl }, { data: pd }] = await Promise.all([
     supabase.from("deals").select(DEAL_COLS).or(`closed_at.is.null,closed_at.gte.${addDays(now, -90)}`).order("created_at", { ascending: false }).limit(1000),
     supabase.rpc("admin_business_health"),
+    supabase.from("payments").select(PAY_COLS).is("paid_on", null).lte("due_on", addDays(now, 7)).order("due_on").limit(200),
   ]);
   const deals = (dl ?? []) as Deal[];
+  const paysDue = (pd ?? []) as Payment[];
+  const paysLate = paysDue.filter((p) => p.due_on <= now);
   const health = ((hl ?? []) as Health[]).filter((h) => !h.is_test && h.status !== "rejected");
   const leadById = new Map(all.map((l) => [l.id, l]));
   const healthByLead = new Map(health.filter((h) => h.lead_id).map((h) => [h.lead_id!, h]));
@@ -104,7 +108,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
       <nav className="ld-tabs" aria-label="Προβολή">
         {VIEWS.map(([k, l, ic]) => (
           <Link key={k} href={k === "pipeline" ? "/diaxeirisi/leads" : `/diaxeirisi/leads?v=${k}`} className={view === k ? "on" : ""} aria-current={view === k ? "page" : undefined}>
-            <Icon n={ic} s={17} /> {l}{k === "simera" && due.length + noNext.length + dealsDue.length ? <small>{due.length + noNext.length + dealsDue.length}</small> : k === "ygeia" && risk.length ? <small className="hl-n">{risk.length}</small> : null}
+            <Icon n={ic} s={17} /> {l}{k === "simera" && due.length + noNext.length + dealsDue.length + paysLate.length ? <small>{due.length + noNext.length + dealsDue.length + paysLate.length}</small> : k === "ygeia" && risk.length ? <small className="hl-n">{risk.length}</small> : null}
           </Link>
         ))}
       </nav>
@@ -146,6 +150,27 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
             : <Empty i="userplus" title="Δεν υπάρχουν leads ακόμα">Πρόσθεσε την πρώτη επιχείρηση που θέλεις να φέρεις στο Tutumu. <Link href="/diaxeirisi/leads/neo">Νέο lead</Link></Empty>}
           {due.length > 40 ? <p className="meta">Και {due.length - 40} ακόμα.</p> : null}
         </section>
+
+        {paysDue.length ? (
+          <section className={`panel${paysLate.length ? " ld-warnbox" : ""}`}>
+            <H i="receipt" n={paysDue.length}>Πληρωμές που λήγουν</H>
+            <p className="meta">Ανοιχτές πληρωμές και δόσεις μέχρι {fmtDate(addDays(now, 7))}. Σημείωσε πότε πληρώθηκε από τη σελίδα του πελάτη.</p>
+            <ul className="ld-today">{paysDue.map((p) => {
+              const l = leadById.get(p.lead_id), st = payState(p, now), c = l ? contactLinks(l) : null;
+              const late = Math.round((Date.parse(now) - Date.parse(p.due_on)) / 86400000);
+              return (
+                <li key={p.id}>
+                  <div className="ld-row"><Link href={`/diaxeirisi/leads/${p.lead_id}#pay`}><b>{l?.name ?? "Πελάτης"}</b></Link><span className={`pay-st ${st}`}>{PAY_STATE[st]}</span></div>
+                  <span className={`ld-next ${late > 0 ? "late" : late === 0 ? "today" : ""}`}><Icon n="euro" s={14} /> {payName(p)} · {eur(Number(p.amount))} · {late > 0 ? `${dd(late)} καθυστέρηση` : late === 0 ? "σήμερα" : fmtDate(p.due_on)}</span>
+                  <div className="ld-qa">
+                    {l && !l.do_not_contact && c?.call ? <a className="btn ghost sm" href={c.call}><Icon n="phone" s={16} /> Κλήση</a> : null}
+                    <Link className="btn sm ok" href={`/diaxeirisi/leads/${p.lead_id}?plirothike=${p.id}#pay`}><Icon n="check" s={16} /> Πληρώθηκε</Link>
+                  </div>
+                </li>
+              );
+            })}</ul>
+          </section>
+        ) : null}
 
         {dealsDue.length ? (
           <section className="panel">
@@ -601,6 +626,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     const c = conversions(rows);
     const payIds = new Set(rows.filter((l) => l.stage === "paying").map((l) => l.id));
     const { data: subs } = payIds.size ? await supabase.from("subscription_items").select("lead_id, kind, price, discount_pct, ended_on").neq("kind", "once").is("ended_on", null) : { data: [] };
+    const { data: paidRows } = await supabase.from("payments").select("amount, paid_on, due_on").or(`paid_on.not.is.null,due_on.lt.${now}`);
+    const paidIn = ((paidRows ?? []) as { amount: number; paid_on: string | null; due_on: string }[]);
+    const collected = paidIn.filter((p) => p.paid_on && (!since || p.paid_on >= since)).reduce((a, p) => a + Number(p.amount), 0);
+    const overdue = paidIn.filter((p) => !p.paid_on).reduce((a, p) => a + Number(p.amount), 0);
     const arr = yearly(((subs ?? []) as (SubItem & { lead_id: string })[]).filter((x) => payIds.has(x.lead_id)));
     const { data: ev } = rows.length
       ? { data: await fetchAll((a, b) => supabase.from("lead_events").select("lead_id, from_stage, to_stage, at").eq("kind", "stage").order("at").order("id").range(a, b)) }
@@ -635,7 +664,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
               ))}</tbody>
             </table>
           </div>
-          <p className="meta ld-sum"><Icon n="trophy" s={15} /> Από lead σε εγγραφή: <b>{pct(c.signed, c.n)}%</b> · σε πελάτη που πληρώνει: <b>{pct(c.paying, c.n)}%</b> · χάθηκαν {c.lost} · έσοδα συνδρομών <b>{eur(arr)}</b>/χρόνο</p>
+          <p className="meta ld-sum"><Icon n="trophy" s={15} /> Από lead σε εγγραφή: <b>{pct(c.signed, c.n)}%</b> · σε πελάτη που πληρώνει: <b>{pct(c.paying, c.n)}%</b> · χάθηκαν {c.lost} · έσοδα συνδρομών <b>{eur(arr)}</b>/χρόνο · εισπράχθηκαν <b>{eur(collected)}</b>{overdue ? <> · σε καθυστέρηση <b>{eur(overdue)}</b></> : null}</p>
         </section>
 
         <section className="panel">

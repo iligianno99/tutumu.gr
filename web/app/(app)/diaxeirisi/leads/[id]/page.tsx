@@ -19,14 +19,16 @@ import Playbooks from "../Playbooks";
 import { createDeal, updateDeal } from "../dealActions";
 import { DEAL_COLS, DEAL_LOST_REASONS, DEAL_PRODUCTS, DEAL_STAGES, HEALTH, PLAN_PRICE, SUB_COLS, dealAmount, perL, renewalLines, yearly, type SubItem, dealName, dealStageL, eur, healthAction, isDealOpen, type Deal, type Health } from "@/lib/deals";
 import { addDays } from "@/lib/bookings";
+import { PAY_COLS, type Payment } from "@/lib/payments";
+import Payments from "../Payments";
 import "../../../garage.css";
 import "../../../epixeirisi/biz.css";
 import "../../admin.css";
 
 export const metadata: Metadata = { title: "Lead" };
 
-type SP = { ok?: string; error?: string; edit?: string; xathike?: string; plironei?: string; deal?: string; neadeal?: string };
-const OKS: Record<string, string> = { new: "Το lead αποθηκεύτηκε. Στείλε του τον σύνδεσμο εγγραφής.", saved: "Αποθηκεύτηκε.", stage: "Το στάδιο άλλαξε.", log: "Η επαφή καταγράφηκε.", link: "Συνδέθηκε.", deal_new: "Η ευκαιρία αποθηκεύτηκε.", deal_saved: "Η ευκαιρία αποθηκεύτηκε.", deal_won: "Κερδήθηκε· ο πελάτης ενημερώθηκε.", deal_lost: "Σημειώθηκε ως χαμένη.", tomorrow: "Μετατέθηκε για αύριο.", week: "Μετατέθηκε για σε μία εβδομάδα.", noanswer: "Καταγράφηκε: δεν σήκωσε. Ξανά την επόμενη εργάσιμη." };
+type SP = { ok?: string; error?: string; edit?: string; xathike?: string; neapliromi?: string; plirothike?: string; doseis?: string; allagi?: string; plironei?: string; deal?: string; neadeal?: string };
+const OKS: Record<string, string> = { pay_new: "Η πληρωμή αποθηκεύτηκε.", pay_paid: "Σημειώθηκε ως πληρωμένη.", pay_undo: "Η πληρωμή άνοιξε ξανά.", pay_split: "Χωρίστηκε σε δόσεις.", pay_saved: "Αποθηκεύτηκε.", pay_deleted: "Η πληρωμή διαγράφηκε.", new: "Το lead αποθηκεύτηκε. Στείλε του τον σύνδεσμο εγγραφής.", saved: "Αποθηκεύτηκε.", stage: "Το στάδιο άλλαξε.", log: "Η επαφή καταγράφηκε.", link: "Συνδέθηκε.", deal_new: "Η ευκαιρία αποθηκεύτηκε.", deal_saved: "Η ευκαιρία αποθηκεύτηκε.", deal_won: "Κερδήθηκε· ο πελάτης ενημερώθηκε.", deal_lost: "Σημειώθηκε ως χαμένη.", tomorrow: "Μετατέθηκε για αύριο.", week: "Μετατέθηκε για σε μία εβδομάδα.", noanswer: "Καταγράφηκε: δεν σήκωσε. Ξανά την επόμενη εργάσιμη." };
 const ST_L: Record<string, string> = { active: "ενεργή", pending: "προς έγκριση", rejected: "απορρίφθηκε" };
 /** Upsell pricing: yearly or once, discount, and (yearly) what it costs until the next renewal. */
 function UpsellPricing({ id, d }: { id: string; d?: Deal }) {
@@ -71,11 +73,13 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const takenIds = new Set((taken ?? []).map((t) => t.business_id));
   const freeBiz = (free ?? []).filter((b) => !takenIds.has(b.id));
   const bookings = biz ? (await supabase.from("bookings").select("id", { count: "exact", head: true }).eq("business_id", biz.id).neq("status", "cancelled")).count ?? 0 : 0;
-  const [{ data: dl }, { data: hl }, { data: si }] = await Promise.all([
+  const [{ data: dl }, { data: hl }, { data: si }, { data: pl }] = await Promise.all([
     supabase.from("deals").select(DEAL_COLS).eq("lead_id", id).order("created_at", { ascending: false }),
     l.business_id ? supabase.rpc("admin_business_health") : Promise.resolve({ data: [] }),
     supabase.from("subscription_items").select(SUB_COLS).eq("lead_id", id).order("created_at"),
+    supabase.from("payments").select(PAY_COLS).eq("lead_id", id),
   ]);
+  const pays = (pl ?? []) as Payment[];
   const deals = (dl ?? []) as Deal[];
   const items = (si ?? []) as SubItem[];
   const sub = renewalLines(items);
@@ -225,6 +229,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           ) : !sp.neadeal ? <p className="meta">Καμία ευκαιρία ακόμα.{l.stage === "paying" ? " Η ανανέωση ανοίγει μόνη της 45 μέρες πριν τη λήξη." : ""}</p> : null}
         </section>
       ) : null}
+
+      {showDeals || pays.length ? <Payments leadId={l.id} pays={pays} sp={sp} now={now} suggest={sub.total} /> : null}
 
       {!blocked ? (
         <section className="panel">
