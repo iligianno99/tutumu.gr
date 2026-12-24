@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
+import type { AdminUser } from "@/lib/adminUsers";
 import Icon, { type IconName } from "@/components/Icon";
 import DateInput from "@/components/DateInput";
 import AdminChart, { type Series } from "@/components/AdminChart";
@@ -131,7 +132,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   }
   const refByBiz = [...refMap.values()].sort((a, z) => z.d + z.b * 5 - (a.d + a.b * 5));
   const ymdGr = (ts: string) => new Intl.DateTimeFormat("el-GR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Athens" }).format(new Date(ts));
-  const [{ data, error }, { data: ser }, { data: chs }, { data: eng }, { data: gr }, { data: ac }, { data: rv }] = await Promise.all([
+  const [{ data, error }, { data: ser }, { data: chs }, { data: eng }, { data: gr }, { data: ac }, { data: rv }, { data: au }, { data: jb }] = await Promise.all([
     supabase.rpc("admin_stats", { p_from: from, p_to: to }),
     supabase.rpc("admin_series", { p_from: from, p_to: to }),
     supabase.rpc("admin_channels", { p_from: from, p_to: to }),
@@ -139,7 +140,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
     supabase.rpc("admin_growth", { p_from: from, p_to: to }),
     supabase.rpc("admin_activity", { p_from: from, p_to: to }),
     supabase.rpc("admin_revenue_readiness"),
+    supabase.rpc("admin_users"),
+    supabase.rpc("admin_jobs", { p_from: from, p_to: to }),
   ]);
+  // Jobs can be entered without a booking: who entered them and how many are tied to a booking or a business (migration 91).
+  const jobs = (jb ?? null) as null | Record<"total" | "by_driver" | "by_business" | "with_booking" | "business_no_booking" | "driver_with_business" | "driver_alone" | "for_invite" | "with_cost" | "with_km" | "backdated" | "drivers" | "businesses", number>;
+  // Page onboarding of real businesses (almost all get approved, so this matters more than the approval queue):
+  // average of the 7 checklist items (biz_complete, bizChecklist) and how many reached 100%.
+  const bizU = ((au ?? []) as AdminUser[]).filter((u) => u.role === "business" && !u.test && !/\(test\)/i.test(u.business ?? "") && u.business_status !== "rejected");
+  const onb = { n: bizU.length, full: bizU.filter((u) => u.biz_complete >= 100).length, avg: bizU.length ? Math.round(bizU.reduce((a, u) => a + Number(u.biz_complete || 0), 0) / bizU.length) : 0 };
   const series = ser as Series | null;
   // «Σύσταση φίλου»: the source is a ref code; show who shared the link.
   const ch = chs as Channels | null;
@@ -241,8 +250,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
         <section aria-labelledby="kp-biz"><h2 id="kp-biz" className="kp-h"><Icon n="store" s={16} /> Επιχειρήσεις</h2>
           <div className="kp">
             <Kpi icon="store" tone="pv" label="Νέες επιχειρήσεις" value={b.active} sub={`${b.signed} εγγράφηκαν στην περίοδο`} />
-            <Kpi icon="badge" tone="pv" label="Ενεργές" value={b.active_total} sub="σελίδες στον κατάλογο" />
-            <Kpi icon="alert" tone="pv" label="Προς έγκριση" value={b.pending_total} sub={b.pending_total ? "Πάτα για έγκριση →" : "τίποτα σε αναμονή"} href={b.pending_total ? "/diaxeirisi/epixeiriseis?k=pending" : undefined} alert={b.pending_total > 0} />
+            <Kpi icon="badge" tone="pv" label="Ενεργές" value={b.active_total} sub={b.pending_total ? `σελίδες στον κατάλογο · ${b.pending_total} προς έγκριση →` : "σελίδες στον κατάλογο"} href={b.pending_total ? "/diaxeirisi/epixeiriseis?k=pending" : undefined} alert={b.pending_total > 0} />
+            <Kpi icon="gauge" tone="pv" label="Onboarding σελίδας" value={`${onb.avg}%`} sub={onb.n ? `${onb.full} από ${onb.n} ολοκλήρωσαν τη σελίδα${onb.full < onb.n ? " · δες ποιες λείπουν →" : ""}` : "καμία επιχείρηση ακόμα"} href={onb.full < onb.n ? "/diaxeirisi/xristes?rolos=business&plir=lt100" : undefined} />
             <Kpi icon="mail" tone="pv" label="Προσκλήσεις σε πελάτες" value={g ? g.invites.created : "—"} pctOf={g && g.invites.created ? [g.invites.claimed, g.invites.created] : undefined} pctLabel="αποδοχή" sub={g ? `${g.invites.claimed} αποδέχτηκαν` : "χωρίς δεδομένα"} />
           </div>
         </section>
@@ -254,6 +263,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
             <Kpi icon="star" tone="b" label="Κριτικές" value={b.reviews} pctOf={b.completed ? [b.reviews, b.completed] : undefined} sub="μετά από ολοκληρωμένα" />
           </div>
         </section>
+        {jobs ? (
+          <section aria-labelledby="kp-jb"><h2 id="kp-jb" className="kp-h"><Icon n="wrench" s={16} /> Εργασίες</h2>
+            <div className="kp">
+              <Kpi icon="wrench" tone="s" label="Εργασίες" value={jobs.total} sub={`${jobs.with_booking} από ραντεβού · ${jobs.total - jobs.with_booking} χωρίς ραντεβού`} />
+              <Kpi icon="store" tone="s" label="Από επιχειρήσεις" value={jobs.by_business} pctOf={[jobs.by_business, jobs.total]} sub={`${jobs.businesses} επιχειρήσεις · ${jobs.business_no_booking} χωρίς ραντεβού${jobs.for_invite ? ` · ${jobs.for_invite} σε πελάτες χωρίς λογαριασμό` : ""}`} />
+              <Kpi icon="car" tone="s" label="Από οδηγούς" value={jobs.by_driver} pctOf={[jobs.by_driver, jobs.total]} sub={`${jobs.drivers} οδηγοί · ${jobs.driver_with_business} σε επιχείρηση του Tutumu`} />
+              <Kpi icon="euro" tone="s" label="Με κόστος" value={jobs.with_cost} pctOf={[jobs.with_cost, jobs.total]} sub={`${jobs.backdated} παλιές εργασίες (ιστορικό)`} />
+            </div>
+          </section>
+        ) : null}
       </div>
       <h2 className="grp jump-t" id="g-anaptyxi"><Icon n="chart" s={20} /> Ανάπτυξη <small>επισκέψεις, εγγραφές και από πού ήρθαν</small></h2>
       {series ? <div id="grafima" className="jump-t"><AdminChart data={series} nowHour={nowHour} /></div> : null}
