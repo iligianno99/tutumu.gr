@@ -184,7 +184,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
     ["Χρήστες", [
       goal("Εγγραφές οδηγών", d.signed, 30, 15, "στόχος 30 πραγματικοί οδηγοί", "", `${d.signed} / 30`),
       goal("Έβαλαν αυτοκίνητο", pct(d.car, d.signed), 70, 50, "στόχος ≥ 70%"),
-      goal("Μέσο σκορ φακέλου", d.avg_score ?? 0, 60, 40, "στόχος ≥ 60", ""),
+      goal("Μέση συμπλήρωση αυτοκινήτου", d.avg_score ?? 0, 60, 40, "στόχος ≥ 60% · το «Το όχημα είναι στο X%» του γκαράζ"),
       goal("ΚΤΕΟ & ασφάλεια", pct(d.kteo_ins, d.car), 50, 30, "στόχος ≥ 50% των αυτοκινήτων"),
       goal("Έγραψαν εργασία", pct(d.job, d.signed), 30, 15, "στόχος ≥ 30%"),
       d.old_enough ? goal("Επέστρεψαν σε 30 μέρες", pct(d.back30, d.old_enough), 40, 20, `στόχος ≥ 40% · από ${d.old_enough} με 30+ μέρες`)
