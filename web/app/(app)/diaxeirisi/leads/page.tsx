@@ -40,6 +40,9 @@ const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
 const eur = (n: number) => n.toLocaleString("el-GR", { style: "currency", currency: "EUR" });
 const dd = (n: number) => `${n} ${n === 1 ? "μέρα" : "μέρες"}`;
 
+/** Legend of the map coverage colours (`coverTone()` in lib/leads.ts). Module level: the page calls SalesMap after its own return. */
+const COVER: [string, string][] = [["c0", "καμία ακόμα"], ["c1", "κάτω από 25%"], ["c2", "25–49%"], ["c3", "50–74%"], ["c4", "75% και πάνω"]];
+
 export default async function Page({ searchParams }: { searchParams: Promise<SP> }) {
   await requireRole("admin");
   const sp = await searchParams;
@@ -69,9 +72,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   const pipe: Pipe = PIPES.some(([k]) => k === sp.pipe) ? sp.pipe as Pipe : "sales";
   // Map: coordinates per area name (migration 87) and the areas of businesses already on Tutumu
   const [{ data: gd }, { data: bd }] = view === "pipeline" && pipe === "sales" && vw === "xartis"
-    ? await Promise.all([supabase.from("area_geo").select("key, name, lat, lon"), supabase.from("businesses").select("area, name").eq("status", "active")])
+    ? await Promise.all([supabase.from("area_geo").select("key, name, lat, lon, shape, shape_name, shape_at"), supabase.from("businesses").select("area, name").eq("status", "active")])
     : [{ data: [] }, { data: [] }];
-  const geo = new Map(((gd ?? []) as { key: string; name: string; lat: number | null; lon: number | null }[]).map((g) => [g.key, g]));
+  const geo = new Map(((gd ?? []) as { key: string; name: string; lat: number | null; lon: number | null; shape: unknown; shape_name: string | null; shape_at: string | null }[]).map((g) => [g.key, g]));
   const bizAreas = ((bd ?? []) as { area: string | null; name: string }[]).filter((b) => b.area && !/\(test\)/i.test(b.name)).map((b) => b.area!);
 
   const nextText = (l: Lead) => `${l.next_action || "Επόμενη ενέργεια"}${l.next_at ? ` · ${l.next_at === now ? "σήμερα" : fmtDate(l.next_at)}` : ""}`;
@@ -513,8 +516,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     );
   }
 
-  const COVER: [string, string][] = [["c0", "καμία ακόμα"], ["c1", "κάτω από 25%"], ["c2", "25–49%"], ["c3", "50–74%"], ["c4", "75% και πάνω"]];
-
   function SalesMap({ rows, href }: { rows: Lead[]; href: (o?: Record<string, string>) => string }) {
     const by = new Map<string, Lead[]>();
     for (const l of rows) { const k = areaKey(l.area); if (k) (by.get(k) ?? by.set(k, []).get(k)!).push(l); }
@@ -536,23 +537,32 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
       const inLeads = a.onT + a.paying, extra = Math.max(0, a.biz - inLeads);
       return { ...a, won: inLeads + extra, den: a.total + extra };
     }).sort((a, b) => b.den - a.den || b.won - a.won);
+    // One boundary is drawn once: when two areas fall in the same one (Κυψέλη and Αθήνα in «Δήμος Αθηναίων»), the area whose name it carries keeps it.
+    const owner = new Map<string, string>();
+    for (const a of list) {
+      const n = geo.get(a.key)?.shape_name; if (!n) continue;
+      const cur = owner.get(n);
+      if (!cur || (!areaKey(n).includes(cur) && areaKey(n).includes(a.key))) owner.set(n, a.key);
+    }
+    const shapeOf = (k: string) => { const g = geo.get(k); return g?.shape && g.shape_name && owner.get(g.shape_name) === k ? g.shape : null; };
     const onRank = (l: Lead) => (l.stage === "paying" ? 0 : l.stage === "active" ? 1 : l.stage === "signed" ? 2 : l.stage === "lost" ? 9 : isPool(l) ? 5 : 3);
     const onMap = list.filter((a) => a.lat !== null && a.lon !== null).map((a) => ({
-      key: a.key, name: a.name, lat: a.lat!, lon: a.lon!, total: a.total, pool: a.pool, leads: a.leads, work: a.work, onT: a.onT, paying: a.paying, lost: a.lost, biz: a.biz, won: a.won, den: a.den,
+      key: a.key, name: a.name, lat: a.lat!, lon: a.lon!, shape: shapeOf(a.key), total: a.total, pool: a.pool, leads: a.leads, work: a.work, onT: a.onT, paying: a.paying, lost: a.lost, biz: a.biz, won: a.won, den: a.den,
       list: [...a.ls].sort((x, y) => onRank(x) - onRank(y) || x.name.localeCompare(y.name, "el")).slice(0, 25)
         .map((l) => ({ id: l.id, name: l.name, stage: isPool(l) ? "Βάση" : STAGE_L[l.stage], on: ["signed", "active", "paying"].includes(l.stage) })),
     }));
     const missing = list.filter((a) => !geo.has(a.key));
+    const noShape = list.filter((a) => a.lat !== null && !geo.get(a.key)?.shape_at);
     const notFound = list.filter((a) => geo.has(a.key) && a.lat === null);
     const listHref = href({ vw: "lista", per: "" });
     return (
       <>
-        <p className="meta lb-help"><Icon n="info" s={15} /> Κάθε κύκλος είναι μία περιοχή και γράφει πόσες επιχειρήσεις της είναι στο Tutumu από όλες (με τα φίλτρα σου). Όσο μεγαλύτερος, τόσο περισσότερες επιχειρήσεις· το χρώμα δείχνει πόσο κοντά είμαστε να μπουν όλες. Πάτα έναν κύκλο για τις επιχειρήσεις.</p>
+        <p className="meta lb-help"><Icon n="info" s={15} /> Κάθε περιοχή χρωματίζεται στα όριά της και ο κύκλος της γράφει πόσες επιχειρήσεις της είναι στο Tutumu από όλες (με τα φίλτρα σου). Όσο μεγαλύτερος, τόσο περισσότερες επιχειρήσεις· το χρώμα δείχνει πόσο κοντά είμαστε να μπουν όλες. Πάτα έναν κύκλο για τις επιχειρήσεις.</p>
         <AreaMap areas={onMap} listHref={listHref} />
         <div className="am-key" aria-hidden="true">{COVER.map(([c, t]) => <span key={c}><i className={`am-dot ${c}`} /> {t}</span>)}</div>
-        {missing.length ? (
+        {missing.length || noShape.length ? (
           <form action={locateAreas} className="ld-nonext-bar"><Pending /><input type="hidden" name="back" value={href()} />
-            <Icon n="alert" s={18} /> <span><b>{missing.length} περιοχές δεν είναι ακόμα στον χάρτη</b> ({missing.slice(0, 4).map((a) => a.name).join(", ")}{missing.length > 4 ? "…" : ""}).</span>
+            <Icon n="alert" s={18} /> <span>{missing.length ? <><b>{missing.length} περιοχές δεν είναι ακόμα στον χάρτη</b> ({missing.slice(0, 4).map((a) => a.name).join(", ")}{missing.length > 4 ? "…" : ""}).</> : <><b>{noShape.length} περιοχές χωρίς όρια</b> ({noShape.slice(0, 4).map((a) => a.name).join(", ")}{noShape.length > 4 ? "…" : ""}).</>}</span>
             <button className="btn ghost sm"><Icon n="pin" s={16} /> Βρες τες</button>
           </form>
         ) : null}
