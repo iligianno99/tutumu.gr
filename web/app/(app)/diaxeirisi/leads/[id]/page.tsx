@@ -16,14 +16,17 @@ import { Fact, H, StageBadge } from "../Bits";
 import HeatPick from "../HeatPick";
 import SocialMsg from "../SocialMsg";
 import Playbooks from "../Playbooks";
+import { createDeal, updateDeal } from "../dealActions";
+import { DEAL_COLS, DEAL_LOST_REASONS, DEAL_PRODUCTS, DEAL_STAGES, HEALTH, dealAmount, dealName, dealStageL, eur, healthAction, isDealOpen, type Deal, type Health } from "@/lib/deals";
+import { addDays } from "@/lib/bookings";
 import "../../../garage.css";
 import "../../../epixeirisi/biz.css";
 import "../../admin.css";
 
 export const metadata: Metadata = { title: "Lead" };
 
-type SP = { ok?: string; error?: string; edit?: string; xathike?: string; plironei?: string };
-const OKS: Record<string, string> = { new: "Το lead αποθηκεύτηκε. Στείλε του τον σύνδεσμο εγγραφής.", saved: "Αποθηκεύτηκε.", stage: "Το στάδιο άλλαξε.", log: "Η επαφή καταγράφηκε.", link: "Συνδέθηκε.", noanswer: "Καταγράφηκε: δεν σήκωσε. Ξανά την επόμενη εργάσιμη." };
+type SP = { ok?: string; error?: string; edit?: string; xathike?: string; plironei?: string; deal?: string; neadeal?: string };
+const OKS: Record<string, string> = { new: "Το lead αποθηκεύτηκε. Στείλε του τον σύνδεσμο εγγραφής.", saved: "Αποθηκεύτηκε.", stage: "Το στάδιο άλλαξε.", log: "Η επαφή καταγράφηκε.", link: "Συνδέθηκε.", deal_new: "Η ευκαιρία αποθηκεύτηκε.", deal_saved: "Η ευκαιρία αποθηκεύτηκε.", deal_won: "Κερδήθηκε· ο πελάτης ενημερώθηκε.", deal_lost: "Σημειώθηκε ως χαμένη.", tomorrow: "Μετατέθηκε για αύριο.", week: "Μετατέθηκε για σε μία εβδομάδα.", noanswer: "Καταγράφηκε: δεν σήκωσε. Ξανά την επόμενη εργάσιμη." };
 const ST_L: Record<string, string> = { active: "ενεργή", pending: "προς έγκριση", rejected: "απορρίφθηκε" };
 const when = (s: string) => new Date(s).toLocaleString("el-GR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Athens" });
 
@@ -44,6 +47,13 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const takenIds = new Set((taken ?? []).map((t) => t.business_id));
   const freeBiz = (free ?? []).filter((b) => !takenIds.has(b.id));
   const bookings = biz ? (await supabase.from("bookings").select("id", { count: "exact", head: true }).eq("business_id", biz.id).neq("status", "cancelled")).count ?? 0 : 0;
+  const [{ data: dl }, { data: hl }] = await Promise.all([
+    supabase.from("deals").select(DEAL_COLS).eq("lead_id", id).order("created_at", { ascending: false }),
+    l.business_id ? supabase.rpc("admin_business_health") : Promise.resolve({ data: [] }),
+  ]);
+  const deals = (dl ?? []) as Deal[];
+  const health = ((hl ?? []) as Health[]).find((h) => h.business_id === l.business_id);
+  const showDeals = !!l.business_id || l.stage === "paying" || deals.length > 0;
   const links = contactLinks(l);
   const cur = stageIx(l.stage);
   const now = today();
@@ -90,6 +100,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <form action={setStage} className="ld-sub" id="stage-pay"><Pending /><input type="hidden" name="id" value={l.id} /><input type="hidden" name="stage" value="paying" />
             <div className="two"><div><label htmlFor="pplan">Πακέτο</label><input id="pplan" name="plan" defaultValue={l.plan ?? ""} /></div>
               <div><label htmlFor="pmrr">Μηνιαίο ποσό (€)</label><input id="pmrr" name="mrr" inputMode="decimal" defaultValue={l.mrr ?? ""} /></div></div>
+            <div className="two"><div><label htmlFor="pmon">Περίοδος που πλήρωσε</label><select id="pmon" name="renew_months" defaultValue={String(l.renew_months ?? 12)}>{[[1, "1 μήνας"], [3, "3 μήνες"], [6, "6 μήνες"], [12, "12 μήνες"], [24, "24 μήνες"]].map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></div>
+              <div><label htmlFor="pren">Λήγει στις (αν το ξέρεις)</label><DateInput id="pren" name="renews_at" defaultValue={l.renews_at ?? ""} /></div></div>
+            <p className="meta">Αν δεν βάλεις ημερομηνία, η λήξη μετριέται από σήμερα. 45 μέρες πριν, ο πελάτης μπαίνει μόνος του στο pipeline «Ανανεώσεις».</p>
             <button className="btn sm ok"><Icon n="euro" s={16} /> Έγινε πελάτης</button>
           </form>
         ) : null}
@@ -107,6 +120,73 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         ) : <Link className="ld-lost" href={`/diaxeirisi/leads/${l.id}?xathike=1#lost`}><Icon n="x" s={15} /> Σήμανση ως χαμένο</Link>}
         {l.stage === "lost" ? <p className="meta">Πάτα ένα στάδιο για να το ανοίξεις ξανά.</p> : null}
       </section>
+
+      {showDeals ? (
+        <section className="panel" id="deals">
+          <div className="ld-h"><H i="redo" n={deals.filter((d) => isDealOpen(d.stage)).length}>Ανανεώσεις & upselling</H>
+            <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
+              <Link className="btn ghost sm" href={`/diaxeirisi/leads/${l.id}?neadeal=upsell#deals`}><Icon n="spark" s={16} /> Upselling</Link>
+              {l.stage === "paying" ? <Link className="btn ghost sm" href={`/diaxeirisi/leads/${l.id}?neadeal=renewal#deals`}><Icon n="redo" s={16} /> Ανανέωση</Link> : null}
+            </div>
+          </div>
+          {l.stage === "paying" ? <p className="meta"><Icon n="flag" s={14} /> {l.renews_at ? `Η περίοδος που πλήρωσε λήγει στις ${fmtDate(l.renews_at)} (κάθε ${l.renew_months} ${l.renew_months === 1 ? "μήνα" : "μήνες"}).` : <>Δεν έχει ημερομηνία ανανέωσης. <Link href={`/diaxeirisi/leads/${l.id}?plironei=1#stage-pay`}>Όρισέ την</Link>.</>}</p> : null}
+          {sp.neadeal === "upsell" || sp.neadeal === "renewal" ? (
+            <form action={createDeal} className="ld-sub"><Pending /><input type="hidden" name="lead_id" value={l.id} /><input type="hidden" name="pipeline" value={sp.neadeal} />
+              <b>{sp.neadeal === "renewal" ? "Νέα ανανέωση" : "Νέα ευκαιρία upselling"}</b>
+              {sp.neadeal === "upsell" ? (
+                <fieldset className="ld-fs"><legend>Τι θα του προτείνεις;</legend>
+                  <div className="chips ld-kinds">{DEAL_PRODUCTS.map((x) => <label key={x.k} className="chip"><input type="radio" name="product" value={x.k} required /> {x.l}{x.amount ? ` · ${eur(x.amount)}${x.monthly ? "/μήνα" : ""}` : ""}</label>)}</div>
+                </fieldset>
+              ) : null}
+              <div className="two"><div><label htmlFor="ndt">Τίτλος (προαιρετικά)</label><input id="ndt" name="title" maxLength={120} placeholder={sp.neadeal === "renewal" ? l.plan ?? "Συνδρομή" : "π.χ. Pro ετήσιο με έκπτωση"} /></div>
+                <div><label htmlFor="nda">Ποσό € (κενό = τιμή καταλόγου)</label><input id="nda" name="amount" inputMode="decimal" defaultValue={sp.neadeal === "renewal" ? l.mrr ?? "" : ""} /></div></div>
+              <div className="two"><div><label htmlFor="ndd">{sp.neadeal === "renewal" ? "Λήγει στις" : "Αναμένεται κλείσιμο"}</label><DateInput id="ndd" name="due_at" defaultValue={sp.neadeal === "renewal" ? l.renews_at ?? "" : ""} /></div>
+                <div><label htmlFor="ndx">Επόμενη ενέργεια</label><input id="ndx" name="next_action" defaultValue={sp.neadeal === "renewal" ? "Επικοινωνία για ανανέωση" : "Πρόταση"} maxLength={200} /></div></div>
+              <label htmlFor="ndn">Πότε</label><DateInput id="ndn" name="next_at" defaultValue={addDays(now, 1)} min={now} required />
+              <label htmlFor="ndo">Σημειώσεις</label><textarea id="ndo" name="notes" rows={2} maxLength={1000} />
+              <div className="row" style={{ gap: 8, marginTop: 10 }}><button className="btn sm ok"><Icon n="check" s={16} /> Αποθήκευση</button><Link className="btn ghost sm" href={`/diaxeirisi/leads/${l.id}#deals`}>Άκυρο</Link></div>
+            </form>
+          ) : null}
+          {deals.length ? (
+            <ul className="dl-list">{deals.map((d) => {
+              const stages = [...DEAL_STAGES[d.pipeline], { k: "lost", l: dealStageL(d.pipeline, "lost") }];
+              return (
+                <li key={d.id} className={isDealOpen(d.stage) ? "" : "closed"}>
+                  <div className="ld-row"><b>{d.pipeline === "renewal" ? "Ανανέωση" : "Upselling"}: {dealName(d)}</b><span className={`ld-st d-${d.stage}`}>{dealStageL(d.pipeline, d.stage)}</span></div>
+                  <span className="ld-facts">
+                    {d.amount ? <Fact i="euro">{dealAmount(d)}</Fact> : null}
+                    {d.due_at ? <Fact i="flag">{d.pipeline === "renewal" ? "λήξη" : "κλείσιμο"} {fmtDate(d.due_at)}</Fact> : null}
+                    {isDealOpen(d.stage) && d.next_at ? <Fact i="cal">{d.next_action || "Επικοινωνία"} · {d.next_at === now ? "σήμερα" : fmtDate(d.next_at)}</Fact> : null}
+                    {d.closed_at ? <Fact i="clock">έκλεισε {fmtDate(d.closed_at.slice(0, 10))}</Fact> : null}
+                    {d.lost_reason ? <Fact i="x">{d.lost_reason}</Fact> : null}
+                  </span>
+                  {d.notes ? <p className="meta">{d.notes}</p> : null}
+                  {sp.deal === d.id ? (
+                    <form action={updateDeal} className="ld-sub"><Pending /><input type="hidden" name="id" value={d.id} />
+                      <fieldset className="ld-fs"><legend>Στάδιο</legend>
+                        <div className="chips ld-kinds">{stages.map((x) => <label key={x.k} className={`chip${x.k === "lost" ? " dl-lost" : ""}`}><input type="radio" name="stage" value={x.k} defaultChecked={x.k === d.stage} /> {x.l}</label>)}</div>
+                      </fieldset>
+                      <div className="two"><div><label htmlFor={`t-${d.id}`}>Τίτλος</label><input id={`t-${d.id}`} name="title" defaultValue={d.title ?? ""} maxLength={120} /></div>
+                        <div><label htmlFor={`a-${d.id}`}>Ποσό €</label><input id={`a-${d.id}`} name="amount" inputMode="decimal" defaultValue={d.amount ?? ""} /></div></div>
+                      <label className="ld-check"><input type="checkbox" name="monthly" defaultChecked={d.monthly} /> Μηνιαίο ποσό (αλλιώς εφάπαξ)</label>
+                      <div className="two"><div><label htmlFor={`d-${d.id}`}>{d.pipeline === "renewal" ? "Λήγει στις" : "Αναμένεται κλείσιμο"}</label><DateInput id={`d-${d.id}`} name="due_at" defaultValue={d.due_at ?? ""} /></div>
+                        <div><label htmlFor={`x-${d.id}`}>Επόμενη ενέργεια</label><input id={`x-${d.id}`} name="next_action" defaultValue={d.next_action ?? "Επικοινωνία"} maxLength={200} /></div></div>
+                      <label htmlFor={`n-${d.id}`}>Πότε (για ανοιχτή ευκαιρία)</label><DateInput id={`n-${d.id}`} name="next_at" defaultValue={d.next_at ?? addDays(now, 1)} />
+                      <fieldset className="ld-fs"><legend>Αν χάθηκε, γιατί;</legend>
+                        <div className="chips ld-kinds">{DEAL_LOST_REASONS.map(([k, t]) => <label key={k} className="chip"><input type="radio" name="lost_code" value={k} defaultChecked={d.lost_code === k} /> {t}</label>)}</div>
+                        <input name="lost_reason" aria-label="Λεπτομέρειες" maxLength={300} placeholder="Λεπτομέρειες (προαιρετικά)" />
+                      </fieldset>
+                      <label htmlFor={`o-${d.id}`}>Σημειώσεις</label><textarea id={`o-${d.id}`} name="notes" rows={2} maxLength={1000} defaultValue={d.notes ?? ""} />
+                      {d.pipeline === "renewal" ? <p className="meta">«Ανανεώθηκε»: η λήξη πάει {l.renew_months} μήνες μετά και το ποσό γίνεται το μηνιαίο του πελάτη. «Δεν ανανέωσε»: το lead γίνεται «Χάθηκε» με επανεπικοινωνία σε 3 μήνες.</p> : <p className="meta">«Κερδήθηκε» με μηνιαίο ποσό: προστίθεται στο μηνιαίο και στο πακέτο του πελάτη.</p>}
+                      <div className="row" style={{ gap: 8, marginTop: 10 }}><button className="btn sm ok"><Icon n="check" s={16} /> Αποθήκευση</button><Link className="btn ghost sm" href={`/diaxeirisi/leads/${l.id}#deals`}>Άκυρο</Link></div>
+                    </form>
+                  ) : <Link className="btn ghost sm" href={`/diaxeirisi/leads/${l.id}?deal=${d.id}#deals`}><Icon n="edit" s={16} /> Αλλαγή</Link>}
+                </li>
+              );
+            })}</ul>
+          ) : !sp.neadeal ? <p className="meta">Καμία ευκαιρία ακόμα.{l.stage === "paying" ? " Η ανανέωση ανοίγει μόνη της 45 μέρες πριν τη λήξη." : ""}</p> : null}
+        </section>
+      ) : null}
 
       {!blocked ? (
         <section className="panel">
@@ -162,6 +242,15 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <>
             <p><b>{biz.status === "active" ? <Link href={`/epixeiriseis/${biz.slug}`}>{biz.name}</Link> : biz.name}</b> <span className="meta">· {ST_L[biz.status] ?? biz.status} · εγγραφή {fmtDate(biz.created_at.slice(0, 10))}</span></p>
             <div className="crm-nums"><span><Icon n="eye" s={15} /> <b>{Number((biz.stats as Record<string, number> | null)?.views ?? 0)}</b> προβολές</span><span><Icon n="cal" s={15} /> <b>{bookings}</b> ραντεβού</span><span><Icon n="star" s={15} /> <b>{biz.review_count}</b> κριτικές</span></div>
+            {health ? (
+              <div className={`hl-box ${health.level}`}>
+                <span className={`hl-ring ${health.level}`} style={{ ["--p" as string]: health.score }} aria-label={`Υγεία ${health.score} από 100`}><b>{health.score}</b></span>
+                <div><b>Υγεία πελάτη: {HEALTH[health.level].l}</b>
+                  {health.reasons.length ? <ul className="hl-why">{health.reasons.map((r) => <li key={r}><Icon n="alert" s={13} /> {r}</li>)}</ul> : <p className="meta">Όλα καλά.</p>}
+                  <p className="hl-act"><Icon n="arrow" s={15} /> <b>{healthAction(health)}</b></p>
+                </div>
+              </div>
+            ) : null}
             {biz.status === "pending" ? <p className="meta"><Link href="/diaxeirisi/epixeiriseis?k=pending">Έγκριση της σελίδας</Link>: το lead γίνεται «Ενεργή» αυτόματα.</p> : null}
           </>
         ) : (

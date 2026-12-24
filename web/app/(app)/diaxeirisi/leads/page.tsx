@@ -14,6 +14,9 @@ import { addDays } from "@/lib/bookings";
 import { fmtDate, today } from "@/lib/cars";
 import { quickOutcome, setNext, syncBrevo } from "./actions";
 import LeadBoard, { type BoardCard } from "./LeadBoard";
+import DealBoard, { type DealCard } from "./DealBoard";
+import { dealOutcome, healthNext, healthUpsell } from "./dealActions";
+import { DEAL_COLS, DEAL_PRODUCTS, DEAL_STAGES, HEALTH, PIPES, dealAmount, dealName, dealStageL, healthAction, isDealOpen, type Deal, type Health, type Pipe } from "@/lib/deals";
 import Playbooks from "./Playbooks";
 import { Empty, Fact, H, HeatBadge, StageBadge } from "./Bits";
 import type { IconName } from "@/components/Icon";
@@ -23,12 +26,12 @@ import "../admin.css";
 
 export const metadata: Metadata = { title: "CRM" };
 
-type SP = { pl?: string; v?: string; q?: string; stadio?: string; p?: string; ok?: string; error?: string; ola?: string; th?: string; c?: string };
-const VIEWS: [string, string, IconName][] = [["pipeline", "Pipeline", "kanban"], ["simera", "Σήμερα", "sun"], ["lista", "Λίστα", "list"], ["perioxes", "Περιοχές", "map"], ["anafores", "Αναφορές", "chart"], ["senaria", "Σενάρια", "book"]];
+type SP = { pipe?: string; pl?: string; v?: string; q?: string; stadio?: string; p?: string; ok?: string; error?: string; ola?: string; th?: string; c?: string };
+const VIEWS: [string, string, IconName][] = [["pipeline", "Pipeline", "kanban"], ["simera", "Σήμερα", "sun"], ["ygeia", "Υγεία", "gauge"], ["lista", "Λίστα", "list"], ["perioxes", "Περιοχές", "map"], ["anafores", "Αναφορές", "chart"], ["senaria", "Σενάρια", "book"]];
 const PERIODS: [string, string][] = [["", "Όλα"], ["30", "30 ημέρες"], ["90", "90 ημέρες"]];
 const OKS: Record<string, string> = {
   deleted: "Το lead διαγράφηκε.", noanswer: "Καταγράφηκε: δεν απάντησε. Ξανά την επόμενη εργάσιμη.", tomorrow: "Μετατέθηκε για την επόμενη εργάσιμη.",
-  week: "Μετατέθηκε για σε μία εβδομάδα.", next: "Η επόμενη ενέργεια αποθηκεύτηκε.", batch_0: "Δεν έμεινε κανένα lead στη λίστα.",
+  week: "Μετατέθηκε για σε μία εβδομάδα.", deal_new: "Η ευκαιρία αποθηκεύτηκε.", health_next: "Μπήκε στο «Σήμερα» με την προτεινόμενη ενέργεια.", next: "Η επόμενη ενέργεια αποθηκεύτηκε.", batch_0: "Δεν έμεινε κανένα lead στη λίστα.",
 };
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
 const eur = (n: number) => n.toLocaleString("el-GR", { style: "currency", currency: "EUR" });
@@ -45,6 +48,20 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   const open = all.filter((l) => isOpen(l.stage));
   const due = all.filter((l) => l.next_at && l.next_at <= now && l.stage !== "paying").sort((a, b) => a.next_at!.localeCompare(b.next_at!) || a.created_at.localeCompare(b.created_at));
   const noNext = open.filter((l) => !l.next_at && !isPool(l));
+  // Renewal / Upselling deals (renewals open on their own 45 days before the paid period ends) and customer health.
+  await supabase.rpc("crm_sync");
+  const [{ data: dl }, { data: hl }] = await Promise.all([
+    supabase.from("deals").select(DEAL_COLS).or(`closed_at.is.null,closed_at.gte.${addDays(now, -90)}`).order("created_at", { ascending: false }).limit(1000),
+    supabase.rpc("admin_business_health"),
+  ]);
+  const deals = (dl ?? []) as Deal[];
+  const health = ((hl ?? []) as Health[]).filter((h) => !h.is_test && h.status !== "rejected");
+  const leadById = new Map(all.map((l) => [l.id, l]));
+  const healthByLead = new Map(health.filter((h) => h.lead_id).map((h) => [h.lead_id!, h]));
+  const openDeals = deals.filter((d) => isDealOpen(d.stage));
+  const dealsDue = openDeals.filter((d) => d.next_at && d.next_at <= now).sort((a, b) => a.next_at!.localeCompare(b.next_at!));
+  const risk = health.filter((h) => h.level === "risk");
+  const pipe: Pipe = PIPES.some(([k]) => k === sp.pipe) ? sp.pipe as Pipe : "sales";
 
   const nextText = (l: Lead) => `${l.next_action || "Επόμενη ενέργεια"}${l.next_at ? ` · ${l.next_at === now ? "σήμερα" : fmtDate(l.next_at)}` : ""}`;
   const nextTone = (l: Lead) => (l.next_at && l.next_at < now ? "late" : l.next_at === now ? "today" : "");
@@ -67,12 +84,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
       <nav className="ld-tabs" aria-label="Προβολή">
         {VIEWS.map(([k, l, ic]) => (
           <Link key={k} href={k === "pipeline" ? "/diaxeirisi/leads" : `/diaxeirisi/leads?v=${k}`} className={view === k ? "on" : ""} aria-current={view === k ? "page" : undefined}>
-            <Icon n={ic} s={17} /> {l}{k === "simera" && due.length + noNext.length ? <small>{due.length + noNext.length}</small> : null}
+            <Icon n={ic} s={17} /> {l}{k === "simera" && due.length + noNext.length + dealsDue.length ? <small>{due.length + noNext.length + dealsDue.length}</small> : k === "ygeia" && risk.length ? <small className="hl-n">{risk.length}</small> : null}
           </Link>
         ))}
       </nav>
 
-      {view === "simera" ? <Today /> : view === "pipeline" ? <Board /> : view === "lista" ? <List /> : view === "perioxes" ? <Areas /> : view === "senaria" ? <><p className="meta lb-help"><Icon n="info" s={15} /> Σενάρια για κλήσεις, μηνύματα και επισκέψεις. Μέσα σε κάθε lead εμφανίζονται με το όνομα και τη σελίδα του συμπληρωμένα.</p><Playbooks /></> : <Reports />}
+      {view === "simera" ? <Today /> : view === "ygeia" ? <HealthView /> : view === "pipeline" ? <><PipeSwitch />{pipe === "sales" ? <Board /> : <Deals p={pipe} />}</> : view === "lista" ? <List /> : view === "perioxes" ? <Areas /> : view === "senaria" ? <><p className="meta lb-help"><Icon n="info" s={15} /> Σενάρια για κλήσεις, μηνύματα και επισκέψεις. Μέσα σε κάθε lead εμφανίζονται με το όνομα και τη σελίδα του συμπληρωμένα.</p><Playbooks /></> : <Reports />}
     </>
   );
 
@@ -110,6 +127,41 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
           {due.length > 40 ? <p className="meta">Και {due.length - 40} ακόμα.</p> : null}
         </section>
 
+        {dealsDue.length ? (
+          <section className="panel">
+            <H i="redo" n={dealsDue.length}>Ανανεώσεις και upselling για σήμερα</H>
+            <ul className="ld-today">
+              {dealsDue.slice(0, 30).map((d) => {
+                const l = leadById.get(d.lead_id);
+                const late = Math.round((Date.parse(now) - Date.parse(d.next_at!)) / 86400000);
+                const c = l ? contactLinks(l) : null;
+                return (
+                  <li key={d.id}>
+                    <div className="ld-row"><Link href={`/diaxeirisi/leads/${d.lead_id}?deal=${d.id}#deals`}><b>{l?.name ?? "Lead"}</b></Link><DealBadge d={d} /></div>
+                    <span className={`ld-next ${late > 0 ? "late" : "today"}`}><Icon n="cal" s={14} /> {d.next_action || "Επικοινωνία"}{late > 0 ? ` · ${dd(late)} καθυστέρηση` : " · σήμερα"}</span>
+                    <span className="ld-facts"><Fact i="tag">{dealName(d)}</Fact>{d.amount ? <Fact i="euro">{dealAmount(d)}</Fact> : null}{d.due_at ? <Fact i="flag">λήξη {fmtDate(d.due_at)}</Fact> : null}</span>
+                    <div className="ld-qa">
+                      {l && !l.do_not_contact && c?.call ? <a className="btn ghost sm" href={c.call}><Icon n="phone" s={16} /> Κλήση</a> : null}
+                      <Link className="btn sm ok" href={`/diaxeirisi/leads/${d.lead_id}?deal=${d.id}#deals`}><Icon n="check" s={16} /> Ενημέρωση</Link>
+                      {([["tomorrow", "Αύριο", "redo"], ["week", "+1 εβδομάδα", "cal"]] as const).map(([o, t, ic]) => (
+                        <form key={o} action={dealOutcome}><Pending /><input type="hidden" name="id" value={d.id} /><input type="hidden" name="o" value={o} /><input type="hidden" name="from" value="simera" /><button className="btn ghost sm"><Icon n={ic} s={16} /> {t}</button></form>
+                      ))}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ) : null}
+
+        {risk.length ? (
+          <section className="panel ld-warnbox">
+            <H i="gauge" tone="red" n={risk.length}>Πελάτες σε κίνδυνο</H>
+            <p className="meta">Επιχειρήσεις με χαμηλή υγεία: γράφτηκαν αλλά δεν χρησιμοποιούν το Tutumu. <Link href="/diaxeirisi/leads?v=ygeia">Όλη η υγεία</Link></p>
+            <ul className="ld-mini">{risk.slice(0, 8).map((h) => <li key={h.business_id}><Link href={h.lead_id ? `/diaxeirisi/leads/${h.lead_id}` : "/diaxeirisi/leads?v=ygeia"}><b>{h.name}</b> <HealthBadge h={h} /> <span className="meta">{healthAction(h)}</span></Link></li>)}</ul>
+          </section>
+        ) : null}
+
         {noNext.length ? (
           <section className="panel ld-warnbox">
             <H i="alert" tone="red" n={noNext.length}>Χωρίς επόμενο βήμα</H>
@@ -143,6 +195,132 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
             <ul className="ld-mini">{upcoming.map((l) => <li key={l.id}><Link href={`/diaxeirisi/leads/${l.id}`}><b>{l.name}</b> <Next l={l} /></Link></li>)}</ul>
           </section>
         ) : null}
+      </>
+    );
+  }
+
+  function DealBadge({ d }: { d: Deal }) {
+    return <span className={`ld-st d-${d.stage}`}>{d.pipeline === "renewal" ? "Ανανέωση" : "Upselling"} · {dealStageL(d.pipeline, d.stage)}</span>;
+  }
+  function HealthBadge({ h }: { h: Pick<Health, "level" | "score"> }) {
+    return <span className={`hl-b ${h.level}`}><Icon n={HEALTH[h.level].icon} s={13} /> {HEALTH[h.level].l} · {h.score}</span>;
+  }
+
+  function PipeSwitch() {
+    const count = (p: Pipe) => p === "sales" ? open.filter((l) => !isPool(l)).length : openDeals.filter((d) => d.pipeline === p).length;
+    return (
+      <nav className="pipe-sw" aria-label="Pipeline">
+        {PIPES.map(([k, l, ic]) => (
+          <Link key={k} href={k === "sales" ? "/diaxeirisi/leads" : `/diaxeirisi/leads?pipe=${k}`} className={pipe === k ? "on" : ""} aria-current={pipe === k ? "page" : undefined}>
+            <Icon n={ic} s={17} /> {l} <small>{count(k)}</small>
+          </Link>
+        ))}
+      </nav>
+    );
+  }
+
+  function Deals({ p }: { p: "renewal" | "upsell" }) {
+    const mine = deals.filter((d) => d.pipeline === p);
+    const cards: DealCard[] = mine.filter((d) => isDealOpen(d.stage) || d.stage === "won").filter((d) => d.stage !== "won" || (d.closed_at ?? "") >= addDays(now, -30)).map((d) => {
+      const l = leadById.get(d.lead_id), h = healthByLead.get(d.lead_id);
+      const left = d.due_at ? Math.round((Date.parse(d.due_at) - Date.parse(now)) / 86400000) : null;
+      return {
+        id: d.id, lead: l?.name ?? "Lead", leadId: d.lead_id, name: dealName(d), amount: dealAmount(d), stage: d.stage, phone: l?.phone ?? "",
+        due: d.due_at && d.stage !== "won" ? (p === "renewal" ? (left! < 0 ? `έληξε πριν ${dd(-left!)}` : left === 0 ? "λήγει σήμερα" : `λήγει σε ${dd(left!)}`) : `κλείσιμο ${fmtDate(d.due_at)}`) : "",
+        dueTone: left !== null && d.stage !== "won" ? (left < 7 ? "late" : left < 21 ? "today" : "") : "",
+        next: d.stage === "won" ? "" : d.next_at ? `${d.next_action || "Επικοινωνία"} · ${d.next_at === now ? "σήμερα" : fmtDate(d.next_at)}` : "",
+        nextTone: d.next_at && d.next_at < now ? "late" : d.next_at === now ? "today" : "",
+        days: Math.max(0, Math.floor((ms - Date.parse(d.stage_changed_at)) / 86400000)), health: h?.level ?? "", healthL: h ? `${HEALTH[h.level].l} ${h.score}` : "",
+      };
+    });
+    const cols = DEAL_STAGES[p].map(({ k, l, icon }) => ({ k, l, icon }));
+    const won = mine.filter((d) => d.stage === "won"), lost = mine.filter((d) => d.stage === "lost");
+    const sum = (xs: Deal[]) => xs.reduce((a, d) => a + Number(d.amount ?? 0) * (d.monthly ? 1 : 0), 0);
+    const onceSum = (xs: Deal[]) => xs.reduce((a, d) => a + Number(d.amount ?? 0) * (d.monthly ? 0 : 1), 0);
+    const openMine = mine.filter((d) => isDealOpen(d.stage));
+    // Upselling ideas: healthy businesses with a lead and no open upsell; renewals: customers without a renewal date
+    const ideas = p === "upsell" ? health.filter((h) => h.level === "good" && h.lead_id && !openMine.some((d) => d.lead_id === h.lead_id)) : [];
+    const noDate = p === "renewal" ? all.filter((l) => l.stage === "paying" && !l.renews_at) : [];
+    return (
+      <>
+        <p className="meta lb-help"><Icon n="info" s={15} /> {p === "renewal"
+          ? "Κάθε πελάτης μπαίνει εδώ μόνος του 45 μέρες πριν λήξει η περίοδος που πλήρωσε. «Ανανεώθηκε» μεταφέρει τη λήξη στην επόμενη περίοδο· «Δεν ανανέωσε» (από τη σελίδα του lead, με λόγο) τον βγάζει από τους πελάτες."
+          : "Πρόσθετα και αναβαθμίσεις σε επιχειρήσεις που ήδη χρησιμοποιούν το Tutumu. Όταν κερδηθεί ένα μηνιαίο πρόσθετο, το ποσό προστίθεται στο μηνιαίο του πελάτη."}</p>
+        <div className="crm-nums deal-nums">
+          <span><Icon n="kanban" s={15} /> <b>{openMine.length}</b> ανοιχτές</span>
+          {sum(openMine) ? <span><Icon n="euro" s={15} /> <b>{eur(sum(openMine))}</b>/μήνα σε εξέλιξη</span> : null}
+          <span><Icon n="check" s={15} /> <b>{won.length}</b> {p === "renewal" ? "ανανεώθηκαν" : "κερδήθηκαν"} (90 ημ.){sum(won) || onceSum(won) ? ` · ${[sum(won) ? `${eur(sum(won))}/μήνα` : "", onceSum(won) ? eur(onceSum(won)) : ""].filter(Boolean).join(" + ")}` : ""}</span>
+          <span><Icon n="x" s={15} /> <b>{lost.length}</b> {p === "renewal" ? "δεν ανανέωσαν" : "χάθηκαν"}</span>
+        </div>
+        {noDate.length ? <p className="ld-nonext-bar"><Icon n="alert" s={18} /> <b>{noDate.length} πελάτες χωρίς ημερομηνία ανανέωσης.</b> {noDate.slice(0, 5).map((l, i) => <span key={l.id}>{i ? ", " : ""}<Link href={`/diaxeirisi/leads/${l.id}?plironei=1#stage-pay`}>{l.name}</Link></span>)}</p> : null}
+        {cards.length ? <DealBoard cols={cols} cards={cards} /> : (
+          <Empty i={p === "renewal" ? "redo" : "spark"} title={p === "renewal" ? "Καμία ανανέωση ακόμα" : "Καμία ευκαιρία ακόμα"}>
+            {p === "renewal" ? "Θα εμφανιστούν εδώ μόλις υπάρξουν πελάτες που λήγει η συνδρομή τους σε 45 μέρες." : "Άνοιξε μία από τις προτάσεις παρακάτω ή από τη σελίδα ενός lead, ενότητα «Ανανεώσεις & upselling»."}
+          </Empty>
+        )}
+        {ideas.length ? (
+          <section className="panel">
+            <H i="spark" n={ideas.length}>Προτάσεις για upselling</H>
+            <p className="meta">Επιχειρήσεις με καλή υγεία χωρίς ανοιχτή ευκαιρία: χρησιμοποιούν το Tutumu και είναι οι πιο πιθανοί να θέλουν κάτι ακόμα.</p>
+            <ul className="ld-today">{ideas.slice(0, 12).map((h) => (
+              <li key={h.business_id}>
+                <div className="ld-row"><Link href={`/diaxeirisi/leads/${h.lead_id}`}><b>{h.name}</b></Link><HealthBadge h={h} /></div>
+                <form action={healthUpsell} className="ld-setnext"><Pending /><input type="hidden" name="lead_id" value={h.lead_id!} />
+                  <select name="product" aria-label="Τι να του προτείνεις" defaultValue="messages">{DEAL_PRODUCTS.map((x) => <option key={x.k} value={x.k}>{x.l}{x.amount ? ` · ${eur(x.amount)}${x.monthly ? "/μήνα" : ""}` : ""}</option>)}</select>
+                  <button className="btn sm"><Icon n="plus" s={16} /> Άνοιξε ευκαιρία</button>
+                </form>
+              </li>
+            ))}</ul>
+          </section>
+        ) : null}
+      </>
+    );
+  }
+
+  function HealthView() {
+    const lv = (["risk", "warn", "good"] as const);
+    const by = (k: Health["level"]) => health.filter((h) => h.level === k);
+    return (
+      <>
+        <p className="meta lb-help"><Icon n="info" s={15} /> Σκορ 0–100 για κάθε επιχείρηση: πόσο πρόσφατα και πόσο συχνά μπαίνει (45), αν έστησε τη σελίδα (15), αν γράφει εργασίες και ραντεβού τις τελευταίες 30 μέρες (25) και αν πέρασε πελάτες (15). Αναπάντητα αιτήματα πάνω από 24 ώρες αφαιρούν 20. Καλή από 70, Προσοχή από 40. Οι επιχειρήσεις «(Test)» δεν μετράνε.</p>
+        <div className="hl-sum">{lv.map((k) => <a key={k} href={`#hl-${k}`} className={`hl-card ${k}`}><Icon n={HEALTH[k].icon} s={18} /><b>{by(k).length}</b><small>{HEALTH[k].l}</small></a>)}</div>
+        {lv.map((k) => by(k).length ? (
+          <section key={k} className="panel jump-t" id={`hl-${k}`}>
+            <H i={HEALTH[k].icon} tone={k === "risk" ? "red" : k === "warn" ? "orange" : ""} n={by(k).length}>{HEALTH[k].l}</H>
+            <ul className="hl-list">{by(k).map((h) => {
+              const act = healthAction(h);
+              const l = h.lead_id ? leadById.get(h.lead_id) : undefined;
+              return (
+                <li key={h.business_id}>
+                  <div className="hl-top">
+                    <span className={`hl-ring ${h.level}`} style={{ ["--p" as string]: h.score }} aria-label={`Υγεία ${h.score} από 100`}><b>{h.score}</b></span>
+                    <div className="hl-who">
+                      <b>{l ? <Link href={`/diaxeirisi/leads/${l.id}`}>{h.name}</Link> : h.name}</b>
+                      <span className="ld-facts">
+                        <Fact i="clock">{h.last_seen ? (h.last_seen === now ? "μπήκε σήμερα" : `μπήκε ${fmtDate(h.last_seen)}`) : "δεν μπήκε ποτέ"}</Fact>
+                        <Fact i="cal">{h.days_30} μέρες χρήσης / 30</Fact><Fact i="wrench">{h.work_30} εργασίες ή ραντεβού / 30</Fact><Fact i="users">{h.customers} πελάτες</Fact>
+                      </span>
+                      {l ? <span className="ld-badges"><StageBadge k={l.stage} />{l.next_at ? <span className={`ld-next ${nextTone(l)}`}><Icon n="cal" s={13} /> {nextText(l)}</span> : null}</span> : null}
+                    </div>
+                  </div>
+                  {h.reasons.length ? <ul className="hl-why">{h.reasons.map((r) => <li key={r}><Icon n="alert" s={13} /> {r}</li>)}</ul> : null}
+                  <p className="hl-act"><Icon n="arrow" s={15} /> <b>{act}</b></p>
+                  {h.lead_id ? (
+                    <div className="ld-qa">
+                      {l && !l.do_not_contact && l.phone ? <a className="btn ghost sm" href={`tel:${l.phone.replace(/[^\d+]/g, "")}`}><Icon n="phone" s={16} /> Κλήση</a> : null}
+                      {k !== "good" ? (
+                        <form action={healthNext}><Pending /><input type="hidden" name="lead_id" value={h.lead_id} /><input type="hidden" name="next_action" value={act} /><input type="hidden" name="why" value={h.reasons.join(" · ")} /><button className="btn sm"><Icon n="sun" s={16} /> Στο «Σήμερα»</button></form>
+                      ) : (
+                        <Link className="btn sm" href="/diaxeirisi/leads?pipe=upsell"><Icon n="spark" s={16} /> Upselling</Link>
+                      )}
+                    </div>
+                  ) : <p className="meta">Δεν έχει lead στο CRM.</p>}
+                </li>
+              );
+            })}</ul>
+          </section>
+        ) : null)}
+        {!health.length ? <Empty i="gauge" title="Δεν υπάρχουν επιχειρήσεις ακόμα" /> : null}
       </>
     );
   }

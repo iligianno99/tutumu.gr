@@ -107,7 +107,12 @@ export async function setStage(f: FormData) {
     Object.assign(upd, { lost_code: code, lost_reason: detail ? `${LOST_L[code]}: ${detail}` : LOST_L[code],
       next_action: days > 0 ? "Επανεπικοινωνία" : null, next_at: days > 0 ? addDays(today(), days) : null });
   }
-  if (stage === "paying") { const mrr = Number(s(f, "mrr").replace(",", ".")); if (mrr > 0) upd.mrr = mrr; const plan = s(f, "plan", 80); if (plan) upd.plan = plan; }
+  if (stage === "paying") {
+    const mrr = Number(s(f, "mrr").replace(",", ".")); if (mrr > 0) upd.mrr = mrr; const plan = s(f, "plan", 80); if (plan) upd.plan = plan;
+    const months = Number(s(f, "renew_months", 2)); if ([1, 3, 6, 12, 24].includes(months)) upd.renew_months = months;
+    // end of the paid period: given, or start + period; the CRM opens a renewal 45 days before it (crm_sync)
+    upd.renews_at = ymd(s(f, "renews_at")) ?? addDays(today(), Math.round((months || 12) * 30.4));
+  }
   await supabase.from("leads").update(upd).eq("id", id);
   revalidatePath("/diaxeirisi/leads", "layout");
   redirect(`/diaxeirisi/leads/${id}?ok=stage`);

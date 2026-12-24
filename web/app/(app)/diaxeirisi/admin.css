@@ -444,3 +444,35 @@ html:has(.jump){scroll-behavior:smooth}
 .coh-key{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 2px;font-size:12px;color:var(--mut)}
 .coh-key>i{display:block;flex:none;width:90px;height:8px;border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--h) 8%,var(--card)),var(--h))}
 .coh-key-na{display:inline-flex;align-items:center;gap:6px;margin-left:8px}.coh-key-na i{display:block;width:14px;height:14px;border-radius:4px;background:repeating-linear-gradient(135deg,transparent 0 3px,var(--line) 3px 4px)}
+/* CRM: three pipelines (Sales / Ανανεώσεις / Upselling) and customer health (migration 86) */
+.pipe-sw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin:0 0 12px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.pipe-sw a{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 6px;border-radius:10px;font-weight:700;font-size:14px;color:var(--mut);text-decoration:none;white-space:nowrap;min-width:0}
+.pipe-sw a small{font-size:12px;background:var(--line);color:var(--ink);border-radius:99px;padding:0 7px;font-weight:700}
+.pipe-sw a.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}.pipe-sw a.on small{background:light-dark(var(--i),var(--y));color:light-dark(#fff,#170a96)}
+@media(max-width:380px){.pipe-sw a{font-size:13px;gap:4px}.pipe-sw a svg{display:none}}
+.ld-st.d-upcoming,.ld-st.d-idea{background:var(--ys)}.ld-st.d-contacted{background:color-mix(in srgb,#8f86ff 25%,var(--card))}
+.ld-st.d-offer{background:color-mix(in srgb,#ffcc0d 45%,var(--card))}.ld-st.d-won{background:#1f8a4c;color:#fff}.ld-st.d-lost{background:color-mix(in srgb,var(--r) 18%,var(--card));color:var(--r)}
+.deal-nums{margin:0 0 10px}
+.dl-list{list-style:none;margin:8px 0 0;padding:0;display:grid}.dl-list>li{padding:10px 0;border-top:1px solid var(--line);display:grid;gap:6px}.dl-list>li .btn{justify-self:start}
+.dl-list>li.closed{opacity:.75}.chip.dl-lost{color:var(--r)}
+.ld-check{display:flex;align-items:center;gap:8px;font-weight:500}.ld-check input{width:auto}
+/* health: badge, ring 0–100, cards */
+.hl-b{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;border-radius:99px;padding:3px 9px;white-space:nowrap}
+.hl-b.good{background:color-mix(in srgb,#1f8a4c 18%,var(--card));color:light-dark(#156b3a,#7fd6a4)}
+.hl-b.warn{background:color-mix(in srgb,#e8890c 20%,var(--card));color:light-dark(#9a5a00,#ffbf66)}
+.hl-b.risk{background:color-mix(in srgb,var(--r) 18%,var(--card));color:light-dark(var(--r),#ff8a80)}
+.ld-tabs a small.hl-n{background:var(--r);color:#fff}
+.hl-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.hl-card{display:grid;justify-items:center;gap:2px;padding:12px 6px;border-radius:14px;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--card)}
+.hl-card b{font-size:26px;line-height:1}.hl-card small{font-size:13px;color:var(--mut);font-weight:600}
+.hl-card.risk{border-color:color-mix(in srgb,var(--r) 45%,var(--line))}.hl-card.risk svg{color:var(--r)}
+.hl-card.warn svg{color:#e8890c}.hl-card.good svg{color:#1f8a4c}
+.hl-list{list-style:none;margin:8px 0 0;padding:0;display:grid}.hl-list>li{padding:12px 0;border-top:1px solid var(--line);display:grid;gap:8px}
+.hl-top{display:flex;gap:12px;align-items:flex-start}.hl-who{display:grid;gap:4px;min-width:0}.hl-who>b a{color:inherit}
+.hl-ring{--c:#1f8a4c;flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(closest-side,var(--bg) 76%,transparent 78% 100%),conic-gradient(var(--c) calc(var(--p)*1%),var(--line) 0)}
+.hl-ring b{font-size:17px}.hl-ring.warn{--c:#e8890c}.hl-ring.risk{--c:var(--r)}
+.hl-why{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:14px;color:var(--mut)}.hl-why li{display:flex;gap:6px;align-items:flex-start}.hl-why svg{flex:none;margin-top:3px}
+.hl-act{margin:0;display:flex;gap:6px;align-items:flex-start;font-size:14px}.hl-act svg{flex:none;margin-top:2px;color:light-dark(var(--i),var(--y))}
+.hl-box{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:14px;margin:10px 0;border:1px solid var(--line);background:var(--bg)}.hl-box>div{display:grid;gap:6px;min-width:0}
+.hl-box.risk{border-color:color-mix(in srgb,var(--r) 45%,var(--line))}

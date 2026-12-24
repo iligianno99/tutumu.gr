@@ -69,12 +69,12 @@ export type Lead = {
   id: string; name: string; type: string | null; area: string | null; address: string | null; contact_name: string | null;
   phone: string | null; email: string | null; website: string | null; source: string | null;
   consent: string; consent_note: string | null; do_not_contact: boolean; stage: Stage; lost_reason: string | null; lost_code: string | null;
-  next_action: string | null; next_at: string | null; notes: string | null; plan: string | null; mrr: number | null;
+  next_action: string | null; next_at: string | null; notes: string | null; plan: string | null; mrr: number | null; renews_at: string | null; renew_months: number;
   platforms: string[]; platforms_other: string | null; heat: string; facebook: string | null; instagram: string | null; tiktok: string | null; profile: Partial<LeadProfile>;
   business_id: string | null; token: string; created_at: string; stage_changed_at: string;
   attempt_at: string | null; contacted_at: string | null; demo_at: string | null; signed_at: string | null; active_at: string | null; paying_at: string | null; lost_at: string | null;
 };
-export const LEAD_COLS = "id, name, type, area, address, contact_name, phone, email, website, source, consent, consent_note, do_not_contact, stage, lost_reason, lost_code, next_action, next_at, notes, plan, mrr, platforms, platforms_other, heat, facebook, instagram, tiktok, profile, business_id, token, created_at, stage_changed_at, attempt_at, contacted_at, demo_at, signed_at, active_at, paying_at, lost_at";
+export const LEAD_COLS = "id, name, type, area, address, contact_name, phone, email, website, source, consent, consent_note, do_not_contact, stage, lost_reason, lost_code, next_action, next_at, notes, plan, mrr, renews_at, renew_months, platforms, platforms_other, heat, facebook, instagram, tiktok, profile, business_id, token, created_at, stage_changed_at, attempt_at, contacted_at, demo_at, signed_at, active_at, paying_at, lost_at";
 
 export const leadLink = (token: string) => `${SITE}/eggrafi/epixeirisi?lead=${token}`;
 /** The lead's ready page (preview of its Tutumu page, built from leads.profile), shared in calls and messages. */
