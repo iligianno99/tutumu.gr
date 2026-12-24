@@ -145,7 +145,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
     supabase.rpc("admin_biz_usage"),
   ]);
   // Business usage to date (migration 92): sign-up → first job/booking, active in 7/30 days, customers with an account vs invitations.
-  const use = (bu ?? null) as null | (Record<"n" | "used" | "used_7d" | "waiting_7d" | "active_7" | "active_30" | "cust_app" | "cust_inv" | "inv_claimed" | "with_customers", number> & { days_median: number | null; days_avg: number | null });
+  const use = (bu ?? null) as null | (Record<"n" | "used" | "used_7d" | "waiting_7d" | "active_7" | "active_30" | "work_7" | "cust_app" | "cust_inv" | "inv_claimed" | "with_customers", number> & { days_median: number | null; days_avg: number | null });
   const daysL = (d: number | null) => (d === null ? "—" : d < 1 ? "την ίδια μέρα με την εγγραφή" : `${Math.round(d)} ${Math.round(d) === 1 ? "μέρα" : "μέρες"} μετά την εγγραφή`);
   // Jobs can be entered without a booking: who entered them and how many are tied to a booking or a business (migration 91).
   const jobs = (jb ?? null) as null | Record<"total" | "by_driver" | "by_business" | "with_booking" | "business_no_booking" | "driver_with_business" | "driver_alone" | "for_invite" | "with_cost" | "with_km" | "backdated" | "with_review" | "drivers" | "businesses", number>;
@@ -264,7 +264,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
             <div className="kp">
               <Kpi icon="flag" tone="pv" label="Ξεκίνησαν να το χρησιμοποιούν" value={`${use.used}/${use.n}`} pctOf={[use.used, use.n]} sub={use.used ? `Πρώτη εργασία ή ραντεβού συνήθως ${daysL(use.days_median)} · ${use.used_7d} ξεκίνησαν την πρώτη εβδομάδα` : "καμία ακόμα"} />
               <Kpi icon="clock" tone="pv" label="Χωρίς χρήση πάνω από 7 μέρες" value={use.waiting_7d} sub={use.waiting_7d ? "Πάτα για την υγεία πελατών →" : "καμία δεν περιμένει"} href={use.waiting_7d ? "/diaxeirisi/leads?v=ygeia" : undefined} alert={use.waiting_7d > 0} />
-              <Kpi icon="users" tone="pv" label="Ενεργές αυτή την εβδομάδα" value={use.active_7} pctOf={[use.active_7, use.n]} sub={`με εργασία ή ραντεβού · ${use.active_30} τις τελευταίες 30 μέρες`} />
+              <Kpi icon="users" tone="pv" label="Ενεργές αυτή την εβδομάδα" value={use.active_7} pctOf={[use.active_7, use.n]} sub={`μπήκαν στο Tutumu ή πέρασαν εργασία ή ραντεβού · ${use.work_7} με εργασία ή ραντεβού · ${use.active_30} τις τελευταίες 30 μέρες`} />
               <Kpi icon="userplus" tone="pv" label="Πελάτες επιχειρήσεων" value={use.cust_app + use.cust_inv} sub={`${use.cust_app} με λογαριασμό · ${use.cust_inv} προσκλήσεις (${use.inv_claimed} αποδέχτηκαν) · σε ${use.with_customers} επιχειρήσεις`} />
             </div>
           </section>
