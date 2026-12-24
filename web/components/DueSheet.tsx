@@ -1,0 +1,89 @@
+"use client";
+
+import { useEffect, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import Icon, { type IconName } from "@/components/Icon";
+import DateInput from "@/components/DateInput";
+import { saveDueInline, removeDueInline } from "@/app/(app)/garage/actions";
+
+type Props = {
+  carId: string; kind: string; label: string; hint: string; icon: IconName; tone: string;
+  dueOn?: string; dateText?: string; chip?: string; extra?: string; points?: number; insuranceNo?: string;
+};
+
+/** One due-date tile of the car page. Tap → a small window with the details and the edit form; saving shows a spinner,
+ *  closes the window, refreshes the page in place (no scroll jump) and shows a short message. */
+export default function DueSheet(p: Props) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const router = useRouter();
+  const [busy, start] = useTransition();
+  const [doing, setDoing] = useState<"save" | "rm" | null>(null);
+  const [err, setErr] = useState("");
+  const [toast, setToast] = useState<{ t: string; k: number } | null>(null);
+
+  useEffect(() => { if (!toast) return; const id = setTimeout(() => setToast(null), 4200); return () => clearTimeout(id); }, [toast]);
+
+  const open = () => { setErr(""); ref.current?.showModal(); };
+  const close = () => ref.current?.close();
+  const done = (t: string) => { close(); setToast({ t, k: Date.now() }); };
+
+  const save = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget), due = String(f.get("due_on") ?? "");
+    if (!due) { setErr("Διάλεξε ημερομηνία."); return; }
+    setErr(""); setDoing("save");
+    start(async () => {
+      const r = await saveDueInline(p.carId, p.kind, due, f.has("insurance_no") ? String(f.get("insurance_no")) : null);
+      if (!r.ok) { setErr(r.error); return; }
+      router.refresh();
+      done(`${p.label}: αποθηκεύτηκε. Θα σου θυμίσουμε έγκαιρα.`);
+    });
+  };
+  const remove = () => {
+    setErr(""); setDoing("rm");
+    start(async () => {
+      const r = await removeDueInline(p.carId, p.kind);
+      if (!r.ok) { setErr(r.error); return; }
+      router.refresh();
+      done(`${p.label}: η λήξη αφαιρέθηκε.`);
+    });
+  };
+
+  return (
+    <li className={p.tone}>
+      <button type="button" className="d-tile" onClick={open} aria-haspopup="dialog">
+        <span className="d-ic"><Icon n={p.icon} s={20} /></span>
+        <span className="d-t"><b>{p.label}</b><small>{p.dueOn ? `${p.dateText}${p.extra ?? ""}` : "Δεν έχει μπει"}</small></span>
+        {p.dueOn ? <em className="d-chip">{p.chip}</em> : <em className="d-add">Προσθήκη{p.points ? ` +${p.points}` : ""}</em>}
+      </button>
+
+      <dialog ref={ref} className="d-sheet" aria-label={p.label} onClick={(e) => { if (e.target === ref.current && !busy) close(); }} onCancel={(e) => { if (busy) e.preventDefault(); }}>
+        <div className="ds-in">
+          <header className="ds-h">
+            <span className="d-ic"><Icon n={p.icon} s={22} /></span>
+            <div><h3>{p.label}</h3>{p.dueOn ? <p><b>{p.dateText}</b>{p.extra}</p> : <p>Δεν έχει μπει ημερομηνία</p>}</div>
+            <button type="button" className="ds-x" onClick={close} disabled={busy} aria-label="Κλείσιμο"><Icon n="x" s={20} /></button>
+          </header>
+          {p.dueOn && <p className="ds-chip"><em className="d-chip">{p.chip}</em></p>}
+          <ul className="ds-info">
+            <li><Icon n="info" s={16} /> {p.hint}</li>
+            <li><Icon n="bell" s={16} /> Σου θυμίζουμε 30 μέρες πριν, 7 μέρες πριν και τη μέρα της λήξης. Αν αλλάξεις την ημερομηνία, οι υπενθυμίσεις ακολουθούν τη νέα.</li>
+            {p.kind === "insurance" && p.insuranceNo ? <li><Icon n="shield" s={16} /> Ασφαλιστήριο: {p.insuranceNo}</li> : null}
+          </ul>
+          <form onSubmit={save} className="ds-form" noValidate={false}>
+            {p.kind === "insurance" && <>
+              <label htmlFor={`ins-${p.carId}`}>Αριθμός ασφαλιστηρίου και εταιρεία <span className="opt">προαιρετικό</span></label>
+              <input id={`ins-${p.carId}`} name="insurance_no" defaultValue={p.insuranceNo} maxLength={60} placeholder="π.χ. 882104, Interamerican" />
+            </>}
+            <label>{p.dueOn ? "Νέα ημερομηνία λήξης" : "Ημερομηνία λήξης"}</label>
+            <DateInput name="due_on" defaultValue={p.dueOn} required aria-label={`Λήξη: ${p.label}`} />
+            {err && <p className="ds-err" role="alert">{err}</p>}
+            <button className="btn ds-save" disabled={busy}>{busy && doing === "save" ? <><span className="ds-spin" aria-hidden /> Αποθηκεύεται…</> : "Αποθήκευση"}</button>
+          </form>
+          {p.dueOn && <button type="button" className="link-btn ds-rm" onClick={remove} disabled={busy}>{busy && doing === "rm" ? <><span className="ds-spin" aria-hidden /> Αφαιρείται…</> : "Αφαίρεση λήξης"}</button>}
+        </div>
+      </dialog>
+      {toast && <p key={toast.k} className="toast-msg" role="status">{toast.t}</p>}
+    </li>
+  );
+}

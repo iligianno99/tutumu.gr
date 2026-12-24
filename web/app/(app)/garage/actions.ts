@@ -56,6 +56,7 @@ export async function saveDue(carId: string, kind: string, dueOn: string): Promi
   const supabase = await createClient();
   const { error } = await supabase.from("car_due_dates").upsert({ car_id: carId, kind, due_on: dueOn });
   revalidatePath(`/garage/${carId}`);
+  revalidatePath("/garage");
   return error ? fail("Δεν αποθηκεύτηκε.") : { ok: true };
 }
 
@@ -286,4 +287,25 @@ export async function rejectBusinessJob(form: FormData) {
   const { error } = await supabase.rpc("reject_business_job", { p_activity: id });
   if (error) redirect(`/garage/${carId}?error=${encodeURIComponent("Η εργασία δεν βρέθηκε.")}#vivlio`);
   redirect(`/garage/${carId}?ok=rejected#vivlio`);
+}
+
+// ---------- due dates from the car page window (DueSheet): return a result, no redirect, so the page keeps its scroll ----------
+
+export async function saveDueInline(carId: string, kind: string, dueOn: string, insuranceNo: string | null): Promise<Result> {
+  const r = await saveDue(carId, kind, dueOn);
+  if (r.ok && kind === "insurance" && insuranceNo !== null) {
+    const supabase = await createClient();
+    await supabase.from("cars").update({ insurance_no: insuranceNo.trim().slice(0, 60) }).eq("id", carId);
+  }
+  return r;
+}
+
+export async function removeDueInline(carId: string, kind: string): Promise<Result> {
+  await requireRole("owner");
+  if (!isDueKind(kind)) return fail("Κάτι πήγε στραβά.");
+  const supabase = await createClient();
+  const { error } = await supabase.from("car_due_dates").delete().eq("car_id", carId).eq("kind", kind);
+  revalidatePath(`/garage/${carId}`);
+  revalidatePath("/garage");
+  return error ? fail("Δεν αφαιρέθηκε. Δοκίμασε ξανά.") : { ok: true };
 }

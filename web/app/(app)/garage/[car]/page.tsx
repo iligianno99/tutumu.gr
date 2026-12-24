@@ -10,10 +10,10 @@ import Confetti from "@/components/Confetti";
 import Icon, { type IconName } from "@/components/Icon";
 import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
-import DateInput from "@/components/DateInput";
 import JobForm from "@/components/JobForm";
 import CarPhotoEdit from "@/components/CarPhotoEdit";
-import { saveDueForm, removeDue, deleteJob, rejectBusinessJob } from "../actions";
+import { deleteJob, rejectBusinessJob } from "../actions";
+import DueSheet from "@/components/DueSheet";
 import "../../garage.css";
 
 export const metadata: Metadata = { title: "Αυτοκίνητο" };
@@ -52,28 +52,11 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     : sp.ok === "due" ? `${dueLabel(sp.kind ?? "")}: αποθηκεύτηκε. Θα σου θυμίσουμε έγκαιρα.` : sp.ok === "photo" ? "Η φωτογραφία αποθηκεύτηκε." : sp.ok === "car" ? "Τα στοιχεία αποθηκεύτηκαν." : sp.ok === "specs" ? "Τα στοιχεία αποθηκεύτηκαν." : sp.ok === "jobedit" ? "Η εργασία αποθηκεύτηκε." : sp.ok === "invite" ? "Το αυτοκίνητο μπήκε στο γκαράζ σου μαζί με ό,τι κατέγραψε η επιχείρηση." : sp.ok === "rejected" ? "Η εργασία αφαιρέθηκε και η επιχείρηση ενημερώθηκε." : "";
 
   const dueRow = (k: string, label: string, hint: string) => {
-    const d = dueOf(k), pts = POINTS[k];
+    const d = dueOf(k);
     return (
-      <li key={k} className={d ? `st-${dueState(d.due_on)}` : "st-none"}>
-        <details>
-          <summary>
-            <span className="d-ic"><Icon n={DUE_ICON[k]} s={20} /></span>
-            <span className="d-t"><b>{label}</b>{d ? <small>{fmtDate(d.due_on)}{k === "insurance" && car.insurance_no ? ` · ${car.insurance_no}` : ""}{k === "service" && nk ? ` ή στα ${kmFmt(nk)}` : ""}</small> : <small>Δεν έχει μπει</small>}</span>
-            {d ? <em className="d-chip">{dueText(d.due_on)}</em> : <em className="d-add">Προσθήκη{pts ? ` +${pts}` : ""}</em>}
-          </summary>
-          <form action={saveDueForm} className="d-form"><Pending />
-            <input type="hidden" name="car" value={car.id} /><input type="hidden" name="kind" value={k} />
-            <p className="meta">{hint}</p>
-            {k === "insurance" && <>
-              <label htmlFor="insurance_no">Αριθμός ασφαλιστηρίου και εταιρεία <span className="opt">προαιρετικό</span></label>
-              <input id="insurance_no" name="insurance_no" defaultValue={car.insurance_no} maxLength={60} placeholder="π.χ. 882104, Interamerican" className="ins-no" />
-              <label>Ημερομηνία λήξης</label>
-            </>}
-            <div className="row"><DateInput name="due_on" defaultValue={d?.due_on} required aria-label={`Λήξη: ${label}`} /><button className="btn">Αποθήκευση</button></div>
-          </form>
-          {d && <form action={removeDue} className="d-rm"><Pending /><input type="hidden" name="car" value={car.id} /><input type="hidden" name="kind" value={k} /><button className="link-btn">Αφαίρεση λήξης</button></form>}
-        </details>
-      </li>
+      <DueSheet key={k} carId={car.id} kind={k} label={label} hint={hint} icon={DUE_ICON[k]} tone={d ? `st-${dueState(d.due_on)}` : "st-none"}
+        dueOn={d?.due_on} dateText={d ? fmtDate(d.due_on) : undefined} chip={d ? dueText(d.due_on) : undefined}
+        extra={d && k === "service" && nk ? ` ή στα ${kmFmt(nk)}` : undefined} points={POINTS[k]} insuranceNo={car.insurance_no || undefined} />
     );
   };
 
