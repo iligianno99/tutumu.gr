@@ -369,13 +369,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
       <h2 className="grp jump-t" id="g-epix"><Icon n="store" s={20} /> Επιχειρήσεις <small>σελίδες, ζήτηση και ραντεβού</small></h2>
       <section className="panel jump-t" id="epix">
         <h2>Πορεία επιχειρήσεων</h2>
-        <p className="meta">Προφίλ: όσες γράφτηκαν στην περίοδο. Ζήτηση και αποτέλεσμα: όλες οι επιχειρήσεις, ό,τι έγινε στην περίοδο{from ? ` (προβολές και επαφές ανά ημέρα μετρώνται ${s.events_since ? `από ${s.events_since}` : "από σήμερα"})` : ""}.</p>
+        <p className="meta">Στήσιμο σελίδας: οι επιχειρήσεις που γράφτηκαν στην περίοδο. Ενδιαφέρον οδηγών και αποτέλεσμα: όλες οι επιχειρήσεις, ό,τι έγινε στην περίοδο{from ? ` (προβολές και επαφές ανά ημέρα μετρώνται ${s.events_since ? `από ${s.events_since}` : "από σήμερα"})` : ""}.</p>
         <Funnel phases={[
-          { name: "Προφίλ", icon: "store", tone: "a", steps: [["Εγγράφηκαν", b.signed], ["Ενεργές", b.active, b.signed], ["Με υπηρεσίες", b.services, b.active], ["Με λογότυπο", b.logo, b.active]] },
-          { name: "Ζήτηση", icon: "search", tone: "b", steps: [["Προβολές σελίδων", b.views], ["Επαφές (κλήση/οδηγίες)", b.contacts, b.views], ["Ραντεβού", b.bookings, b.views]] },
-          { name: "Αποτέλεσμα", icon: "star", tone: "c", steps: [["Ολοκληρώθηκαν", b.completed, b.bookings], ["Κριτικές", b.reviews, b.completed]] },
+          { name: "Στήσιμο σελίδας", icon: "store", tone: "a", steps: [["Γράφτηκαν", b.signed], ["Εγκρίθηκαν, σελίδα στον κατάλογο", b.active, b.signed], ["Έβαλαν υπηρεσίες", b.services, b.active], ["Έβαλαν λογότυπο", b.logo, b.active]] },
+          { name: "Ενδιαφέρον οδηγών", icon: "search", tone: "b", steps: [["Άνοιξαν σελίδα επιχείρησης", b.views], ["Πάτησαν κλήση ή οδηγίες", b.contacts, b.views], ["Έκλεισαν ραντεβού από τη σελίδα", b.bookings_driver, b.views]] },
+          { name: "Αποτέλεσμα ραντεβού", icon: "star", tone: "c", steps: [["Ολοκληρώθηκαν", b.completed, b.bookings], ["Άφησαν κριτική", b.reviews, b.completed]] },
         ]} />
-        <p className="meta">{b.no_show} δεν ήρθαν · {b.jobs} εργασίες καταχωρήθηκαν από συνεργεία · {b.bookings_driver} ραντεβού από οδηγούς της πλατφόρμας</p>
+        <p className="meta">Δεν ήρθαν: {b.no_show} · ραντεβού που πέρασαν οι ίδιες οι επιχειρήσεις: {b.bookings - b.bookings_driver} (μετράνε στα «Ολοκληρώθηκαν») · εργασίες που πέρασαν επιχειρήσεις: {b.jobs}</p>
       </section>
       <section className="panel jump-t" id="systaseis">
         <h2>Συστάσεις ανά επιχείρηση</h2>
