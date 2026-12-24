@@ -68,7 +68,7 @@ export const PLATFORMS: [string, string][] = [
 export const PLATFORM_L: Record<string, string> = Object.fromEntries(PLATFORMS);
 export const platformsText = (l: Pick<Lead, "platforms" | "platforms_other">) =>
   (l.platforms ?? []).map((k) => (k === "other" && l.platforms_other ? l.platforms_other : PLATFORM_L[k] ?? k)).join(", ");
-export const SOURCES = ["Google Maps", "Κατάλογος online", "Σύσταση", "Επίσκεψη", "Τηλέφωνο", "Facebook/Instagram", "Instagram DM", "Αναζήτηση Google", "Φυλλάδιο / QR", "Απευθείας (tutumu.gr)", "Εκδήλωση", "Άλλο"];
+export const SOURCES = ["Google Maps", "Κατάλογος online", "xo.gr", "Σύσταση", "Επίσκεψη", "Τηλέφωνο", "Facebook/Instagram", "Instagram DM", "Αναζήτηση Google", "Φυλλάδιο / QR", "Απευθείας (tutumu.gr)", "Εκδήλωση", "Άλλο"];
 
 export type Lead = {
   id: string; name: string; type: string | null; area: string | null; address: string | null; contact_name: string | null;

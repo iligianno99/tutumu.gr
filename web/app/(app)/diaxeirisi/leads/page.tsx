@@ -11,6 +11,7 @@ import {
   type Lead, type StageEvent,
 } from "@/lib/leads";
 import { addDays } from "@/lib/bookings";
+import { fillLeadProfiles } from "@/lib/leadProfileFill";
 import { fmtDate, today } from "@/lib/cars";
 import { quickOutcome, setNext, syncBrevo } from "./actions";
 import LeadBoard, { type BoardCard } from "./LeadBoard";
@@ -57,7 +58,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   const due = all.filter((l) => l.next_at && l.next_at <= now && l.stage !== "paying").sort((a, b) => a.next_at!.localeCompare(b.next_at!) || a.created_at.localeCompare(b.created_at));
   const noNext = open.filter((l) => !l.next_at && !isPool(l));
   // Renewal / Upselling deals (renewals open on their own 45 days before the paid period ends) and customer health.
-  await supabase.rpc("crm_sync");
+  await Promise.all([supabase.rpc("crm_sync"), fillLeadProfiles(supabase)]);
   const [{ data: dl }, { data: hl }] = await Promise.all([
     supabase.from("deals").select(DEAL_COLS).or(`closed_at.is.null,closed_at.gte.${addDays(now, -90)}`).order("created_at", { ascending: false }).limit(1000),
     supabase.rpc("admin_business_health"),
@@ -362,7 +363,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
       && (skip === "stadio" || !stage || (stage === "vasi" ? isPool(l) : stage === "leads" ? !isPool(l) : stage === "open" ? isOpen(l.stage) && !isPool(l) : stage === "nonext" ? isOpen(l.stage) && !l.next_at && !isPool(l) : l.stage === stage))
       && (skip === "per" || !per || areaKey(l.area) === per)
       && (skip === "typ" || !typ || (l.type ?? "") === typ)
-      && (!ql || [l.name, l.area, l.contact_name, l.phone, l.email, l.type, l.address].some((x) => x?.toLowerCase().includes(ql)));
+      && (!ql || [l.name, l.area, l.contact_name, l.phone, l.email, l.type, l.address, l.source].some((x) => x?.toLowerCase().includes(ql)));
     const rows = all.filter((l) => match(l));
     // options with counts under the other filters
     const opts = (k: FK, key: (l: Lead) => string, label: (l: Lead) => string) => {
