@@ -80,7 +80,7 @@ export default function DueSheet(p: Props) {
             {err && <p className="ds-err" role="alert">{err}</p>}
             <button className="btn ds-save" disabled={busy}>{busy && doing === "save" ? <><span className="ds-spin" aria-hidden /> Αποθηκεύεται…</> : "Αποθήκευση"}</button>
           </form>
-          {p.dueOn && <button type="button" className="link-btn ds-rm" onClick={remove} disabled={busy}>{busy && doing === "rm" ? <><span className="ds-spin" aria-hidden /> Αφαιρείται…</> : "Αφαίρεση λήξης"}</button>}
+          {p.dueOn && <button type="button" className="link-btn ds-rm" onClick={remove} disabled={busy}>{busy && doing === "rm" ? <><span className="ds-spin" aria-hidden /> Αφαιρείται…</> : <><Icon n="trash" s={16} /> Αφαίρεση λήξης</>}</button>}
         </div>
       </dialog>
       {toast && <p key={toast.k} className="toast-msg" role="status">{toast.t}</p>}

@@ -414,6 +414,6 @@ label.btn{display:inline-flex;font-size:inherit;color:inherit;margin:0}
 .ds-form{display:grid;gap:6px}.ds-form label{margin:4px 0 0}
 .ds-save{width:100%;margin-top:6px;display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:48px}
 .ds-save:disabled,.ds-rm:disabled{opacity:.75;cursor:wait}
-.ds-rm{justify-self:center;display:inline-flex;align-items:center;gap:6px}
+.ds-rm{justify-self:center;display:inline-flex;align-items:center;gap:6px;color:#ff6b6b;font-weight:600}.ds-rm svg{flex:none}
 .ds-err{margin:4px 0 0;color:#ff8a80;font-size:14px;font-weight:600}
 .ds-spin{width:16px;height:16px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:ld-spin .7s linear infinite;flex:none}
