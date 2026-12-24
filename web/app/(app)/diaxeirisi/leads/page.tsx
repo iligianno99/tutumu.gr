@@ -134,7 +134,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
                 );
               })}
             </ul>
-          ) : open.length ? <Empty i="check" title="Τίποτα για σήμερα">Καμία ενέργεια δεν λήγει σήμερα. Νέα leads που δεν έχεις ξεκινήσει θα βρεις στο Pipeline, στη <Link href="/diaxeirisi/leads?vw=lista&stadio=new&gr=perioxi">Λίστα ανά περιοχή</Link> ή στον <Link href="/diaxeirisi/leads?vw=xartis">Χάρτη</Link>.</Empty>
+          ) : open.length ? <Empty i="check" title="Τίποτα για σήμερα">Καμία ενέργεια δεν λήγει σήμερα. Νέα leads που δεν έχεις ξεκινήσει θα βρεις στο Pipeline, στη <Link href="/diaxeirisi/leads?vw=lista&stadio=vasi&gr=perioxi">βάση σου ανά περιοχή</Link> ή στον <Link href="/diaxeirisi/leads?vw=xartis">Χάρτη</Link>.</Empty>
             : <Empty i="userplus" title="Δεν υπάρχουν leads ακόμα">Πρόσθεσε την πρώτη επιχείρηση που θέλεις να φέρεις στο Tutumu. <Link href="/diaxeirisi/leads/neo">Νέο lead</Link></Empty>}
           {due.length > 40 ? <p className="meta">Και {due.length - 40} ακόμα.</p> : null}
         </section>
@@ -341,7 +341,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   function Sales() {
     const q = (sp.q ?? "").trim();
     const ql = q.toLowerCase();
-    const stage = [...STAGES.map((s) => s.k), "lost", "open", "nonext"].includes(sp.stadio ?? "") ? sp.stadio! : "";
+    const stage = [...STAGES.map((s) => s.k), "lost", "open", "nonext", "vasi", "leads"].includes(sp.stadio ?? "") ? sp.stadio! : "";
     const pl = sp.pl === "any" || PLATFORMS.some(([k]) => k === sp.pl) ? sp.pl! : "";
     const th = HEATS.some(([k]) => k === sp.th) ? sp.th! : "";
     const per = sp.per ?? "";
@@ -356,7 +356,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     };
     const match = (l: Lead, skip?: FK) => (skip === "th" || !th || l.heat === th)
       && (skip === "pl" || !pl || (pl === "any" ? l.platforms?.length : l.platforms?.includes(pl)))
-      && (skip === "stadio" || !stage || (stage === "open" ? isOpen(l.stage) : stage === "nonext" ? isOpen(l.stage) && !l.next_at && !isPool(l) : l.stage === stage))
+      && (skip === "stadio" || !stage || (stage === "vasi" ? isPool(l) : stage === "leads" ? !isPool(l) : stage === "open" ? isOpen(l.stage) && !isPool(l) : stage === "nonext" ? isOpen(l.stage) && !l.next_at && !isPool(l) : l.stage === stage))
       && (skip === "per" || !per || areaKey(l.area) === per)
       && (skip === "typ" || !typ || (l.type ?? "") === typ)
       && (!ql || [l.name, l.area, l.contact_name, l.phone, l.email, l.type, l.address].some((x) => x?.toLowerCase().includes(ql)));
@@ -370,15 +370,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     const areas = opts("per", (l) => areaKey(l.area), (l) => l.area!.trim());
     const types = opts("typ", (l) => l.type ?? "", (l) => l.type!);
     const cnt = (f: (l: Lead) => boolean) => rows.filter(f).length;
-    const g = { pool: cnt((l) => l.stage === "new"), work: cnt((l) => l.stage === "attempt" || l.stage === "contacted"), onT: cnt((l) => l.stage === "signed" || l.stage === "active"), paying: cnt((l) => l.stage === "paying"), lost: cnt((l) => l.stage === "lost") };
+    const g = { pool: cnt(isPool), leads: cnt((l) => !isPool(l)), work: cnt((l) => l.stage === "attempt" || l.stage === "contacted"), onT: cnt((l) => l.stage === "signed" || l.stage === "active"), paying: cnt((l) => l.stage === "paying"), lost: cnt((l) => l.stage === "lost") };
     const active = (Object.keys(F) as FK[]).filter((k) => F[k]);
     const chipL: Record<FK, string> = {
       q: `«${q}»`, per: areas.find(([k]) => k === per)?.[1].l ?? per, typ, th: HEATS.find(([k]) => k === th)?.[1] ?? th,
       pl: pl === "any" ? "Σε ανταγωνιστή" : PLATFORMS.find(([k]) => k === pl)?.[1] ?? pl,
-      stadio: stage === "open" ? "Ανοιχτά" : stage === "nonext" ? "Χωρίς επόμενο βήμα" : [...STAGES, LOST].find((x) => x.k === stage)?.l ?? stage,
+      stadio: stage === "vasi" ? "Βάση" : stage === "leads" ? "Leads" : stage === "open" ? "Ανοιχτά" : stage === "nonext" ? "Χωρίς επόμενο βήμα" : [...STAGES, LOST].find((x) => x.k === stage)?.l ?? stage,
     };
     const sum: [string, string, number, IconName, string][] = [
-      ["", "Leads", rows.length, "list", ""], ["new", "Δεν ξεκίνησαν", g.pool, STAGE_ICON.new, ""], ["open", "Σε εξέλιξη", g.work, "phone", ""],
+      ["vasi", "Βάση", g.pool, "users", ""], ["leads", "Leads στο pipeline", g.leads, "kanban", ""], ["open", "Σε εξέλιξη", g.work, "phone", ""],
       ["active", "Στο Tutumu", g.onT, "bolt", "good"], ["paying", "Πελάτες", g.paying, "euro", "good"], ["lost", "Χάθηκαν", g.lost, "x", "bad"],
     ];
     return (
@@ -394,7 +394,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
           <div className="pl-q"><label className="sr-only" htmlFor="q">Αναζήτηση</label><input id="q" name="q" type="search" defaultValue={q} placeholder="Όνομα, περιοχή, τηλέφωνο, email" /></div>
           <div className="pl-sel">
             <label><span>Περιοχή</span><select name="per" defaultValue={per}><option value="">Όλες ({areas.length})</option>{areas.map(([k, o]) => <option key={k} value={k}>{o.l} · {o.n}</option>)}</select></label>
-            <label><span>Στάδιο</span><select name="stadio" defaultValue={stage}><option value="">Όλα</option><option value="open">Ανοιχτά</option><option value="nonext">Χωρίς επόμενο βήμα</option>{[...STAGES, LOST].map((x) => <option key={x.k} value={x.k}>{x.l}</option>)}</select></label>
+            <label><span>Στάδιο</span><select name="stadio" defaultValue={stage}><option value="">Όλα</option><option value="vasi">Βάση (δεν ξεκίνησαν)</option><option value="leads">Leads στο pipeline</option><option value="open">Ανοιχτά leads</option><option value="nonext">Χωρίς επόμενο βήμα</option>{[...STAGES, LOST].map((x) => <option key={x.k} value={x.k}>{x.l}</option>)}</select></label>
             <label><span>Θερμοκρασία</span><select name="th" defaultValue={th}><option value="">Όλες</option>{HEATS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
             <label><span>Τύπος</span><select name="typ" defaultValue={typ}><option value="">Όλοι</option>{types.map(([k, o]) => <option key={k} value={k}>{o.l} · {o.n}</option>)}</select></label>
             <label><span>Ανταγωνιστής</span><select name="pl" defaultValue={pl}><option value="">Αδιάφορο</option><option value="any">Σε οποιονδήποτε</option>{PLATFORMS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
@@ -434,7 +434,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     const cols = STAGES.filter((s) => s.k !== "paying").map(({ k, l, max }) => ({ k, l, max }));
     return (
       <>
-        <p className="meta lb-help"><Icon n="info" s={15} /> Σύρε μια κάρτα σε άλλη στήλη ή πάτα το κουμπί με το επόμενο στάδιο. Η ένδειξη «μέρες εδώ» γίνεται πορτοκαλί ή κόκκινη όταν ένα lead κολλάει.{pool ? <> {pool} leads της Λίστας που δεν ξεκίνησαν δεν μπαίνουν στον πίνακα: <Link href={`/diaxeirisi/leads?vw=lista&stadio=new${sp.per ? `&per=${encodeURIComponent(sp.per)}` : ""}`}>δες τα στη Λίστα</Link>.</> : null}</p>
+        <p className="meta lb-help"><Icon n="info" s={15} /> Σύρε μια κάρτα σε άλλη στήλη ή πάτα το κουμπί με το επόμενο στάδιο. Η ένδειξη «μέρες εδώ» γίνεται πορτοκαλί ή κόκκινη όταν ένα lead κολλάει.{pool ? <> Οι {pool} επιχειρήσεις της βάσης σου (δεν ξεκίνησαν) δεν μπαίνουν στον πίνακα: <Link href={`/diaxeirisi/leads?vw=lista&stadio=vasi${sp.per ? `&per=${encodeURIComponent(sp.per)}` : ""}`}>δες τα στη Λίστα</Link>.</> : null}</p>
         <LeadBoard cols={[...cols, { k: "paying", l: "Πελάτης", max: 0 }]} cards={cards} />
       </>
     );
@@ -483,7 +483,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
                 <summary>
                   <span className="pl-gh"><Icon n={by === "perioxi" ? "pin" : "store"} s={16} /> <b>{g.l}</b> <small>{g.ls.length}</small></span>
                   <span className="crm-nums">
-                    {c((l) => l.stage === "new") ? <span>{c((l) => l.stage === "new")} δεν ξεκίνησαν</span> : null}
+                    {c(isPool) ? <span>{c(isPool)} στη βάση</span> : null}{c((l) => !isPool(l)) ? <span>{c((l) => !isPool(l))} leads</span> : null}
                     {c((l) => l.stage === "attempt" || l.stage === "contacted") ? <span>{c((l) => l.stage === "attempt" || l.stage === "contacted")} σε επαφή</span> : null}
                     {c((l) => l.stage === "signed" || l.stage === "active") ? <span className="am-g">{c((l) => l.stage === "signed" || l.stage === "active")} στο Tutumu</span> : null}
                     {c((l) => l.stage === "paying") ? <span className="am-g">{c((l) => l.stage === "paying")} πελάτες</span> : null}
@@ -526,19 +526,19 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
       const gg = geo.get(k);
       return {
         key: k, name: gg?.name ?? ls[0]?.area?.trim() ?? k, lat: gg?.lat ?? null, lon: gg?.lon ?? null, total: ls.length, ls,
-        pool: c((l) => l.stage === "new"), work: c((l) => l.stage === "attempt" || l.stage === "contacted"), onT: c((l) => l.stage === "signed" || l.stage === "active"),
+        pool: c(isPool), leads: c((l) => !isPool(l)), work: c((l) => l.stage === "attempt" || l.stage === "contacted"), onT: c((l) => l.stage === "signed" || l.stage === "active"),
         paying: c((l) => l.stage === "paying"), lost: c((l) => l.stage === "lost"), biz: bizBy.get(k) ?? 0,
       };
     }).sort((a, b) => b.total - a.total || b.biz - a.biz);
-    const onMap = list.filter((a) => a.lat !== null && a.lon !== null).map((a) => ({ key: a.key, name: a.name, lat: a.lat!, lon: a.lon!, total: a.total, pool: a.pool, work: a.work, onT: a.onT, paying: a.paying, lost: a.lost, biz: a.biz }));
+    const onMap = list.filter((a) => a.lat !== null && a.lon !== null).map((a) => ({ key: a.key, name: a.name, lat: a.lat!, lon: a.lon!, total: a.total, pool: a.pool, leads: a.leads, work: a.work, onT: a.onT, paying: a.paying, lost: a.lost, biz: a.biz }));
     const missing = list.filter((a) => !geo.has(a.key));
     const notFound = list.filter((a) => geo.has(a.key) && a.lat === null);
     const listHref = href({ vw: "lista", per: "" });
     return (
       <>
-        <p className="meta lb-help"><Icon n="info" s={15} /> Κάθε κύκλος είναι μία περιοχή: όσο μεγαλύτερος, τόσο περισσότερα leads με τα φίλτρα σου. Πράσινο περίγραμμα: εκεί υπάρχουν ήδη επιχειρήσεις στο Tutumu. Πάτα έναν κύκλο για τα νούμερα.</p>
+        <p className="meta lb-help"><Icon n="info" s={15} /> Κάθε κύκλος είναι μία περιοχή: όσο μεγαλύτερος, τόσο περισσότερες επιχειρήσεις (βάση και leads) με τα φίλτρα σου. Πράσινο περίγραμμα: εκεί υπάρχουν ήδη επιχειρήσεις στο Tutumu. Πάτα έναν κύκλο για τα νούμερα.</p>
         <AreaMap areas={onMap} listHref={listHref} />
-        <div className="am-key" aria-hidden="true"><span><i className="am-dot" /> leads</span><span><i className="am-dot won" /> με επιχειρήσεις στο Tutumu</span></div>
+        <div className="am-key" aria-hidden="true"><span><i className="am-dot" /> επιχειρήσεις (βάση + leads)</span><span><i className="am-dot won" /> με επιχειρήσεις στο Tutumu</span></div>
         {missing.length ? (
           <form action={locateAreas} className="ld-nonext-bar"><Pending /><input type="hidden" name="back" value={href()} />
             <Icon n="alert" s={18} /> <span><b>{missing.length} περιοχές δεν είναι ακόμα στον χάρτη</b> ({missing.slice(0, 4).map((a) => a.name).join(", ")}{missing.length > 4 ? "…" : ""}).</span>
@@ -548,11 +548,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
         <section className="panel">
           <H i="pin" n={list.length}>Ανά περιοχή</H>
           <div className="tbl-wrap"><table className="am-tbl">
-            <thead><tr><th>Περιοχή</th><th title="Leads με τα φίλτρα">Leads</th><th title="Στη Λίστα, δεν ξεκίνησαν">Νέα</th><th>Σε επαφή</th><th>Στο Tutumu</th><th className="am-x">Πελάτες</th><th></th></tr></thead>
+            <thead><tr><th>Περιοχή</th><th title="Επιχειρήσεις της βάσης που δεν ξεκίνησες">Βάση</th><th title="Μπήκαν στο pipeline">Leads</th><th className="am-x">Σε επαφή</th><th>Στο Tutumu</th><th className="am-x">Πελάτες</th><th></th></tr></thead>
             <tbody>{list.map((a) => (
               <tr key={a.key}>
                 <td><Link href={href({ vw: "lista", per: a.key })}>{a.name}</Link>{a.lat === null ? <small className="meta"> · όχι στον χάρτη</small> : null}</td>
-                <td><b>{a.total}</b></td><td>{a.pool || "—"}</td><td>{a.work || "—"}</td><td>{a.onT + a.biz ? <span className="am-g">{Math.max(a.onT, a.biz)}</span> : "—"}</td><td className="am-x">{a.paying || "—"}</td>
+                <td>{a.pool || "—"}</td><td><b>{a.leads || "—"}</b></td><td className="am-x">{a.work || "—"}</td><td>{a.onT + a.biz ? <span className="am-g">{Math.max(a.onT, a.biz)}</span> : "—"}</td><td className="am-x">{a.paying || "—"}</td>
                 <td>{a.ls.length > 1 ? <a className="btn ghost sm" href={routeLink(a.ls.filter((l) => isOpen(l.stage)).length > 1 ? a.ls.filter((l) => isOpen(l.stage)) : a.ls)} target="_blank" rel="noopener" aria-label={`Διαδρομή στην περιοχή ${a.name}`}><Icon n="map" s={15} /></a> : null}</td>
               </tr>
             ))}</tbody>

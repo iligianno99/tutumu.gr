@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import "leaflet/dist/leaflet.css";
 
-export type MapArea = { key: string; name: string; lat: number; lon: number; total: number; pool: number; work: number; onT: number; paying: number; lost: number; biz: number };
+export type MapArea = { key: string; name: string; lat: number; lon: number; total: number; pool: number; leads: number; work: number; onT: number; paying: number; lost: number; biz: number };
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
@@ -26,7 +26,7 @@ export default function AreaMap({ areas, listHref }: { areas: MapArea[]; listHre
         const c = L.circleMarker([a.lat, a.lon], { radius: r, color: won ? "#1f8a4c" : "#ffffff", weight: won ? 4 : 2, fillColor: "#170a96", fillOpacity: 0.72 }).addTo(map);
         c.bindTooltip(`${esc(a.name)} · ${a.total}`, { direction: "top", offset: [0, -r] });
         const row = (n: number, t: string) => (n ? `<li><b>${n}</b> ${t}</li>` : "");
-        c.bindPopup(`<div class="am-pop"><b>${esc(a.name)}</b><ul>${row(a.total, "leads")}${row(a.pool, "στη Λίστα (δεν ξεκίνησαν)")}${row(a.work, "σε επαφή")}${row(a.onT, "γράφτηκαν / σε χρήση")}${row(a.paying, "πελάτες")}${row(a.lost, "χάθηκαν")}${row(a.biz, "επιχειρήσεις στο Tutumu")}</ul><a href="${listHref}${listHref.includes("?") ? "&" : "?"}per=${encodeURIComponent(a.key)}">Δες τη λίστα</a></div>`);
+        c.bindPopup(`<div class="am-pop"><b>${esc(a.name)}</b><ul>${row(a.pool, "στη βάση (δεν ξεκίνησαν)")}${row(a.leads, "leads στο pipeline")}${row(a.work, "σε επαφή")}${row(a.onT, "γράφτηκαν / σε χρήση")}${row(a.paying, "πελάτες")}${row(a.lost, "χάθηκαν")}${row(a.biz, "επιχειρήσεις στο Tutumu")}</ul><a href="${listHref}${listHref.includes("?") ? "&" : "?"}per=${encodeURIComponent(a.key)}">Δες τη λίστα</a></div>`);
       }
       if (pts.length) map.fitBounds(L.latLngBounds(pts).pad(0.15), { maxZoom: 12 });
       else map.setView([37.98, 23.73], 10);
