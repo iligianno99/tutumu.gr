@@ -3,6 +3,7 @@ import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import type { AdminUser } from "@/lib/adminUsers";
+import BrandBadge from "@/components/BrandBadge";
 import Icon, { type IconName } from "@/components/Icon";
 import DateInput from "@/components/DateInput";
 import AdminChart, { type Series } from "@/components/AdminChart";
@@ -326,18 +327,18 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
       </section>
       <section className="panel jump-t" id="markes">
         <h2>Αυτοκίνητα ανά μάρκα</h2>
-        <p className="meta">Όλα τα αυτοκίνητα πραγματικών οδηγών μέχρι σήμερα (όχι μόνο της περιόδου): {brandCars} αυτοκίνητα σε {brands.length} μάρκες. Δίπλα τα πιο συχνά μοντέλα.</p>
+        <p className="meta">Όλα τα αυτοκίνητα πραγματικών οδηγών μέχρι σήμερα (όχι μόνο της περιόδου): {brandCars} αυτοκίνητα σε {brands.length} μάρκες, με τα πιο συχνά μοντέλα.</p>
         {brands.length ? (
-          <table className="adm-ch adm-br">
-            <thead><tr><th>Μάρκα</th><th className="n">Αυτοκίνητα</th><th className="n">Οδηγοί</th></tr></thead>
-            <tbody>{brands.map((b) => (
-              <tr key={b.brand}>
-                <td><span className="adm-ch-l"><Icon n="car" s={15} /> {b.brand}</span>{b.models.length > 0 && <small className="adm-br-m">{b.models.map(([m, n]) => n > 1 ? `${m} (${n})` : m).join(" · ")}</small>}<span className="adm-ch-bar" style={{ width: `${(b.cars / brandMax) * 100}%` }} /></td>
-                <td className="n"><b>{b.cars}</b> <small>{pct(b.cars, brandCars)}%</small></td>
-                <td className="n">{b.drivers}</td>
-              </tr>
-            ))}</tbody>
-          </table>
+          <ul className="brg">{brands.map((b) => (
+            <li key={b.brand}>
+              <BrandBadge brand={b.brand} />
+              <div className="brg-t">
+                <div className="brg-r"><b>{b.brand}</b><span><b>{b.cars}</b> <small>{pct(b.cars, brandCars)}%</small></span></div>
+                <small>{b.models.map(([m, n]) => n > 1 ? `${m} (${n})` : m).join(" · ")}{b.drivers !== b.cars ? ` · ${b.drivers} οδηγοί` : ""}</small>
+                <span className="brg-bar" style={{ width: `${(b.cars / brandMax) * 100}%` }} />
+              </div>
+            </li>
+          ))}</ul>
         ) : <p className="meta">Δεν υπάρχουν ακόμα αυτοκίνητα.</p>}
       </section>
       <section className="panel jump-t" id="epistrofi">

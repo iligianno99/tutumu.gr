@@ -573,3 +573,12 @@ html:has(.jump){scroll-behavior:smooth}
 .pay-st{font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;white-space:nowrap;background:light-dark(#eceaf6,#2a2650)}
 .pay-st.paid{background:light-dark(#1f8a4c,#2e9d5e);color:#fff}.pay-st.late{background:light-dark(#fde3e3,#4a1f25);color:light-dark(#c62828,#ff8a8a)}.pay-st.today{background:var(--y);color:#170a96}
 .pay-list>li.paid{opacity:.8}.pay-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pay-acts form{display:contents}
+
+/* Stats: cars per brand as compact tiles with the brand badge */
+.brb{display:inline-grid;place-items:center;border-radius:50%;flex:none;box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--line)}.brb b{letter-spacing:.02em}
+.brg{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:1fr;gap:6px}
+.brg li{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;min-width:0}
+.brg-t{display:grid;gap:3px;min-width:0;flex:1}.brg-r{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.brg-r small{color:var(--mut)}
+.brg-t>small{color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brg-bar{display:block;height:4px;border-radius:4px;background:var(--y);min-width:4px}
+@media(min-width:640px){.brg{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:1000px){.brg{grid-template-columns:repeat(3,minmax(0,1fr))}}
