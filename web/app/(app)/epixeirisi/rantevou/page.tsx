@@ -77,6 +77,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
   const [busy, allowed] = adding || finish ? await Promise.all([adding ? getBusy(data.biz.id) : null, allowedKinds(data.biz.types)]) : [null, []];
   const finKinds = JOB_KINDS.filter(([k]) => allowed.includes(k) || k === finish?.services?.kind);
   const finDay = finish ? athens(finish.starts_at).ymd : "";
+  // The customer's current due dates (registered drivers only), so the business sees what the job changes.
+  const finDues = finish?.car_id && finish.owner_id
+    ? ((await supabase.rpc("business_car_dues", { p_owner: finish.owner_id, p_car: finish.car_id })).data ?? []) as { kind: string; due_on: string }[] : null;
   const back = cal ? `/epixeirisi/rantevou?katastasi=imerologio${calView ? `&vw=${calView}` : ""}${calView === "n" ? `&n=${calN}` : ""}&d=${calDay}` : `/epixeirisi/rantevou?katastasi=${tab}`;
   const ora = /^(\d{4}-\d\d-\d\d)T(\d\d:\d\d)$/.exec(sp.ora ?? "");
 
@@ -166,7 +169,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
             <form action={completeBooking} className="job-f"><Pending />
               <input type="hidden" name="id" value={finish.id} />
               {cal ? <><input type="hidden" name="tab" value="imerologio" /><input type="hidden" name="vw" value={calView || "week"} /><input type="hidden" name="d" value={calDay} /><input type="hidden" name="n" value={calN} /></> : null}
-              <FinishKind kinds={finKinds} kind={finish.services?.kind ?? finKinds[0]?.[0] ?? "custom"} day={finDay > today() ? today() : finDay} max={today()} />
+              <FinishKind kinds={finKinds} kind={finish.services?.kind ?? finKinds[0]?.[0] ?? "custom"} day={finDay > today() ? today() : finDay} max={today()} dues={finDues} />
               <label htmlFor="title">Περιγραφή εργασίας</label>
               <input id="title" name="title" maxLength={120} defaultValue={finish.services?.name ?? jobLabel(finish.services?.kind ?? finKinds[0]?.[0] ?? "custom")} placeholder="π.χ. Service 60.000 km" required />
               <div className="two">

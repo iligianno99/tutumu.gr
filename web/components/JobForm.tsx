@@ -4,6 +4,7 @@ import DateInput from "@/components/DateInput";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Icon from "@/components/Icon";
+import DueChoice from "@/components/DueChoice";
 import Loader from "@/components/Loader";
 import { JOB_KINDS, JOB_MONTHS, addMonths, dueLabel, fmtDate, today, type Due, type Job } from "@/lib/cars";
 import { shrink } from "@/lib/resize";
@@ -16,7 +17,7 @@ export const KTEO_MONTHS: [number, string][] = [[24, "Σε 2 χρόνια: Ι.Χ
 
 // What a job does to the car's due dates: mirrors advance_due_dates() in the database
 // (done date + months; service also moves oil; a later date already set is kept).
-export function dueChanges(kind: string, doneOn: string, dues: Due[], kteoMonths = 24) {
+export function dueChanges(kind: string, doneOn: string, dues: Pick<Due, "kind" | "due_on">[], kteoMonths = 24) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(doneOn)) return [];
   const m = kind === "kteo" ? kteoMonths : JOB_MONTHS[kind];
   const list: [string, number][] = m ? [[kind, m]] : [];
@@ -34,8 +35,6 @@ export default function JobForm({ carId, km, first, job, photos = [], dues = [] 
   const [doneOn, setDoneOn] = useState(job?.done_on ?? today());
   const [kteoM, setKteoM] = useState(job?.next_months ?? 24);
   const changes = dueChanges(kind, doneOn, dues, kteoM);
-  // Due kinds the driver does not want this job to move (editing an old job keeps its earlier choice).
-  const [keep, setKeep] = useState<string[]>(job?.keep_due ?? []);
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -111,21 +110,7 @@ export default function JobForm({ carId, km, first, job, photos = [], dues = [] 
           {KTEO_MONTHS.map(([n, l]) => <label key={n} className="check"><input type="radio" name="next_months" value={n} checked={kteoM === n} onChange={() => setKteoM(n)} /> <span>{l}</span></label>)}
         </fieldset>
       )}
-      <div className="due-prev" aria-live="polite">
-        {changes.length ? <>
-          <p className="due-prev-h"><Icon n="cal" s={16} /> <span><b>Αλλάζουν ημερομηνίες στο αυτοκίνητο</b><small>Βγάλε το τικ από όποια δεν θέλεις να αλλάξει.</small></span></p>
-          {changes.map((c) => c.keep ? (
-            <p key={c.kind} className="due-keep"><span><b>{c.label}:</b> μένει {fmtDate(c.cur!)} (είναι πιο μετά από {fmtDate(c.next)})</span></p>
-          ) : (
-            <label key={c.kind} className={`check due-opt${keep.includes(c.kind) ? " off" : ""}`}>
-              <input type="checkbox" checked={!keep.includes(c.kind)} onChange={(e) => setKeep(e.target.checked ? keep.filter((k) => k !== c.kind) : [...keep, c.kind])} />
-              <span><b>{c.label}</b><span className="dl">{c.cur ? <>από {fmtDate(c.cur)} σε <b>{fmtDate(c.next)}</b></> : <>νέα λήξη <b>{fmtDate(c.next)}</b></>}</span>
-                <small>{keep.includes(c.kind) ? (c.cur ? `Δεν αλλάζει: μένει ${fmtDate(c.cur)}.` : "Δεν μπαίνει ημερομηνία.") : "Θα αλλάξει."}</small></span>
-            </label>
-          ))}
-          {keep.filter((k) => changes.some((c) => c.kind === k && !c.keep)).map((k) => <input key={k} type="hidden" name="keep_due" value={k} />)}
-        </> : <p className="meta">Αυτή η εργασία δεν αλλάζει καμία λήξη.</p>}
-      </div>
+      <DueChoice changes={changes} initialKeep={job?.keep_due} />
       <label htmlFor="comment">Σημειώσεις <span className="opt">προαιρετικό</span></label>
       <textarea id="comment" name="comment" rows={2} defaultValue={job?.owner_comment} placeholder="π.χ. Συνεργείο, εγγύηση, τι να προσέξω" />
       <label className="check imp-check"><input type="checkbox" name="important" defaultChecked={job?.important} />

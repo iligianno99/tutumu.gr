@@ -286,6 +286,17 @@ function calBack(form: FormData) {
   return `/epixeirisi/rantevou?katastasi=imerologio&vw=${vw}${vw === "n" ? `&n=${n}` : ""}${d ? `&d=${d}` : ""}`;
 }
 
+// Due kinds the business unticked in DueChoice (the job leaves those dates alone).
+const keepDue = (form: FormData) => [...new Set(form.getAll("keep_due").map(String))].filter((k) => /^[a-z_]{2,20}$/.test(k)).slice(0, 10);
+
+// Current due dates of a registered driver's car (for «Νέα καταχώριση»: what a job will change).
+export async function carDues(owner: string, car: string): Promise<{ kind: string; due_on: string }[]> {
+  await requireRole("business");
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("business_car_dues", { p_owner: owner, p_car: car });
+  return (data ?? []) as { kind: string; due_on: string }[];
+}
+
 // Complete an approved booking: the job goes into the driver's service book and they are asked for a review.
 export async function completeBooking(form: FormData) {
   const { supabase } = await myBiz();
@@ -297,6 +308,7 @@ export async function completeBooking(form: FormData) {
     p_booking: id, p_kind: txt(form, "kind", 30), p_title: txt(form, "title", 120), p_done_on: /^\d{4}-\d\d-\d\d$/.test(doneOn) ? doneOn : null,
     p_km: km, p_cost: Math.round(cost * 100) / 100, p_comment: txt(form, "comment", 1000), p_important: form.get("important") === "on",
     p_next_months: [12, 24].includes(Number(form.get("next_months"))) ? Number(form.get("next_months")) : null,
+    p_keep_due: keepDue(form),
   });
   const cal = txt(form, "tab", 20) === "imerologio";
   if (error) redirect(`${cal ? calBack(form) : "/epixeirisi/rantevou?katastasi=epomena"}&oloklirosi=${id}&error=${encodeURIComponent(dbErr(error.message))}`);
@@ -365,7 +377,7 @@ export async function addEntry(form: FormData): Promise<{ ok: true; href: string
     ends_at: type === "booking" && until ? `${day} ${until}:00 Europe/Athens` : "",
     job_kind: txt(form, "job_kind", 20), title: txt(form, "title", 120), done_on: txt(form, "done_on", 10),
     km: num("km").split(".")[0], cost: num("cost"), comment: txt(form, "comment", 1000), important: form.get("important") === "on",
-    summary: txt(form, "summary", 300), next_months: txt(form, "next_months", 2),
+    summary: txt(form, "summary", 300), next_months: txt(form, "next_months", 2), keep_due: keepDue(form),
   };
   if (p.car === "new") p.car = "";
   const { data, error } = await supabase.rpc("business_add_entry", { p });

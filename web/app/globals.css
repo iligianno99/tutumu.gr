@@ -260,3 +260,12 @@ footer{border-top:1px solid var(--line);padding:18px max(4vw,16px);color:var(--m
 .trust-c{gap:4px;font-size:12px}.trust-c .tf{padding:2px 7px;gap:3px}.trust-c .trust-b{padding:3px 8px}
 .bkc-main{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}.bkc-main form,.bkc-main .btn{width:100%}.bkc-main form{margin:0;display:flex}.bkc-main .btn{min-height:50px;justify-content:center;font-size:17px;box-shadow:0 4px 14px rgba(31,138,59,.35)}
 .bkc-more{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.bkc-more:empty{display:none}.bkc-more>*{flex:1 1 0;min-width:max-content;display:flex;margin:0}.bkc-more .btn{width:100%;justify-content:center;padding-left:8px;padding-right:8px;gap:5px;white-space:nowrap;font-size:clamp(13px,3.6vw,15px)}.bkc-x{color:light-dark(#a11d1d,#ff9a9a)!important;border-color:light-dark(#f0b4b4,#5a2020)!important}.bkc-w{color:light-dark(#8a4300,#ffb36b)!important;border-color:light-dark(#f3c9a0,#5a3a14)!important}
+/* Due dates a job changes (components/DueChoice, also FinishKind): each can be ticked off */
+.due-prev{background:color-mix(in srgb,var(--y) 14%,transparent);border-radius:12px;padding:8px 12px;margin:14px 0 4px}.due-prev p{display:flex;gap:8px;align-items:flex-start;margin:4px 0;font-size:14px}.due-prev svg{flex:none;margin-top:2px}
+.due-prev .due-prev-h{margin:2px 0 6px}
+.due-prev .due-opt{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--y) 25%,transparent);margin:0;cursor:pointer}
+.due-prev .due-opt input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--y)}
+.due-prev .due-opt>span{display:grid;gap:2px;font-size:14px}.due-prev .due-opt .dl{display:block}.due-prev .due-opt small{color:var(--mut);font-size:12.5px}
+.due-prev .due-opt.off .dl b{text-decoration:line-through;opacity:.6}
+.due-prev .due-keep{font-size:14px;color:var(--mut);padding:6px 0;border-top:1px solid color-mix(in srgb,var(--y) 25%,transparent);margin:0}
+.due-prev .due-prev-h>span{display:grid;gap:2px}.due-prev .due-prev-h small{color:var(--mut);font-size:12.5px;font-weight:400}

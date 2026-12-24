@@ -362,7 +362,6 @@ label.btn{display:inline-flex;font-size:inherit;color:inherit;margin:0}
 .sf-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--y);color:#170a96}
 .sf-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .kteo-m{border:1px solid var(--line);border-radius:12px;padding:8px 12px 10px;margin:14px 0 0}.kteo-m legend{font-weight:700;padding:0 4px}.kteo-m .check{margin:6px 0 0}
-.due-prev{background:color-mix(in srgb,var(--y) 14%,transparent);border-radius:12px;padding:8px 12px;margin:14px 0 4px}.due-prev p{display:flex;gap:8px;align-items:flex-start;margin:4px 0;font-size:14px}.due-prev svg{flex:none;margin-top:2px}
 
 /* wizard: two-choice switch (KTEO: done before / first one) */
 .seg2{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--bg)}
@@ -418,11 +417,3 @@ label.btn{display:inline-flex;font-size:inherit;color:inherit;margin:0}
 .ds-rm{justify-self:center;display:inline-flex;align-items:center;gap:6px;color:#ff6b6b;font-weight:600}.ds-rm svg{flex:none}
 .ds-err{margin:4px 0 0;color:#ff8a80;font-size:14px;font-weight:600}
 .ds-spin{width:16px;height:16px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:ld-spin .7s linear infinite;flex:none}
-/* JobForm: each date change can be ticked off by the driver */
-.due-prev .due-prev-h{margin:2px 0 6px}
-.due-prev .due-opt{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--y) 25%,transparent);margin:0;cursor:pointer}
-.due-prev .due-opt input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--y)}
-.due-prev .due-opt>span{display:grid;gap:2px;font-size:14px}.due-prev .due-opt .dl{display:block}.due-prev .due-opt small{color:var(--mut);font-size:12.5px}
-.due-prev .due-opt.off .dl b{text-decoration:line-through;opacity:.6}
-.due-prev .due-keep{font-size:14px;color:var(--mut);padding:6px 0;border-top:1px solid color-mix(in srgb,var(--y) 25%,transparent);margin:0}
-.due-prev .due-prev-h>span{display:grid;gap:2px}.due-prev .due-prev-h small{color:var(--mut);font-size:12.5px;font-weight:400}
