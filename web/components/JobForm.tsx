@@ -113,13 +113,13 @@ export default function JobForm({ carId, km, first, job, photos = [], dues = [] 
       )}
       <div className="due-prev" aria-live="polite">
         {changes.length ? <>
-          <p className="due-prev-h"><Icon n="cal" s={16} /> <b>Αλλάζουν ημερομηνίες στο γκαράζ</b></p>
+          <p className="due-prev-h"><Icon n="cal" s={16} /> <b>Αλλάζουν ημερομηνίες στο αυτοκίνητο</b></p>
           {changes.map((c) => c.keep ? (
             <p key={c.kind} className="due-keep"><span><b>{c.label}:</b> μένει {fmtDate(c.cur!)} (είναι πιο μετά από {fmtDate(c.next)})</span></p>
           ) : (
             <label key={c.kind} className={`check due-opt${keep.includes(c.kind) ? " off" : ""}`}>
               <input type="checkbox" checked={!keep.includes(c.kind)} onChange={(e) => setKeep(e.target.checked ? keep.filter((k) => k !== c.kind) : [...keep, c.kind])} />
-              <span><b>{c.label}</b>{c.cur ? <> από {fmtDate(c.cur)} σε <b>{fmtDate(c.next)}</b></> : <>: νέα λήξη <b>{fmtDate(c.next)}</b></>}
+              <span><b>{c.label}</b><span className="dl">{c.cur ? <>από {fmtDate(c.cur)} σε <b>{fmtDate(c.next)}</b></> : <>νέα λήξη <b>{fmtDate(c.next)}</b></>}</span>
                 <small>{keep.includes(c.kind) ? (c.cur ? `Δεν αλλάζει: μένει ${fmtDate(c.cur)}.` : "Δεν μπαίνει ημερομηνία.") : "Τσέκαρε για να ενημερωθεί. Ξετσέκαρε αν δεν θέλεις την αλλαγή."}</small></span>
             </label>
           ))}
