@@ -104,6 +104,7 @@ export default function DateInput({ value, defaultValue = "", onChange, name, id
           )}
           <div className="dsel-f">
             <button type="button" onClick={() => { set(""); setText(""); setOpen(false); }}>Καθαρισμός</button>
+            <button type="button" className="dsel-close" onClick={() => setOpen(false)}>Κλείσιμο</button>
             <button type="button" disabled={off(month ? tIso.slice(0, 7) : tIso)} onClick={() => pick(month ? tIso.slice(0, 7) : tIso)}>{month ? "Αυτός ο μήνας" : "Σήμερα"}</button>
           </div>
         </div>

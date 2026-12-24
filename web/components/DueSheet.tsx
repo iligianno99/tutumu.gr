@@ -9,6 +9,8 @@ import { saveDueInline, removeDueInline } from "@/app/(app)/garage/actions";
 type Props = {
   carId: string; kind: string; label: string; hint: string; icon: IconName; tone: string;
   dueOn?: string; dateText?: string; chip?: string; extra?: string; points?: number; insuranceNo?: string;
+  /** "car": the big tile of the car page; "home": the compact tile of the garage home. */
+  variant?: "car" | "home";
 };
 
 /** One due-date tile of the car page. Tap → a small window with the details and the edit form; saving shows a spinner,
@@ -51,11 +53,18 @@ export default function DueSheet(p: Props) {
 
   return (
     <li className={p.tone}>
-      <button type="button" className="d-tile" onClick={open} aria-haspopup="dialog">
-        <span className="d-ic"><Icon n={p.icon} s={20} /></span>
-        <span className="d-t"><b>{p.label}</b><small>{p.dueOn ? `${p.dateText}${p.extra ?? ""}` : "Δεν έχει μπει"}</small></span>
-        {p.dueOn ? <em className="d-chip">{p.chip}</em> : <em className="d-add">Προσθήκη{p.points ? ` +${p.points}` : ""}</em>}
-      </button>
+      {p.variant === "home" ? (
+        <button type="button" className="gh-tile" onClick={open} aria-haspopup="dialog">
+          <span><Icon n={p.icon} s={15} /> {p.label}</span>
+          {p.dueOn ? <><b>{p.dateText}</b><em>{p.chip}</em></> : <b className="gh-miss"><Icon n="plus" s={14} /> Προσθήκη</b>}
+        </button>
+      ) : (
+        <button type="button" className="d-tile" onClick={open} aria-haspopup="dialog">
+          <span className="d-ic"><Icon n={p.icon} s={20} /></span>
+          <span className="d-t"><b>{p.label}</b><small>{p.dueOn ? `${p.dateText}${p.extra ?? ""}` : "Δεν έχει μπει"}</small></span>
+          {p.dueOn ? <em className="d-chip">{p.chip}</em> : <em className="d-add">Προσθήκη{p.points ? ` +${p.points}` : ""}</em>}
+        </button>
+      )}
 
       <dialog ref={ref} className="d-sheet" aria-label={p.label} onClick={(e) => { if (e.target === ref.current && !busy) close(); }} onCancel={(e) => { if (busy) e.preventDefault(); }}>
         <div className="ds-in">

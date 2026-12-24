@@ -3,7 +3,8 @@ import { vocative } from "@/lib/greek";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { getGarage } from "@/lib/garage";
-import { DUE_ICON, dueLabel, dueState, dueText, eur, fmtDate, jobLabel, kmFmt, today } from "@/lib/cars";
+import DueSheet from "@/components/DueSheet";
+import { DUE_ICON, dueHint, dueLabel, dueState, dueText, eur, fmtDate, jobLabel, kmFmt, today } from "@/lib/cars";
 import { athens, dayNum, minText, dayShort, type BookingStatus } from "@/lib/bookings";
 import { createClient } from "@/lib/supabase/server";
 import CarArt from "@/components/CarArt";
@@ -15,7 +16,6 @@ export const metadata: Metadata = { title: "Γκαράζ" };
 
 const MAIN = ["kteo", "insurance", "road_tax", "emissions"];
 const MISSION_ICON: Record<string, IconName> = { year: "cal", km: "gauge", kteo: "badge", insurance: "shield", road_tax: "receipt", service: "wrench", oil: "drop", tyres: "tyre", photo: "camera", firstjob: "book" };
-const STEPS = ["kteo", "insurance", "road_tax", "service", "tyres"]; // due kinds that have a wizard step
 type Bk = { id: string; starts_at: string; ends_at: string; slot_label: string; status: BookingStatus; car_id: string; businesses: { name: string; slug: string } | null; services: { name: string } | null };
 type Jb = { id: string; kind: string; title: string; done_on: string; cost: number; businesses: { name: string } | null };
 type Pr = { id: string; title: string; description: string; valid_until: string; businesses: { name: string; slug: string } | null };
@@ -113,14 +113,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
 
           <div className="gh-bh gh-h"><h2>Ημερομηνίες</h2>{all.length > 6 && <Link href={`/garage/${c.id}#lixeis`}>Όλες ({all.length})</Link>}</div>
           <ul className="gh-dates">
-            {dates.map(({ kind, due }) => due ? (
-              <li key={kind} className={`st-${dueState(due)}`}>
-                <Link href={`/garage/${c.id}#lixeis`}><span><Icon n={DUE_ICON[kind] ?? "cal"} s={15} /> {dueLabel(kind)}</span><b>{fmtDate(due)}</b><em>{dueText(due)}</em></Link>
-              </li>
-            ) : (
-              <li key={kind} className="st-none">
-                <Link href={STEPS.includes(kind) ? `/garage/new?car=${c.id}&step=${kind}` : `/garage/${c.id}#lixeis`}><span><Icon n={DUE_ICON[kind] ?? "cal"} s={15} /> {dueLabel(kind)}</span><b className="gh-miss"><Icon n="plus" s={14} /> Προσθήκη</b></Link>
-              </li>
+            {dates.map(({ kind, due }) => (
+              <DueSheet key={kind} variant="home" carId={c.id} kind={kind} label={dueLabel(kind)} hint={dueHint(kind)} icon={DUE_ICON[kind] ?? "cal"}
+                tone={due ? `st-${dueState(due)}` : "st-none"} dueOn={due ?? undefined} dateText={due ? fmtDate(due) : undefined}
+                chip={due ? dueText(due) : undefined} insuranceNo={c.insurance_no || undefined} />
             ))}
           </ul>
         </section>

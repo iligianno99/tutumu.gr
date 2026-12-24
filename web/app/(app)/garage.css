@@ -305,7 +305,8 @@ label.btn{display:inline-flex;font-size:inherit;color:inherit;margin:0}
 .gh-act{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 4px}.gh-act .btn{min-height:44px;padding:0 10px}.gh-act .btn.yel{grid-column:1/-1}
 .gh-h{margin:18px 0 8px}.gh-h h2{font-size:17px}
 .gh-dates{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.gh-dates a{display:grid;gap:1px;text-decoration:none;color:inherit;background:var(--bg);border-radius:14px;padding:10px 12px;border-left:5px solid var(--st);height:100%}
+.gh-dates>li{min-width:0}.gh-dates .gh-tile{all:unset;box-sizing:border-box;width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}.gh-dates .gh-tile:active{transform:scale(.98)}.gh-dates .gh-tile:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+.gh-dates a,.gh-dates .gh-tile{display:grid;gap:1px;text-decoration:none;color:inherit;background:var(--bg);border-radius:14px;padding:10px 12px;border-left:5px solid var(--st);height:100%}
 .gh-dates span{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}.gh-dates span svg{color:var(--st);flex:none}.gh-dates b{font-size:16px}.gh-dates em{font-style:normal;font-weight:700;font-size:13px;color:var(--st)}
 .gh-dates .gh-miss{display:inline-flex;align-items:center;gap:4px;font-size:14px;color:light-dark(var(--i),var(--y))}
 .gh-mis{display:flex;align-items:center;gap:8px;margin-top:12px;background:var(--i);color:#fff;text-decoration:none;padding:10px 14px;border-radius:14px;font-size:14px}
