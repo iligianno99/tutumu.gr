@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { getCar } from "@/lib/garage";
-import { DUE_KINDS, dueLabel, dueState, dueText, eur, fmtDate, jobLabel, kmFmt, level, today, DUE_ICON, DUE_POINTS, nextServiceKm } from "@/lib/cars";
+import { DUE_KINDS, dueLabel, dueState, dueText, eur, fmtDate, jobLabel, kmFmt, level, today, DUE_ICON, DUE_POINTS, nextServiceKm, JOB_ICON } from "@/lib/cars";
 import CarArt from "@/components/CarArt";
 import ScoreRing from "@/components/ScoreRing";
 import Confetti from "@/components/Confetti";
@@ -12,8 +12,9 @@ import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
 import JobForm from "@/components/JobForm";
 import CarPhotoEdit from "@/components/CarPhotoEdit";
-import { deleteJob, rejectBusinessJob } from "../actions";
+import { rejectBusinessJob } from "../actions";
 import DueSheet from "@/components/DueSheet";
+import JobSheet from "@/components/JobSheet";
 import "../../garage.css";
 
 export const metadata: Metadata = { title: "Αυτοκίνητο" };
@@ -152,18 +153,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
                       // eslint-disable-next-line @next/next/no-img-element -- signed URL from private storage
                       <a key={p.id} href={p.url} target="_blank" rel="noreferrer"><img src={p.url} alt="" loading="lazy" /></a>
                     ))}</div>}
-                    {mine && (
-                      <details className="j-more"><summary aria-label="Περισσότερα">⋯</summary>
-                        <Link className="link-btn" href={`/garage/${car.id}?job=${j.id}#job-${j.id}`} scroll={false}><Icon n="edit" s={16} /> Επεξεργασία</Link>
-                        <form action={deleteJob}><Pending /><input type="hidden" name="car" value={car.id} /><input type="hidden" name="id" value={j.id} />
-                          <button className="link-btn danger"><Icon n="trash" s={16} /> Διαγραφή εργασίας</button></form>
-                      </details>
-                    )}
-                    {!mine && !j.reviewed && (
-                      <details className="j-more"><summary aria-label="Περισσότερα">⋯</summary>
-                        <Link className="link-btn danger" href={`/garage/${car.id}?aporripsi=${j.id}#job-${j.id}`} scroll={false}><Icon n="x" s={16} /> Δεν την αναγνωρίζω</Link>
-                      </details>
-                    )}
+                    {(mine || !j.reviewed) && <JobSheet carId={car.id} jobId={j.id} mine={mine} title={j.title || jobLabel(j.kind)} kindLabel={jobLabel(j.kind)}
+                      icon={JOB_ICON[j.kind] ?? "wrench"} meta={`${fmtDate(j.done_on)}${j.km ? ` · ${kmFmt(j.km)}` : ""}${Number(j.cost) > 0 ? ` · ${eur(Number(j.cost))}` : ""}`} />}
                   </div>
                 </li>
               );

@@ -311,3 +311,14 @@ export async function removeDueInline(carId: string, kind: string): Promise<Resu
   revalidatePath("/garage");
   return error ? fail("Δεν αφαιρέθηκε. Δοκίμασε ξανά.") : { ok: true };
 }
+
+/** Delete a job from its window (no redirect): photos first, then the row. */
+export async function deleteJobInline(carId: string, id: string): Promise<Result> {
+  await requireRole("owner");
+  const supabase = await createClient();
+  const { data: ph } = await supabase.from("photos").select("path").eq("activity_id", id);
+  if (ph?.length) await supabase.storage.from("media").remove(ph.map((p) => p.path));
+  const { error, count } = await supabase.from("activities").delete({ count: "exact" }).eq("id", id).eq("car_id", carId);
+  if (error || !count) return { ok: false, error: "Δεν διαγράφηκε. Δοκίμασε ξανά." };
+  return { ok: true };
+}

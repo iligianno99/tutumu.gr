@@ -118,10 +118,6 @@ textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(
 .j-c{margin:8px 0 0;font-size:15px;background:var(--bg);border-radius:10px;padding:8px 10px}
 .thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .thumbs img{width:72px;height:72px;object-fit:cover;border-radius:10px;display:block}
-.j-more{position:absolute;right:8px;bottom:6px}
-.j-more summary{list-style:none;cursor:pointer;color:var(--mut);font-weight:800;padding:2px 8px}
-.j-more summary::-webkit-details-marker{display:none}
-.j-more[open]{position:static}
 .empty-b{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:16px;padding:16px}
 .empty-b svg{color:light-dark(var(--i),var(--y));flex:none}.empty-b p{margin:0}
 
@@ -254,12 +250,9 @@ label.btn{display:inline-flex;font-size:inherit;color:inherit;margin:0}
 .missions .m-t{flex:1;min-width:0;line-height:1.3}
 .pts{display:inline-block;margin-left:6px;padding:0 7px;border-radius:99px;background:var(--y);color:#170a96;font-size:11px;font-weight:800;line-height:18px;vertical-align:1px;white-space:nowrap}
 .c-sec-h{flex-wrap:wrap}.c-sec-h .btn{white-space:nowrap}
-.j-b:has(.j-more:not([open])){padding-bottom:30px}
+.j-b:has(.j-menu){padding-bottom:34px}
 
 /* Job: edit, important, photos in the edit form */
-.j-more[open]{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;margin-top:8px}
-.j-more[open] summary{flex-basis:100%;text-align:right}
-.j-more a.link-btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
 .jobs li.imp .j-dot{background:var(--y);box-shadow:0 0 0 4px var(--bg),0 0 0 6px light-dark(#e6b800,#ffcc0d)}
 .jobs li.imp .j-b{border:2px solid light-dark(#f2c200,#8a6d00);background:light-dark(#fffaf0,#211c3f)}
 .j-imp{display:inline-flex;align-items:center;gap:4px;margin:0 0 4px;font-size:12px;font-weight:800;color:light-dark(#7a5800,#ffd866);background:light-dark(#fff1c2,#3a2e0a);border-radius:99px;padding:2px 9px}
@@ -460,3 +453,11 @@ label.btn{display:inline-flex;font-size:inherit;color:inherit;margin:0}
 .fu-list li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
 .fu-list li form{margin:0}.fu-d,.fu-m{display:grid;gap:1px}.fu-d small,.fu-m small{color:var(--mut);font-size:12.5px}.fu-m{text-align:right}
 .fu-list .icon-btn{border:0;background:none;color:var(--mut);padding:8px;cursor:pointer;border-radius:8px}.fu-list .icon-btn:hover{color:#ff6b6b}
+
+/* Service-book job: «⋯» opens a window like the due dates */
+.j-b{position:relative}
+.j-menu{all:unset;cursor:pointer;position:absolute;right:6px;bottom:4px;min-width:44px;height:34px;display:grid;place-items:center;border-radius:10px;color:var(--mut);font-weight:800;font-size:20px;letter-spacing:1px}
+.j-menu:hover,.j-menu:focus-visible{background:var(--bg);color:var(--ink)}
+.j-sheet{--st:light-dark(var(--i),var(--y))}.j-sheet .d-ic{color:var(--st)}
+.j-sheet a.ds-save{display:inline-flex;text-decoration:none}.j-sheet .ds-rm{text-decoration:none}
+.js-ask{display:grid;gap:8px}.js-ask p{margin:0;font-size:15px;line-height:1.45}.js-ask .danger-btn{margin-top:4px;color:#fff}
