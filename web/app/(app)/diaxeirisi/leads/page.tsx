@@ -7,7 +7,7 @@ import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
 import DateInput from "@/components/DateInput";
 import {
-  LEAD_COLS, LOST, LOST_REASONS, PLATFORMS, SOURCE_ICON, platformsText, STAGES, STAGE_ICON, aging, areaKey, bySource, contactLinks, conversions, isOpen, isPool, heatRank, HEATS, routeLink, stageStats,
+  LEAD_COLS, LOST, LOST_REASONS, PLATFORMS, SOURCE_ICON, platformsText, STAGES, STAGE_ICON, aging, areaKey, bySource, contactLinks, conversions, isOpen, isPool, heatRank, HEATS, routeLink, stageStats, coverTone, STAGE_L,
   type Lead, type StageEvent,
 } from "@/lib/leads";
 import { addDays } from "@/lib/bookings";
@@ -513,6 +513,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     );
   }
 
+  const COVER: [string, string][] = [["c0", "καμία ακόμα"], ["c1", "κάτω από 25%"], ["c2", "25–49%"], ["c3", "50–74%"], ["c4", "75% και πάνω"]];
+
   function SalesMap({ rows, href }: { rows: Lead[]; href: (o?: Record<string, string>) => string }) {
     const by = new Map<string, Lead[]>();
     for (const l of rows) { const k = areaKey(l.area); if (k) (by.get(k) ?? by.set(k, []).get(k)!).push(l); }
@@ -527,18 +529,27 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
       return {
         key: k, name: gg?.name ?? ls[0]?.area?.trim() ?? k, lat: gg?.lat ?? null, lon: gg?.lon ?? null, total: ls.length, ls,
         pool: c(isPool), leads: c((l) => !isPool(l)), work: c((l) => l.stage === "attempt" || l.stage === "contacted"), onT: c((l) => l.stage === "signed" || l.stage === "active"),
-        paying: c((l) => l.stage === "paying"), lost: c((l) => l.stage === "lost"), biz: bizBy.get(k) ?? 0,
+        paying: c((l) => l.stage === "paying"), lost: c((l) => l.stage === "lost"), biz: bizBy.get(k) ?? 0, won: 0, den: 0,
       };
-    }).sort((a, b) => b.total - a.total || b.biz - a.biz);
-    const onMap = list.filter((a) => a.lat !== null && a.lon !== null).map((a) => ({ key: a.key, name: a.name, lat: a.lat!, lon: a.lon!, total: a.total, pool: a.pool, leads: a.leads, work: a.work, onT: a.onT, paying: a.paying, lost: a.lost, biz: a.biz }));
+    }).map((a) => {
+      // On Tutumu = signed/active/paying leads; active businesses that are not leads (older sign-ups) count on top.
+      const inLeads = a.onT + a.paying, extra = Math.max(0, a.biz - inLeads);
+      return { ...a, won: inLeads + extra, den: a.total + extra };
+    }).sort((a, b) => b.den - a.den || b.won - a.won);
+    const onRank = (l: Lead) => (l.stage === "paying" ? 0 : l.stage === "active" ? 1 : l.stage === "signed" ? 2 : l.stage === "lost" ? 9 : isPool(l) ? 5 : 3);
+    const onMap = list.filter((a) => a.lat !== null && a.lon !== null).map((a) => ({
+      key: a.key, name: a.name, lat: a.lat!, lon: a.lon!, total: a.total, pool: a.pool, leads: a.leads, work: a.work, onT: a.onT, paying: a.paying, lost: a.lost, biz: a.biz, won: a.won, den: a.den,
+      list: [...a.ls].sort((x, y) => onRank(x) - onRank(y) || x.name.localeCompare(y.name, "el")).slice(0, 25)
+        .map((l) => ({ id: l.id, name: l.name, stage: isPool(l) ? "Βάση" : STAGE_L[l.stage], on: ["signed", "active", "paying"].includes(l.stage) })),
+    }));
     const missing = list.filter((a) => !geo.has(a.key));
     const notFound = list.filter((a) => geo.has(a.key) && a.lat === null);
     const listHref = href({ vw: "lista", per: "" });
     return (
       <>
-        <p className="meta lb-help"><Icon n="info" s={15} /> Κάθε κύκλος είναι μία περιοχή: όσο μεγαλύτερος, τόσο περισσότερες επιχειρήσεις (βάση και leads) με τα φίλτρα σου. Πράσινο περίγραμμα: εκεί υπάρχουν ήδη επιχειρήσεις στο Tutumu. Πάτα έναν κύκλο για τα νούμερα.</p>
+        <p className="meta lb-help"><Icon n="info" s={15} /> Κάθε κύκλος είναι μία περιοχή και γράφει πόσες επιχειρήσεις της είναι στο Tutumu από όλες (με τα φίλτρα σου). Όσο μεγαλύτερος, τόσο περισσότερες επιχειρήσεις· το χρώμα δείχνει πόσο κοντά είμαστε να μπουν όλες. Πάτα έναν κύκλο για τις επιχειρήσεις.</p>
         <AreaMap areas={onMap} listHref={listHref} />
-        <div className="am-key" aria-hidden="true"><span><i className="am-dot" /> επιχειρήσεις (βάση + leads)</span><span><i className="am-dot won" /> με επιχειρήσεις στο Tutumu</span></div>
+        <div className="am-key" aria-hidden="true">{COVER.map(([c, t]) => <span key={c}><i className={`am-dot ${c}`} /> {t}</span>)}</div>
         {missing.length ? (
           <form action={locateAreas} className="ld-nonext-bar"><Pending /><input type="hidden" name="back" value={href()} />
             <Icon n="alert" s={18} /> <span><b>{missing.length} περιοχές δεν είναι ακόμα στον χάρτη</b> ({missing.slice(0, 4).map((a) => a.name).join(", ")}{missing.length > 4 ? "…" : ""}).</span>
@@ -548,10 +559,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
         <section className="panel">
           <H i="pin" n={list.length}>Ανά περιοχή</H>
           <div className="tbl-wrap"><table className="am-tbl">
-            <thead><tr><th>Περιοχή</th><th title="Επιχειρήσεις της βάσης που δεν ξεκίνησες">Βάση</th><th title="Μπήκαν στο pipeline">Leads</th><th className="am-x">Σε επαφή</th><th>Στο Tutumu</th><th className="am-x">Πελάτες</th><th></th></tr></thead>
+            <thead><tr><th>Περιοχή</th><th>Κάλυψη</th><th title="Επιχειρήσεις της βάσης που δεν ξεκίνησες">Βάση</th><th title="Μπήκαν στο pipeline">Leads</th><th className="am-x">Σε επαφή</th><th>Στο Tutumu</th><th className="am-x">Πελάτες</th><th></th></tr></thead>
             <tbody>{list.map((a) => (
               <tr key={a.key}>
                 <td><Link href={href({ vw: "lista", per: a.key })}>{a.name}</Link>{a.lat === null ? <small className="meta"> · όχι στον χάρτη</small> : null}</td>
+                <td><span className={`am-cov ${coverTone(a.won, a.den)}`}><b>{a.won}/{a.den}</b><i><i style={{ width: `${a.den ? Math.round((100 * a.won) / a.den) : 0}%` }} /></i></span></td>
                 <td>{a.pool || "—"}</td><td><b>{a.leads || "—"}</b></td><td className="am-x">{a.work || "—"}</td><td>{a.onT + a.biz ? <span className="am-g">{Math.max(a.onT, a.biz)}</span> : "—"}</td><td className="am-x">{a.paying || "—"}</td>
                 <td>{a.ls.length > 1 ? <a className="btn ghost sm" href={routeLink(a.ls.filter((l) => isOpen(l.stage)).length > 1 ? a.ls.filter((l) => isOpen(l.stage)) : a.ls)} target="_blank" rel="noopener" aria-label={`Διαδρομή στην περιοχή ${a.name}`}><Icon n="map" s={15} /></a> : null}</td>
               </tr>

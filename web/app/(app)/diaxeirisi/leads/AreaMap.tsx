@@ -1,12 +1,14 @@
 "use client";
 import { useEffect, useRef } from "react";
 import "leaflet/dist/leaflet.css";
+import { coverTone } from "@/lib/leads";
 
-export type MapArea = { key: string; name: string; lat: number; lon: number; total: number; pool: number; leads: number; work: number; onT: number; paying: number; lost: number; biz: number };
+export type MapBiz = { id: string; name: string; stage: string; on: boolean };
+export type MapArea = { key: string; name: string; lat: number; lon: number; total: number; pool: number; leads: number; work: number; onT: number; paying: number; lost: number; biz: number; won: number; den: number; list: MapBiz[] };
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-/** Leads per area on an OpenStreetMap map: circle size = leads (after the filters), green ring = already on Tutumu. */
+/** Areas on an OpenStreetMap map: each circle shows «on Tutumu / all» and is coloured by that share; the popup lists the businesses. */
 export default function AreaMap({ areas, listHref }: { areas: MapArea[]; listHref: string }) {
   const el = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -14,24 +16,25 @@ export default function AreaMap({ areas, listHref }: { areas: MapArea[]; listHre
     let dead = false;
     import("leaflet").then((L) => {
       if (dead || !el.current) return;
-      map = L.map(el.current, { scrollWheelZoom: false, zoomControl: true, attributionControl: true });
+      map = L.map(el.current, { scrollWheelZoom: true, wheelPxPerZoomLevel: 90, zoomSnap: 0.5, zoomControl: true, attributionControl: true });
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(map);
-      const max = Math.max(1, ...areas.map((a) => a.total));
+      const max = Math.max(1, ...areas.map((a) => a.den));
       const pts: [number, number][] = [];
-      for (const a of [...areas].sort((x, y) => y.total - x.total)) {
-        if (!a.total && !a.biz) continue;
+      for (const a of [...areas].sort((x, y) => y.den - x.den)) {
+        if (!a.den) continue;
         pts.push([a.lat, a.lon]);
-        const won = a.onT + a.paying + a.biz > 0;
-        const r = 7 + 23 * Math.sqrt(a.total / max);
-        const c = L.circleMarker([a.lat, a.lon], { radius: r, color: won ? "#1f8a4c" : "#ffffff", weight: won ? 4 : 2, fillColor: "#170a96", fillOpacity: 0.72 }).addTo(map);
-        c.bindTooltip(`${esc(a.name)} · ${a.total}`, { direction: "top", offset: [0, -r] });
+        const d = Math.round(30 + 34 * Math.sqrt(a.den / max));
+        const icon = L.divIcon({ className: "", iconSize: [d, d], iconAnchor: [d / 2, d / 2], popupAnchor: [0, -d / 2], html: `<div class="am-pin ${coverTone(a.won, a.den)}" style="width:${d}px;height:${d}px"><b>${a.won}/${a.den}</b></div>` });
+        const m = L.marker([a.lat, a.lon], { icon, title: `${a.name}: ${a.won} από ${a.den} στο Tutumu`, riseOnHover: true }).addTo(map);
+        const pct = Math.round((100 * a.won) / a.den);
         const row = (n: number, t: string) => (n ? `<li><b>${n}</b> ${t}</li>` : "");
-        c.bindPopup(`<div class="am-pop"><b>${esc(a.name)}</b><ul>${row(a.pool, "στη βάση (δεν ξεκίνησαν)")}${row(a.leads, "leads στο pipeline")}${row(a.work, "σε επαφή")}${row(a.onT, "γράφτηκαν / σε χρήση")}${row(a.paying, "πελάτες")}${row(a.lost, "χάθηκαν")}${row(a.biz, "επιχειρήσεις στο Tutumu")}</ul><a href="${listHref}${listHref.includes("?") ? "&" : "?"}per=${encodeURIComponent(a.key)}">Δες τη λίστα</a></div>`);
+        const biz = a.list.map((b) => `<li class="${b.on ? "on" : ""}"><a href="/diaxeirisi/leads/${encodeURIComponent(b.id)}">${esc(b.name)}</a> <small>${esc(b.stage)}</small></li>`).join("");
+        m.bindPopup(`<div class="am-pop"><b>${esc(a.name)}</b><div class="am-3"><span><b>${a.den}</b>στην περιοχή</span><span class="g"><b>${a.won}</b>στο Tutumu</span><span class="p"><b>${a.paying}</b>πληρώνουν</span></div><div class="am-bar ${coverTone(a.won, a.den)}"><i style="width:${pct}%"></i></div><p class="am-pct">${pct}% της περιοχής στο Tutumu</p><ul>${row(a.pool, "στη βάση (δεν ξεκίνησαν)")}${row(a.leads - a.onT - a.paying - a.lost, "leads σε εξέλιξη")}${row(a.lost, "χάθηκαν")}</ul>${biz ? `<ol class="am-biz">${biz}</ol>` : ""}${a.total > a.list.length ? `<p>…και ${a.total - a.list.length} ακόμα</p>` : ""}<a href="${listHref}${listHref.includes("?") ? "&" : "?"}per=${encodeURIComponent(a.key)}">Δες τη λίστα</a></div>`, { maxWidth: 300 });
       }
       if (pts.length) map.fitBounds(L.latLngBounds(pts).pad(0.15), { maxZoom: 12 });
       else map.setView([37.98, 23.73], 10);
     });
     return () => { dead = true; map?.remove(); };
   }, [areas, listHref]);
-  return <div ref={el} className="am-map" role="region" aria-label="Χάρτης leads ανά περιοχή" />;
+  return <div ref={el} className="am-map" role="region" aria-label="Χάρτης κάλυψης ανά περιοχή" />;
 }

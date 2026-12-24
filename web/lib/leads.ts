@@ -24,6 +24,11 @@ export const heatRank = (k: string) => Math.max(0, HEATS.findIndex(([h]) => h ==
 export const STAGE_ICON: Record<string, IconName> = { new: "list", attempt: "redo", contacted: "chat", signed: "userplus", active: "bolt", paying: "euro", lost: "x" };
 export const KIND_ICON: Record<string, IconName> = { call: "phone", email: "mail", viber: "chat", whatsapp: "chat", sms: "chat", messenger: "facebook", instagram: "instagram", tiktok: "tiktok", meeting: "users", note: "note", stage: "flag", system: "info" };
 export const SOURCE_ICON: Record<string, IconName> = { "Google Maps": "map", "Κατάλογος online": "list", "Σύσταση": "users", "Επίσκεψη": "pin", "Τηλέφωνο": "phone", "Facebook/Instagram": "globe", "Instagram DM": "instagram", "Αναζήτηση Google": "search", "Φυλλάδιο / QR": "note", "Απευθείας (tutumu.gr)": "globe", "Εκδήλωση": "star", "Άλλο": "tag" };
+/** Area coverage colour class (c0..c4, admin.css): share of the area's businesses already on Tutumu. */
+export function coverTone(won: number, den: number) {
+  const p = den ? won / den : 0;
+  return p >= 0.75 ? "c4" : p >= 0.5 ? "c3" : p >= 0.25 ? "c2" : won > 0 ? "c1" : "c0";
+}
 export const stageIx = (s: string) => STAGES.findIndex((x) => x.k === s);
 /** Open = still in the pipeline (not paying, not lost): must always have a next action with a date. */
 export const isOpen = (s: string) => !["paying", "lost"].includes(s);

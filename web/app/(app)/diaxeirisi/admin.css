@@ -516,7 +516,13 @@ html:has(.jump){scroll-behavior:smooth}
 /* map */
 .am-map{height:min(62vh,520px);min-height:320px;border-radius:14px;overflow:hidden;border:1px solid var(--line);z-index:0;background:#e8eef3}
 .am-key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:6px 2px 12px}.am-key span{display:inline-flex;align-items:center;gap:6px}
-.am-dot{width:14px;height:14px;border-radius:50%;background:#170a96;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}.am-dot.won{border:3px solid #1f8a4c}
+.am-dot{width:14px;height:14px;border-radius:50%;background:var(--cv);border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.c0{--cv:#c62828}.c1{--cv:#ef6c00}.c2{--cv:#f9a825}.c3{--cv:#7cb342}.c4{--cv:#1f8a4c}
+.am-pin{display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--cv) 88%,transparent);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);color:#fff;font:800 12px/1 system-ui,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.45);transition:transform .15s}
+.am-pin:hover{transform:scale(1.08)}.am-pin.c2{color:#2b2200;text-shadow:none}
+.am-bar{height:6px;border-radius:3px;background:#e4e2f0;margin:6px 0 2px;overflow:hidden}.am-bar i{display:block;height:100%;background:var(--cv);min-width:3px}
+.am-pop p{margin:4px 0}.am-3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 4px}.am-3 span{display:grid;justify-items:center;padding:6px 4px;border-radius:10px;background:#f1f0f8;font-size:11px;color:#5f5c78;text-align:center;line-height:1.2}.am-3 b{font-size:20px;color:#15132b}.am-3 .g b{color:#1f8a4c}.am-3 .p b{color:#170a96}.am-pct{font-size:12px;color:#5f5c78}.am-biz{margin:6px 0;padding-left:20px;max-height:180px;overflow:auto}.am-biz li{margin:2px 0}.am-biz li.on a{color:#1f8a4c}.am-biz small{color:#777}
+.am-cov{display:inline-grid;gap:3px;min-width:64px;text-align:right}.am-cov>i{display:block;height:5px;border-radius:3px;background:var(--line);overflow:hidden}.am-cov>i>i{display:block;height:100%;background:var(--cv);min-width:2px}
 .am-pop{font:14px/1.4 inherit;min-width:180px}.am-pop ul{margin:6px 0;padding-left:16px}.am-pop a{font-weight:700}
 .leaflet-container{font-family:inherit}
 .am-tbl{width:100%;border-collapse:collapse;font-size:14px}.am-tbl th,.am-tbl td{padding:7px 6px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
