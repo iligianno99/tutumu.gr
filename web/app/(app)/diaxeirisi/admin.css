@@ -531,3 +531,17 @@ html:has(.jump){scroll-behavior:smooth}
 .am-tbl td .btn{padding:4px 8px}
 .tbl-wrap{overflow-x:auto;margin:0 -4px;padding:0 4px}
 @media(max-width:600px){.am-tbl{font-size:13px}.am-tbl th,.am-tbl td{padding:6px 4px}.am-tbl .am-x{display:none}}
+/* CRM on phones: the five views as equal tiles (icon above the label, count on the icon), so the bar never scrolls sideways */
+@media(max-width:640px){
+  .ld-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;overflow:visible;margin:8px 0 12px}
+  .ld-tabs a{flex-direction:column;justify-content:center;gap:4px;padding:8px 2px 7px;font-size:12px;line-height:1.1;min-width:0;white-space:nowrap;position:relative;border-radius:10px 10px 0 0}
+  .ld-tabs a.on{background:light-dark(rgb(23 10 150/.06),rgb(255 204 13/.08))}
+  .ld-tabs a svg{width:21px;height:21px}
+  .ld-tabs small{position:absolute;top:3px;left:calc(50% + 5px);font-size:10px;line-height:16px;padding:0 5px;min-width:16px;text-align:center}
+  .ld-top{gap:8px}
+  .ld-topacts{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+  .ld-topacts form,.ld-topacts .btn{width:100%}
+  .ld-topacts .btn{justify-content:center;padding-left:6px;padding-right:6px;white-space:nowrap}
+  .ld-long{display:none}
+}
+@media(max-width:360px){.ld-tabs a{font-size:11px}.ld-topacts .btn svg{display:none}}
