@@ -374,9 +374,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
         <Funnel phases={[
           { name: "Στήσιμο σελίδας", icon: "store", tone: "a", steps: [["Γράφτηκαν", b.signed], ["Εγκρίθηκαν, σελίδα στον κατάλογο", b.active, b.signed], ["Έβαλαν υπηρεσίες", b.services, b.active], ["Έβαλαν λογότυπο", b.logo, b.active]] },
           { name: "Ενδιαφέρον οδηγών", icon: "search", tone: "b", steps: [["Άνοιξαν σελίδα επιχείρησης", b.views], ["Πάτησαν κλήση ή οδηγίες", b.contacts, b.views], ["Έκλεισαν ραντεβού από τη σελίδα", b.bookings_driver, b.views]] },
-          { name: "Αποτέλεσμα ραντεβού", icon: "star", tone: "c", steps: [["Ολοκληρώθηκαν", b.completed, b.bookings], ["Άφησαν κριτική", b.reviews, b.completed]] },
+          { name: "Αποτέλεσμα", icon: "star", tone: "c", steps: [["Ολοκληρώθηκαν ραντεβού", b.completed, b.bookings], ["Γράφτηκε εργασία", jobs?.with_booking ?? 0, b.completed], ["Πήρε κριτική", jobs?.with_review ?? 0, jobs?.by_business ?? 0]] },
         ]} />
-        <p className="meta">Δεν ήρθαν: {b.no_show} · ραντεβού που πέρασαν οι ίδιες οι επιχειρήσεις: {b.bookings - b.bookings_driver} (μετράνε στα «Ολοκληρώθηκαν») · εργασίες που πέρασαν επιχειρήσεις: {b.jobs}</p>
+        <p className="meta">Δεν ήρθαν: {b.no_show} · ραντεβού που πέρασαν οι ίδιες οι επιχειρήσεις: {b.bookings - b.bookings_driver} (μετράνε στα «Ολοκληρώθηκαν») · «Γράφτηκε εργασία»: εργασίες από ραντεβού · «Πήρε κριτική»: από όλες τις εργασίες επιχειρήσεων ({jobs?.by_business ?? 0}, οι {jobs?.business_no_booking ?? 0} χωρίς ραντεβού)</p>
       </section>
       <section className="panel jump-t" id="systaseis">
         <h2>Συστάσεις ανά επιχείρηση</h2>
