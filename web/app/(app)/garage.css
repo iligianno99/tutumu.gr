@@ -425,3 +425,4 @@ label.btn{display:inline-flex;font-size:inherit;color:inherit;margin:0}
 .due-prev .due-opt>span{display:grid;gap:2px;font-size:14px}.due-prev .due-opt .dl{display:block}.due-prev .due-opt small{color:var(--mut);font-size:12.5px}
 .due-prev .due-opt.off .dl b{text-decoration:line-through;opacity:.6}
 .due-prev .due-keep{font-size:14px;color:var(--mut);padding:6px 0;border-top:1px solid color-mix(in srgb,var(--y) 25%,transparent);margin:0}
+.due-prev .due-prev-h>span{display:grid;gap:2px}.due-prev .due-prev-h small{color:var(--mut);font-size:12.5px;font-weight:400}
