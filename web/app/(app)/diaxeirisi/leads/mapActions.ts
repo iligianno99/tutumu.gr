@@ -13,7 +13,7 @@ async function geoRound(budget: number) {
   const supabase = await createClient();
   const [{ data: ls }, { data: geo }] = await Promise.all([
     fetchAll((a, b) => supabase.from("leads").select("area, address").not("area", "is", null).order("id").range(a, b)).then((data) => ({ data })),
-    fetchAll((a, b) => supabase.from("area_geo").select("key, lat, lon, shape_at").order("key").range(a, b)).then((data) => ({ data })),
+    fetchAll((a, b) => supabase.from("area_geo").select("key, name, lat, lon, shape_at").order("key").range(a, b)).then((data) => ({ data })),
   ]);
   const known = new Set(geo.map((g) => g.key));
   const todo = new Map<string, { name: string; attica: number; n: number }>();
@@ -30,7 +30,7 @@ async function geoRound(budget: number) {
     if (Date.now() > until - 8000) break;
     try {
       const g = await geocodeArea(t.name, t.attica * 2 >= t.n && t.attica > 0);
-      const sh = g.lat !== null && g.lon !== null ? await areaShape(g.lat, g.lon) : { shape: null, shape_name: null };
+      const sh = g.lat !== null && g.lon !== null ? await areaShape(g.lat, g.lon, t.name) : { shape: null, shape_name: null };
       await supabase.from("area_geo").upsert({ ...g, ...sh, looked_at: new Date().toISOString(), shape_at: new Date().toISOString() });
       done++; if (g.lat !== null) found++;
     } catch { failed = true; break; }
@@ -38,7 +38,7 @@ async function geoRound(budget: number) {
   }
   for (const g of failed ? [] : shapeTodo) {
     if (Date.now() > until - 6000) break;
-    try { const sh = await areaShape(g.lat!, g.lon!); await supabase.from("area_geo").update({ ...sh, shape_at: new Date().toISOString() }).eq("key", g.key); shapes++; } catch { failed = true; break; }
+    try { const sh = await areaShape(g.lat!, g.lon!, g.name); await supabase.from("area_geo").update({ ...sh, shape_at: new Date().toISOString() }).eq("key", g.key); shapes++; } catch { failed = true; break; }
   }
   return { found, done, shapes, failed, left: todo.size - done + shapeTodo.length - shapes };
 }

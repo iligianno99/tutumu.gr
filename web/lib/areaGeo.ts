@@ -31,9 +31,28 @@ function bboxArea(g: Geo) {
   return (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys));
 }
 
-/** Boundary (simplified GeoJSON) of the administrative area around a point: OpenStreetMap reverse lookup, coordinates only.
- * Tries the finest level first (zoom 14 → 10), e.g. «Δημοτική Ενότητα Αργυρούπολης» rather than the whole municipality. */
-export async function areaShape(lat: number, lon: number) {
+// Words that say nothing about which place it is («Νέα Ιωνία» is matched by «ιωνι»).
+const GENERIC = new Set(["νεα", "νεο", "νεοσ", "νεεσ", "ανω", "κατω", "αγιοσ", "αγια", "αγιοι", "αγ", "παλαιο", "παλαια", "μεγαλο", "μεγαλη", "μικρο", "λιμενασ", "παραλια", "πλατεια", "σκαλα"]);
+const norm = (s: string) => areaKey(s).replace(/ς/g, "σ");
+// Athens, Piraeus and Thessaloniki are split by neighbourhood in the CRM, so the city's own area is its centre («1η Κοινότητα»).
+const SPLIT = new Set(["αθηνα", "πειραιασ", "θεσσαλονικη"]);
+/** Does an OpenStreetMap boundary name belong to this area? The first telling word of the area, cut to its stem, must be in it
+ * (Λαύριο → «Δημοτική Ενότητα Λαυρεωτικής», Μαρούσι → «Δήμος Αμαρουσίου»; Δάφνη ≠ «Δήμος Αγίου Δημητρίου», Σαλαμίνα ≠ «Κοινότητα Αμπελακίων»). */
+export function shapeFits(area: string, shapeName: string) {
+  const words = norm(area).split(" ").filter(Boolean);
+  const w = words.find((x) => x.length >= 4 && !GENERIC.has(x)) ?? words.find((x) => !GENERIC.has(x)) ?? words[0] ?? "";
+  const stem = w.slice(0, Math.max(3, Math.min(4, w.length - 1)));
+  const sn = norm(shapeName);
+  if (!stem || !sn.includes(stem)) return false;
+  // A numbered community is only part of a city: fine for a neighbourhood-split city, otherwise look for the whole town.
+  return !/^\d+η κοινοτητα/.test(sn) || SPLIT.has(norm(area));
+}
+
+/** Boundary (simplified GeoJSON) of the administrative area around a point that carries the area's name: OpenStreetMap reverse
+ * lookup, coordinates only. Tries the finest level first (zoom 14 → 10), e.g. «Δημοτική Ενότητα Αργυρούπολης» rather than the
+ * whole municipality; a level whose name is another place (or only part of the town) is skipped, and with no fitting level the
+ * area keeps its circle. */
+export async function areaShape(lat: number, lon: number, area: string) {
   for (const z of [14, 13, 12, 10]) {
     const u = `https://nominatim.openstreetmap.org/reverse?format=json&zoom=${z}&accept-language=el&polygon_geojson=1&polygon_threshold=0.0008&lat=${lat}&lon=${lon}`;
     const r = await fetch(u, { headers: { "User-Agent": "Tutumu-CRM/1.0 (+https://tutumu.gr)" }, cache: "no-store" });
@@ -43,7 +62,7 @@ export async function areaShape(lat: number, lon: number) {
     if (h.geojson && (h.geojson.type === "Polygon" || h.geojson.type === "MultiPolygon")) {
       // A whole regional unit, or anything over ~25×25 km, would paint far more than the town: keep the circle only.
       if (/^(Περιφερειακή|Μητροπολιτική) Ενότητα/.test(h.name ?? "") || bboxArea(h.geojson as unknown as Geo) > 0.06) break;
-      return { shape: h.geojson, shape_name: h.name ?? null };
+      if (shapeFits(area, h.name ?? "")) return { shape: h.geojson, shape_name: h.name ?? null };
     }
   }
   return { shape: null, shape_name: null };
