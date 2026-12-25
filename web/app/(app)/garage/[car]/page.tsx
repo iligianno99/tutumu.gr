@@ -87,6 +87,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
       <Notice error={sp.error} />
 
+      {score < 100 && (
       <section className={`c-score lvl-bg-${lv.tone}`}>
         <ScoreRing value={score} size={92} />
         <div className="c-score-t">
@@ -105,6 +106,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           </div>
         )}
       </section>
+      )}
 
       <section id="stoixeia" className="c-sec">
         <div className="c-sec-h"><h2>Επιπλέον στοιχεία</h2><Link className="btn ghost sm" href={`/garage/${car.id}/stoixeia`}><Icon n="edit" s={16} /> {specsSet ? "Επεξεργασία" : "Προσθήκη"}</Link></div>
