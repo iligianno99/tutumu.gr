@@ -280,3 +280,7 @@ footer{border-top:1px solid var(--line);padding:18px max(4vw,16px);color:var(--m
 .ds-spin{width:16px;height:16px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:ld-spin .7s linear infinite;flex:none}
 @keyframes toast{0%{opacity:0;transform:translate(-50%,-10px)}8%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-10px)}}
 @media(max-width:720px){.toast-msg{top:70px}}
+
+/* Password field with the eye button (components/PasswordInput) */
+.pw-wrap{display:grid}.pw-wrap>input{grid-area:1/1;padding-right:52px;width:100%}
+.pw-eye{all:unset;grid-area:1/1;justify-self:end;align-self:center;margin-right:6px;width:40px;height:40px;display:grid;place-items:center;border-radius:10px;color:var(--mut);cursor:pointer}.pw-eye:hover,.pw-eye[aria-pressed=true]{color:light-dark(var(--i),var(--y))}.pw-eye:focus-visible{outline:2px solid var(--y)}

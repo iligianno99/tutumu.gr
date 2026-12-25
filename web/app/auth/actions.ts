@@ -106,6 +106,7 @@ export async function forgotPassword(form: FormData) {
 export async function newPassword(form: FormData) {
   const password = String(form.get("password") ?? "");
   if (password.length < 8) back("/neos-kodikos", "Ο κωδικός θέλει τουλάχιστον 8 χαρακτήρες.");
+  if (password !== String(form.get("password2") ?? "")) back("/neos-kodikos", "Οι δύο κωδικοί δεν είναι ίδιοι.");
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({ password });
   if (error) back("/neos-kodikos", greek(error.message));

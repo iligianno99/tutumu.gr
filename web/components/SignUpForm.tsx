@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PasswordInput from "@/components/PasswordInput";
 import { signUp } from "@/app/auth/actions";
 import { BUSINESS_TYPES } from "@/lib/auth";
 import AreaInput from "@/components/AreaInput";
@@ -33,7 +34,7 @@ export default function SignUpForm({ business, next, invite, lead, pre, preBiz, 
       <label htmlFor="email">Email</label>
       <input id="email" name="email" type="email" autoComplete="email" required defaultValue={pre?.email} />
       <label htmlFor="password">Κωδικός (τουλάχιστον 8 χαρακτήρες)</label>
-      <input id="password" name="password" type="password" autoComplete="new-password" minLength={8} required />
+      <PasswordInput id="password" name="password" autoComplete="new-password" minLength={8} required />
       <div style={{ marginTop: 14, display: "grid", gap: 8 }}>
         <label className="check"><input type="checkbox" name="terms" required /> <span>Αποδέχομαι τους <Link href="/oroi">όρους χρήσης</Link> και την <Link href="/aporrito">πολιτική απορρήτου</Link></span></label>
         {business ? null : <label className="check"><input type="checkbox" name="marketing" /> <span>Θέλω να λαμβάνω προσφορές από επιχειρήσεις για τα αυτοκίνητά μου (το πολύ 1 την εβδομάδα)</span></label>}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PasswordInput from "@/components/PasswordInput";
 import type { Metadata } from "next";
 import { signIn } from "@/app/auth/actions";
 import Notice from "@/components/Notice";
@@ -20,7 +21,7 @@ export default async function Page({ searchParams }: { searchParams: SP }) {
         <label htmlFor="email">Email</label>
         <input id="email" name="email" type="email" autoComplete="email" required />
         <label htmlFor="password">Κωδικός</label>
-        <input id="password" name="password" type="password" autoComplete="current-password" required />
+        <PasswordInput id="password" name="password" autoComplete="current-password" required />
         <button className="btn full">Είσοδος</button>
       </form>
       <p className="meta" style={{ marginTop: 16 }}>
