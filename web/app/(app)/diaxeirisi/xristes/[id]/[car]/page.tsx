@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { getCar } from "@/lib/garage";
-import { COLORS, DUE_KINDS, DUE_ICON, dueState, dueText, eur, fmtDate, jobLabel, kmFmt, level, nextServiceKm, today } from "@/lib/cars";
+import { COLORS, DUE_ICON, dueGroups, dueState, dueText, eur, fmtDate, jobLabel, kmFmt, level, nextServiceKm, today } from "@/lib/cars";
 import CarArt from "@/components/CarArt";
 import ScoreRing from "@/components/ScoreRing";
 import Icon, { type IconName } from "@/components/Icon";
@@ -62,7 +62,8 @@ export default async function Page({ params }: { params: Promise<{ id: string; c
 
       <section className="c-sec">
         <h2>Ημερομηνίες</h2>
-        <ul className="dues">{DUE_KINDS.map(({ kind: k, label, hint }) => {
+        {dueGroups().map((g) => <div key={g.key} className="due-g"><h3><Icon n={g.icon} s={18} /> {g.label}</h3>
+        <ul className="dues">{g.items.map(({ kind: k, label, hint }) => {
           const d = dues.find((x) => x.kind === k);
           return (
             <li key={k} className={d ? `st-${dueState(d.due_on)}` : "st-none"}>
@@ -76,7 +77,7 @@ export default async function Page({ params }: { params: Promise<{ id: string; c
               </details>
             </li>
           );
-        })}</ul>
+        })}</ul></div>)}
       </section>
 
       <section className="c-sec">

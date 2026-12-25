@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { getCar } from "@/lib/garage";
-import { DUE_KINDS, dueLabel, dueState, dueText, eur, fmtDate, jobLabel, kmFmt, level, today, DUE_ICON, DUE_POINTS, nextServiceKm, JOB_ICON } from "@/lib/cars";
+import { dueGroups, dueLabel, dueState, dueText, eur, fmtDate, jobLabel, kmFmt, level, today, DUE_ICON, DUE_POINTS, nextServiceKm, JOB_ICON } from "@/lib/cars";
 import CarArt from "@/components/CarArt";
 import ScoreRing from "@/components/ScoreRing";
 import Confetti from "@/components/Confetti";
@@ -120,7 +120,12 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
       <section id="lixeis" className="c-sec">
         <h2>Ημερομηνίες</h2>
-        <ul className="dues">{DUE_KINDS.map((d) => dueRow(d.kind, d.label, d.hint))}</ul>
+        {dueGroups().map((g) => (
+          <div key={g.key} className="due-g">
+            <h3><Icon n={g.icon} s={18} /> {g.label}</h3>
+            <ul className="dues">{g.items.map((d) => dueRow(d.kind, d.label, d.hint))}</ul>
+          </div>
+        ))}
       </section>
 
       <section id="vivlio" className="c-sec">

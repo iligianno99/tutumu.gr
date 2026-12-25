@@ -90,6 +90,7 @@ textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(
 .c-sec{margin-bottom:26px;scroll-margin-top:80px}
 .c-sec-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
 .c-sec-h h1,.c-sec-h h2{margin:0}
+.due-g+.due-g{margin-top:18px}.due-g h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:15px;color:var(--mut)}.due-g h3 svg{color:light-dark(var(--i),#ffcc0d)}
 .dues{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .dues details{background:var(--card);border-radius:16px;border-left:5px solid var(--st)}
 .dues summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}

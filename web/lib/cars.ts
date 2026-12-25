@@ -39,6 +39,12 @@ export const DUE_KINDS: { kind: string; label: string; hint: string }[] = [
   { kind: "brake_fluid", label: "Υγρά φρένων", hint: "Συνήθως κάθε 2 χρόνια." },
 ];
 // Icon per due date, the same on the garage home and the car page.
+// The car page shows the dates in these groups (every DUE_KINDS kind belongs to one; keep in step).
+export const DUE_GROUPS: { key: string; label: string; icon: IconName; kinds: string[] }[] = [
+  { key: "legal", label: "Υποχρεωτικά", icon: "badge", kinds: ["kteo", "insurance", "road_tax", "emissions", "first_aid", "fire_ext"] },
+  { key: "maint", label: "Συντήρηση", icon: "wrench", kinds: ["service", "oil", "tyres", "battery", "brake_fluid", "timing_belt", "wipers"] },
+];
+export const dueGroups = () => DUE_GROUPS.map((g) => ({ ...g, items: g.kinds.map((k) => DUE_KINDS.find((d) => d.kind === k)!).filter(Boolean) }));
 export const DUE_ICON: Record<string, IconName> = { kteo: "badge", insurance: "shield", road_tax: "receipt", service: "wrench", oil: "drop", tyres: "tyre", battery: "bolt", wipers: "drop", emissions: "spark", first_aid: "medkit", fire_ext: "extinguisher", timing_belt: "belt", brake_fluid: "disc" };
 // km of the next service: last service job with km + the car's interval (mirrors next_service_km() in the database).
 export function nextServiceKm(car: Pick<Car, "service_every_km">, jobs: { kind: string; km: number; done_on: string }[]): number | null {
