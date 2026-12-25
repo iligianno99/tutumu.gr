@@ -37,15 +37,27 @@ export const DUE_KINDS: { kind: string; label: string; hint: string }[] = [
   { kind: "fire_ext", label: "Πυροσβεστήρας", hint: "Η ημερομηνία ελέγχου γράφεται στην ετικέτα του. Ελέγχεται κάθε χρόνο." },
   { kind: "timing_belt", label: "Ιμάντας χρονισμού", hint: "Συνήθως κάθε 5–6 χρόνια ή 60.000–120.000 km. Δες το βιβλίο του αυτοκινήτου." },
   { kind: "brake_fluid", label: "Υγρά φρένων", hint: "Συνήθως κάθε 2 χρόνια." },
+  { kind: "air_filter", label: "Φίλτρο αέρα", hint: "Συνήθως κάθε 2 χρόνια ή 30.000 km." },
+  { kind: "cabin_filter", label: "Φίλτρο καμπίνας", hint: "Συνήθως κάθε χρόνο." },
+  { kind: "fuel_filter", label: "Φίλτρο καυσίμου", hint: "Συνήθως κάθε 3 χρόνια." },
+  { kind: "spark_plugs", label: "Μπουζί", hint: "Συνήθως κάθε 4 χρόνια (μόνο βενζίνη)." },
+  { kind: "coolant", label: "Υγρό ψυγείου", hint: "Συνήθως κάθε 5 χρόνια." },
 ];
+// «Πακέτο service»: changed together with a service. No reminders of their own: the service reminder lists the ones
+// due by then (send_reminders), the service tile shows them, and a service job offers them as ticks (dueChanges).
+export const BUNDLE = ["air_filter", "cabin_filter", "fuel_filter", "spark_plugs", "coolant", "brake_fluid"];
+export const BUNDLE_MONTHS = 3; // due up to 3 months after the service date → change them at that service
+/** Package kinds that fit the car: no spark plugs on diesel/electric, no air or fuel filter on electric. */
+export const bundleFor = (fuel?: string) => BUNDLE.filter((k) =>
+  !(k === "spark_plugs" && (fuel === "Diesel" || fuel === "Ηλεκτρικό")) && !((k === "air_filter" || k === "fuel_filter") && fuel === "Ηλεκτρικό"));
 // Icon per due date, the same on the garage home and the car page.
 // The car page shows the dates in these groups (every DUE_KINDS kind belongs to one; keep in step).
 export const DUE_GROUPS: { key: string; label: string; icon: IconName; kinds: string[] }[] = [
   { key: "legal", label: "Υποχρεωτικά", icon: "badge", kinds: ["kteo", "insurance", "road_tax", "emissions", "first_aid", "fire_ext"] },
-  { key: "maint", label: "Συντήρηση", icon: "wrench", kinds: ["service", "oil", "tyres", "battery", "brake_fluid", "timing_belt", "wipers"] },
+  { key: "maint", label: "Συντήρηση", icon: "wrench", kinds: ["service", "oil", "tyres", "battery", "timing_belt", "wipers"] },
 ];
 export const dueGroups = () => DUE_GROUPS.map((g) => ({ ...g, items: g.kinds.map((k) => DUE_KINDS.find((d) => d.kind === k)!).filter(Boolean) }));
-export const DUE_ICON: Record<string, IconName> = { kteo: "badge", insurance: "shield", road_tax: "receipt", service: "wrench", oil: "drop", tyres: "tyre", battery: "bolt", wipers: "drop", emissions: "spark", first_aid: "medkit", fire_ext: "extinguisher", timing_belt: "belt", brake_fluid: "disc" };
+export const DUE_ICON: Record<string, IconName> = { kteo: "badge", insurance: "shield", road_tax: "receipt", service: "wrench", oil: "drop", tyres: "tyre", battery: "bolt", wipers: "drop", emissions: "spark", first_aid: "medkit", fire_ext: "extinguisher", timing_belt: "belt", brake_fluid: "disc", air_filter: "filter", cabin_filter: "filter", fuel_filter: "fuel", spark_plugs: "plug", coolant: "thermo" };
 // km of the next service: last service job with km + the car's interval (mirrors next_service_km() in the database).
 export function nextServiceKm(car: Pick<Car, "service_every_km">, jobs: { kind: string; km: number; done_on: string }[]): number | null {
   const last = jobs.filter((j) => j.kind === "service" && j.km > 0).sort((a, b) => b.done_on.localeCompare(a.done_on) || b.km - a.km)[0];
@@ -58,14 +70,14 @@ export const dueLabel = (kind: string) => DUE_KINDS.find((d) => d.kind === kind)
 export const JOB_KINDS: [string, string][] = [
   ["service", "Τακτικό service"], ["oil", "Αλλαγή λαδιών και φίλτρων"], ["kteo", "Έλεγχος ΚΤΕΟ"], ["insurance", "Ανανέωση ασφάλειας"],
   ["road_tax", "Πληρωμή τελών κυκλοφορίας"], ["tyres", "Αλλαγή ελαστικών"], ["battery", "Αλλαγή μπαταρίας"], ["wipers", "Αλλαγή υαλοκαθαριστήρων"], ["first_aid", "Ανανέωση φαρμακείου"], ["fire_ext", "Έλεγχος / αναγόμωση πυροσβεστήρα"],
-  ["timing_belt", "Αλλαγή ιμάντα χρονισμού"], ["brake_fluid", "Αλλαγή υγρών φρένων"],
+  ["timing_belt", "Αλλαγή ιμάντα χρονισμού"], ["brake_fluid", "Αλλαγή υγρών φρένων"], ["air_filter", "Αλλαγή φίλτρου αέρα"], ["cabin_filter", "Αλλαγή φίλτρου καμπίνας"], ["fuel_filter", "Αλλαγή φίλτρου καυσίμου"], ["spark_plugs", "Αλλαγή μπουζί"], ["coolant", "Αλλαγή υγρού ψυγείου"],
   ["emissions", "Ανανέωση κάρτας καυσαερίων"], ["brakes", "Αλλαγή τακακιών / δισκόπλακων"], ["diag", "Διαγνωστικός έλεγχος"],
   ["ac", "Service κλιματισμού"], ["align", "Ζυγοστάθμιση / ευθυγράμμιση"], ["body", "Φανοποιία / βαφή"], ["wash", "Πλύσιμο"],
   ["detailing", "Detailing"], ["audio", "Εγκατάσταση ηχοσυστήματος / πολυμέσων"], ["rental", "Ενοικίαση αυτοκινήτου"], ["repair", "Επισκευή βλάβης"], ["custom", "Άλλη εργασία"],
 ];
 // Icon per job kind (business services, service book).
 export const JOB_ICON: Record<string, IconName> = {
-  service: "wrench", oil: "drop", kteo: "badge", insurance: "shield", road_tax: "receipt", tyres: "tyre", battery: "bolt", wipers: "drop", first_aid: "medkit", fire_ext: "extinguisher", timing_belt: "belt", brake_fluid: "disc",
+  service: "wrench", oil: "drop", kteo: "badge", insurance: "shield", road_tax: "receipt", tyres: "tyre", battery: "bolt", wipers: "drop", first_aid: "medkit", fire_ext: "extinguisher", timing_belt: "belt", brake_fluid: "disc", air_filter: "filter", cabin_filter: "filter", fuel_filter: "fuel", spark_plugs: "plug", coolant: "thermo",
   emissions: "spark", brakes: "gauge", diag: "engine", ac: "snow", align: "tyre", body: "car", wash: "drop", detailing: "star",
   audio: "speaker", rental: "key", repair: "wrench", custom: "tag",
 };
@@ -80,7 +92,7 @@ export const TYRE_SCOPES: { key: string; label: string; title: string }[] = [
 ];
 export const tyreScopeOf = (title?: string) => TYRE_SCOPES.find((s) => s.title === title)?.key ?? "all";
 // Months after which a job's due date comes round again (mirrors job_kinds.months in the database).
-export const JOB_MONTHS: Record<string, number> = { kteo: 24, insurance: 12, road_tax: 12, service: 12, oil: 12, tyres: 12, battery: 48, wipers: 12, emissions: 12, first_aid: 60, fire_ext: 12, timing_belt: 60, brake_fluid: 24 };
+export const JOB_MONTHS: Record<string, number> = { kteo: 24, insurance: 12, road_tax: 12, service: 12, oil: 12, tyres: 12, battery: 48, wipers: 12, emissions: 12, first_aid: 60, fire_ext: 12, timing_belt: 60, brake_fluid: 24, air_filter: 24, cabin_filter: 12, fuel_filter: 36, spark_plugs: 48, coolant: 60 };
 
 // ---------- dates (local Greek dates as YYYY-MM-DD) ----------
 export const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Athens" }).format(new Date());

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth";
-import { DUE_KINDS, JOB_KINDS, TYRE_SCOPES, addMonths, today } from "@/lib/cars";
+import { BUNDLE, DUE_KINDS, JOB_KINDS, TYRE_SCOPES, addMonths, today } from "@/lib/cars";
 
 type Result = { ok: true; id?: string } | { ok: false; error: string };
 const fail = (error: string): Result => ({ ok: false, error });
@@ -158,8 +158,8 @@ function jobFields(form: FormData) {
   const nm = Number(form.get("next_months") || 0);
   // «Αλλαγή ελαστικών»: what was changed (TYRE_SCOPES), kept as the title unless the driver wrote one.
   const tyre = kind === "tyres" ? TYRE_SCOPES.find((s) => s.key === String(form.get("tyre_scope") ?? "")) : undefined;
-  // Unticked dates, plus `add_<kind>` for optional ones ticked (brake fluid with a service).
-  const keep = [...new Set(form.getAll("keep_due").map(String))].filter((k) => isDueKind(k) || k === "add_brake_fluid");
+  // Unticked dates, plus `add_<kind>` for service-package kinds ticked (BUNDLE).
+  const keep = [...new Set(form.getAll("keep_due").map(String))].filter((k) => isDueKind(k) || (k.startsWith("add_") && BUNDLE.includes(k.slice(4))));
   if (kind === "kteo" && ![12, 24].includes(nm)) return "Διάλεξε σε πόσους μήνες είναι το επόμενο ΚΤΕΟ.";
   return {
     next_months: kind === "kteo" ? nm : null,

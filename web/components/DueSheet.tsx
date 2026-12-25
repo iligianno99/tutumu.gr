@@ -7,7 +7,9 @@ import DateInput from "@/components/DateInput";
 import { saveDueInline, removeDueInline } from "@/app/(app)/garage/actions";
 
 type Props = {
-  carId: string; kind: string; label: string; hint: string; last?: string; icon: IconName; tone: string;
+  carId: string; kind: string; label: string; hint: string; last?: string;
+  /** Service only: the «Πακέτο service» items (date or none; `soon` = change them at this service). */
+  pack?: { kind: string; label: string; icon: IconName; date?: string; soon: boolean }[]; icon: IconName; tone: string;
   dueOn?: string; dateText?: string; chip?: string; extra?: string; points?: number; insuranceNo?: string;
   /** "car": the big tile of the car page; "home": the compact tile of the garage home. */
   variant?: "car" | "home";
@@ -16,6 +18,7 @@ type Props = {
 /** One due-date tile of the car page. Tap → a small window with the details and the edit form; saving shows a spinner,
  *  closes the window, refreshes the page in place (no scroll jump) and shows a short message. */
 export default function DueSheet(p: Props) {
+  const soon = (p.pack ?? []).filter((x) => x.soon);
   const ref = useRef<HTMLDialogElement>(null);
   const router = useRouter();
   const [busy, start] = useTransition();
@@ -61,7 +64,7 @@ export default function DueSheet(p: Props) {
       ) : (
         <button type="button" className="d-tile" onClick={open} aria-haspopup="dialog">
           <span className="d-ic"><Icon n={p.icon} s={20} /></span>
-          <span className="d-t"><b>{p.label}</b><small>{p.dueOn ? `${p.dateText}${p.extra ?? ""}` : "Δεν έχει μπει"}</small></span>
+          <span className="d-t"><b>{p.label}</b><small>{p.dueOn ? `${p.dateText}${p.extra ?? ""}` : "Δεν έχει μπει"}</small>{soon.length > 0 && <small className="d-pack">+ {soon.map((x) => x.label.toLowerCase()).join(", ")}</small>}</span>
           {p.dueOn ? <em className="d-chip">{p.chip}</em> : <em className="d-add">Προσθήκη{p.points ? ` +${p.points}` : ""}</em>}
         </button>
       )}
@@ -78,6 +81,9 @@ export default function DueSheet(p: Props) {
             {p.last && <li><Icon n="tyre" s={16} /> <span>Τελευταία αλλαγή: <b>{p.last}</b></span></li>}
             <li><Icon n="info" s={16} /> {p.hint}</li>
             <li><Icon n="bell" s={16} /> Σου θυμίζουμε 30 μέρες πριν, 7 μέρες πριν και τη μέρα της λήξης. Αν αλλάξεις την ημερομηνία, οι υπενθυμίσεις ακολουθούν τη νέα.</li>
+            {p.pack && <li className="ds-pack"><Icon n="wrench" s={16} /> <span><b>Πακέτο service</b><span>{soon.length ? <>Στο επόμενο service άλλαξε και: <b>{soon.map((x) => x.label.toLowerCase()).join(", ")}</b>.</> : "Τίποτα άλλο για το επόμενο service."}</span>
+              <ul>{p.pack.map((x) => <li key={x.kind} className={x.soon ? "soon" : ""}><Icon n={x.icon} s={15} /> {x.label}<em>{x.date ?? "—"}</em></li>)}</ul>
+              <small>Χωρίς χωριστές ειδοποιήσεις: σου τα θυμίζουμε με το service. Οι ημερομηνίες μπαίνουν όταν τα τσεκάρεις σε ένα service.</small></span></li>}
             {p.kind === "insurance" && p.insuranceNo ? <li><Icon n="shield" s={16} /> Ασφαλιστήριο: {p.insuranceNo}</li> : null}
           </ul>
           <form onSubmit={save} className="ds-form" noValidate={false}>

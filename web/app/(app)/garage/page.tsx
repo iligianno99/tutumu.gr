@@ -4,7 +4,7 @@ import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { getGarage } from "@/lib/garage";
 import DueSheet from "@/components/DueSheet";
-import { DUE_ICON, DUE_POINTS, dueHint, dueLabel, dueState, dueText, eur, fmtDate, jobLabel, kmFmt, today } from "@/lib/cars";
+import { DUE_ICON, DUE_POINTS, dueHint, dueLabel, dueState, dueText, eur, fmtDate, jobLabel, kmFmt, today, BUNDLE } from "@/lib/cars";
 import { athens, dayNum, minText, dayShort, type BookingStatus } from "@/lib/bookings";
 import { createClient } from "@/lib/supabase/server";
 import CarArt from "@/components/CarArt";
@@ -68,7 +68,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const todo = ms.filter((m) => !m.done);
   const many = garage.length > 1;
   // Soonest dates first, then the main ones still missing; six on the home page, the rest on the car page.
-  const set = [...dues].sort((a, b) => a.due_on.localeCompare(b.due_on)).map((d) => ({ kind: d.kind, due: d.due_on as string | null }));
+  const set = [...dues].filter((d) => !BUNDLE.includes(d.kind)).sort((a, b) => a.due_on.localeCompare(b.due_on)).map((d) => ({ kind: d.kind, due: d.due_on as string | null }));
   const missing = MAIN.filter((k) => !dues.some((d) => d.kind === k)).map((k) => ({ kind: k, due: null as string | null }));
   const all = [...set, ...missing];
   const dates = all.slice(0, 6);

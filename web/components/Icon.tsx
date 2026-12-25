@@ -69,6 +69,8 @@ const P = {
   redo: <><path d="M21 7v6h-6" /><path d="M3 17a9 9 0 0 1 15-6.7L21 13" /></>,
   flame: <path d="M12 22c4 0 7-2.7 7-7 0-4-3-6.5-4-10-2 2-3 4-3 6-1.5-1-2.2-2.5-2.4-4C7.4 9 5 11.6 5 15c0 4.3 3 7 7 7Z" />,
   snow: <path d="M12 2v20M4.9 7l14.2 10M4.9 17 19.1 7M9 4l3 2 3-2M9 20l3-2 3 2" />,
+  filter: <><rect x="4" y="5" width="16" height="14" rx="2" /><path d="M8 5v14M12 5v14M16 5v14" /></>,
+  plug: <><path d="M10 2h4v4h-4zM9 6h6v5H9zM12 11v4M10 15h4l-1 4h-2z" /><path d="M12 19v3" /></>,
   thermo: <><path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0Z" /><path d="M12 9v8" /></>,
   facebook: <path d="M15 3h-2a4 4 0 0 0-4 4v3H7v4h2v7h4v-7h2.5l.5-4h-3V7.5a.5.5 0 0 1 .5-.5H16V3Z" />,
   instagram: <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.5 6.5h.01" /></>,

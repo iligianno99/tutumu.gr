@@ -6,7 +6,7 @@ import { useState } from "react";
 import Icon from "@/components/Icon";
 import DueChoice from "@/components/DueChoice";
 import Loader from "@/components/Loader";
-import { JOB_KINDS, JOB_MONTHS, addMonths, dueLabel, fmtDate, today, type Due, type Job, TYRE_SCOPES, tyreScopeOf } from "@/lib/cars";
+import { JOB_KINDS, JOB_MONTHS, addMonths, dueLabel, fmtDate, today, type Due, type Job, TYRE_SCOPES, tyreScopeOf, bundleFor, BUNDLE_MONTHS } from "@/lib/cars";
 import { shrink } from "@/lib/resize";
 import { addJob, updateJob } from "@/app/(app)/garage/actions";
 
@@ -17,14 +17,16 @@ export const KTEO_MONTHS: [number, string][] = [[24, "Σε 2 χρόνια: Ι.Χ
 
 // What a job does to the car's due dates: mirrors advance_due_dates() in the database
 // (done date + months; service also moves oil, and brake fluid only when ticked: `optional`; a later date already set is kept).
-export function dueChanges(kind: string, doneOn: string, dues: Pick<Due, "kind" | "due_on">[], kteoMonths = 24) {
+export function dueChanges(kind: string, doneOn: string, dues: Pick<Due, "kind" | "due_on">[], kteoMonths = 24, fuel?: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(doneOn)) return [];
   const m = kind === "kteo" ? kteoMonths : JOB_MONTHS[kind];
   const list: [string, number, boolean?][] = m ? [[kind, m]] : [];
-  if (kind === "service") list.push(["oil", 12], ["brake_fluid", 24, true]);
+  if (kind === "service") list.push(["oil", 12], ...bundleFor(fuel).map((k): [string, number, boolean] => [k, JOB_MONTHS[k], true]));
+  const soon = addMonths(doneOn, BUNDLE_MONTHS);
   return list.map(([k, n, optional = false]) => {
     const next = addMonths(doneOn, n), cur = dues.find((d) => d.kind === k)?.due_on ?? null;
-    return { kind: k, label: dueLabel(k), cur, next, keep: !!cur && cur >= next, optional };
+    // suggest: a package item already due by then starts ticked.
+    return { kind: k, label: dueLabel(k), cur, next, keep: !!cur && cur >= next, optional, suggest: optional && !!cur && cur <= soon };
   });
 }
 
@@ -42,14 +44,14 @@ function TyrePic({ k }: { k: string }) {
   );
 }
 
-export default function JobForm({ carId, km, first, job, photos = [], dues = [] }: {
-  carId: string; km: number; first: boolean; job?: Job; photos?: { id: string; url: string }[]; dues?: Due[];
+export default function JobForm({ carId, km, first, job, photos = [], dues = [], fuel }: {
+  carId: string; km: number; first: boolean; job?: Job; photos?: { id: string; url: string }[]; dues?: Due[]; fuel?: string;
 }) {
   const [kind, setKind] = useState(job?.kind ?? "service");
   const [doneOn, setDoneOn] = useState(job?.done_on ?? today());
   const [kteoM, setKteoM] = useState(job?.next_months ?? 24);
   const [tyre, setTyre] = useState(tyreScopeOf(job?.title));
-  const changes = dueChanges(kind, doneOn, dues, kteoM);
+  const changes = dueChanges(kind, doneOn, dues, kteoM, fuel);
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");

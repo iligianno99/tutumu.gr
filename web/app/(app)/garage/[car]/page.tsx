@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { getCar } from "@/lib/garage";
-import { dueGroups, dueLabel, dueState, dueText, eur, fmtDate, jobLabel, kmFmt, level, today, DUE_ICON, DUE_POINTS, nextServiceKm, JOB_ICON, TYRE_SCOPES, tyreScopeOf } from "@/lib/cars";
+import { dueGroups, dueLabel, dueState, dueText, eur, fmtDate, jobLabel, kmFmt, level, today, DUE_ICON, DUE_POINTS, nextServiceKm, JOB_ICON, TYRE_SCOPES, tyreScopeOf, bundleFor, BUNDLE_MONTHS, addMonths } from "@/lib/cars";
 import CarArt from "@/components/CarArt";
 import ScoreRing from "@/components/ScoreRing";
 import Confetti from "@/components/Confetti";
@@ -55,12 +55,15 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   // Last real tyre change (a rotation is not one), shown in the «Έλεγχος ελαστικών» sheet.
   const tyreScope = (t: string) => TYRE_SCOPES.find((x) => x.title === t);
   const lastTyres = jobs.find((j) => j.kind === "tyres" && tyreScopeOf(j.title) !== "rotate");
+  // «Πακέτο service»: due by the service date + BUNDLE_MONTHS → change them at that service.
+  const svc = dueOf("service")?.due_on, packBy = svc ? addMonths(svc, BUNDLE_MONTHS) : addMonths(today(), BUNDLE_MONTHS);
+  const pack = bundleFor(car.fuel).map((k) => { const d = dueOf(k); return { kind: k, label: dueLabel(k), icon: DUE_ICON[k], date: d ? fmtDate(d.due_on) : undefined, soon: !!d && d.due_on <= packBy }; });
   const dueRow = (k: string, label: string, hint: string) => {
     const d = dueOf(k);
     return (
       <DueSheet key={k} carId={car.id} kind={k} label={label} hint={hint} icon={DUE_ICON[k]} tone={d ? `st-${dueState(d.due_on)}` : "st-none"}
         dueOn={d?.due_on} dateText={d ? fmtDate(d.due_on) : undefined} chip={d ? dueText(d.due_on) : undefined}
-        extra={d && k === "service" && nk ? ` ή στα ${kmFmt(nk)}` : undefined} points={DUE_POINTS[k]} last={k === "tyres" && lastTyres ? `${fmtDate(lastTyres.done_on)}${lastTyres.km ? ` · ${kmFmt(lastTyres.km)}` : ""}${tyreScope(lastTyres.title) ? ` (${tyreScope(lastTyres.title)!.label.toLowerCase()})` : ""}` : undefined} insuranceNo={car.insurance_no || undefined} />
+        extra={d && k === "service" && nk ? ` ή στα ${kmFmt(nk)}` : undefined} points={DUE_POINTS[k]} pack={k === "service" ? pack : undefined} last={k === "tyres" && lastTyres ? `${fmtDate(lastTyres.done_on)}${lastTyres.km ? ` · ${kmFmt(lastTyres.km)}` : ""}${tyreScope(lastTyres.title) ? ` (${tyreScope(lastTyres.title)!.label.toLowerCase()})` : ""}` : undefined} insuranceNo={car.insurance_no || undefined} />
     );
   };
 
@@ -186,7 +189,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             <header className="ds-h"><span className="d-ic"><Icon n="plus" s={22} /></span>
               <div><h3 id="nea-h">Νέα εργασία</h3><p>{car.brand} {car.model}{car.plate ? ` · ${car.plate}` : ""}</p></div>
               <Link className="ds-x" href={`/garage/${car.id}#vivlio`} aria-label="Κλείσιμο" scroll={false}><Icon n="x" s={20} /></Link></header>
-            <JobForm carId={car.id} km={car.km} first={jobs.length === 0} dues={dues} />
+            <JobForm carId={car.id} km={car.km} first={jobs.length === 0} dues={dues} fuel={car.fuel} />
           </div>
         </div>
       )}
@@ -215,7 +218,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             <header className="ds-h"><span className="d-ic"><Icon n={JOB_ICON[editJob.kind] ?? "wrench"} s={22} /></span>
               <div><h3 id="edit-h">Επεξεργασία εργασίας</h3><p>{editJob.title || jobLabel(editJob.kind)} · {fmtDate(editJob.done_on)}</p></div>
               <Link className="ds-x" href={`/garage/${car.id}#job-${editJob.id}`} aria-label="Κλείσιμο" scroll={false}><Icon n="x" s={20} /></Link></header>
-            <JobForm carId={car.id} km={car.km} first={false} dues={dues} job={editJob} photos={photos.filter((p) => p.activity_id === editJob.id)} />
+            <JobForm carId={car.id} km={car.km} first={false} dues={dues} fuel={car.fuel} job={editJob} photos={photos.filter((p) => p.activity_id === editJob.id)} />
           </div>
         </div>
       )}
