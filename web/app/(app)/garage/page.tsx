@@ -11,6 +11,7 @@ import CarArt from "@/components/CarArt";
 import ScoreRing from "@/components/ScoreRing";
 import Icon, { type IconName } from "@/components/Icon";
 import { energy } from "@/lib/fuel";
+import HideBox from "@/components/HideBox";
 import NewsCard from "@/components/NewsCard";
 import { latestNews, newsFor } from "@/lib/whatsnew";
 import "../garage.css";
@@ -162,8 +163,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
             {!!toReview && <Link className="gh-rev" href="/rantevou"><Icon n="star" s={16} /> {toReview === 1 ? "Μία εργασία περιμένει" : `${toReview} εργασίες περιμένουν`} την κριτική σου</Link>}
           </section>
 
-          <section className="gh-box">
-            <div className="gh-bh"><h2>Προσφορές για το {c.brand}</h2></div>
+          <HideBox id="offers" title={`Προσφορές για το ${c.brand}`}>
             {offers.length ? (
               <ul className="gh-of">{offers.map((o) => (
                 <li key={o.id}>
@@ -176,7 +176,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
             ) : (
               <p className="gh-empty">Δεν υπάρχουν προσφορές για το {c.brand} αυτή τη στιγμή. Όταν μια επιχείρηση κάνει προσφορά για το αυτοκίνητό σου, θα τη βλέπεις εδώ.</p>
             )}
-          </section>
+          </HideBox>
 
           <section className="gh-box">
             <div className="gh-bh"><h2>Πρόσφατες εργασίες</h2><Link href={`/garage/${c.id}#vivlio`}>Βιβλίο service</Link></div>

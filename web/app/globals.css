@@ -269,3 +269,6 @@ footer{border-top:1px solid var(--line);padding:18px max(4vw,16px);color:var(--m
 .due-prev .due-opt.off .dl b{text-decoration:line-through;opacity:.6}
 .due-prev .due-keep{font-size:14px;color:var(--mut);padding:6px 0;border-top:1px solid color-mix(in srgb,var(--y) 25%,transparent);margin:0}
 .due-prev .due-prev-h>span{display:grid;gap:2px}.due-prev .due-prev-h small{color:var(--mut);font-size:12.5px;font-weight:400}
+
+/* «προαιρετικό» next to a label, always in parentheses */
+.opt{color:var(--mut);font-weight:400;font-size:12px;margin-left:4px;white-space:nowrap}.opt::before{content:"("}.opt::after{content:")"}

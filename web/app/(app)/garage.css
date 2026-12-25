@@ -1,7 +1,6 @@
 /* Driver area: garage, car page, add-car wizard, notifications. */
 textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px;resize:vertical}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-.opt{color:var(--mut);font-weight:400;font-size:12px;margin-left:4px}
 .link-btn{background:none;border:0;padding:10px 4px;font:inherit;color:var(--mut);text-decoration:underline;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
 .link-btn.danger{color:var(--r)}
 .back{display:inline-flex;align-items:center;gap:4px;color:var(--mut);text-decoration:none;font-weight:600;margin-bottom:12px}
@@ -300,7 +299,7 @@ label.btn{display:inline-flex;font-size:inherit;color:inherit;margin:0}
 .gh-dates{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .gh-dates>li{min-width:0}.gh-dates .gh-tile{all:unset;box-sizing:border-box;width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}.gh-dates .gh-tile:active{transform:scale(.98)}.gh-dates .gh-tile:focus-visible{outline:2px solid var(--y);outline-offset:2px}
 .gh-dates a,.gh-dates .gh-tile{display:grid;gap:1px;text-decoration:none;color:inherit;background:var(--bg);border-radius:14px;padding:10px 12px;border-left:5px solid var(--st);height:100%}
-.gh-dates span{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}.gh-dates span svg{color:var(--st);flex:none}.gh-dates b{font-size:16px}.gh-dates em{font-style:normal;font-weight:700;font-size:13px;color:var(--st)}
+.gh-tile>span{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}.gh-tile>span svg{color:var(--st);flex:none}.gh-tile>b{font-size:16px}.gh-tile>em{font-style:normal;font-weight:700;font-size:13px;color:var(--st)}
 .gh-dates .gh-miss{display:inline-flex;align-items:center;gap:4px;font-size:14px;color:light-dark(var(--i),var(--y))}
 .gh-mis{display:flex;align-items:center;gap:8px;margin-top:12px;background:var(--i);color:#fff;text-decoration:none;padding:10px 14px;border-radius:14px;font-size:14px}
 .gh-mis span{flex:1}.gh-mis svg{color:var(--y);flex:none}.gh-mis em{font-style:normal;background:var(--y);color:#170a96;border-radius:99px;padding:2px 9px;font-weight:800}
@@ -415,7 +414,7 @@ label.btn{display:inline-flex;font-size:inherit;color:inherit;margin:0}
 .gh-dl{display:flex;gap:9px;align-items:center;padding:10px 9px;border:1.5px solid var(--line);border-radius:14px;background:var(--card,var(--bg));color:var(--ink);text-decoration:none;min-height:62px}
 .gh-dl:active{transform:scale(.98)}
 .gh-dl-ic{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--y);color:#170a96;font-style:normal}
-.gh-dl span{display:grid;gap:2px;min-width:0}.gh-dl b{font-size:14.5px;line-height:1.2;white-space:nowrap}.gh-dl small{color:var(--mut);font-size:12.5px;line-height:1.25}
+.gh-dl span{display:grid;gap:2px;min-width:0}.gh-dl b{font-size:14.5px;line-height:1.2;overflow-wrap:break-word}.gh-dl small{color:var(--mut);font-size:12.5px;line-height:1.25}
 .gh-dl.on{border-color:var(--y);background:color-mix(in srgb,var(--y) 12%,transparent)}
 .gh-dl.low{border-color:#ff6b6b}.gh-dl.low small{color:#ff8a80;font-weight:600}
 .c-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;max-width:480px}
@@ -514,3 +513,7 @@ label.btn{display:inline-flex;font-size:inherit;color:inherit;margin:0}
 .fu-form .two{grid-template-columns:1fr 1fr}
 .toast-msg svg{vertical-align:-3px;color:#3fb950}
 .fu-form .check{display:flex;gap:10px;align-items:flex-start;margin:12px 0 4px}.fu-form .check input{margin-top:3px;flex:none}.fu-form .check span{display:grid;gap:2px}.fu-form .check small{color:var(--mut);font-size:13px;font-weight:400}
+
+/* HideBox: hide a garage-home box, a small link brings it back */
+.hb-x{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--mut);padding:4px 8px;border-radius:10px}.hb-x:hover{color:var(--ink)}
+.hb-show{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:var(--mut);padding:6px 4px;margin:4px 0}.hb-show svg{color:light-dark(var(--i),var(--y))}
