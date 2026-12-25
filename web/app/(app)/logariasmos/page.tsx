@@ -69,7 +69,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
           </label>
           <p className="meta acc-note"><Icon n="info" s={15} /> <span>Οι επιχειρήσεις δεν βλέπουν ποτέ το όνομα, το email ή την πινακίδα σου. Τις υπενθυμίσεις για ΚΤΕΟ, ασφάλεια και service τις λαμβάνεις πάντα.
             {mk?.marketing_opt_in && mk.marketing_opt_in_at ? ` Ενεργό από ${fmtDate(mk.marketing_opt_in_at.slice(0, 10))}.` : ""}</span></p>
-          <button className="btn sm">Αποθήκευση</button>
+          <button className="btn full">Αποθήκευση</button>
         </form>
       )}
 
@@ -80,7 +80,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
           <span>Θέλω να λαμβάνω με email τα νέα και τις ενημερώσεις του Tutumu</span>
         </label>
         <p className="meta acc-note"><Icon n="bell" s={15} /> <span>Χωρίς αυτό τις βλέπεις μόνο στις ειδοποιήσεις της εφαρμογής. Τα email για λήξεις και ραντεβού έρχονται πάντα.</span></p>
-        <button className="btn sm">Αποθήκευση</button>
+        <button className="btn full">Αποθήκευση</button>
       </form>
 
       {owner && (
