@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import Loader from "@/components/Loader";
 
 // Shows the loader when an internal link starts a navigation that takes more than a moment,
-// and hides it when the new page is there. Forms use <Pending /> instead.
+// and hides it when the new page is there; also for plain GET forms (search, filters). Action forms use <Pending /> instead.
 export default function NavLoader() {
   const [on, setOn] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -29,9 +29,19 @@ export default function NavLoader() {
       timer.current = setTimeout(() => setOn(true), 100);
       setTimeout(() => setOn(false), 15000); // never stay stuck
     };
+    // Plain GET forms (search and filters, e.g. the directory) load a new page too; action forms use <Pending />.
+    const onSubmit = (e: SubmitEvent) => {
+      const f = e.target as HTMLFormElement;
+      if (e.defaultPrevented || (f.getAttribute("method") ?? "get").toLowerCase() !== "get" || f.target === "_blank") return;
+      if (typeof (f as unknown as { action: unknown }).action !== "string") return;
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = setTimeout(() => setOn(true), 100);
+      setTimeout(() => setOn(false), 15000);
+    };
     // Capture phase: next/link calls preventDefault on its own click, so a normal listener never sees it.
     document.addEventListener("click", onClick, true);
-    return () => document.removeEventListener("click", onClick, true);
+    document.addEventListener("submit", onSubmit);
+    return () => { document.removeEventListener("click", onClick, true); document.removeEventListener("submit", onSubmit); };
   }, []);
 
   return on ? <Loader /> : null;
