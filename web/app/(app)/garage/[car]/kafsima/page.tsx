@@ -71,7 +71,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <div><label htmlFor="km"><Icon n="gauge" s={15} /> Χιλιόμετρα</label><input id="km" name="km" inputMode="numeric" maxLength={9} defaultValue={car.km || ""} placeholder="π.χ. 85000" required /></div>
         </div>
         <div className="two">
-          <div><label htmlFor="liters"><Icon n={e.ev ? "bolt" : "drop"} s={15} /> {e.ev ? "kWh" : "Λίτρα"} <span className="opt">αν θες</span></label><input id="liters" name="liters" inputMode="decimal" maxLength={7} placeholder={e.ev ? "π.χ. 42" : "π.χ. 28,5"} /></div>
+          <div><label htmlFor="liters"><Icon n={e.ev ? "bolt" : "drop"} s={15} /> {e.ev ? "kWh" : "Λίτρα"} <span className="opt">προαιρετικό</span></label><input id="liters" name="liters" inputMode="decimal" maxLength={7} placeholder={e.ev ? "π.χ. 42" : "π.χ. 28,5"} /></div>
           <div><label htmlFor="filled_on"><Icon n="cal" s={15} /> Ημερομηνία</label><DateInput id="filled_on" name="filled_on" defaultValue={today()} max={today()} required /></div>
         </div>
         <label className="check"><input type="checkbox" name="full_tank" defaultChecked /> <span><b>{e.full}</b><small>{e.fullHint}</small></span></label>
