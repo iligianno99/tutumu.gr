@@ -41,7 +41,7 @@ export default function KindPicker({ id, name, kinds, value, onChange }: {
                 <span className="kp-ic"><Icon n={JOB_ICON[k] ?? "tag"} s={18} /></span><span>{l}</span>{k === value && <Icon n="check" s={18} />}
               </button></li>
             ))}
-            {!list.length && <li className="kp-none">Δεν βρέθηκε. Διάλεξε «Άλλη εργασία» και γράψ' τη στην περιγραφή.</li>}
+            {!list.length && <li className="kp-none">Δεν βρέθηκε. Διάλεξε «Άλλη εργασία» και γράψε τι έγινε στην περιγραφή.</li>}
           </ul>
         </div>
       </dialog>
