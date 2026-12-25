@@ -76,7 +76,7 @@ export const TYRE_SCOPES: { key: string; label: string; title: string }[] = [
   { key: "all", label: "Και τα 4", title: "Αλλαγή ελαστικών (και τα 4)" },
   { key: "two", label: "Τα 2", title: "Αλλαγή 2 ελαστικών" },
   { key: "one", label: "Ένα", title: "Αλλαγή ενός ελαστικού" },
-  { key: "rotate", label: "Εναλλαγή μπρος-πίσω", title: "Εναλλαγή ελαστικών μπρος-πίσω" },
+  { key: "rotate", label: "Μπρος-πίσω", title: "Εναλλαγή ελαστικών μπρος-πίσω" },
 ];
 export const tyreScopeOf = (title?: string) => TYRE_SCOPES.find((s) => s.title === title)?.key ?? "all";
 // Months after which a job's due date comes round again (mirrors job_kinds.months in the database).

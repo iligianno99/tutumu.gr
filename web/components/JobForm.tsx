@@ -28,6 +28,20 @@ export function dueChanges(kind: string, doneOn: string, dues: Pick<Due, "kind" 
   });
 }
 
+// A car seen from above; the tyres that were changed are filled, a rotation shows arrows front to back.
+const WHEELS: [number, number][] = [[2, 6], [19, 6], [2, 21], [19, 21]];
+const ON: Record<string, number[]> = { all: [0, 1, 2, 3], two: [0, 1], one: [0], rotate: [] };
+function TyrePic({ k }: { k: string }) {
+  return (
+    <svg viewBox="0 0 24 34" width="30" height="42" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <rect x="6" y="2" width="12" height="30" rx="5" />
+      <path d="M8 10h8M8 25h8" opacity=".5" />
+      {WHEELS.map(([x, y], i) => <rect key={i} x={x} y={y} width="3" height="7" rx="1.2" fill={ON[k].includes(i) ? "currentColor" : "none"} opacity={ON[k].includes(i) || k === "rotate" ? 1 : 0.4} />)}
+      {k === "rotate" && <path d="M12 9v16M9.5 12 12 9l2.5 3M9.5 22l2.5 3 2.5-3" />}
+    </svg>
+  );
+}
+
 export default function JobForm({ carId, km, first, job, photos = [], dues = [] }: {
   carId: string; km: number; first: boolean; job?: Job; photos?: { id: string; url: string }[]; dues?: Due[];
 }) {
@@ -114,7 +128,7 @@ export default function JobForm({ carId, km, first, job, photos = [], dues = [] 
       {kind === "tyres" && (
         <fieldset className="tyre-s">
           <legend>Τι άλλαξες;</legend>
-          <div className="chips">{TYRE_SCOPES.map((t) => <label key={t.key} className={`chip${tyre === t.key ? " on" : ""}`}><input type="radio" name="tyre_scope" value={t.key} checked={tyre === t.key} onChange={() => setTyre(t.key)} />{t.label}</label>)}</div>
+          <div className="tyre-opts">{TYRE_SCOPES.map((t) => <label key={t.key} className={tyre === t.key ? "on" : ""}><input type="radio" name="tyre_scope" value={t.key} checked={tyre === t.key} onChange={() => setTyre(t.key)} /><TyrePic k={t.key} /><span>{t.label}</span></label>)}</div>
         </fieldset>
       )}
       <DueChoice changes={changes} initialKeep={job?.keep_due} />
