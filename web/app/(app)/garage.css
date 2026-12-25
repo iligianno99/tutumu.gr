@@ -486,3 +486,15 @@ label.btn{display:inline-flex;font-size:inherit;color:inherit;margin:0}
 .fu-how li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.4;color:var(--mut)}.fu-how li b{color:var(--ink)}
 .fu-form label svg,.fu-form .meta svg{vertical-align:-2px;color:light-dark(var(--i),var(--y))}
 .fu-list h2 svg{align-self:center;color:light-dark(var(--i),var(--y))}
+
+/* «Τι νέο» for drivers */
+.tn h1{margin:6px 0 4px;font-size:26px;line-height:1.2}
+.tn-tag{display:flex;width:fit-content;align-items:center;gap:6px;margin:10px 0 0;padding:4px 10px;border-radius:99px;background:var(--y);color:#170a96;font-weight:800;font-size:13px}
+.tn-list{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:12px}
+.tn-list>li{display:grid;gap:8px}.tn-list>li>p{margin:0;line-height:1.45}
+.tn-h{display:flex;align-items:center;gap:12px}.tn-h h2{margin:0;font-size:19px}
+.tn-h i{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--y);color:#170a96;font-style:normal}
+.tn-list ul{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:14.5px;color:var(--mut)}
+.tn-list ul li{display:flex;gap:8px;align-items:flex-start;line-height:1.35}.tn-list ul svg{flex:none;margin-top:1px;color:var(--g,#3fb950)}
+.tn-list .btn{margin-top:4px;display:inline-flex;justify-content:center;align-items:center;gap:6px}
+.tn-end{margin-top:16px;text-align:center}
