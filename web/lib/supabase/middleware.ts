@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // Pages that need a signed-in user. Anyone else is sent to /eisodos?next=…
-const PRIVATE = ["/garage", "/rantevou", "/eidopoiiseis", "/logariasmos", "/epixeirisi", "/diaxeirisi", "/neos-kodikos"];
+const PRIVATE = ["/garage", "/rantevou", "/eidopoiiseis", "/logariasmos", "/epixeirisi", "/diaxeirisi", "/neos-kodikos", "/ti-neo"];
 
 const AUTH_PAGES = ["/eisodos", "/eggrafi", "/ksexasa-kodiko"];
 

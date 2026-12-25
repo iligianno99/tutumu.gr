@@ -11,6 +11,8 @@ import CarArt from "@/components/CarArt";
 import ScoreRing from "@/components/ScoreRing";
 import Icon, { type IconName } from "@/components/Icon";
 import { energy } from "@/lib/fuel";
+import NewsCard from "@/components/NewsCard";
+import { latestNews, newsFor } from "@/lib/whatsnew";
 import "../garage.css";
 
 export const metadata: Metadata = { title: "Γκαράζ" };
@@ -111,6 +113,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
               <span><b>{energy(c.fuel).tile}</b></span>
             </Link>
           </div>
+          <NewsCard latest={latestNews("owner")} text={newsFor("owner").filter((n) => n.d === latestNews("owner")).map((n) => n.t).join(", ")} />
 
           {todo.length > 0 && (
             <div className="gh-push">

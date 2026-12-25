@@ -15,6 +15,8 @@ import { addDays, athens, bookingWhen, dayLong, minText } from "@/lib/bookings";
 import { JOB_ICON, today } from "@/lib/cars";
 import { setBookingStatus } from "./actions";
 import type { Referrals } from "@/lib/referrals";
+import NewsCard from "@/components/NewsCard";
+import { latestNews, newsFor } from "@/lib/whatsnew";
 import "../garage.css";
 import "./biz.css";
 
@@ -98,6 +100,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         <div><h1>{biz.name}</h1><p className="meta">{biz.types.join(", ")}{biz.area ? ` · ${biz.area}` : ""}</p></div>
         {live && <Link className="btn sm biz-new" href="/epixeirisi/rantevou?nea=1" scroll={false}><Icon n="plus" s={18} /> <span>Νέα καταχώριση</span></Link>}
       </div>
+      <NewsCard latest={latestNews("business")} text={newsFor("business").filter((n) => n.d === latestNews("business")).map((n) => n.t).join(", ")} />
 
       {pct < 100 && (
         <section className="biz-done">
