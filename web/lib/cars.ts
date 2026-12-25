@@ -34,9 +34,12 @@ export const DUE_KINDS: { kind: string; label: string; hint: string }[] = [
   { kind: "battery", label: "Μπαταρία", hint: "Συνήθως κάθε 4–5 χρόνια." },
   { kind: "wipers", label: "Υαλοκαθαριστήρες", hint: "Κάθε χρόνο, πριν τον χειμώνα." },
   { kind: "first_aid", label: "Φαρμακείο", hint: "Η λήξη γράφεται στη συσκευασία. Συνήθως 5 χρόνια." },
+  { kind: "fire_ext", label: "Πυροσβεστήρας", hint: "Η ημερομηνία ελέγχου γράφεται στην ετικέτα του. Ελέγχεται κάθε χρόνο." },
+  { kind: "timing_belt", label: "Ιμάντας χρονισμού", hint: "Συνήθως κάθε 5–6 χρόνια ή 60.000–120.000 km. Δες το βιβλίο του αυτοκινήτου." },
+  { kind: "brake_fluid", label: "Υγρά φρένων", hint: "Συνήθως κάθε 2 χρόνια." },
 ];
 // Icon per due date, the same on the garage home and the car page.
-export const DUE_ICON: Record<string, IconName> = { kteo: "badge", insurance: "shield", road_tax: "receipt", service: "wrench", oil: "drop", tyres: "tyre", battery: "bolt", wipers: "drop", emissions: "spark", first_aid: "medkit" };
+export const DUE_ICON: Record<string, IconName> = { kteo: "badge", insurance: "shield", road_tax: "receipt", service: "wrench", oil: "drop", tyres: "tyre", battery: "bolt", wipers: "drop", emissions: "spark", first_aid: "medkit", fire_ext: "extinguisher", timing_belt: "belt", brake_fluid: "disc" };
 // km of the next service: last service job with km + the car's interval (mirrors next_service_km() in the database).
 export function nextServiceKm(car: Pick<Car, "service_every_km">, jobs: { kind: string; km: number; done_on: string }[]): number | null {
   const last = jobs.filter((j) => j.kind === "service" && j.km > 0).sort((a, b) => b.done_on.localeCompare(a.done_on) || b.km - a.km)[0];
@@ -48,20 +51,21 @@ export const dueLabel = (kind: string) => DUE_KINDS.find((d) => d.kind === kind)
 // Job kinds a driver can record in the service book.
 export const JOB_KINDS: [string, string][] = [
   ["service", "Τακτικό service"], ["oil", "Αλλαγή λαδιών και φίλτρων"], ["kteo", "Έλεγχος ΚΤΕΟ"], ["insurance", "Ανανέωση ασφάλειας"],
-  ["road_tax", "Πληρωμή τελών κυκλοφορίας"], ["tyres", "Αλλαγή ελαστικών"], ["battery", "Αλλαγή μπαταρίας"], ["wipers", "Αλλαγή υαλοκαθαριστήρων"], ["first_aid", "Ανανέωση φαρμακείου"],
+  ["road_tax", "Πληρωμή τελών κυκλοφορίας"], ["tyres", "Αλλαγή ελαστικών"], ["battery", "Αλλαγή μπαταρίας"], ["wipers", "Αλλαγή υαλοκαθαριστήρων"], ["first_aid", "Ανανέωση φαρμακείου"], ["fire_ext", "Έλεγχος / αναγόμωση πυροσβεστήρα"],
+  ["timing_belt", "Αλλαγή ιμάντα χρονισμού"], ["brake_fluid", "Αλλαγή υγρών φρένων"],
   ["emissions", "Ανανέωση κάρτας καυσαερίων"], ["brakes", "Αλλαγή τακακιών / δισκόπλακων"], ["diag", "Διαγνωστικός έλεγχος"],
   ["ac", "Service κλιματισμού"], ["align", "Ζυγοστάθμιση / ευθυγράμμιση"], ["body", "Φανοποιία / βαφή"], ["wash", "Πλύσιμο"],
   ["detailing", "Detailing"], ["audio", "Εγκατάσταση ηχοσυστήματος / πολυμέσων"], ["rental", "Ενοικίαση αυτοκινήτου"], ["repair", "Επισκευή βλάβης"], ["custom", "Άλλη εργασία"],
 ];
 // Icon per job kind (business services, service book).
 export const JOB_ICON: Record<string, IconName> = {
-  service: "wrench", oil: "drop", kteo: "badge", insurance: "shield", road_tax: "receipt", tyres: "tyre", battery: "bolt", wipers: "drop", first_aid: "medkit",
+  service: "wrench", oil: "drop", kteo: "badge", insurance: "shield", road_tax: "receipt", tyres: "tyre", battery: "bolt", wipers: "drop", first_aid: "medkit", fire_ext: "extinguisher", timing_belt: "belt", brake_fluid: "disc",
   emissions: "spark", brakes: "gauge", diag: "engine", ac: "snow", align: "tyre", body: "car", wash: "drop", detailing: "star",
   audio: "speaker", rental: "key", repair: "wrench", custom: "tag",
 };
 export const jobLabel = (kind: string) => JOB_KINDS.find(([k]) => k === kind)?.[1] ?? kind;
 // Months after which a job's due date comes round again (mirrors job_kinds.months in the database).
-export const JOB_MONTHS: Record<string, number> = { kteo: 24, insurance: 12, road_tax: 12, service: 12, oil: 12, tyres: 36, battery: 48, wipers: 12, emissions: 12, first_aid: 60 };
+export const JOB_MONTHS: Record<string, number> = { kteo: 24, insurance: 12, road_tax: 12, service: 12, oil: 12, tyres: 36, battery: 48, wipers: 12, emissions: 12, first_aid: 60, fire_ext: 12, timing_belt: 60, brake_fluid: 24 };
 
 // ---------- dates (local Greek dates as YYYY-MM-DD) ----------
 export const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Athens" }).format(new Date());
