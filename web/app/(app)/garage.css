@@ -517,3 +517,7 @@ label.btn{display:inline-flex;font-size:inherit;color:inherit;margin:0}
 /* HideBox: hide a garage-home box, a small link brings it back */
 .hb-x{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--mut);padding:4px 8px;border-radius:10px}.hb-x:hover{color:var(--ink)}
 .hb-show{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:var(--mut);padding:6px 4px;margin:4px 0}.hb-show svg{color:light-dark(var(--i),var(--y))}
+
+/* Save button always visible at the bottom of a sheet form */
+.sheet-save{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));z-index:3;background:var(--card);margin:12px -18px calc(-18px - env(safe-area-inset-bottom));padding:10px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);box-shadow:0 -8px 18px rgba(0,0,0,.18)}
+.sheet-save .btn{margin:0}

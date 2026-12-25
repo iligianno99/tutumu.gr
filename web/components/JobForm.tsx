@@ -114,8 +114,8 @@ export default function JobForm({ carId, km, first, job, photos = [], dues = [] 
       <label htmlFor="comment">Σημειώσεις <span className="opt">προαιρετικό</span></label>
       <textarea id="comment" name="comment" rows={2} defaultValue={job?.owner_comment} placeholder="π.χ. Συνεργείο, εγγύηση, τι να προσέξω" />
       <label className="check imp-check"><input type="checkbox" name="important" defaultChecked={job?.important} />
-        <span><b>Σημαντική εργασία</b><small>π.χ. ιμάντας χρονισμού, συμπλέκτης, φρένα, μηχανή. Ξεχωρίζει στο βιβλίο και μετράει όταν πουλήσεις το αυτοκίνητο.</small></span></label>
-      <button className="btn full lg">Αποθήκευση{first && !job && <span className="rw">+10</span>}</button>
+        <span><b>Σημαντική εργασία</b><small>π.χ. ιμάντας, συμπλέκτης, φρένα. Ξεχωρίζει στο βιβλίο.</small></span></label>
+      <div className="sheet-save"><button className="btn full lg">Αποθήκευση{first && !job && <span className="rw">+10</span>}</button></div>
     </form>
   );
 }
