@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
 import Icon from "@/components/Icon";
 import Notice from "@/components/Notice";
+import InlineSave from "@/components/InlineSave";
 import Pending from "@/components/Pending";
 import { deleteAccount, saveMarketing, saveNews } from "./actions";
 import { fmtDate } from "@/lib/cars";
@@ -61,7 +62,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
 
       </div><div className="acc-col">
       {owner && (
-        <form action={saveMarketing} className="panel"><Pending />
+        <InlineSave action={saveMarketing} className="panel">
           <h2><Icon n="tag" s={20} /> Προσφορές</h2>
           <label className="check acc-opt">
             <input type="checkbox" name="marketing" defaultChecked={!!mk?.marketing_opt_in} />
@@ -69,19 +70,17 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
           </label>
           <p className="meta acc-note"><Icon n="info" s={15} /> <span>Οι επιχειρήσεις δεν βλέπουν ποτέ το όνομα, το email ή την πινακίδα σου. Τις υπενθυμίσεις για ΚΤΕΟ, ασφάλεια και service τις λαμβάνεις πάντα.
             {mk?.marketing_opt_in && mk.marketing_opt_in_at ? ` Ενεργό από ${fmtDate(mk.marketing_opt_in_at.slice(0, 10))}.` : ""}</span></p>
-          <button className="btn full">Αποθήκευση</button>
-        </form>
+        </InlineSave>
       )}
 
-      <form action={saveNews} className="panel"><Pending />
+      <InlineSave action={saveNews} className="panel">
         <h2><Icon n="mail" s={20} /> Νέα του Tutumu</h2>
         <label className="check acc-opt">
           <input type="checkbox" name="news" defaultChecked={!mk?.news_opt_out} />
           <span>Θέλω να λαμβάνω με email τα νέα και τις ενημερώσεις του Tutumu</span>
         </label>
         <p className="meta acc-note"><Icon n="bell" s={15} /> <span>Χωρίς αυτό τις βλέπεις μόνο στις ειδοποιήσεις της εφαρμογής. Τα email για λήξεις και ραντεβού έρχονται πάντα.</span></p>
-        <button className="btn full">Αποθήκευση</button>
-      </form>
+      </InlineSave>
 
       {owner && (
         <section className="panel">
@@ -105,7 +104,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
           <p className="meta">Σβήνονται για πάντα ο λογαριασμός, τα αυτοκίνητα, οι λήξεις, το βιβλίο service και οι φωτογραφίες{p.role === "business" ? ", καθώς και η σελίδα της επιχείρησης" : ""}. Δεν αναιρείται. Αν θες, κατέβασε πρώτα τα δεδομένα σου.</p>
           <label htmlFor="confirm">Γράψε <b>ΔΙΑΓΡΑΦΗ</b> για να επιβεβαιώσεις</label>
           <input id="confirm" name="confirm" required autoComplete="off" pattern="\s*[ΔδΔ][ΙιΊί][ΑαΆά][ΓγΓ][ΡρΡ][ΑαΆά][ΦφΦ][ΗηΉή]\s*" data-err="Γράψε ΔΙΑΓΡΑΦΗ για να επιβεβαιώσεις." />
-          <button className="btn danger-btn">Διαγραφή λογαριασμού</button>
+          <button className="btn full danger-btn">Διαγραφή λογαριασμού</button>
         </form>
       )}
       </div></div>

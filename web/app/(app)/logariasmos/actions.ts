@@ -4,23 +4,30 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/auth";
 
+const OK_MSG: Record<string, string> = {
+  "mk-on": "Θα λαμβάνεις προσφορές για τα αυτοκίνητά σου. Το πολύ 1 την εβδομάδα.",
+  "mk-off": "Δεν θα λαμβάνεις προσφορές. Οι υπενθυμίσεις για τις λήξεις συνεχίζουν κανονικά.",
+  "news-on": "Θα λαμβάνεις τα νέα του Tutumu με email.",
+  "news-off": "Δεν θα λαμβάνεις τα νέα του Tutumu με email. Θα τα βλέπεις μόνο στις ειδοποιήσεις.",
+};
+
 // Turn promotional messages from businesses on or off (GDPR consent; the database keeps the time).
-export async function saveMarketing(form: FormData) {
+export async function saveMarketing(form: FormData): Promise<{ ok: boolean; msg: string }> {
   const me = await getProfile();
   if (!me) redirect("/eisodos");
   const on = form.get("marketing") === "on";
   const supabase = await createClient();
   const { error } = await supabase.from("profiles").update({ marketing_opt_in: on }).eq("id", me.id);
-  redirect(error ? `/logariasmos?error=${encodeURIComponent("Δεν αποθηκεύτηκε. Δοκίμασε ξανά.")}` : `/logariasmos?ok=${on ? "mk-on" : "mk-off"}`);
+  return error ? { ok: false, msg: "Δεν αποθηκεύτηκε. Δοκίμασε ξανά." } : { ok: true, msg: OK_MSG[on ? "mk-on" : "mk-off"] };
 }
 
-export async function saveNews(form: FormData) {
+export async function saveNews(form: FormData): Promise<{ ok: boolean; msg: string }> {
   const me = await getProfile();
   if (!me) redirect("/eisodos");
   const on = form.get("news") === "on";
   const supabase = await createClient();
   const { error } = await supabase.from("profiles").update({ news_opt_out: !on }).eq("id", me.id);
-  redirect(error ? `/logariasmos?error=${encodeURIComponent("Δεν αποθηκεύτηκε. Δοκίμασε ξανά.")}` : `/logariasmos?ok=${on ? "news-on" : "news-off"}`);
+  return error ? { ok: false, msg: "Δεν αποθηκεύτηκε. Δοκίμασε ξανά." } : { ok: true, msg: OK_MSG[on ? "news-on" : "news-off"] };
 }
 
 // Delete the account and everything in it. Photo files go first: the storage rules
