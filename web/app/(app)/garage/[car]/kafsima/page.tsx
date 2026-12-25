@@ -32,17 +32,20 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     <div className="narrow-f">
       <Link href={`/garage/${car.id}`} className="back"><Icon n="back" s={18} /> {car.brand} {car.model}</Link>
       <h1>{e.title}</h1>
-      {sp.ok === "1" && <p className="toast-msg" role="status">{e.done}{rows.length === 1 ? " Με την επόμενη καταγραφή βγαίνει η κατανάλωση." : ""}</p>}
+      {sp.ok === "1" && <p className="toast-msg" role="status"><Icon n="check" s={16} /> {e.done}</p>}
       {sp.ok === "del" && <p className="toast-msg" role="status">Διαγράφηκε.</p>}
       <Notice error={sp.error} />
 
       {rows.length > 0 && (
-        <div className="fu-stats">
-          <div><Icon n="euro" s={18} /><b>{eur(st.month)}</b><span>τον μήνα</span></div>
-          <div><Icon n="cal" s={18} /><b>{eur(st.year)}</b><span>φέτος</span></div>
-          <div><Icon n="drop" s={18} /><b>{st.per100 ? `${num(st.per100)} ${e.unit}` : "—"}</b><span>{st.per100 ? e.per100 : e.needFull}</span></div>
-          <div><Icon n="gauge" s={18} /><b>{st.perKm ? `${num(st.perKm * 100, 2)} ευρώ` : "—"}</b><span>{st.perKm ? "κοστίζουν τα 100 km" : `ανά 100 km: μετά από 2 ${e.many}`}</span></div>
-        </div>
+        <section className="fu-sum">
+          <div className="fu-hero"><span>Αυτόν τον μήνα</span><b>{eur(st.month)}</b></div>
+          <div className="fu-mini">
+            <div><Icon n="cal" s={16} /><b>{eur(st.year)}</b><span>φέτος</span></div>
+            <div><Icon n={e.ev ? "bolt" : "drop"} s={16} /><b>{st.per100 ? num(st.per100) : "—"}</b><span>{e.u}/100 km</span></div>
+            <div><Icon n="euro" s={16} /><b>{st.perKm ? num(st.perKm * 100, 2) : "—"}</b><span>ευρώ/100 km</span></div>
+          </div>
+          {!st.per100 && <p className="fu-hint"><Icon n="info" s={15} /> {e.ev ? "Γράψε 2 φορτίσεις ως το όριό σου με kWh και βλέπεις πόσο καταναλώνει." : "Γέμισε 2 φορές το ντεπόζιτο, γράψε και τα λίτρα, και βλέπεις πόσο καίει."}</p>}
+        </section>
       )}
 
       <details className="fu-how" open={rows.length === 0}>
@@ -53,18 +56,18 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             <li><Icon n="gauge" s={20} /><span><b>Γράψε και τις kWh</b> (τις δείχνει ο φορτιστής ή η εφαρμογή του). Αν φορτίζεις πάντα ως το ίδιο ποσοστό, από τη δεύτερη φόρτιση βλέπεις πόσο καταναλώνει.</span></li>
           </> : <>
             <li><Icon n="fuel" s={20} /><span><b>Έβαλες καύσιμα;</b> Γράψε πόσα πλήρωσες και τα χιλιόμετρα.</span></li>
-            <li><Icon n="drop" s={20} /><span><b>Γέμισες;</b> Γράψε και τα λίτρα. Από το δεύτερο γέμισμα βλέπεις πόσο καίει.</span></li>
+            <li><Icon n="drop" s={20} /><span><b>Γέμισες το ντεπόζιτο;</b> Τσέκαρέ το και γράψε τα λίτρα. Από τη δεύτερη φορά με γεμάτο ντεπόζιτο βλέπεις πόσο καίει.</span></li>
           </>}
           <li><Icon n="chart" s={20} /><span><b>Δες τα σύνολα.</b> Πόσα δίνεις τον μήνα, τον χρόνο και ανά 100 km.</span></li>
           <li><Icon n="car" s={20} /><span><b>Τα χιλιόμετρα ενημερώνονται</b> και στο αυτοκίνητο, για τις υπενθυμίσεις service.</span></li>
         </ol>
       </details>
 
-      <form action={addFuel} className="panel fu-form"><Pending />
+      <form action={addFuel} className="panel fu-form" id="neo"><Pending />
         <h2><Icon n={e.icon} s={20} /> {e.add}</h2>
         <input type="hidden" name="car" value={car.id} />
         <div className="two">
-          <div><label htmlFor="cost"><Icon n="euro" s={15} /> Πλήρωσα</label><input id="cost" name="cost" inputMode="decimal" maxLength={9} placeholder="ευρώ, π.χ. 50" required autoFocus={!rows.length} /></div>
+          <div><label htmlFor="cost"><Icon n="euro" s={15} /> Πλήρωσα</label><input id="cost" name="cost" inputMode="decimal" maxLength={9} placeholder="π.χ. 50" required autoFocus={!rows.length} /></div>
           <div><label htmlFor="km"><Icon n="gauge" s={15} /> Χιλιόμετρα</label><input id="km" name="km" inputMode="numeric" maxLength={9} defaultValue={car.km || ""} placeholder="π.χ. 85000" required /></div>
         </div>
         <div className="two">
@@ -85,7 +88,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
                 <span className="fu-d"><b>{fmtDate(r.filled_on)}</b><small>{kmFmt(r.km)}</small></span>
                 <span className="fu-m"><b>{eur(r.cost)}</b><small>{r.liters ? `${num(r.liters, r.liters % 1 ? 2 : 0)} ${e.u} · ${num(r.cost / r.liters, 3)} ευρώ/${e.u}` : `χωρίς ${e.unit}`}{r.full_tank ? ` · ${e.fullShort}` : ""}</small></span>
                 <form action={deleteFuel}><Pending /><input type="hidden" name="car" value={car.id} /><input type="hidden" name="id" value={r.id} />
-                  <button className="icon-btn" aria-label={`Διαγραφή: ${e.one} ${fmtDate(r.filled_on)}`}><Icon n="trash" s={16} /></button></form>
+                  <button className="icon-btn" aria-label={`Διαγραφή καταγραφής ${fmtDate(r.filled_on)}`}><Icon n="trash" s={16} /></button></form>
               </li>
             ))}
           </ul>

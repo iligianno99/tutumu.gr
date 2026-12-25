@@ -503,3 +503,14 @@ label.btn{display:inline-flex;font-size:inherit;color:inherit;margin:0}
 .news-card{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:10px 0;border-radius:14px;border:1.5px solid var(--y);background:color-mix(in srgb,var(--y) 12%,transparent);color:var(--ink);text-decoration:none}
 .news-card i{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--y);color:#170a96;font-style:normal}
 .news-card span{flex:1;display:grid;gap:1px;min-width:0}.news-card b{font-size:15px}.news-card small{color:var(--mut);font-size:13px;line-height:1.3}
+
+/* Fuel summary: one card, the month big, three small numbers */
+.fu-sum{border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0 12px;background:var(--card,var(--bg));display:grid;gap:12px}
+.fu-hero{display:grid;gap:2px}.fu-hero span{color:var(--mut);font-size:13px;font-weight:600}.fu-hero b{font-size:32px;line-height:1.1;color:light-dark(var(--i),var(--y))}
+.fu-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fu-mini>div{display:grid;justify-items:start;gap:2px;padding:8px 10px;border-radius:12px;background:var(--bg)}
+.fu-mini svg{color:light-dark(var(--i),var(--y))}.fu-mini b{font-size:16px}.fu-mini span{color:var(--mut);font-size:12px}
+.fu-hint{margin:0;display:flex;gap:6px;align-items:flex-start;color:var(--mut);font-size:13px;line-height:1.35}.fu-hint svg{flex:none;margin-top:2px}
+.fu-form .two{grid-template-columns:1fr 1fr}
+.toast-msg svg{vertical-align:-3px;color:#3fb950}
+.fu-form .check{display:flex;gap:10px;align-items:flex-start;margin:12px 0 4px}.fu-form .check input{margin-top:3px;flex:none}.fu-form .check span{display:grid;gap:2px}.fu-form .check small{color:var(--mut);font-size:13px;font-weight:400}
