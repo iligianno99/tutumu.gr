@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { allowedKinds, getBusy, getMyBusiness } from "@/lib/business";
 import { createClient } from "@/lib/supabase/server";
-import { STATUS, addDays, bookingWhen, athens, type BookingStatus } from "@/lib/bookings";
+import { STATUS, addDays, bookingWhen, athens, canReady, statusOf, type BookingStatus } from "@/lib/bookings";
 import { JOB_ICON, JOB_KINDS, jobLabel, kmFmt, today } from "@/lib/cars";
 import Icon, { type IconName } from "@/components/Icon";
 import NewEntry from "@/components/NewEntry";
@@ -23,13 +23,14 @@ const OK: Record<string, string> = {
   approved: "Το ραντεβού επιβεβαιώθηκε. Ο πελάτης πήρε ειδοποίηση.",
   declined: "Το ραντεβού ακυρώθηκε. Ο πελάτης πήρε ειδοποίηση.",
   noshow: "Σημειώθηκε ότι δεν ήρθε.",
+  ready: "Ο πελάτης ειδοποιήθηκε ότι το αυτοκίνητο είναι έτοιμο για παραλαβή.",
   done: "Ολοκληρώθηκε. Η εργασία μπήκε στο βιβλίο service του πελάτη. Αν θες, αξιολόγησε τον πελάτη από το κουμπί του.",
   added: "Το ραντεβού καταχωρήθηκε και επιβεβαιώθηκε. Ο πελάτης πήρε ειδοποίηση.",
 };
 const TABS: [string, string, IconName][] = [["nea", "Αιτήματα", "bell"], ["epomena", "Επόμενα", "clock"], ["imerologio", "Ημερολόγιο", "cal"], ["istoriko", "Ιστορικό", "book"]];
 
 type Row = {
-  id: string; owner_id: string | null; car_id: string | null; activities: { id: string } | { id: string }[] | null; starts_at: string; ends_at: string; slot_label: string; status: BookingStatus; note: string; address: string;
+  id: string; owner_id: string | null; car_id: string | null; activities: { id: string } | { id: string }[] | null; starts_at: string; ends_at: string; slot_label: string; status: BookingStatus; ready_at: string | null; note: string; address: string;
   services: { name: string; kind: string | null; price: number } | null; cars: { brand: string; model: string; plate: string; year: number | null; km: number } | null;
   profiles: { name: string; phone: string } | null;
   invites: { id: string; name: string; phone: string; email: string; brand: string; model: string; plate: string } | null;
@@ -41,7 +42,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
   if (!data) redirect("/epixeirisi");
   const supabase = await createClient();
   const { data: rows } = await supabase.from("bookings")
-    .select("id, owner_id, car_id, starts_at, ends_at, slot_label, status, note, address, activities(id), services(name, kind, price), cars(brand, model, plate, year, km), profiles!bookings_owner_id_fkey(name, phone), invites(id, name, phone, email, brand, model, plate)")
+    .select("id, owner_id, car_id, starts_at, ends_at, slot_label, status, ready_at, note, address, activities(id), services(name, kind, price), cars(brand, model, plate, year, km), profiles!bookings_owner_id_fkey(name, phone), invites(id, name, phone, email, brand, model, plate)")
     .eq("business_id", data.biz.id).order("starts_at").limit(300);
   const all = (rows ?? []) as unknown as Row[];
   const now = new Date().toISOString();
@@ -57,10 +58,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
   const calN = Math.min(6, Math.max(2, Number(sp.n) || 3));
   const calFrom = addDays(calDay, -45), calTo = addDays(calDay, 75);
   const calRows = cal ? ((await supabase.from("bookings")
-    .select("id, owner_id, car_id, starts_at, ends_at, slot_label, status, note, address, activities(id), services(name, kind, price), cars(brand, model, plate, year, km), profiles!bookings_owner_id_fkey(name, phone), invites(id, name, phone, email, brand, model, plate)")
+    .select("id, owner_id, car_id, starts_at, ends_at, slot_label, status, ready_at, note, address, activities(id), services(name, kind, price), cars(brand, model, plate, year, km), profiles!bookings_owner_id_fkey(name, phone), invites(id, name, phone, email, brand, model, plate)")
     .eq("business_id", data.biz.id).neq("status", "cancelled").gte("starts_at", `${calFrom}T00:00:00Z`).lte("starts_at", `${calTo}T23:59:59Z`).order("starts_at").limit(1500)).data ?? []) as unknown as Row[] : [];
   const calEvents: CalEvent[] = calRows.map((b) => ({
-    id: b.id, starts_at: b.starts_at, ends_at: b.ends_at, slot_label: b.slot_label, status: b.status, title: b.services?.name ?? "Ραντεβού",
+    id: b.id, starts_at: b.starts_at, ends_at: b.ends_at, slot_label: b.slot_label, status: b.status, ready_at: b.ready_at, title: b.services?.name ?? "Ραντεβού",
     cust: b.invites?.name || b.profiles?.name || "Πελάτης", guest: !!b.invites,
     car: b.cars ? `${b.cars.brand} ${b.cars.model} · ${b.cars.plate}` : b.invites ? `${b.invites.brand} ${b.invites.model} · ${b.invites.plate}` : "",
     phone: b.profiles?.phone || b.invites?.phone || "", address: b.address, note: b.note,
@@ -108,11 +109,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
           const carHref = cust && b.car_id && !b.invites ? `${cust}?oxima=${b.car_id}` : cust;
           const jobId = jobOf(b);
           return (
-            <li key={b.id} className={`bk bkc bk-${STATUS[b.status].tone}`}>
+            <li key={b.id} className={`bk bkc bk-${statusOf(b).tone}`}>
               <div className="bk-b">
                 <div className="bkc-top">
                   <p className="bk-when"><Icon n="clock" s={17} /> {bookingWhen(b, true)}</p>
-                  <span className={`bk-st ${STATUS[b.status].tone}`}>{STATUS[b.status].label}</span>
+                  <span className={`bk-st ${statusOf(b).tone}`}>{statusOf(b).label}</span>
                 </div>
                 <p className="bkc-svc"><Icon n={(b.services?.kind && JOB_ICON[b.services.kind]) || "wrench"} s={18} /> <b>{b.services?.name ?? "Ραντεβού"}</b></p>
                 <ul className="bkc-rows">
@@ -137,7 +138,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
                   {cust && <Link className="btn ghost sm" href={cust}><Icon n="user" s={16} /> Πελάτης</Link>}
                   {(b.profiles?.phone || b.invites?.phone) && b.status !== "completed" && <a className="btn ghost sm" href={`tel:${b.profiles?.phone || b.invites?.phone}`}><Icon n="phone" s={16} /> Κλήση</a>}
                   {b.status === "requested" && act(b, "cancelled", <><Icon n="x" s={16} /> Απόρριψη</>, "btn ghost sm bkc-x")}
-                  {b.status === "approved" && (past ? act(b, "no_show", <><Icon n="alert" s={16} /> Δεν ήρθε</>, "btn ghost sm bkc-w") : act(b, "cancelled", <><Icon n="x" s={16} /> Ακύρωση</>, "btn no sm"))}
+                  {canReady(b, now) && act(b, "ready", <><Icon n="key" s={16} /> Έτοιμο για παραλαβή</>, "btn ghost sm bkc-r")}
+                  {b.status === "approved" && !b.ready_at && (past ? act(b, "no_show", <><Icon n="alert" s={16} /> Δεν ήρθε</>, "btn ghost sm bkc-w") : act(b, "cancelled", <><Icon n="x" s={16} /> Ακύρωση</>, "btn no sm"))}
                 </div>
               </div>
             </li>

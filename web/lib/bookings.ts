@@ -11,6 +11,13 @@ export const STATUS: Record<BookingStatus, { label: string; tone: string }> = {
   cancelled: { label: "Ακυρώθηκε", tone: "off" },
   no_show: { label: "Δεν προσήλθε", tone: "warn" },
 };
+// «Έτοιμο για παραλαβή» (bookings.ready_at, migration 104) is an approved booking the business marked ready:
+// the driver was told to pick up the car. Not a status of its own; show it with statusOf().
+export const READY = { label: "Έτοιμο για παραλαβή", tone: "ready" };
+export const statusOf = (b: { status: BookingStatus; ready_at?: string | null }) => (b.status === "approved" && b.ready_at ? READY : STATUS[b.status]);
+// The business can mark it once the booking has started, for a car brought to it (not a service at the customer's place).
+export const canReady = (b: { status: BookingStatus; ready_at?: string | null; starts_at: string; address?: string | null }, now = new Date().toISOString()) =>
+  b.status === "approved" && !b.ready_at && !b.address && b.starts_at <= now;
 
 export type Review = {
   id: string; business_id: string; activity_id: string; author_name: string; quality: number; service: number; value: number;

@@ -189,6 +189,8 @@ footer{border-top:1px solid var(--line);padding:18px max(4vw,16px);color:var(--m
 .bk-st.ok{background:light-dark(#d9f2dc,#123a1d);color:light-dark(#1d5a2c,#7fe09a)}
 .bk-st.done{background:light-dark(#1f8a3b,#1f8a3b);color:#fff}
 .bk-st.off{background:light-dark(#fde2e2,#4a1414);color:light-dark(#a11d1d,#ff9a9a)}
+.bk-st.ready{background:light-dark(#d6f0f3,#0c3a40);color:light-dark(#0b5f6b,#7fdbe6)}
+.bk-pickup{display:flex;align-items:center;gap:8px;margin:8px 0 0;padding:10px 12px;border-radius:12px;font-weight:700;background:light-dark(#d6f0f3,#0c3a40);color:light-dark(#0b5f6b,#7fdbe6)}.bk-pickup svg{flex:none}
 .bk-st.warn{background:light-dark(#ffe7d1,#4a2a0c);color:light-dark(#8a4300,#ffb36b)}
 .trust{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 4px;font-size:13px}
 .trust.full{margin:4px 0 12px;padding:10px 12px;border-radius:12px;background:var(--card)}.trust.full small{flex-basis:100%}
@@ -259,7 +261,7 @@ footer{border-top:1px solid var(--line);padding:18px max(4vw,16px);color:var(--m
 .bkc-rows small{color:var(--mut)}
 .trust-c{gap:4px;font-size:12px}.trust-c .tf{padding:2px 7px;gap:3px}.trust-c .trust-b{padding:3px 8px}
 .bkc-main{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}.bkc-main form,.bkc-main .btn{width:100%}.bkc-main form{margin:0;display:flex}.bkc-main .btn{min-height:50px;justify-content:center;font-size:17px;box-shadow:0 4px 14px rgba(31,138,59,.35)}
-.bkc-more{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.bkc-more:empty{display:none}.bkc-more>*{flex:1 1 0;min-width:max-content;display:flex;margin:0}.bkc-more .btn{width:100%;justify-content:center;padding-left:8px;padding-right:8px;gap:5px;white-space:nowrap;font-size:clamp(13px,3.6vw,15px)}.bkc-x{color:light-dark(#a11d1d,#ff9a9a)!important;border-color:light-dark(#f0b4b4,#5a2020)!important}.bkc-w{color:light-dark(#8a4300,#ffb36b)!important;border-color:light-dark(#f3c9a0,#5a3a14)!important}
+.bkc-more{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.bkc-more:empty{display:none}.bkc-more>*{flex:1 1 0;min-width:max-content;display:flex;margin:0}.bkc-more .btn{width:100%;justify-content:center;padding-left:8px;padding-right:8px;gap:5px;white-space:nowrap;font-size:clamp(13px,3.6vw,15px)}.bkc-x{color:light-dark(#a11d1d,#ff9a9a)!important;border-color:light-dark(#f0b4b4,#5a2020)!important}.bkc-r{color:light-dark(#0b5f6b,#7fdbe6)!important;border-color:light-dark(#9fd6de,#14535c)!important}.bkc-w{color:light-dark(#8a4300,#ffb36b)!important;border-color:light-dark(#f3c9a0,#5a3a14)!important}
 /* Due dates a job changes (components/DueChoice, also FinishKind): each can be ticked off */
 .due-prev{background:color-mix(in srgb,var(--y) 14%,transparent);border-radius:12px;padding:8px 12px;margin:14px 0 4px}.due-prev p{display:flex;gap:8px;align-items:flex-start;margin:4px 0;font-size:14px}.due-prev svg{flex:none;margin-top:2px}
 .due-prev .due-prev-h{margin:2px 0 6px}

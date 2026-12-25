@@ -252,16 +252,17 @@ export async function saveHours(form: FormData) {
 
 // ---------- bookings ----------
 const dbErr = (m?: string) => (m && /[α-ωΑ-Ω]/.test(m) ? m : "Κάτι πήγε στραβά. Δοκίμασε ξανά.");
-const BOOK_TO: Record<string, string> = { approved: "ok=approved", cancelled: "ok=declined", no_show: "ok=noshow" };
+const BOOK_TO: Record<string, string> = { approved: "ok=approved", cancelled: "ok=declined", no_show: "ok=noshow", ready: "ok=ready" };
 
-// Approve, decline/cancel or mark a no-show. The database allows only valid changes.
+// Approve, decline/cancel, mark a no-show or «Έτοιμο για παραλαβή» (status "ready"). The database allows only valid changes.
 export async function setBookingStatus(form: FormData) {
   const { supabase } = await myBiz();
   const status = txt(form, "status", 20), tab = txt(form, "tab", 20) || "nea";
   // From the dashboard, come back to it.
   const base = txt(form, "from", 20) === "pinakas" ? "/epixeirisi?" : tab === "imerologio" ? `${calBack(form)}&` : `/epixeirisi/rantevou?katastasi=${tab}&`;
   if (!BOOK_TO[status]) redirect(base);
-  const { error } = await supabase.from("bookings").update({ status }).eq("id", txt(form, "id", 40));
+  // «Έτοιμο για παραλαβή»: the database sets the time and notifies the driver.
+  const { error } = await supabase.from("bookings").update(status === "ready" ? { ready_at: new Date().toISOString() } : { status }).eq("id", txt(form, "id", 40));
   if (error) redirect(`${base}error=${encodeURIComponent(dbErr(error.message))}`);
   revalidatePath("/epixeirisi", "layout");
   redirect(`${base}${BOOK_TO[status]}`);

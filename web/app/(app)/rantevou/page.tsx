@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { STATUS, bookingWhen, type BookingStatus } from "@/lib/bookings";
+import { bookingWhen, statusOf, type BookingStatus } from "@/lib/bookings";
 import { fmtDate } from "@/lib/cars";
 import { bizImg } from "@/lib/biz";
 import Icon from "@/components/Icon";
@@ -21,7 +21,7 @@ const OK: Record<string, string> = {
 };
 
 type Row = {
-  id: string; starts_at: string; ends_at: string; slot_label: string; status: BookingStatus; note: string; address: string;
+  id: string; starts_at: string; ends_at: string; slot_label: string; status: BookingStatus; ready_at: string | null; note: string; address: string;
   businesses: { name: string; slug: string; address: string; logo_path: string | null; mobile: string; phone: string } | null;
   services: { name: string } | null; cars: { brand: string; model: string; plate: string } | null;
 };
@@ -32,7 +32,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const sp = await searchParams;
   const supabase = await createClient();
   const [{ data: rows }, { data: todo }] = await Promise.all([
-    supabase.from("bookings").select("id, starts_at, ends_at, slot_label, status, note, address, businesses(name, slug, address, logo_path, mobile, phone), services(name), cars(brand, model, plate)")
+    supabase.from("bookings").select("id, starts_at, ends_at, slot_label, status, ready_at, note, address, businesses(name, slug, address, logo_path, mobile, phone), services(name), cars(brand, model, plate)")
       .order("starts_at", { ascending: false }).limit(100),
     supabase.from("activities").select("id, title, done_on, businesses(name, slug, logo_path)").not("business_id", "is", null).eq("reviewed", false)
       .order("done_on", { ascending: false }),
@@ -40,20 +40,22 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const list = (rows ?? []) as unknown as Row[];
   const toReview = (todo ?? []) as unknown as ToReview[];
   const now = new Date().toISOString();
-  const upcoming = list.filter((b) => (b.status === "requested" || b.status === "approved") && b.ends_at >= now).reverse();
+  // A booking marked «Έτοιμο για παραλαβή» stays on top until the business completes it.
+  const upcoming = list.filter((b) => (b.status === "requested" || b.status === "approved") && (b.ends_at >= now || !!b.ready_at)).reverse();
   const past = list.filter((b) => !upcoming.includes(b));
   const rev = sp.kritiki ? toReview.find((a) => a.id === sp.kritiki) : undefined;
   const cx = sp.akyrosi ? upcoming.find((b) => b.id === sp.akyrosi) : undefined;
   const late = cx ? new Date(cx.starts_at).getTime() - Date.now() < 24 * 3600 * 1000 : false;
 
   const card = (b: Row, open: boolean) => (
-    <li key={b.id} className={`bk bk-${STATUS[b.status].tone}`}>
+    <li key={b.id} className={`bk bk-${statusOf(b).tone}`}>
       <Logo path={b.businesses?.logo_path} />
       <div className="bk-b">
         <p className="bk-when">{bookingWhen(b)}</p>
         <p><Link href={`/epixeiriseis/${b.businesses?.slug}`}><b>{b.businesses?.name}</b></Link>{b.services ? ` · ${b.services.name}` : ""}</p>
         <p className="meta">{b.cars ? `${b.cars.brand} ${b.cars.model} · ${b.cars.plate}` : ""}{b.address ? ` · Στη διεύθυνσή σου: ${b.address}` : b.businesses?.address ? ` · ${b.businesses.address}` : ""}</p>
-        <span className={`bk-st ${STATUS[b.status].tone}`}>{STATUS[b.status].label}</span>
+        <span className={`bk-st ${statusOf(b).tone}`}>{statusOf(b).label}</span>
+        {open && b.ready_at && b.status === "approved" && <p className="bk-pickup"><Icon n="key" s={18} /> Πέρνα να πάρεις το αυτοκίνητο από την {b.businesses?.name}.</p>}
         {open && (
           <div className="dbk-act">
             {(b.businesses?.mobile || b.businesses?.phone) && <a className="dbk-t" href={`tel:${b.businesses.mobile || b.businesses.phone}`}><Icon n="phone" s={20} /><span>Κλήση</span></a>}

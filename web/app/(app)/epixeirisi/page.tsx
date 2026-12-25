@@ -11,7 +11,7 @@ import DriverTrust from "@/components/DriverTrust";
 import { getTrust } from "@/lib/customers";
 import BizStats from "@/components/BizStats";
 import { createClient } from "@/lib/supabase/server";
-import { addDays, athens, bookingWhen, dayLong, minText } from "@/lib/bookings";
+import { addDays, athens, bookingWhen, canReady, dayLong, minText, type BookingStatus } from "@/lib/bookings";
 import { JOB_ICON, today } from "@/lib/cars";
 import { setBookingStatus } from "./actions";
 import type { Referrals } from "@/lib/referrals";
@@ -26,11 +26,12 @@ const OK: Record<string, string> = {
   approved: "Το ραντεβού επιβεβαιώθηκε. Ο πελάτης πήρε ειδοποίηση.",
   declined: "Το αίτημα απορρίφθηκε. Ο πελάτης πήρε ειδοποίηση.",
   noshow: "Σημειώθηκε ότι δεν ήρθε.",
+  ready: "Ο πελάτης ειδοποιήθηκε ότι το αυτοκίνητο είναι έτοιμο για παραλαβή.",
 };
 const DAYS = 7;
 
 type Row = {
-  id: string; owner_id: string | null; starts_at: string; ends_at: string; slot_label: string; status: string; note: string; address: string;
+  id: string; owner_id: string | null; starts_at: string; ends_at: string; slot_label: string; status: BookingStatus; ready_at: string | null; note: string; address: string;
   services: { name: string; kind: string } | null; cars: { brand: string; model: string; plate: string } | null;
   profiles: { name: string; phone: string } | null;
   invites: { id: string; name: string; phone: string; brand: string; model: string; plate: string } | null;
@@ -48,7 +49,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const supabase = await createClient();
   const now = new Date().toISOString(), t = today(), last = addDays(t, DAYS);
   const { data: rows } = await supabase.from("bookings")
-    .select("id, owner_id, starts_at, ends_at, slot_label, status, note, address, services(name, kind), cars(brand, model, plate), profiles!bookings_owner_id_fkey(name, phone), invites(id, name, phone, brand, model, plate)")
+    .select("id, owner_id, starts_at, ends_at, slot_label, status, ready_at, note, address, services(name, kind), cars(brand, model, plate), profiles!bookings_owner_id_fkey(name, phone), invites(id, name, phone, brand, model, plate)")
     .eq("business_id", biz.id).in("status", ["requested", "approved"]).gte("ends_at", new Date(Date.now() - 864e5).toISOString())
     .order("starts_at").limit(200);
   const all = (rows ?? []) as unknown as Row[];
@@ -149,7 +150,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
               {body(b)}
               <div className="ag-act">
                 <Link className="btn sm ok" href={`/epixeirisi/rantevou?katastasi=epomena&oloklirosi=${b.id}`} scroll={false}><Icon n="check" s={16} /> Ολοκλήρωση</Link>
-                {b.ends_at < now ? act(b, "no_show", "Δεν ήρθε", "btn sm warn") : tel(b)}
+                {canReady(b, now) && act(b, "ready", <><Icon n="key" s={16} /> Έτοιμο</>, "btn sm ghost bkc-r")}
+                {b.ready_at ? <span className="bk-st ready">Έτοιμο για παραλαβή</span> : b.ends_at < now ? act(b, "no_show", "Δεν ήρθε", "btn sm warn") : tel(b)}
               </div>
             </li>
           ))}</ul>

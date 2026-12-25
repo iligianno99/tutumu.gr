@@ -6,11 +6,11 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Icon from "@/components/Icon";
 import Pending from "@/components/Pending";
 import { moveBooking, setBookingStatus } from "@/app/(app)/epixeirisi/actions";
-import { addDays, athens, minText, STATUS, type BookingStatus } from "@/lib/bookings";
+import { addDays, athens, canReady, minText, STATUS, statusOf, type BookingStatus } from "@/lib/bookings";
 import { dayRanges, type Business, type TimeWindow } from "@/lib/biz";
 
 export type CalEvent = {
-  id: string; starts_at: string; ends_at: string; slot_label: string; status: BookingStatus; title: string;
+  id: string; starts_at: string; ends_at: string; slot_label: string; status: BookingStatus; ready_at: string | null; title: string;
   cust: string; guest: boolean; car: string; phone: string; address: string; note: string; custHref: string | null;
 };
 type View = "day" | "n" | "week" | "month";
@@ -214,7 +214,7 @@ export default function BizCalendar({ events, hours, today, nowMin, date: d0, vi
               <div key={d} className={`cal-mc${d.slice(5, 7) !== date.slice(5, 7) ? " out" : ""}${d === today ? " today" : ""}`}>
                 <button type="button" className="cal-mn" onClick={() => { setDate(d); setView("day"); }} aria-label={`Μέρα ${dnum(d)}`}>{dnum(d)}</button>
                 {evs.slice(0, 3).map((ev) => (
-                  <button key={ev.id} type="button" className={`cal-chip st-${ev.status}`} onClick={() => setOpen(ev)}>
+                  <button key={ev.id} type="button" className={`cal-chip st-${ev.ready_at && ev.status === "approved" ? "ready" : ev.status}`} onClick={() => setOpen(ev)}>
                     <span>{minText(ev.s)}</span> {ev.cust}
                   </button>
                 ))}
@@ -259,7 +259,7 @@ export default function BizCalendar({ events, hours, today, nowMin, date: d0, vi
                       : <span key={i} className={`cal-slot${openNow ? "" : " closed"}`} style={{ top: i * HOUR / 2 }} />;
                   })}
                   {placed.map(({ ev, lane, of }) => (
-                    <button key={ev.id} type="button" className={`cal-ev st-${ev.status}${movable(ev) ? " mv" : ""}${drag?.id === ev.id || move?.id === ev.id ? " moving" : ""}`}
+                    <button key={ev.id} type="button" className={`cal-ev st-${ev.ready_at && ev.status === "approved" ? "ready" : ev.status}${movable(ev) ? " mv" : ""}${drag?.id === ev.id || move?.id === ev.id ? " moving" : ""}`}
                       onPointerDown={(e) => down(e, ev)} onClick={() => { if (!noClick.current) setOpen(ev); }} onContextMenu={(e) => movable(ev) && e.preventDefault()}
                       style={{ top: ((ev.s - h0 * 60) / 60) * HOUR + 1, height: Math.max(((ev.e - ev.s) / 60) * HOUR - 2, 22), left: `calc(${(lane / of) * 100}% + 2px)`, width: `calc(${100 / of}% - 4px)` }}>
                       <b>{ev.cust}</b><span>{ev.slot_label || `${minText(ev.s)}–${minText(ev.e)}`} · {ev.title}</span>
@@ -280,7 +280,7 @@ export default function BizCalendar({ events, hours, today, nowMin, date: d0, vi
       )}
 
       <p className="cal-legend">
-        {(["requested", "approved", "completed", "no_show"] as const).map((s) => <span key={s}><i className={`st-${s}`} /> {STATUS[s].label}</span>)}
+        {(["requested", "approved", "completed", "no_show"] as const).map((s) => <span key={s}><i className={`st-${s}`} /> {STATUS[s].label}</span>)}<span><i className="st-ready" /> Έτοιμο για παραλαβή</span>
         {canAdd ? <span className="meta">Πάτα σε κενή ώρα για νέο ραντεβού.</span> : null}
         {view !== "month" ? <span className="meta">Σύρε ένα ραντεβού για να αλλάξεις ώρα (στο κινητό κράτα το πατημένο).</span> : null}
       </p>
@@ -303,7 +303,7 @@ export default function BizCalendar({ events, hours, today, nowMin, date: d0, vi
           <button type="button" className="modal-bg" aria-label="Κλείσιμο" onClick={() => setOpen(null)} />
           <div className="modal-c">
             <div className="modal-h"><h2 id="cal-pop-h">{open.title}</h2><button type="button" className="ibtn dark" aria-label="Κλείσιμο" onClick={() => setOpen(null)}><Icon n="x" /></button></div>
-            <span className={`bk-st ${STATUS[open.status].tone}`}>{STATUS[open.status].label}</span>
+            <span className={`bk-st ${statusOf(open).tone}`}>{statusOf(open).label}</span>
             <ul className="cal-facts">
               <li><Icon n="clock" s={17} /> {(() => { const s = athens(open.starts_at), e = athens(open.ends_at); return `${WD[dow(s.ymd)]} ${dnum(s.ymd)}/${s.ymd.slice(5, 7)} · ${open.slot_label ? `${open.slot_label} ` : ""}${minText(s.min)}–${minText(e.min)}`; })()}</li>
               <li><Icon n="user" s={17} /> {open.custHref ? <Link href={open.custHref}>{open.cust}</Link> : open.cust}{open.guest ? <span className="tag-inv">χωρίς λογαριασμό</span> : null}</li>
@@ -317,7 +317,8 @@ export default function BizCalendar({ events, hours, today, nowMin, date: d0, vi
               {open.custHref ? <Link className="btn ghost sm" href={open.custHref}><Icon n="user" s={16} /> Πελάτης</Link> : null}
               {open.phone && open.status !== "completed" ? <a className="btn ghost sm" href={`tel:${open.phone}`}><Icon n="phone" s={16} /> Κλήση</a> : null}
               {open.status === "requested" ? act(open, "cancelled", <><Icon n="x" s={16} /> Απόρριψη</>, "btn ghost sm bkc-x") : null}
-              {open.status === "approved" ? (open.ends_at < new Date().toISOString() ? act(open, "no_show", <><Icon n="alert" s={16} /> Δεν ήρθε</>, "btn ghost sm bkc-w") : act(open, "cancelled", <><Icon n="x" s={16} /> Ακύρωση</>, "btn no sm")) : null}
+              {canReady(open) ? act(open, "ready", <><Icon n="key" s={16} /> Έτοιμο για παραλαβή</>, "btn ghost sm bkc-r") : null}
+              {open.status === "approved" && !open.ready_at ? (open.ends_at < new Date().toISOString() ? act(open, "no_show", <><Icon n="alert" s={16} /> Δεν ήρθε</>, "btn ghost sm bkc-w") : act(open, "cancelled", <><Icon n="x" s={16} /> Ακύρωση</>, "btn no sm")) : null}
             </div>
           </div>
         </div>
