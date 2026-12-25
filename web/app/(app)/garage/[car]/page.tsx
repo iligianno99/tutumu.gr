@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { getCar } from "@/lib/garage";
-import { dueGroups, dueLabel, dueState, dueText, eur, fmtDate, jobLabel, kmFmt, level, today, DUE_ICON, DUE_POINTS, nextServiceKm, JOB_ICON } from "@/lib/cars";
+import { dueGroups, dueLabel, dueState, dueText, eur, fmtDate, jobLabel, kmFmt, level, today, DUE_ICON, DUE_POINTS, nextServiceKm, JOB_ICON, TYRE_SCOPES, tyreScopeOf } from "@/lib/cars";
 import CarArt from "@/components/CarArt";
 import ScoreRing from "@/components/ScoreRing";
 import Confetti from "@/components/Confetti";
@@ -52,12 +52,15 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const toast = sp.ok === "job" ? `Μπήκε στο βιβλίο service!${sp.next && sp.kind ? ` Επόμενη ${dueLabel(sp.kind).toLowerCase()}: ${fmtDate(sp.next)}.` : ""}`
     : sp.ok === "due" ? `${dueLabel(sp.kind ?? "")}: αποθηκεύτηκε. Θα σου θυμίσουμε έγκαιρα.` : sp.ok === "photo" ? "Η φωτογραφία αποθηκεύτηκε." : sp.ok === "car" ? "Τα στοιχεία αποθηκεύτηκαν." : sp.ok === "specs" ? "Τα στοιχεία αποθηκεύτηκαν." : sp.ok === "jobedit" ? "Η εργασία αποθηκεύτηκε." : sp.ok === "invite" ? "Το αυτοκίνητο μπήκε στο γκαράζ σου μαζί με ό,τι κατέγραψε η επιχείρηση." : sp.ok === "rejected" ? "Η εργασία αφαιρέθηκε και η επιχείρηση ενημερώθηκε." : "";
 
+  // Last real tyre change (a rotation is not one), shown in the «Έλεγχος ελαστικών» sheet.
+  const tyreScope = (t: string) => TYRE_SCOPES.find((x) => x.title === t);
+  const lastTyres = jobs.find((j) => j.kind === "tyres" && tyreScopeOf(j.title) !== "rotate");
   const dueRow = (k: string, label: string, hint: string) => {
     const d = dueOf(k);
     return (
       <DueSheet key={k} carId={car.id} kind={k} label={label} hint={hint} icon={DUE_ICON[k]} tone={d ? `st-${dueState(d.due_on)}` : "st-none"}
         dueOn={d?.due_on} dateText={d ? fmtDate(d.due_on) : undefined} chip={d ? dueText(d.due_on) : undefined}
-        extra={d && k === "service" && nk ? ` ή στα ${kmFmt(nk)}` : undefined} points={DUE_POINTS[k]} insuranceNo={car.insurance_no || undefined} />
+        extra={d && k === "service" && nk ? ` ή στα ${kmFmt(nk)}` : undefined} points={DUE_POINTS[k]} last={k === "tyres" && lastTyres ? `${fmtDate(lastTyres.done_on)}${lastTyres.km ? ` · ${kmFmt(lastTyres.km)}` : ""}${tyreScope(lastTyres.title) ? ` (${tyreScope(lastTyres.title)!.label.toLowerCase()})` : ""}` : undefined} insuranceNo={car.insurance_no || undefined} />
     );
   };
 

@@ -6,7 +6,7 @@ import { useState } from "react";
 import Icon from "@/components/Icon";
 import DueChoice from "@/components/DueChoice";
 import Loader from "@/components/Loader";
-import { JOB_KINDS, JOB_MONTHS, addMonths, dueLabel, fmtDate, today, type Due, type Job } from "@/lib/cars";
+import { JOB_KINDS, JOB_MONTHS, addMonths, dueLabel, fmtDate, today, type Due, type Job, TYRE_SCOPES, tyreScopeOf } from "@/lib/cars";
 import { shrink } from "@/lib/resize";
 import { addJob, updateJob } from "@/app/(app)/garage/actions";
 
@@ -34,6 +34,7 @@ export default function JobForm({ carId, km, first, job, photos = [], dues = [] 
   const [kind, setKind] = useState(job?.kind ?? "service");
   const [doneOn, setDoneOn] = useState(job?.done_on ?? today());
   const [kteoM, setKteoM] = useState(job?.next_months ?? 24);
+  const [tyre, setTyre] = useState(tyreScopeOf(job?.title));
   const changes = dueChanges(kind, doneOn, dues, kteoM);
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -108,6 +109,12 @@ export default function JobForm({ carId, km, first, job, photos = [], dues = [] 
         <fieldset className="kteo-m">
           <legend>Πότε είναι το επόμενο ΚΤΕΟ;</legend>
           {KTEO_MONTHS.map(([n, l]) => <label key={n} className="check"><input type="radio" name="next_months" value={n} checked={kteoM === n} onChange={() => setKteoM(n)} /> <span>{l}</span></label>)}
+        </fieldset>
+      )}
+      {kind === "tyres" && (
+        <fieldset className="tyre-s">
+          <legend>Τι άλλαξες;</legend>
+          <div className="chips">{TYRE_SCOPES.map((t) => <label key={t.key} className={`chip${tyre === t.key ? " on" : ""}`}><input type="radio" name="tyre_scope" value={t.key} checked={tyre === t.key} onChange={() => setTyre(t.key)} />{t.label}</label>)}</div>
         </fieldset>
       )}
       <DueChoice changes={changes} initialKeep={job?.keep_due} />

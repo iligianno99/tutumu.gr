@@ -7,7 +7,7 @@ import DateInput from "@/components/DateInput";
 import { saveDueInline, removeDueInline } from "@/app/(app)/garage/actions";
 
 type Props = {
-  carId: string; kind: string; label: string; hint: string; icon: IconName; tone: string;
+  carId: string; kind: string; label: string; hint: string; last?: string; icon: IconName; tone: string;
   dueOn?: string; dateText?: string; chip?: string; extra?: string; points?: number; insuranceNo?: string;
   /** "car": the big tile of the car page; "home": the compact tile of the garage home. */
   variant?: "car" | "home";
@@ -75,6 +75,7 @@ export default function DueSheet(p: Props) {
           </header>
           {p.dueOn && <p className="ds-chip"><em className="d-chip">{p.chip}</em></p>}
           <ul className="ds-info">
+            {p.last && <li><Icon n="tyre" s={16} /> <span>Τελευταία αλλαγή: <b>{p.last}</b></span></li>}
             <li><Icon n="info" s={16} /> {p.hint}</li>
             <li><Icon n="bell" s={16} /> Σου θυμίζουμε 30 μέρες πριν, 7 μέρες πριν και τη μέρα της λήξης. Αν αλλάξεις την ημερομηνία, οι υπενθυμίσεις ακολουθούν τη νέα.</li>
             {p.kind === "insurance" && p.insuranceNo ? <li><Icon n="shield" s={16} /> Ασφαλιστήριο: {p.insuranceNo}</li> : null}

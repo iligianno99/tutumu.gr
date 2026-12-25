@@ -30,7 +30,7 @@ export const DUE_KINDS: { kind: string; label: string; hint: string }[] = [
   { kind: "road_tax", label: "Τέλη κυκλοφορίας", hint: "Πληρώνονται κάθε χρόνο, έως τις 31 Δεκεμβρίου." },
   { kind: "service", label: "Τακτικό service", hint: "Συνήθως κάθε 12 μήνες ή 15.000 km." },
   { kind: "oil", label: "Αλλαγή λαδιών", hint: "Συνήθως κάθε 12 μήνες ή 10.000–15.000 km." },
-  { kind: "tyres", label: "Αλλαγή ελαστικών", hint: "Συνήθως κάθε 3–4 χρόνια ή 40.000 km." },
+  { kind: "tyres", label: "Έλεγχος ελαστικών", hint: "Κάθε χρόνο: πέλμα, φθορά και πίεση. Αλλάζουν συνήθως κάθε 3–4 χρόνια ή 40.000 km." },
   { kind: "battery", label: "Μπαταρία", hint: "Συνήθως κάθε 4–5 χρόνια." },
   { kind: "wipers", label: "Υαλοκαθαριστήρες", hint: "Κάθε χρόνο, πριν τον χειμώνα." },
   { kind: "first_aid", label: "Φαρμακείο", hint: "Η λήξη γράφεται στη συσκευασία. Συνήθως 5 χρόνια." },
@@ -70,8 +70,17 @@ export const JOB_ICON: Record<string, IconName> = {
   audio: "speaker", rental: "key", repair: "wrench", custom: "tag",
 };
 export const jobLabel = (kind: string) => JOB_KINDS.find(([k]) => k === kind)?.[1] ?? kind;
+// «Αλλαγή ελαστικών»: what was changed, kept as the job title. Every tyre job sets the next «Έλεγχος ελαστικών»
+// a year later; the tyres date sheet also shows the last real change (not a rotation).
+export const TYRE_SCOPES: { key: string; label: string; title: string }[] = [
+  { key: "all", label: "Και τα 4", title: "Αλλαγή ελαστικών (και τα 4)" },
+  { key: "two", label: "Τα 2", title: "Αλλαγή 2 ελαστικών" },
+  { key: "one", label: "Ένα", title: "Αλλαγή ενός ελαστικού" },
+  { key: "rotate", label: "Εναλλαγή μπρος-πίσω", title: "Εναλλαγή ελαστικών μπρος-πίσω" },
+];
+export const tyreScopeOf = (title?: string) => TYRE_SCOPES.find((s) => s.title === title)?.key ?? "all";
 // Months after which a job's due date comes round again (mirrors job_kinds.months in the database).
-export const JOB_MONTHS: Record<string, number> = { kteo: 24, insurance: 12, road_tax: 12, service: 12, oil: 12, tyres: 36, battery: 48, wipers: 12, emissions: 12, first_aid: 60, fire_ext: 12, timing_belt: 60, brake_fluid: 24 };
+export const JOB_MONTHS: Record<string, number> = { kteo: 24, insurance: 12, road_tax: 12, service: 12, oil: 12, tyres: 12, battery: 48, wipers: 12, emissions: 12, first_aid: 60, fire_ext: 12, timing_belt: 60, brake_fluid: 24 };
 
 // ---------- dates (local Greek dates as YYYY-MM-DD) ----------
 export const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Athens" }).format(new Date());

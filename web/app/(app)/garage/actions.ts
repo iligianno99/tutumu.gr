@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth";
-import { DUE_KINDS, JOB_KINDS, addMonths, today } from "@/lib/cars";
+import { DUE_KINDS, JOB_KINDS, TYRE_SCOPES, addMonths, today } from "@/lib/cars";
 
 type Result = { ok: true; id?: string } | { ok: false; error: string };
 const fail = (error: string): Result => ({ ok: false, error });
@@ -156,13 +156,16 @@ function jobFields(form: FormData) {
   if (!isDate(doneOn) || doneOn > today()) return "Η ημερομηνία δεν μπορεί να είναι στο μέλλον.";
   if (!Number.isFinite(km) || km < 0 || !Number.isFinite(cost) || cost < 0) return "Έλεγξε χιλιόμετρα και κόστος.";
   const nm = Number(form.get("next_months") || 0);
+  // «Αλλαγή ελαστικών»: what was changed (TYRE_SCOPES), kept as the title unless the driver wrote one.
+  const tyre = kind === "tyres" ? TYRE_SCOPES.find((s) => s.key === String(form.get("tyre_scope") ?? "")) : undefined;
+  const keep = [...new Set(form.getAll("keep_due").map(String))].filter((k) => isDueKind(k));
   if (kind === "kteo" && ![12, 24].includes(nm)) return "Διάλεξε σε πόσους μήνες είναι το επόμενο ΚΤΕΟ.";
   return {
     next_months: kind === "kteo" ? nm : null,
-    kind, done_on: doneOn, km: Math.round(km), cost, title: title || JOB_KINDS.find(([k]) => k === kind)![1],
+    kind, done_on: doneOn, km: Math.round(km), cost, title: title && !(tyre && TYRE_SCOPES.some((s) => s.title === title)) ? title : tyre?.title ?? JOB_KINDS.find(([k]) => k === kind)![1],
     owner_comment: String(form.get("comment") ?? "").trim(), important: form.get("important") === "on",
     // Due dates the driver chose not to move with this job (unticked in JobForm).
-    keep_due: [...new Set(form.getAll("keep_due").map(String))].filter((k) => isDueKind(k)),
+    keep_due: keep,
   };
 }
 const newPhotos = (form: FormData) => form.getAll("photos").filter((f): f is File => f instanceof File);
