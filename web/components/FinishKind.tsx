@@ -2,6 +2,7 @@
 import { useState } from "react";
 import DateInput from "@/components/DateInput";
 import DueChoice from "@/components/DueChoice";
+import KindPicker from "@/components/KindPicker";
 import { KTEO_MONTHS, dueChanges } from "@/components/JobForm";
 import { addMonths, fmtDate, type Due } from "@/lib/cars";
 
@@ -16,7 +17,7 @@ export default function FinishKind({ kinds, kind: k0, day, max, dues = null }: {
     <>
       <div className="two">
         <div><label htmlFor="kind">Είδος εργασίας</label>
-          <select id="kind" name="kind" value={kind} onChange={(e) => setKind(e.target.value)}>{kinds.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
+          <KindPicker id="kind" name="kind" kinds={kinds} value={kind} onChange={setKind} /></div>
         <div><label htmlFor="done_on">Ημερομηνία</label><DateInput id="done_on" name="done_on" value={doneOn} onChange={setDoneOn} max={max} required /></div>
       </div>
       {kind === "kteo" && (

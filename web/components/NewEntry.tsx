@@ -6,6 +6,7 @@ import BrandSelect from "@/components/BrandSelect";
 import DateInput from "@/components/DateInput";
 import { KTEO_MONTHS, dueChanges } from "@/components/JobForm";
 import DueChoice from "@/components/DueChoice";
+import KindPicker from "@/components/KindPicker";
 import Icon from "@/components/Icon";
 import { isPlate, maskPlate } from "@/lib/plate";
 import Loader from "@/components/Loader";
@@ -213,7 +214,7 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset, st
               {(!services.length || !svc) && (
                 <>
                   <label htmlFor="job_kind">Είδος εργασίας</label>
-                  <select id="job_kind" name="job_kind" value={jk} onChange={(e) => setJk(e.target.value)}>{kinds.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+                  <KindPicker id="job_kind" name="job_kind" kinds={kinds} value={jk} onChange={setJk} />
                   <label htmlFor="title">Περιγραφή <span className="opt">προαιρετικό</span></label>
                   <input id="title" name="title" maxLength={120} placeholder="π.χ. Αλλαγή τακακιών μπροστά" />
                 </>

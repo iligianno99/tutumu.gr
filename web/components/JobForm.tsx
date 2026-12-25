@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Icon from "@/components/Icon";
 import DueChoice from "@/components/DueChoice";
+import KindPicker from "@/components/KindPicker";
 import Loader from "@/components/Loader";
 import { JOB_KINDS, JOB_MONTHS, addMonths, dueLabel, fmtDate, today, type Due, type Job, TYRE_SCOPES, tyreScopeOf, bundleFor, BUNDLE_MONTHS } from "@/lib/cars";
 import { shrink } from "@/lib/resize";
@@ -92,7 +93,7 @@ export default function JobForm({ carId, km, first, job, photos = [], dues = [],
       {job && <input type="hidden" name="id" value={job.id} />}
       {err && <p className="err">{err}</p>}
       <label htmlFor="kind">Εργασία</label>
-      <select id="kind" name="kind" value={kind} onChange={(e) => setKind(e.target.value)}>{JOB_KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+      <KindPicker id="kind" name="kind" kinds={JOB_KINDS} value={kind} onChange={setKind} />
       <label htmlFor="title">Περιγραφή <span className="opt">προαιρετικό</span></label>
       <input id="title" name="title" defaultValue={job?.title} placeholder="π.χ. Λάδια 5W-30, φίλτρο αέρα" />
       <div className="two">
