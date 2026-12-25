@@ -159,7 +159,7 @@ export default function ParkingPanel({ carId, carName, parked }: { carId: string
             {paid > 0 && <p className="meta">Λήγει γύρω στις {hm(new Date(now + paid * 60000).toISOString())}. Σου στέλνουμε email περίπου 15 λεπτά πριν.</p>}
             {err && <p className="ds-err" role="alert">{err}</p>}
             <button type="button" className="btn yel full lg" disabled={!!busy} onClick={save}>{busy === "save" ? <><span className="ds-spin" aria-hidden /> Αποθηκεύεται…</> : <><Icon n="check" s={18} /> Αποθήκευση σημείου</>}</button>
-            <button type="button" className="btn ghost full" disabled={!!busy} onClick={() => { setPos(null); setErr(""); if (parked) setMode("view"); }}>Άκυρο</button>
+            <button type="button" className="btn no full" disabled={!!busy} onClick={() => { setPos(null); setErr(""); if (parked) setMode("view"); }}>Άκυρο</button>
           </div>
         </>
       )}

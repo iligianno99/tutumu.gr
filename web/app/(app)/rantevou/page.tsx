@@ -59,7 +59,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
             {(b.businesses?.mobile || b.businesses?.phone) && <a className="dbk-t" href={`tel:${b.businesses.mobile || b.businesses.phone}`}><Icon n="phone" s={20} /><span>Κλήση</span></a>}
             {!b.address && b.businesses?.address && <a className="dbk-t" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${b.businesses.name}, ${b.businesses.address}`)}`} target="_blank" rel="noopener"><Icon n="pin" s={20} /><span>Οδηγίες</span></a>}
             <a className="dbk-t" href={`/api/ics/${b.id}.ics`} download><Icon n="cal" s={20} /><span>Ημερολόγιο</span></a>
-            <Link className="btn ghost sm bkc-x dbk-c" href={`/rantevou?akyrosi=${b.id}`} scroll={false}><Icon n="x" s={16} /> Ακύρωση ραντεβού</Link>
+            <Link className="btn no sm dbk-c" href={`/rantevou?akyrosi=${b.id}`} scroll={false}><Icon n="x" s={16} /> Ακύρωση ραντεβού</Link>
           </div>
         )}
       </div>

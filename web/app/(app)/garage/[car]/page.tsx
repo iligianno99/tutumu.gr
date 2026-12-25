@@ -194,7 +194,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             <p id="rej-d">Η εργασία θα αφαιρεθεί από το βιβλίο service του {car.brand} {car.model} και η επιχείρηση θα ειδοποιηθεί ότι δεν την αναγνώρισες. Αυτό δεν αναιρείται.</p>
             <form action={rejectBusinessJob} className="rej-act"><Pending /><input type="hidden" name="car" value={car.id} /><input type="hidden" name="id" value={rejectJob.id} />
               <button className="btn danger full"><Icon n="x" s={18} /> Ναι, αφαίρεσέ την</button>
-              <Link className="btn ghost full" href={`/garage/${car.id}#job-${rejectJob.id}`} scroll={false}>Άκυρο, την κρατάω</Link>
+              <Link className="btn no full" href={`/garage/${car.id}#job-${rejectJob.id}`} scroll={false}>Άκυρο, την κρατάω</Link>
             </form>
           </div>
         </div>

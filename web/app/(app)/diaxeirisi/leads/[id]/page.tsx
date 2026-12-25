@@ -186,7 +186,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
                 <div><label htmlFor="ndx">Επόμενη ενέργεια</label><input id="ndx" name="next_action" defaultValue={sp.neadeal === "renewal" ? "Επικοινωνία για ανανέωση" : "Πρόταση"} maxLength={200} /></div></div>
               <label htmlFor="ndn">Πότε</label><DateInput id="ndn" name="next_at" defaultValue={addDays(now, 1)} min={now} required />
               <label htmlFor="ndo">Σημειώσεις</label><textarea id="ndo" name="notes" rows={2} maxLength={1000} />
-              <div className="row" style={{ gap: 8, marginTop: 10 }}><button className="btn sm ok"><Icon n="check" s={16} /> Αποθήκευση</button><Link className="btn ghost sm" href={`/diaxeirisi/leads/${l.id}#deals`}>Άκυρο</Link></div>
+              <div className="row" style={{ gap: 8, marginTop: 10 }}><button className="btn sm ok"><Icon n="check" s={16} /> Αποθήκευση</button><Link className="btn no sm" href={`/diaxeirisi/leads/${l.id}#deals`}>Άκυρο</Link></div>
             </form>
           ) : null}
           {deals.length ? (
@@ -220,7 +220,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
                       </fieldset>
                       <label htmlFor={`o-${d.id}`}>Σημειώσεις</label><textarea id={`o-${d.id}`} name="notes" rows={2} maxLength={1000} defaultValue={d.notes ?? ""} />
                       {d.pipeline === "renewal" ? <p className="meta">Το ποσό ακολουθεί τη συνδρομή (πακέτο + ετήσια πρόσθετα + ό,τι οφείλεται αναλογικά). «Ανανεώθηκε»: η ανανέωση πάει έναν χρόνο μετά και τα αναλογικά ποσά κλείνουν. «Δεν ανανέωσε»: η συνδρομή σταματά και το lead γίνεται «Χάθηκε» με επανεπικοινωνία σε 3 μήνες.</p> : <p className="meta">«Κερδήθηκε»: ένα ετήσιο πρόσθετο μπαίνει στη συνδρομή και ανανεώνεται κάθε χρόνο, και το ποσό μέχρι την ανανέωση προστίθεται στην επόμενη ανανέωση. Ένα εφάπαξ πληρώνεται αμέσως.</p>}
-                      <div className="row" style={{ gap: 8, marginTop: 10 }}><button className="btn sm ok"><Icon n="check" s={16} /> Αποθήκευση</button><Link className="btn ghost sm" href={`/diaxeirisi/leads/${l.id}#deals`}>Άκυρο</Link></div>
+                      <div className="row" style={{ gap: 8, marginTop: 10 }}><button className="btn sm ok"><Icon n="check" s={16} /> Αποθήκευση</button><Link className="btn no sm" href={`/diaxeirisi/leads/${l.id}#deals`}>Άκυρο</Link></div>
                     </form>
                   ) : <Link className="btn ghost sm" href={`/diaxeirisi/leads/${l.id}?deal=${d.id}#deals`}><Icon n="edit" s={16} /> Αλλαγή</Link>}
                 </li>
@@ -313,7 +313,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         {sp.edit ? (
           <form action={updateLead}><Pending /><input type="hidden" name="id" value={l.id} />
             <LeadFields l={l} />
-            <div className="row" style={{ gap: 8, marginTop: 14 }}><button className="btn">Αποθήκευση</button><Link className="btn ghost" href={`/diaxeirisi/leads/${l.id}`}>Άκυρο</Link></div>
+            <div className="row" style={{ gap: 8, marginTop: 14 }}><button className="btn">Αποθήκευση</button><Link className="btn no" href={`/diaxeirisi/leads/${l.id}`}>Άκυρο</Link></div>
           </form>
         ) : (
           <dl className="ld-dl">

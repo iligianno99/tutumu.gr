@@ -54,7 +54,7 @@ export default function JobSheet(p: Props) {
               {err && <p className="ds-err" role="alert">{err}</p>}
               <button type="button" className="btn danger-btn ds-save" onClick={remove} disabled={busy}>
                 {busy ? <><span className="ds-spin" aria-hidden /> Διαγράφεται…</> : <><Icon n="trash" s={18} /> Ναι, διαγραφή</>}</button>
-              <button type="button" className="btn ghost ds-save" onClick={() => setAsk(false)} disabled={busy}>Άκυρο</button>
+              <button type="button" className="btn no ds-save" onClick={() => setAsk(false)} disabled={busy}>Άκυρο</button>
             </div>
           ) : (<>
             <Link className="btn ds-save" href={`/garage/${p.carId}?job=${p.jobId}#job-${p.jobId}`} scroll={false} onClick={close}><Icon n="edit" s={18} /> Επεξεργασία</Link>

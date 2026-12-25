@@ -46,7 +46,7 @@ export default function Payments({ leadId, pays, sp, now, suggest }: { leadId: s
           <div className="two"><Every id="new" /><div><label htmlFor="ppo">Πληρώθηκε στις (μόνο εφάπαξ)</label><DateInput id="ppo" name="paid_on" /></div></div>
           <Methods id="new" />
           <p className="meta">Σε δόσεις: το ποσό μοιράζεται ίσα και κάθε δόση σημειώνεται χωριστά όταν πληρωθεί. Οι πληρωμές μέσω Stripe θα γράφονται εδώ μόνες τους.</p>
-          <div className="row" style={{ gap: 8, marginTop: 10 }}><button className="btn sm ok"><Icon n="check" s={16} /> Αποθήκευση</button><Link className="btn ghost sm" href={`${base}#pay`}>Άκυρο</Link></div>
+          <div className="row" style={{ gap: 8, marginTop: 10 }}><button className="btn sm ok"><Icon n="check" s={16} /> Αποθήκευση</button><Link className="btn no sm" href={`${base}#pay`}>Άκυρο</Link></div>
         </form>
       ) : null}
       {sorted.length ? (
@@ -65,14 +65,14 @@ export default function Payments({ leadId, pays, sp, now, suggest }: { leadId: s
                 <form action={markPaid} className="ld-sub"><Pending /><input type="hidden" name="id" value={p.id} />
                   <label htmlFor={`po-${p.id}`}>Πληρώθηκε στις</label><DateInput id={`po-${p.id}`} name="paid_on" defaultValue={now} max={now} />
                   <Methods id={p.id} />
-                  <div className="row" style={{ gap: 8, marginTop: 10 }}><button className="btn sm ok"><Icon n="check" s={16} /> Πληρώθηκε</button><Link className="btn ghost sm" href={`${base}#pay`}>Άκυρο</Link></div>
+                  <div className="row" style={{ gap: 8, marginTop: 10 }}><button className="btn sm ok"><Icon n="check" s={16} /> Πληρώθηκε</button><Link className="btn no sm" href={`${base}#pay`}>Άκυρο</Link></div>
                 </form>
               ) : sp.doseis === p.id ? (
                 <form action={splitPayment} className="ld-sub"><Pending /><input type="hidden" name="id" value={p.id} />
                   <b>{eur(Number(p.amount))} σε δόσεις</b>
                   <div className="two"><div><label htmlFor={`pn-${p.id}`}>Δόσεις</label><select id={`pn-${p.id}`} name="parts" defaultValue="3">{[2, 3, 4, 6, 10, 12].map((n) => <option key={n} value={n}>{n} δόσεις</option>)}</select></div><Every id={p.id} /></div>
                   <label htmlFor={`pf-${p.id}`}>Πρώτη δόση στις</label><DateInput id={`pf-${p.id}`} name="first" defaultValue={p.due_on} />
-                  <div className="row" style={{ gap: 8, marginTop: 10 }}><button className="btn sm ok"><Icon n="check" s={16} /> Χώρισε σε δόσεις</button><Link className="btn ghost sm" href={`${base}#pay`}>Άκυρο</Link></div>
+                  <div className="row" style={{ gap: 8, marginTop: 10 }}><button className="btn sm ok"><Icon n="check" s={16} /> Χώρισε σε δόσεις</button><Link className="btn no sm" href={`${base}#pay`}>Άκυρο</Link></div>
                 </form>
               ) : sp.allagi === p.id ? (
                 <form action={editPayment} className="ld-sub"><Pending /><input type="hidden" name="id" value={p.id} />
@@ -80,7 +80,7 @@ export default function Payments({ leadId, pays, sp, now, suggest }: { leadId: s
                     <div><label htmlFor={`ea-${p.id}`}>Ποσό ευρώ</label><input id={`ea-${p.id}`} name="amount" inputMode="decimal" defaultValue={p.amount} required /></div></div>
                   <label htmlFor={`ed-${p.id}`}>Οφείλεται στις</label><DateInput id={`ed-${p.id}`} name="due_on" defaultValue={p.due_on} />
                   <input name="note" aria-label="Σημείωση" defaultValue={p.note ?? ""} maxLength={300} placeholder="Σημείωση" />
-                  <div className="row" style={{ gap: 8, marginTop: 10 }}><button className="btn sm ok"><Icon n="check" s={16} /> Αποθήκευση</button><Link className="btn ghost sm" href={`${base}#pay`}>Άκυρο</Link></div>
+                  <div className="row" style={{ gap: 8, marginTop: 10 }}><button className="btn sm ok"><Icon n="check" s={16} /> Αποθήκευση</button><Link className="btn no sm" href={`${base}#pay`}>Άκυρο</Link></div>
                 </form>
               ) : p.paid_on ? (p.method !== "stripe" ? <form action={unpay}><Pending /><input type="hidden" name="id" value={p.id} /><button className="btn ghost sm"><Icon n="redo" s={16} /> Αναίρεση πληρωμής</button></form> : null) : (
                 <div className="pay-acts">

@@ -137,7 +137,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
                   {cust && <Link className="btn ghost sm" href={cust}><Icon n="user" s={16} /> Πελάτης</Link>}
                   {(b.profiles?.phone || b.invites?.phone) && b.status !== "completed" && <a className="btn ghost sm" href={`tel:${b.profiles?.phone || b.invites?.phone}`}><Icon n="phone" s={16} /> Κλήση</a>}
                   {b.status === "requested" && act(b, "cancelled", <><Icon n="x" s={16} /> Απόρριψη</>, "btn ghost sm bkc-x")}
-                  {b.status === "approved" && (past ? act(b, "no_show", <><Icon n="alert" s={16} /> Δεν ήρθε</>, "btn ghost sm bkc-w") : act(b, "cancelled", <><Icon n="x" s={16} /> Ακύρωση</>, "btn ghost sm bkc-x"))}
+                  {b.status === "approved" && (past ? act(b, "no_show", <><Icon n="alert" s={16} /> Δεν ήρθε</>, "btn ghost sm bkc-w") : act(b, "cancelled", <><Icon n="x" s={16} /> Ακύρωση</>, "btn no sm"))}
                 </div>
               </div>
             </li>

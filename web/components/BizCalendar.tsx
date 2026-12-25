@@ -293,7 +293,7 @@ export default function BizCalendar({ events, hours, today, nowMin, date: d0, vi
           {moveErr ? <p className="cal-err" role="alert">{moveErr}</p> : null}
           <div className="row">
             <button type="button" className="btn sm ok" onClick={saveMove} disabled={saving}><Icon n="check" s={16} /> {saving ? "Αποθήκευση…" : "Αλλαγή ώρας"}</button>
-            <button type="button" className="btn ghost sm" onClick={() => setMove(null)} disabled={saving}>Άκυρο</button>
+            <button type="button" className="btn no sm" onClick={() => setMove(null)} disabled={saving}>Άκυρο</button>
           </div>
         </div>
       ) : null}
@@ -317,7 +317,7 @@ export default function BizCalendar({ events, hours, today, nowMin, date: d0, vi
               {open.custHref ? <Link className="btn ghost sm" href={open.custHref}><Icon n="user" s={16} /> Πελάτης</Link> : null}
               {open.phone && open.status !== "completed" ? <a className="btn ghost sm" href={`tel:${open.phone}`}><Icon n="phone" s={16} /> Κλήση</a> : null}
               {open.status === "requested" ? act(open, "cancelled", <><Icon n="x" s={16} /> Απόρριψη</>, "btn ghost sm bkc-x") : null}
-              {open.status === "approved" ? (open.ends_at < new Date().toISOString() ? act(open, "no_show", <><Icon n="alert" s={16} /> Δεν ήρθε</>, "btn ghost sm bkc-w") : act(open, "cancelled", <><Icon n="x" s={16} /> Ακύρωση</>, "btn ghost sm bkc-x")) : null}
+              {open.status === "approved" ? (open.ends_at < new Date().toISOString() ? act(open, "no_show", <><Icon n="alert" s={16} /> Δεν ήρθε</>, "btn ghost sm bkc-w") : act(open, "cancelled", <><Icon n="x" s={16} /> Ακύρωση</>, "btn no sm")) : null}
             </div>
           </div>
         </div>
