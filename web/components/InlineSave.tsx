@@ -21,7 +21,7 @@ export default function InlineSave({ action, className, children }: {
       });
     }}>
       {children}
-      <button className="btn full" disabled={busy}>{busy ? <><span className="ds-spin" aria-hidden /> Αποθηκεύεται…</> : "Αποθήκευση"}</button>
+      <button className="btn ds-save" disabled={busy}>{busy ? <><span className="ds-spin" aria-hidden /> Αποθηκεύεται…</> : "Αποθήκευση"}</button>
       {toast && <p key={toast.k} className="toast-msg" role="status">{toast.t}</p>}
     </form>
   );

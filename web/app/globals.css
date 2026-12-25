@@ -272,3 +272,11 @@ footer{border-top:1px solid var(--line);padding:18px max(4vw,16px);color:var(--m
 
 /* «προαιρετικό» next to a label, always in parentheses */
 .opt{color:var(--mut);font-weight:400;font-size:12px;margin-left:4px;white-space:nowrap}.opt::before{content:"("}.opt::after{content:")"}
+
+/* Save in place (DueSheet, InlineSave…): spinner on the button and a toast; shared by every page */
+.toast-msg{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:90;background:#15132b;color:#fff;border-radius:14px;padding:12px 18px;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.25);max-width:min(92vw,520px);text-align:center;animation:toast 5s ease forwards;pointer-events:none}
+.ds-save{width:100%;margin-top:6px;display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:48px}
+.ds-save:disabled,.ds-rm:disabled{opacity:.75;cursor:wait}
+.ds-spin{width:16px;height:16px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:ld-spin .7s linear infinite;flex:none}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-10px)}8%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-10px)}}
+@media(max-width:720px){.toast-msg{top:70px}}

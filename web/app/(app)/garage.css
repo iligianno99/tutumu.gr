@@ -32,8 +32,6 @@ textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(
 .st-late{--st:#d93025}.st-soon{--st:#e8772e}.st-month{--st:#e0a800}.st-ok{--st:#1a8f4c}.st-none{--st:var(--line)}
 
 /* Toast */
-.toast-msg{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:90;background:#15132b;color:#fff;border-radius:14px;padding:12px 18px;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.25);max-width:min(92vw,520px);text-align:center;animation:toast 5s ease forwards;pointer-events:none}
-@keyframes toast{0%{opacity:0;transform:translate(-50%,-10px)}8%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-10px)}}
 
 /* Confetti */
 .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:95}
@@ -200,7 +198,7 @@ input.big-date{font-size:20px;font-weight:700;padding:14px}
   .c-hero{grid-template-columns:1fr}
   .two{grid-template-columns:1fr}
   .wz-card{padding:20px 16px}
-  .toast-msg{top:70px}
+
 }
 .ms-wrap{grid-column:1/-1}
 .ms-done>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;color:var(--mut);font-weight:600;font-size:14px;padding:10px 2px 0}
@@ -404,11 +402,8 @@ label.btn{display:inline-flex;font-size:inherit;color:inherit;margin:0}
 .ds-info{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px;color:var(--mut)}
 .ds-info li{display:flex;gap:8px;align-items:flex-start;line-height:1.4}.ds-info svg{flex:none;margin-top:2px;color:light-dark(var(--i),var(--y))}
 .ds-form{display:grid;gap:6px}.ds-form label{margin:4px 0 0}
-.ds-save{width:100%;margin-top:6px;display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:48px}
-.ds-save:disabled,.ds-rm:disabled{opacity:.75;cursor:wait}
 .ds-rm{justify-self:center;display:inline-flex;align-items:center;gap:6px;color:#ff6b6b;font-weight:600}.ds-rm svg{flex:none}
 .ds-err{margin:4px 0 0;color:#ff8a80;font-size:14px;font-weight:600}
-.ds-spin{width:16px;height:16px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:ld-spin .7s linear infinite;flex:none}
 /* Daily tiles on the garage home: parking and fuel */
 .gh-daily{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}
 .gh-dl{display:flex;gap:9px;align-items:center;padding:10px 9px;border:1.5px solid var(--line);border-radius:14px;background:var(--card,var(--bg));color:var(--ink);text-decoration:none;min-height:62px}
