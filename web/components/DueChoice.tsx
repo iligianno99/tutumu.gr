@@ -25,7 +25,7 @@ export default function DueChoice({ changes, initialKeep = [], whose = "στο �
           </label>
         ))}
         {keep.filter((k) => changes.some((c) => c.kind === k && !c.keep)).map((k) => <input key={k} type="hidden" name="keep_due" value={k} />)}
-      </> : <p className="meta">Αυτή η εργασία δεν αλλάζει καμία λήξη.</p>}
+      </> : <p className="meta">Αυτή η εργασία δεν αλλάζει καμία ημερομηνία.</p>}
     </div>
   );
 }
