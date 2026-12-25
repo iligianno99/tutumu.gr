@@ -265,6 +265,9 @@ footer{border-top:1px solid var(--line);padding:18px max(4vw,16px);color:var(--m
 /* Due dates a job changes (components/DueChoice, also FinishKind): each can be ticked off */
 .due-prev{background:color-mix(in srgb,var(--y) 14%,transparent);border-radius:12px;padding:8px 12px;margin:14px 0 4px}.due-prev p{display:flex;gap:8px;align-items:flex-start;margin:4px 0;font-size:14px}.due-prev svg{flex:none;margin-top:2px}
 .due-prev .due-prev-h{margin:2px 0 6px}
+.due-pack{margin-top:10px;padding-top:10px;border-top:1px solid light-dark(#f3e3a0,#3a3420)}.due-pack-h{display:flex;flex-direction:column;margin:0 0 6px}.due-pack-h small{color:var(--mut)}
+.due-pk{display:flex;align-items:center;gap:8px;margin:0;padding:8px 2px;cursor:pointer;font-weight:600}.due-pk input{width:20px;height:20px;margin:0;accent-color:#ffcc0d;flex:none}.due-pk svg{color:var(--mut);flex:none}.due-pk.on svg{color:light-dark(var(--i),#ffcc0d)}.due-pk span{flex:1}.due-pk small{color:var(--mut);font-weight:500;font-size:13px}.due-pk.on small{color:var(--ink)}
+.due-pack.solo{margin-top:0;padding-top:0;border-top:0}
 .due-prev .due-opt{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--y) 25%,transparent);margin:0;cursor:pointer}
 .due-prev .due-opt input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--y)}
 .due-prev .due-opt>span{display:grid;gap:2px;font-size:14px}.due-prev .due-opt .dl{display:block}.due-prev .due-opt small{color:var(--mut);font-size:12.5px}

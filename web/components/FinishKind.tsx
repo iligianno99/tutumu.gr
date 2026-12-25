@@ -28,7 +28,8 @@ export default function FinishKind({ kinds, kind: k0, day, max, dues = null }: {
           {!dues && doneOn && <p className="due-prev">ΚΤΕΟ: ο πελάτης θα έχει νέα λήξη <b>{fmtDate(addMonths(doneOn, m))}</b> και θα του το θυμίσουμε.</p>}
         </>
       )}
-      {dues && <DueChoice key={kind} changes={dueChanges(kind, doneOn, dues, m)} whose="στο αυτοκίνητο του πελάτη" />}
+      {dues ? <DueChoice key={kind} changes={dueChanges(kind, doneOn, dues, m)} whose="στο αυτοκίνητο του πελάτη" />
+        : kind === "service" && <DueChoice key={kind} changes={dueChanges(kind, doneOn, [], m)} packOnly />}
     </>
   );
 }

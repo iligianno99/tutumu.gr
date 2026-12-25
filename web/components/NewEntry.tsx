@@ -228,9 +228,10 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset, st
                   {KTEO_MONTHS.map(([n, l]) => <label key={n} className="check"><input type="radio" name="next_months" value={n} checked={kteoM === n} onChange={() => setKteoM(n)} /> <span>{l}</span></label>)}
                 </fieldset>
               )}
-              {dues && (() => {
+              {(() => {
                 const jobKind = (services.length && svc ? services.find((x) => x.id === svc)?.kind : jk) ?? "custom";
-                return <DueChoice key={`${carId}-${jobKind}`} changes={dueChanges(jobKind, doneOn, dues, kteoM)} whose="στο αυτοκίνητο του πελάτη" />;
+                if (dues) return <DueChoice key={`${carId}-${jobKind}`} changes={dueChanges(jobKind, doneOn, dues, kteoM)} whose="στο αυτοκίνητο του πελάτη" />;
+                return jobKind === "service" ? <DueChoice key={`g-${jobKind}`} changes={dueChanges(jobKind, doneOn, [], kteoM)} packOnly /> : null;
               })()}
               <label htmlFor="cost">Κόστος (€)</label>
               <input id="cost" name="cost" inputMode="decimal" maxLength={12} placeholder="0,00" />
