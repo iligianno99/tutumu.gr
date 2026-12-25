@@ -106,12 +106,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
           <div className="gh-daily">
             <Link href={`/garage/parkarisma?car=${c.id}`} className={`gh-dl${spot ? " on" : ""}${paidLeft !== null && paidLeft < 10 * 60000 ? " low" : ""}`}>
               <i className="gh-dl-ic"><Icon n="parking" s={22} /></i>
-              <span><b>{spot ? "Πού πάρκαρα" : "Πάρκαρα εδώ"}</b>
+              <span><b>Πάρκινγκ</b>
                 {spot && <small>{paidLeft !== null ? (paidLeft > 0 ? `Λήγει στις ${hm(spot.paid_until!)}` : "Ο χρόνος έληξε") : `Από τις ${hm(spot.created_at)}`}</small>}</span>
             </Link>
             <Link href={`/garage/${c.id}/kafsima`} className="gh-dl">
               <i className="gh-dl-ic"><Icon n={energy(c.fuel).icon} s={22} /></i>
-              <span><b>{energy(c.fuel).tile}</b></span>
+              <span><b>{energy(c.fuel).title}</b></span>
             </Link>
           </div>
           <NewsCard latest={latestNews("owner")} text={newsFor("owner").filter((n) => n.d === latestNews("owner")).map((n) => n.t).join(", ")} />
