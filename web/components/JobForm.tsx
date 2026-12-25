@@ -16,15 +16,15 @@ const MAX_PHOTOS = 6;
 export const KTEO_MONTHS: [number, string][] = [[24, "Σε 2 χρόνια: Ι.Χ. ή μοτοσυκλέτα"], [12, "Σε 1 χρόνο: ταξί, φορτηγό ή επαγγελματικό"]];
 
 // What a job does to the car's due dates: mirrors advance_due_dates() in the database
-// (done date + months; service also moves oil; a later date already set is kept).
+// (done date + months; service also moves oil, and brake fluid only when ticked: `optional`; a later date already set is kept).
 export function dueChanges(kind: string, doneOn: string, dues: Pick<Due, "kind" | "due_on">[], kteoMonths = 24) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(doneOn)) return [];
   const m = kind === "kteo" ? kteoMonths : JOB_MONTHS[kind];
-  const list: [string, number][] = m ? [[kind, m]] : [];
-  if (kind === "service") list.push(["oil", 12]);
-  return list.map(([k, n]) => {
+  const list: [string, number, boolean?][] = m ? [[kind, m]] : [];
+  if (kind === "service") list.push(["oil", 12], ["brake_fluid", 24, true]);
+  return list.map(([k, n, optional = false]) => {
     const next = addMonths(doneOn, n), cur = dues.find((d) => d.kind === k)?.due_on ?? null;
-    return { kind: k, label: dueLabel(k), cur, next, keep: !!cur && cur >= next };
+    return { kind: k, label: dueLabel(k), cur, next, keep: !!cur && cur >= next, optional };
   });
 }
 
@@ -131,7 +131,7 @@ export default function JobForm({ carId, km, first, job, photos = [], dues = [] 
           <div className="tyre-opts">{TYRE_SCOPES.map((t) => <label key={t.key} className={tyre === t.key ? "on" : ""}><input type="radio" name="tyre_scope" value={t.key} checked={tyre === t.key} onChange={() => setTyre(t.key)} /><TyrePic k={t.key} /><span>{t.label}</span></label>)}</div>
         </fieldset>
       )}
-      <DueChoice changes={changes} initialKeep={job?.keep_due} />
+      <DueChoice key={kind} changes={changes} initialKeep={job?.keep_due} />
       <label htmlFor="comment">Σημειώσεις <span className="opt">προαιρετικό</span></label>
       <textarea id="comment" name="comment" rows={2} defaultValue={job?.owner_comment} placeholder="π.χ. Συνεργείο, εγγύηση, τι να προσέξω" />
       <label className="check imp-check"><input type="checkbox" name="important" defaultChecked={job?.important} />
