@@ -15,7 +15,7 @@ import { fmtDate, today } from "@/lib/cars";
 import { deleteLead, linkBusiness, logContact, quickOutcome, setStage, updateLead } from "../actions";
 import LeadFields from "../LeadFields";
 import { Fact, H } from "../Bits";
-import { linkMeta, dismissMeta } from "../meta/actions";
+import LeadMessages, { type InboxRow } from "../meta/LeadMessages";
 import HeatPick from "../HeatPick";
 import SocialMsg from "../SocialMsg";
 import Playbooks from "../Playbooks";
@@ -81,7 +81,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     l.business_id ? supabase.rpc("admin_business_health") : Promise.resolve({ data: [] }),
     supabase.from("subscription_items").select(SUB_COLS).eq("lead_id", id).order("created_at"),
     supabase.from("payments").select(PAY_COLS).eq("lead_id", id),
-    supabase.from("meta_inbox").select("id, platform, name, username, preview, last_at").order("last_at", { ascending: false }).limit(10),
+    supabase.from("meta_inbox").select("id, platform, name, username, preview, last_at").order("last_at", { ascending: false }).limit(100),
     supabase.from("lead_social_ids").select("platform, name, username").eq("lead_id", id),
   ]);
   const pays = (pl ?? []) as Payment[];
@@ -279,25 +279,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
           {customer ? dealsSec : null}
 
-          {mi?.length ? (
-            <section className="panel mi-lead">
-              <H i="chat" n={mi.length}>Μηνύματα χωρίς lead</H>
-              <p className="meta">Ήρθαν στο Instagram/Messenger του Tutumu από λογαριασμούς που δεν είναι ακόμα σε lead. Αν κάποιος είναι αυτή η επιχείρηση, πάτα «Είναι αυτό το lead»: το μήνυμα και όσα έρθουν μετά γράφονται εδώ.</p>
-              <ul className="em-log">{mi.map((x) => (
-                <li key={x.id}><span className={x.platform === "instagram" ? "em-ok mi-ig" : "em-ok mi-fb"}><Icon n={x.platform === "instagram" ? "instagram" : "facebook"} s={14} /></span>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <b>{x.name || (x.username ? "@" + x.username : "Άγνωστος λογαριασμός")}</b>{x.username && x.name ? <span className="meta"> @{x.username}</span> : null}
-                    <p className="mi-prev">{x.preview}</p>
-                    <div className="mi-acts">
-                      <form action={linkMeta}><Pending /><input type="hidden" name="inbox" value={x.id} /><input type="hidden" name="lead" value={l.id} /><input type="hidden" name="back" value="1" /><button className="btn ok sm"><Icon n="link" s={15} /> Είναι αυτό το lead</button></form>
-                      <form action={dismissMeta}><Pending /><input type="hidden" name="inbox" value={x.id} /><input type="hidden" name="back" value={l.id} /><button className="btn ghost sm">Δεν είναι lead</button></form>
-                    </div>
-                  </div></li>
-              ))}</ul>
-            </section>
-          ) : null}
-
           <section className="panel pd-comp" id="log">
+            <div className="lm-row"><LeadMessages lead={l.id} rows={(mi ?? []) as InboxRow[]} linked={(soc ?? []).map((x) => `${x.platform === "instagram" ? "Instagram" : "Messenger"} ${x.username ? "@" + x.username : x.name ?? ""}`)} /></div>
             <form action={logContact} className="pd-log"><Pending /><input type="hidden" name="id" value={l.id} />
               <div className="pd-tabs" role="radiogroup" aria-label="Τρόπος">
                 {KINDS.map(([k, label], i) => <label key={k}><input type="radio" name="kind" value={k} defaultChecked={i === 0} /><span><Icon n={KIND_ICON[k]} s={15} /> {label}</span></label>)}
@@ -390,7 +373,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
               <h3 className="ld-h3"><Icon n="link" s={17} /> Σύνδεσμος εγγραφής</h3>
               <CopyLink url={leadLink(l.token)} />
               <p className="meta">Όποιος γραφτεί από εδώ συνδέεται με αυτό το lead («Εγγραφή»).{l.consent === "cold" ? " Χωρίς άδεια για μηνύματα: μόνο προσωπικά." : ""}</p>
-              <p className="meta"><Icon n="mail" s={14} /> Τα email με Bcc ή προώθηση στο <b>{CRM_INBOX}</b> γράφονται μόνα τους στο ιστορικό.{soc?.length ? <> Συνδεδεμένα: {soc.map((x) => `${x.platform === "instagram" ? "Instagram" : "Messenger"} ${x.username ? "@" + x.username : x.name ?? ""}`).join(", ")}: τα μηνύματά τους γράφονται εδώ.</> : null}</p>
+              <p className="meta"><Icon n="mail" s={14} /> Τα email με Bcc ή προώθηση στο <b>{CRM_INBOX}</b> γράφονται μόνα τους στο ιστορικό.</p>
               <details className="ld-pitch"><summary><Icon n="chat" s={16} /> Έτοιμο μήνυμα</summary><textarea readOnly rows={5} defaultValue={pitch(l)} aria-label="Έτοιμο μήνυμα" /></details>
             </section>
           ) : null}
