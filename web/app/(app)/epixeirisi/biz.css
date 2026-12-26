@@ -391,3 +391,6 @@ a.cal-slot:hover{background:light-dark(#eef0ff,#221d33)}a.cal-slot:hover::after{
 .inv-prev{background:light-dark(#f7f7f7,#1b1a33);border-radius:12px;padding:10px 12px;margin:0}.inv-url{word-break:break-all;font-weight:600}
 .ne-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}.ne-lbl{display:flex;align-items:center;gap:2px;font-weight:700;font-size:17px}
 .ne-inv{display:flex;gap:8px;align-items:flex-start;margin:0 0 4px}.ne-inv svg{flex:none;margin-top:3px}
+.ne-row .ne-sbtn{width:52px;padding:0;justify-content:center}
+.ne-or{display:flex;align-items:center;gap:10px;margin:14px 0 10px;color:var(--mut);font-size:14px}.ne-or::before,.ne-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.ne .ne-newbtn{margin-top:0}

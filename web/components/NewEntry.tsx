@@ -107,14 +107,14 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset, st
           <label htmlFor="ne-q"><span className="ne-n">1</span> Πελάτης</label>
           <div className="ne-row">
             <input id="ne-q" value={q} onChange={(e) => { setQ(e.target.value); setFound(undefined); }} placeholder="Πινακίδα, κινητό ή email" inputMode={isEmail ? "email" : "text"} autoComplete="off" required />
-            <button className="btn"><Icon n="search" s={18} /> Αναζήτηση</button>
+            <button className="btn ne-sbtn" aria-label="Αναζήτηση"><Icon n="search" s={20} /></button>
           </div>
-          <p className="meta">Γράψε ολόκληρη την πινακίδα <b>με ελληνικά γράμματα</b> (π.χ. ΙΚΧ1234), ή το κινητό ή το email. Με την πινακίδα βρίσκεις κατευθείαν το αυτοκίνητο και τον οδηγό.</p>
+          <p className="meta">Πινακίδα με ελληνικά γράμματα, π.χ. ΙΚΧ1234.</p>
           {found === undefined && (
-            <div className="ne-new">
-              <p><b>Νέος πελάτης;</b> Αν δεν έχει λογαριασμό στο Tutumu, τον φτιάχνεις εσύ: όνομα, κινητό ή email και αυτοκίνητο. Με email του στέλνουμε εμείς την πρόσκληση· με κινητό τη στέλνεις εσύ με ένα πάτημα από WhatsApp, Viber ή SMS.</p>
-              <button type="button" className="btn ghost sm" onClick={() => { setErr(""); setFound(null); setCar("new"); }}><Icon n="plus" s={16} /> Φτιάξε νέο πελάτη</button>
-            </div>
+            <>
+              <p className="ne-or"><span>ή</span></p>
+              <button type="button" className="btn ghost full ne-newbtn" onClick={() => { setErr(""); setFound(null); setCar("new"); }}><Icon n="userplus" s={18} /> Νέος πελάτης, χωρίς Tutumu</button>
+            </>
           )}
         </form>
       )}
