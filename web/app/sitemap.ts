@@ -18,6 +18,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE}/epixeiriseis`, changeFrequency: "daily", priority: 0.9 },
     { url: `${SITE}/chrisima`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE}/gia-epixeiriseis`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE}/aporrito`, changeFrequency: "yearly", priority: 0.2 },
+    { url: `${SITE}/oroi`, changeFrequency: "yearly", priority: 0.2 },
     ...liveGuides().map((g) => ({ url: `${SITE}/chrisima/${g.slug}`, lastModified: g.updated, changeFrequency: "weekly" as const, priority: 0.8 })),
     ...BIZ_TYPES.map((t) => ({ url: `${SITE}/epixeiriseis/${t.slug}`, changeFrequency: "daily" as const, priority: 0.8 })),
     ...[...pairs].map((p) => ({ url: `${SITE}/epixeiriseis/${p}`, changeFrequency: "weekly" as const, priority: 0.7 })),
