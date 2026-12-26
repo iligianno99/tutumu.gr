@@ -671,3 +671,7 @@ html:has(.jump){scroll-behavior:smooth}
 .pd-won{margin-left:auto;justify-content:flex-end}
 .lm-open .lm-t b{background:none;color:inherit;padding:0;border-radius:0;font-size:14px;line-height:1.3}
 @media (max-width:699px){.pd-won{margin-left:0;justify-content:flex-start}}
+/* Pipeline cards framed by interest (owner's pick, 26/12/2026): hot red-orange, normal gray, cold blue and faded. */
+.lb-card.hc-hot{--hc:light-dark(#d2401f,#ff6b4a)}.lb-card.hc-normal{--hc:light-dark(#8a8a9a,#9a9ab0)}.lb-card.hc-cold{--hc:light-dark(#2b7bd8,#5aa2ff)}
+.lb-card[class*="hc-"]{border:1.5px solid var(--hc);background:color-mix(in srgb,var(--hc) 8%,var(--bg))}
+.lb-card.hc-cold{opacity:.7}.lb-card.hc-cold:hover{opacity:1}

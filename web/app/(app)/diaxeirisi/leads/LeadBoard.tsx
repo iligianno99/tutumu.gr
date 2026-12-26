@@ -41,7 +41,7 @@ export default function LeadBoard({ cols, cards }: { cols: Col[]; cards: BoardCa
             onDrop={(e) => { e.preventDefault(); setOver(""); const id = e.dataTransfer.getData("text/plain"); const c = cards.find((x) => x.id === id); if (c && stageOf(c) !== col.k) move(id, col.k); }}>
             <h3><StageBadge k={col.k} /> <small>{list.length}</small></h3>
             {list.map((c) => (
-              <article key={c.id} className={`lb-card${c.noNext ? " nonext" : ""}`} draggable onDragStart={(e) => e.dataTransfer.setData("text/plain", c.id)}>
+              <article key={c.id} className={`lb-card hc-${c.heat ?? "normal"}${c.noNext ? " nonext" : ""}`} draggable onDragStart={(e) => e.dataTransfer.setData("text/plain", c.id)}>
                 <Link href={`/diaxeirisi/leads/${c.id}`}><b>{c.name}</b></Link>
                 {c.type || c.area || c.contact ? <span className="ld-facts">{c.contact ? <span className="ld-fact"><Icon n="user" s={13} />{c.contact}</span> : null}{c.type ? <span className="ld-fact"><Icon n="store" s={13} />{c.type}</span> : null}{c.area ? <span className="ld-fact"><Icon n="pin" s={13} />{c.area}</span> : null}</span> : null}
                 <span className="lb-tags"><HeatPick id={c.id} k={c.heat} compact />{c.comp ? <span className="ld-comp"><Icon n="store" s={13} /> Σε: {c.comp}</span> : null}</span>
