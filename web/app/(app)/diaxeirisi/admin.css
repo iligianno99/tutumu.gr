@@ -679,3 +679,6 @@ html:has(.jump){scroll-behavior:smooth}
 .lb-more>summary{list-style:none;display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--mut);cursor:pointer;user-select:none}.lb-more>summary::-webkit-details-marker{display:none}
 .lb-more>summary svg:last-child{transition:transform .2s}.lb-more[open]>summary svg:last-child{transform:rotate(90deg)}.lb-more[open]>summary{margin-bottom:4px}
 .lb-more.late>summary{color:light-dark(#b3311b,#ff9a85)}.lb-more.today>summary{color:light-dark(#8a6a00,#ffcc0d)}
+.lb-card{position:relative}.lb-card .lb-name{padding-right:34px}.lb-heat{position:absolute;top:8px;right:8px}.ld-heat-ic{width:28px;height:28px;padding:0;justify-content:center;border-radius:50%}
+.lb-f .ld-age{margin-right:auto}.lb-tip{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer}.lb-tip.late{color:light-dark(#b3311b,#ff9a85);border-color:currentColor}.lb-tip.today{color:light-dark(#8a6a00,#ffcc0d);border-color:currentColor}.lb-tip.on{background:color-mix(in srgb,currentColor 15%,transparent)}
+@media (hover:hover) and (pointer:fine){.lb-card .lb-mv{display:none}}

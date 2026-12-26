@@ -17,6 +17,7 @@ export default function LeadBoard({ cols, cards }: { cols: Col[]; cards: BoardCa
   const router = useRouter();
   const [moved, setMoved] = useState<Record<string, string>>({});
   const [over, setOver] = useState("");
+  const [tip, setTip] = useState(""); // the card whose next step is shown
   const [, start] = useTransition();
   const stageOf = (c: BoardCard) => moved[c.id] ?? c.stage;
 
@@ -42,19 +43,16 @@ export default function LeadBoard({ cols, cards }: { cols: Col[]; cards: BoardCa
             <h3><StageBadge k={col.k} /> <small>{list.length}</small></h3>
             {list.map((c) => (
               <article key={c.id} className={`lb-card hc-${c.heat ?? "normal"}${c.noNext ? " nonext" : ""}`} draggable onDragStart={(e) => e.dataTransfer.setData("text/plain", c.id)}>
-                <Link href={`/diaxeirisi/leads/${c.id}`}><b>{c.name}</b></Link>
+                <span className="lb-heat"><HeatPick id={c.id} k={c.heat} compact iconOnly /></span>
+                <Link href={`/diaxeirisi/leads/${c.id}`} className="lb-name"><b>{c.name}</b></Link>
                 {c.type || c.area || c.contact ? <span className="ld-facts">{c.contact ? <span className="ld-fact"><Icon n="user" s={13} />{c.contact}</span> : null}{c.type ? <span className="ld-fact"><Icon n="store" s={13} />{c.type}</span> : null}{c.area ? <span className="ld-fact"><Icon n="pin" s={13} />{c.area}</span> : null}</span> : null}
-                <span className="lb-tags"><HeatPick id={c.id} k={c.heat} compact />{c.comp ? <span className="ld-comp"><Icon n="store" s={13} /> Σε: {c.comp}</span> : null}</span>
+                {c.comp ? <span className="lb-tags"><span className="ld-comp"><Icon n="store" s={13} /> Σε: {c.comp}</span></span> : null}
                 {c.phone ? <a className="lb-tel" href={`tel:${c.phone.replace(/[^\d+]/g, "")}`}><Icon n="phone" s={13} /> {c.phone}</a> : null}
                 {c.seen ? <span className={`lb-seen${c.seen === "Δεν μπήκε ποτέ" ? " never" : ""}`}><Icon n="user" s={13} /> {c.seen}</span> : null}
-                {c.noNext || c.next ? (
-                  <details className={`lb-more${c.noNext ? " late" : c.nextTone ? ` ${c.nextTone}` : ""}`}>
-                    <summary><Icon n="flag" s={13} /> Επόμενο βήμα{c.noNext ? ": λείπει" : c.nextTone === "late" ? ": καθυστερεί" : c.nextTone === "today" ? ": σήμερα" : ""}<Icon n="chevron" s={13} /></summary>
-                    {c.noNext ? <span className="ld-nonext"><Icon n="alert" s={13} /> Χωρίς επόμενο βήμα</span> : <span className={`ld-next${c.nextTone ? ` ${c.nextTone}` : ""}`}><Icon n="cal" s={13} /> {c.next}</span>}
-                  </details>
-                ) : null}
+                {tip === c.id ? (c.noNext ? <span className="ld-nonext"><Icon n="alert" s={13} /> Χωρίς επόμενο βήμα</span> : <span className={`ld-next${c.nextTone ? ` ${c.nextTone}` : ""}`}><Icon n="cal" s={13} /> {c.next}</span>) : null}
                 <div className="lb-f">
                   <span className={`ld-age${c.ageTone ? ` ${c.ageTone}` : ""}`}><Icon n="clock" s={13} /> {c.days === 0 ? "σήμερα εδώ" : `${c.days} ${c.days === 1 ? "μέρα" : "μέρες"} εδώ`}</span>
+                  {c.noNext || c.next ? <button type="button" className={`lb-tip${c.noNext ? " late" : c.nextTone ? ` ${c.nextTone}` : ""}${tip === c.id ? " on" : ""}`} onClick={() => setTip(tip === c.id ? "" : c.id)} aria-expanded={tip === c.id} title="Επόμενο βήμα" aria-label="Επόμενο βήμα"><Icon n="flag" s={14} /></button> : null}
                   {next ? <button type="button" className="lb-mv" onClick={() => move(c.id, next.k)} aria-label={`Μετακίνηση σε ${next.l}`}>{next.l} <Icon n="arrow" s={14} /></button> : null}
                 </div>
               </article>
