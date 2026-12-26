@@ -94,11 +94,17 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset, st
       {busy2 && <Loader />}
       {err && <p className="err" role="alert">{err}</p>}
 
-      {!preset && (
+      {!preset && found === null && (
+        <div className="ne-head">
+          <span className="ne-lbl"><span className="ne-n">1</span> Νέος πελάτης</span>
+          <button type="button" className="btn ghost sm" onClick={() => { setErr(""); setFound(undefined); }}><Icon n="search" s={16} /> Αναζήτηση</button>
+        </div>
+      )}
+      {!preset && found !== null && (
         <form onSubmit={search} className="ne-find">
           <label htmlFor="ne-q"><span className="ne-n">1</span> Πελάτης</label>
           <div className="ne-row">
-            <input id="ne-q" value={q} onChange={(e) => { setQ(e.target.value); setFound(undefined); }} placeholder="Πινακίδα (ελληνικά), κινητό ή email" inputMode={isEmail ? "email" : "text"} autoComplete="off" required />
+            <input id="ne-q" value={q} onChange={(e) => { setQ(e.target.value); setFound(undefined); }} placeholder="Πινακίδα, κινητό ή email" inputMode={isEmail ? "email" : "text"} autoComplete="off" required />
             <button className="btn"><Icon n="search" s={18} /> Αναζήτηση</button>
           </div>
           <p className="meta">Γράψε ολόκληρη την πινακίδα <b>με ελληνικά γράμματα</b> (π.χ. ΙΚΧ1234), ή το κινητό ή το email. Με την πινακίδα βρίσκεις κατευθείαν το αυτοκίνητο και τον οδηγό.</p>
@@ -130,12 +136,12 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset, st
             </>
           ) : (
             <>
-              <div className="ne-none"><Icon n="info" s={18} /><p><b>{plateQ ? `Η πινακίδα ${plateQ} δεν είναι σε λογαριασμό. ` : q.trim() ? "Δεν βρέθηκε λογαριασμός. " : ""}Φτιάξε τον πελάτη εδώ.</b> Πέρασε τα στοιχεία του και το αυτοκίνητο· θα του στείλουμε πρόσκληση να δει το ραντεβού και το βιβλίο service.</p></div>
+              <p className="meta ne-inv"><Icon n="info" s={16} /> <span>{plateQ ? <><b>Η πινακίδα {plateQ} δεν είναι σε λογαριασμό.</b> </> : q.trim() ? <><b>Δεν βρέθηκε λογαριασμός.</b> </> : null}Με email του στέλνουμε εμείς την πρόσκληση. Με κινητό, μετά την αποθήκευση τη στέλνεις εσύ με ένα πάτημα (WhatsApp, Viber, SMS).</span></p>
               <label htmlFor="ne-name">Όνομα πελάτη</label>
-              <input id="ne-name" name="name" required maxLength={80} placeholder="π.χ. Γιώργος Παπαδόπουλος" />
+              <input id="ne-name" name="name" autoFocus required maxLength={80} placeholder="π.χ. Γιώργος Παπαδόπουλος" />
               <div className="two">
-                <div><label htmlFor="ne-email">Email</label><input id="ne-email" name="email" type="email" maxLength={120} defaultValue={isEmail ? q.trim() : ""} placeholder="προαιρετικό αν δώσεις κινητό" /></div>
-                <div><label htmlFor="ne-phone">Κινητό</label><input id="ne-phone" name="phone" inputMode="tel" maxLength={20} defaultValue={isEmail || plateQ ? "" : q.trim()} placeholder="69…" /></div>
+                <div><label htmlFor="ne-phone">Κινητό</label><input id="ne-phone" type="tel" autoComplete="off" name="phone" inputMode="tel" maxLength={20} defaultValue={isEmail || plateQ ? "" : q.trim()} placeholder="69…" /></div>
+                <div><label htmlFor="ne-email">Email</label><input id="ne-email" name="email" type="email" maxLength={120} defaultValue={isEmail ? q.trim() : ""} placeholder="προαιρετικό" /></div>
               </div>
               <label><span className="ne-n">2</span> Αυτοκίνητο</label>
             </>

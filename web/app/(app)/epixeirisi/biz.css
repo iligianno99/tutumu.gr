@@ -389,3 +389,5 @@ a.cal-slot:hover{background:light-dark(#eef0ff,#221d33)}a.cal-slot:hover::after{
 .inv-b svg{width:26px;height:26px}
 .inv-b.b-whatsapp svg{color:#25d366}.inv-b.b-viber svg{color:#7360f2}.inv-b.b-sms svg,.inv-b.b-copy svg{color:light-dark(var(--i),var(--y))}
 .inv-prev{background:light-dark(#f7f7f7,#1b1a33);border-radius:12px;padding:10px 12px;margin:0}.inv-url{word-break:break-all;font-weight:600}
+.ne-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}.ne-lbl{display:flex;align-items:center;gap:2px;font-weight:700;font-size:17px}
+.ne-inv{display:flex;gap:8px;align-items:flex-start;margin:0 0 4px}.ne-inv svg{flex:none;margin-top:3px}
