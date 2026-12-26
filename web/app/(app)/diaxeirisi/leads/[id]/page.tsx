@@ -362,7 +362,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
               <h3 className="ld-h3"><Icon n="link" s={17} /> Σύνδεσμος εγγραφής</h3>
               <CopyLink url={leadLink(l.token)} />
               <p className="meta">Όποιος γραφτεί από εδώ συνδέεται με αυτό το lead («Εγγραφή»).{l.consent === "cold" ? " Χωρίς άδεια για μηνύματα: μόνο προσωπικά." : ""}</p>
-              <p className="meta"><Icon n="mail" s={14} /> Τα email με Bcc ή προώθηση στο <b>{CRM_INBOX}</b> γράφονται μόνα τους στο ιστορικό. <Link href="/diaxeirisi/leads/email">Email στο CRM</Link></p>
+              <p className="meta"><Icon n="mail" s={14} /> Τα email με Bcc ή προώθηση στο <b>{CRM_INBOX}</b> γράφονται μόνα τους στο ιστορικό. <Link href="/diaxeirisi/leads/email">Email στο CRM</Link> · <Link href="/diaxeirisi/leads/meta">Messenger & Instagram</Link></p>
               <details className="ld-pitch"><summary><Icon n="chat" s={16} /> Έτοιμο μήνυμα</summary><textarea readOnly rows={5} defaultValue={pitch(l)} aria-label="Έτοιμο μήνυμα" /></details>
             </section>
           ) : null}

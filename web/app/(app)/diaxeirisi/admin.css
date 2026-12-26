@@ -648,3 +648,8 @@ html:has(.jump){scroll-behavior:smooth}
 .em-log{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}.em-log li{display:flex;gap:10px;align-items:flex-start}
 .em-log .em-ok,.em-log .em-no{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;background:#1f8a4c}.em-log .em-no{background:var(--mut)}
 .em-note{white-space:pre-wrap;font-size:13px;max-height:240px;overflow:auto}
+.em-log .mi-ig{background:#d62976}.em-log .mi-fb{background:#1877f2}
+.mi-prev{margin:4px 0 8px;white-space:pre-wrap;color:var(--mut);font-size:14px}
+.mi-find{display:flex;gap:6px;margin:0 0 6px}.mi-find input{flex:1;min-width:0}
+.mi-res{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.mi-res form{margin:0}
+.mi-skip{font-size:13px;padding:6px 10px}

@@ -33,6 +33,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
     <div className="ld-d">
       <Link href="/diaxeirisi/leads" className="back"><Icon n="back" s={18} /> CRM</Link>
       <h1>Email στο CRM</h1>
+      <p className="meta"><Link href="/diaxeirisi/leads/meta"><Icon n="instagram" s={14} /> Messenger & Instagram στο CRM</Link></p>
       <p className="lead">Ό,τι στέλνεις με <b>Bcc {CRM_INBOX}</b> ή προωθείς εκεί γράφεται μόνο του στο ιστορικό του lead με το ίδιο email. Το κουμπί Email στη σελίδα του lead βάζει το Bcc αυτόματα. Email που δεν ταιριάζουν με lead δεν αποθηκεύονται.</p>
       <Notice error={sp.error} info={sp.ok ? "Ενεργό: το Brevo στέλνει πλέον τα email στο CRM." : undefined} />
       <section className="panel">
