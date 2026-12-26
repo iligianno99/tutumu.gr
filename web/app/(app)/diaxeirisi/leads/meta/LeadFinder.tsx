@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import Icon from "@/components/Icon";
 import Pending from "@/components/Pending";
 import { linkMeta, searchLeads } from "./actions";
@@ -25,7 +24,7 @@ export default function LeadFinder({ inbox, initial }: { inbox: number; initial:
           <form key={l.id} action={linkMeta}><Pending /><input type="hidden" name="inbox" value={inbox} /><input type="hidden" name="lead" value={l.id} />
             <button className="btn ok sm"><Icon n="link" s={15} /> {l.name}{l.area ? ` · ${l.area}` : ""}{l.instagram ? ` · ${l.instagram.replace(/^https?:\/\/(www\.)?instagram\.com\//, "@").replace(/\/$/, "")}` : ""}</button></form>
         ))}</div>
-      ) : <p className="meta">Δεν βρέθηκε lead. <Link href="/diaxeirisi/leads/neo">Νέο lead</Link></p>) : null}
+      ) : <p className="meta">Δεν βρέθηκε lead.</p>) : null}
     </div>
   );
 }

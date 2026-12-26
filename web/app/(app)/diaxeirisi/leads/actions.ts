@@ -39,15 +39,18 @@ function fields(f: FormData) {
 export async function createLead(f: FormData) {
   await requireRole("admin");
   const row = fields(f);
-  if (!row.name) back("/diaxeirisi/leads/neo", "Συμπλήρωσε το όνομα της επιχείρησης.");
-  if (!row.next_at) back("/diaxeirisi/leads/neo", NO_NEXT);
+  const meta = Number(f.get("meta")) || 0;
+  const here = meta > 0 ? `/diaxeirisi/leads/neo?meta=${meta}` : "/diaxeirisi/leads/neo";
+  if (!row.name) back(here, "Συμπλήρωσε το όνομα της επιχείρησης.");
+  if (!row.next_at) back(here, NO_NEXT);
   if (f.get("force") !== "on") {
     const dup = await duplicates(row.name, row.phone);
-    if (dup.length) back("/diaxeirisi/leads/neo", `Υπάρχει ήδη: ${dup.map((d) => d.name).join(", ")}. Αν είναι άλλη επιχείρηση, τσέκαρε «Είναι διαφορετική επιχείρηση».`);
+    if (dup.length) back(here, `Υπάρχει ήδη: ${dup.map((d) => d.name).join(", ")}. Αν είναι άλλη επιχείρηση, τσέκαρε «Είναι διαφορετική επιχείρηση».`);
   }
   const supabase = await createClient();
   const { data, error } = await supabase.from("leads").insert(row).select("id").single();
-  if (error || !data) back("/diaxeirisi/leads/neo", "Δεν αποθηκεύτηκε. Δοκίμασε ξανά.");
+  if (error || !data) back(here, "Δεν αποθηκεύτηκε. Δοκίμασε ξανά.");
+  if (meta > 0) await supabase.rpc("meta_link", { p_inbox: meta, p_lead: data!.id }); // made from an Instagram/Messenger sender
   revalidatePath("/diaxeirisi/leads");
   redirect(`/diaxeirisi/leads/${data!.id}?ok=new`);
 }

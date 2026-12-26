@@ -43,7 +43,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
                 <small className="meta"> · {when(x.last_at)} · {x.n} μηνύματα</small>
                 <p className="mi-prev">{x.preview}</p>
                 <LeadFinder inbox={x.id} initial={x.username ?? ""} />
-                <form action={dismissMeta}><Pending /><input type="hidden" name="inbox" value={x.id} /><button className="btn ghost mi-skip">Δεν είναι lead, αγνόησέ το</button></form>
+                <div className="mi-acts">
+                  <Link className="btn sm" href={`/diaxeirisi/leads/neo?meta=${x.id}`}><Icon n="plus" s={15} /> Νέο lead από αυτό</Link>
+                  <form action={dismissMeta}><Pending /><input type="hidden" name="inbox" value={x.id} /><button className="btn ghost sm">Δεν είναι lead, αγνόησέ το</button></form>
+                </div>
               </div></li>
           ))}</ul>
         ) : <p className="meta">Τίποτα για αντιστοίχιση.</p>}

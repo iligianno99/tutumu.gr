@@ -7,13 +7,13 @@ import DupCheck from "./DupCheck";
 
 // The lead form fields, shared by "new lead" and "edit". A new lead asks the essentials first (fast on a phone outside the shop)
 // and folds the rest under «Περισσότερα στοιχεία»; it also checks for duplicates while typing.
-export default function LeadFields({ l, areas = [] }: { l?: Lead; areas?: string[] }) {
+export default function LeadFields({ l, areas = [], init }: { l?: Lead; areas?: string[]; init?: { name?: string; source?: string; instagram?: string; notes?: string } }) {
   const quick = !l;
   const needNext = !l || (isOpen(l.stage) && l.stage !== "new");
   const essentials = (
     <>
       <label className="ld-lbl" htmlFor="name"><Icon n="store" s={15} /> Επωνυμία επιχείρησης</label>
-      <input id="name" name="name" required defaultValue={l?.name} maxLength={160} autoComplete="off" />
+      <input id="name" name="name" required defaultValue={l?.name ?? init?.name} maxLength={160} autoComplete="off" />
       <div className="two">
         <div><label className="ld-lbl" htmlFor="phone"><Icon n="phone" s={15} /> Τηλέφωνο</label><input id="phone" name="phone" type="tel" inputMode="tel" defaultValue={l?.phone ?? ""} /></div>
         <div><label className="ld-lbl" htmlFor="area"><Icon n="pin" s={15} /> Περιοχή</label><input id="area" name="area" list="ld-areas" defaultValue={l?.area ?? ""} placeholder="π.χ. Χαλάνδρι" /></div>
@@ -24,7 +24,7 @@ export default function LeadFields({ l, areas = [] }: { l?: Lead; areas?: string
         <div><label className="ld-lbl" htmlFor="type"><Icon n="wrench" s={15} /> Είδος</label>
           <select id="type" name="type" defaultValue={l?.type ?? ""}><option value="">—</option>{BUSINESS_TYPES.map((t) => <option key={t}>{t}</option>)}</select></div>
         <div><label className="ld-lbl" htmlFor="source"><Icon n="globe" s={15} /> Πηγή</label>
-          <select id="source" name="source" defaultValue={l?.source ?? ""}><option value="">—</option>{[...new Set([...SOURCES, ...(l?.source ? [l.source] : [])])].map((s) => <option key={s}>{s}</option>)}</select></div>
+          <select id="source" name="source" defaultValue={l?.source ?? init?.source ?? ""}><option value="">—</option>{[...new Set([...SOURCES, ...(l?.source ? [l.source] : [])])].map((s) => <option key={s}>{s}</option>)}</select></div>
       </div>
       <fieldset className="ld-fs ld-plat">
         <legend className="ld-lbl"><Icon n="store" s={15} /> Είναι ήδη σε ανταγωνιστική πλατφόρμα;</legend>
@@ -56,7 +56,7 @@ export default function LeadFields({ l, areas = [] }: { l?: Lead; areas?: string
       </div>
       <div className="ld-three">
         <div><label className="ld-lbl" htmlFor="facebook"><Icon n="facebook" s={15} /> Facebook</label><input id="facebook" name="facebook" defaultValue={l?.facebook ?? ""} placeholder="σελίδα ή link" maxLength={200} /></div>
-        <div><label className="ld-lbl" htmlFor="instagram"><Icon n="instagram" s={15} /> Instagram</label><input id="instagram" name="instagram" defaultValue={l?.instagram ?? ""} placeholder="@όνομα ή link" maxLength={200} /></div>
+        <div><label className="ld-lbl" htmlFor="instagram"><Icon n="instagram" s={15} /> Instagram</label><input id="instagram" name="instagram" defaultValue={l?.instagram ?? init?.instagram ?? ""} placeholder="@όνομα ή link" maxLength={200} /></div>
         <div><label className="ld-lbl" htmlFor="tiktok"><Icon n="tiktok" s={15} /> TikTok</label><input id="tiktok" name="tiktok" defaultValue={l?.tiktok ?? ""} placeholder="@όνομα ή link" maxLength={200} /></div>
       </div>
       <label className="ld-lbl" htmlFor="consent"><Icon n="shield" s={15} /> Άδεια για μηνύματα</label>
@@ -66,7 +66,7 @@ export default function LeadFields({ l, areas = [] }: { l?: Lead; areas?: string
       <label className="check" style={{ marginTop: 10 }}><input type="checkbox" name="do_not_contact" defaultChecked={l?.do_not_contact} /> <span>Ζήτησε να μην επικοινωνήσουμε ξανά</span></label>
       <label className="ld-lbl" htmlFor="plan"><Icon n="badge" s={15} /> Πακέτο</label><input id="plan" name="plan" defaultValue={l?.plan ?? ""} placeholder="π.χ. Pro" />
       <label className="ld-lbl" htmlFor="notes"><Icon n="note" s={15} /> Σημειώσεις</label>
-      <textarea id="notes" name="notes" rows={3} defaultValue={l?.notes ?? ""} />
+      <textarea id="notes" name="notes" rows={3} defaultValue={l?.notes ?? init?.notes ?? ""} />
     </>
   );
   return quick ? <>{essentials}<details className="ld-more"><summary><Icon n="plus" s={16} /> Περισσότερα στοιχεία</summary>{rest}</details></> : <>{essentials}{rest}</>;
