@@ -465,9 +465,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   function Board({ rows }: { rows: Lead[] }) {
     const onBoard = rows.filter((l) => (isOpen(l.stage) || l.stage === "paying") && !isPool(l));
     const pool = rows.filter(isPool).length;
+    // From «Εγγραφή» on: when the business last opened Tutumu (customer health, by lead or business).
+    const seenText = (l: Lead) => {
+      if (l.stage !== "signed" && l.stage !== "active" && l.stage !== "paying") return "";
+      const h = healthByLead.get(l.id) ?? health.find((x) => x.business_id === l.business_id);
+      if (!h) return "";
+      return !h.last_seen ? "Δεν μπήκε ποτέ" : h.last_seen === now ? "Μπήκε σήμερα" : `Μπήκε ${fmtDate(h.last_seen)}`;
+    };
     const cards: BoardCard[] = onBoard.filter((l) => l.stage !== "paying").sort((x, y) => heatRank(x.heat) - heatRank(y.heat)).map((l) => {
       const a = aging(l, ms);
-      return { id: l.id, name: l.name, type: l.type ?? "", area: l.area ?? "", comp: platformsText(l), next: nextText(l), nextTone: nextTone(l), days: a.days, ageTone: a.tone, noNext: isOpen(l.stage) && !l.next_at, stage: l.stage, phone: l.phone ?? "", heat: l.heat, contact: l.contact_name ?? "" };
+      return { id: l.id, name: l.name, type: l.type ?? "", area: l.area ?? "", comp: platformsText(l), next: nextText(l), nextTone: nextTone(l), days: a.days, ageTone: a.tone, noNext: isOpen(l.stage) && !l.next_at, stage: l.stage, phone: l.phone ?? "", heat: l.heat, contact: l.contact_name ?? "", seen: seenText(l) };
     });
     const cols = STAGES.filter((s) => s.k !== "paying").map(({ k, l, max }) => ({ k, l, max }));
     return (
