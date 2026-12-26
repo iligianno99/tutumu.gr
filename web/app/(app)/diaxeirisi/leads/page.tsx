@@ -104,12 +104,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
 
   return (
     <>
-      <div className="ld-top"><h1>CRM</h1><div className="row ld-topacts" style={{ gap: 8, flexWrap: "wrap" }}><form action={syncBrevo} style={{ margin: 0 }}><Pending /><button className="btn ghost sm" title="Από την πιο πρόσφατη καμπάνια: όσοι άνοιξαν γίνονται Κανονικό, όσοι πάτησαν το link Ζεστό"><Icon n="redo" s={18} /> <span className="ld-long">Συγχρονισμός </span>Brevo</button></form><Link className="btn ghost sm" href="/diaxeirisi/leads/eisagogi"><Icon n="list" s={18} /> Εισαγωγή</Link><Link className="btn sm" href="/diaxeirisi/leads/neo"><Icon n="plus" s={18} /> Νέο lead</Link></div></div>
-      {/* Automatic capture of communications: email by Bcc/forward, Instagram/Messenger DMs (unmatched senders wait here) */}
-      <div className="ld-in">
-        <Link href="/diaxeirisi/leads/email"><Icon n="mail" s={16} /> Email στο CRM</Link>
-        <Link href="/diaxeirisi/leads/meta" className={metaN ? "on" : undefined}><Icon n="instagram" s={16} /> Instagram & Messenger{metaN ? <b>{metaN} να αντιστοιχιστ{metaN === 1 ? "εί" : "ούν"}</b> : null}</Link>
-      </div>
+      <div className="ld-top"><h1>CRM</h1><div className="row ld-topacts" style={{ gap: 8, flexWrap: "wrap" }}><form action={syncBrevo} style={{ margin: 0 }}><Pending /><button className="btn ghost sm" title="Από την πιο πρόσφατη καμπάνια: όσοι άνοιξαν γίνονται Κανονικό, όσοι πάτησαν το link Ζεστό"><Icon n="redo" s={18} /> <span className="ld-long">Συγχρονισμός </span>Brevo</button></form>{metaN ? <Link className="btn ghost sm ld-msg" href="/diaxeirisi/leads/meta" title="Μηνύματα Instagram/Messenger από λογαριασμούς που δεν είναι σε lead: σύνδεσέ τα με το lead τους"><Icon n="chat" s={18} /> Μηνύματα <b>{metaN}</b></Link> : null}<Link className="btn ghost sm" href="/diaxeirisi/leads/eisagogi"><Icon n="list" s={18} /> Εισαγωγή</Link><Link className="btn sm" href="/diaxeirisi/leads/neo"><Icon n="plus" s={18} /> Νέο lead</Link></div></div>
       <Notice error={sp.error} info={okMsg} />
       <nav className="ld-tabs" aria-label="Προβολή">
         {VIEWS.map(([k, l, ic]) => (

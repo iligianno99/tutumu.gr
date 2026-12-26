@@ -11,7 +11,7 @@ import { H } from "../Bits";
 import { dismissMeta, linkMeta } from "./actions";
 import "../../admin.css";
 
-export const metadata: Metadata = { title: "Messenger & Instagram στο CRM", robots: { index: false } };
+export const metadata: Metadata = { title: "Μηνύματα Instagram & Messenger", robots: { index: false } };
 const when = (s: string) => new Date(s).toLocaleString("el-GR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Athens" });
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string; row?: string; q?: string }> }) {
@@ -33,22 +33,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   return (
     <div className="ld-d">
       <Link href="/diaxeirisi/leads" className="back"><Icon n="back" s={18} /> CRM</Link>
-      <h1>Messenger & Instagram στο CRM</h1>
-      <p className="lead">Τα μηνύματα της σελίδας Facebook και του Instagram του Tutumu γράφονται μόνα τους στο ιστορικό του lead. Ένας άγνωστος λογαριασμός μπαίνει πρώτα στο «Να αντιστοιχιστεί»: τον συνδέεις μία φορά με το lead του και μετά γράφεται αυτόματα. Το Instagram αντιστοιχίζεται μόνο του όταν το username ταιριάζει με το Instagram του lead.</p>
+      <h1>Μηνύματα Instagram & Messenger</h1>
+      <p className="lead">Μηνύματα στο Instagram/Messenger του Tutumu από λογαριασμούς που δεν είναι ακόμα σε lead. Σύνδεσε τον καθένα μία φορά με το lead του (εδώ ή από τη σελίδα του lead) και μετά γράφονται μόνα τους στο ιστορικό. Αν το username ταιριάζει με το Instagram ενός lead, συνδέεται αυτόματα.</p>
       <Notice error={sp.error} info={sp.ok ? "Συνδέθηκε με το lead." : undefined} />
-      <section className="panel">
-        <H i="flag">Κατάσταση</H>
-        <ol className="em-steps">
-          {step(!!s.has_secret, <>App secret στο Supabase Vault (<code>meta_app_secret</code>)</>)}
-          {step(!!s.has_ig_secret, <>Instagram app secret στο Supabase Vault (<code>meta_ig_app_secret</code>, από «API setup with Instagram login»: υπογράφει τα μηνύματα του Instagram)</>)}
-          {step(token, <>Token σελίδας στο Vercel (<code>META_PAGE_TOKEN</code>) για ονόματα και usernames</>)}
-          {step(!!status?.last_ok, status?.last_at ? <>Τελευταίο μήνυμα από το Meta: {when(status.last_at)}{status.last_ok ? "" : " · λάθος υπογραφή (έλεγξε το app secret)"}</> : <>Πρώτο μήνυμα από το Meta</>)}
-        </ol>
-        <h3 className="ld-h3"><Icon n="link" s={17} /> Για το Meta → Webhooks</h3>
-        <CopyLink url={`${INBOUND_BASE}/api/meta`} label="Callback URL" />
-        {s.verify_token ? <CopyLink url={s.verify_token} label="Verify token" /> : null}
-        <p className="meta">Callback URL και Verify token, και για Page και για Instagram. Πεδία: <b>messages</b> και <b>message_echoes</b>.</p>
-      </section>
       <section className="panel">
         <H i="user" n={inbox?.length ?? 0}>Να αντιστοιχιστεί</H>
         {inbox?.length ? (
@@ -70,6 +57,19 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
           ))}</ul>
         ) : <p className="meta">Τίποτα για αντιστοίχιση.</p>}
       </section>
+      <details className="panel">
+        <summary><H i="wrench">Ρύθμιση (τεχνικά)</H></summary>
+        <ol className="em-steps">
+          {step(!!s.has_secret, <>App secret στο Supabase Vault (<code>meta_app_secret</code>)</>)}
+          {step(!!s.has_ig_secret, <>Instagram app secret στο Supabase Vault (<code>meta_ig_app_secret</code>, από «API setup with Instagram login»: υπογράφει τα μηνύματα του Instagram)</>)}
+          {step(token, <>Token σελίδας στο Vercel (<code>META_PAGE_TOKEN</code>) για ονόματα και usernames</>)}
+          {step(!!status?.last_ok, status?.last_at ? <>Τελευταίο μήνυμα από το Meta: {when(status.last_at)}{status.last_ok ? "" : " · λάθος υπογραφή (έλεγξε το app secret)"}</> : <>Πρώτο μήνυμα από το Meta</>)}
+        </ol>
+        <h3 className="ld-h3"><Icon n="link" s={17} /> Για το Meta → Webhooks</h3>
+        <CopyLink url={`${INBOUND_BASE}/api/meta`} label="Callback URL" />
+        {s.verify_token ? <CopyLink url={s.verify_token} label="Verify token" /> : null}
+        <p className="meta">Callback URL και Verify token, και για Page και για Instagram. Πεδία: <b>messages</b> και <b>message_echoes</b>.</p>
+      </details>
     </div>
   );
 }

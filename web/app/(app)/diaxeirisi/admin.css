@@ -654,4 +654,4 @@ html:has(.jump){scroll-behavior:smooth}
 .mi-res{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.mi-res form{margin:0}
 .mi-skip{font-size:13px;padding:6px 10px}
 .pd-next-c{grid-template-columns:1fr!important;justify-items:end}
-.ld-in{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 12px}.ld-in a{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--line,#e3e5ef);border-radius:999px;font-size:13px;font-weight:600;color:inherit;text-decoration:none;background:#fff}.ld-in a.on{border-color:#d62976}.ld-in b{background:#d62976;color:#fff;border-radius:999px;padding:1px 8px;font-size:12px}
+.ld-msg b{background:#d62976;color:#fff;border-radius:999px;padding:0 7px;font-size:12px;line-height:18px}.mi-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.mi-acts form{margin:0}

@@ -15,6 +15,7 @@ import { fmtDate, today } from "@/lib/cars";
 import { deleteLead, linkBusiness, logContact, quickOutcome, setStage, updateLead } from "../actions";
 import LeadFields from "../LeadFields";
 import { Fact, H } from "../Bits";
+import { linkMeta, dismissMeta } from "../meta/actions";
 import HeatPick from "../HeatPick";
 import SocialMsg from "../SocialMsg";
 import Playbooks from "../Playbooks";
@@ -30,7 +31,7 @@ import "../../admin.css";
 export const metadata: Metadata = { title: "Lead" };
 
 type SP = { ok?: string; error?: string; edit?: string; xathike?: string; neapliromi?: string; plirothike?: string; doseis?: string; allagi?: string; plironei?: string; deal?: string; neadeal?: string; h?: string };
-const OKS: Record<string, string> = { pay_new: "Η πληρωμή αποθηκεύτηκε.", pay_paid: "Σημειώθηκε ως πληρωμένη.", pay_undo: "Η πληρωμή άνοιξε ξανά.", pay_split: "Χωρίστηκε σε δόσεις.", pay_saved: "Αποθηκεύτηκε.", pay_deleted: "Η πληρωμή διαγράφηκε.", new: "Το lead αποθηκεύτηκε. Στείλε του τον σύνδεσμο εγγραφής.", saved: "Αποθηκεύτηκε.", stage: "Το στάδιο άλλαξε.", log: "Η επαφή καταγράφηκε.", link: "Συνδέθηκε.", deal_new: "Η ευκαιρία αποθηκεύτηκε.", deal_saved: "Η ευκαιρία αποθηκεύτηκε.", deal_won: "Κερδήθηκε· ο πελάτης ενημερώθηκε.", deal_lost: "Σημειώθηκε ως χαμένη.", tomorrow: "Μετατέθηκε για αύριο.", week: "Μετατέθηκε για σε μία εβδομάδα.", noanswer: "Καταγράφηκε: δεν σήκωσε. Ξανά την επόμενη εργάσιμη." };
+const OKS: Record<string, string> = { pay_new: "Η πληρωμή αποθηκεύτηκε.", pay_paid: "Σημειώθηκε ως πληρωμένη.", pay_undo: "Η πληρωμή άνοιξε ξανά.", pay_split: "Χωρίστηκε σε δόσεις.", pay_saved: "Αποθηκεύτηκε.", pay_deleted: "Η πληρωμή διαγράφηκε.", new: "Το lead αποθηκεύτηκε. Στείλε του τον σύνδεσμο εγγραφής.", saved: "Αποθηκεύτηκε.", stage: "Το στάδιο άλλαξε.", log: "Η επαφή καταγράφηκε.", meta: "Συνδέθηκε: τα μηνύματα αυτού του λογαριασμού γράφονται πλέον εδώ.", link: "Συνδέθηκε.", deal_new: "Η ευκαιρία αποθηκεύτηκε.", deal_saved: "Η ευκαιρία αποθηκεύτηκε.", deal_won: "Κερδήθηκε· ο πελάτης ενημερώθηκε.", deal_lost: "Σημειώθηκε ως χαμένη.", tomorrow: "Μετατέθηκε για αύριο.", week: "Μετατέθηκε για σε μία εβδομάδα.", noanswer: "Καταγράφηκε: δεν σήκωσε. Ξανά την επόμενη εργάσιμη." };
 const ST_L: Record<string, string> = { active: "ενεργή", pending: "προς έγκριση", rejected: "απορρίφθηκε" };
 /** Upsell pricing: yearly or once, discount, and (yearly) what it costs until the next renewal. */
 function UpsellPricing({ id, d }: { id: string; d?: Deal }) {
@@ -75,11 +76,13 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const takenIds = new Set((taken ?? []).map((t) => t.business_id));
   const freeBiz = (free ?? []).filter((b) => !takenIds.has(b.id));
   const bookings = biz ? (await supabase.from("bookings").select("id", { count: "exact", head: true }).eq("business_id", biz.id).neq("status", "cancelled")).count ?? 0 : 0;
-  const [{ data: dl }, { data: hl }, { data: si }, { data: pl }] = await Promise.all([
+  const [{ data: dl }, { data: hl }, { data: si }, { data: pl }, { data: mi }, { data: soc }] = await Promise.all([
     supabase.from("deals").select(DEAL_COLS).eq("lead_id", id).order("created_at", { ascending: false }),
     l.business_id ? supabase.rpc("admin_business_health") : Promise.resolve({ data: [] }),
     supabase.from("subscription_items").select(SUB_COLS).eq("lead_id", id).order("created_at"),
     supabase.from("payments").select(PAY_COLS).eq("lead_id", id),
+    supabase.from("meta_inbox").select("id, platform, name, username, preview, last_at").order("last_at", { ascending: false }).limit(10),
+    supabase.from("lead_social_ids").select("platform, name, username").eq("lead_id", id),
   ]);
   const pays = (pl ?? []) as Payment[];
   const deals = (dl ?? []) as Deal[];
@@ -276,6 +279,24 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
           {customer ? dealsSec : null}
 
+          {mi?.length ? (
+            <section className="panel mi-lead">
+              <H i="chat" n={mi.length}>Μηνύματα χωρίς lead</H>
+              <p className="meta">Ήρθαν στο Instagram/Messenger του Tutumu από λογαριασμούς που δεν είναι ακόμα σε lead. Αν κάποιος είναι αυτή η επιχείρηση, πάτα «Είναι αυτό το lead»: το μήνυμα και όσα έρθουν μετά γράφονται εδώ.</p>
+              <ul className="em-log">{mi.map((x) => (
+                <li key={x.id}><span className={x.platform === "instagram" ? "em-ok mi-ig" : "em-ok mi-fb"}><Icon n={x.platform === "instagram" ? "instagram" : "facebook"} s={14} /></span>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <b>{x.name || (x.username ? "@" + x.username : "Άγνωστος λογαριασμός")}</b>{x.username && x.name ? <span className="meta"> @{x.username}</span> : null}
+                    <p className="mi-prev">{x.preview}</p>
+                    <div className="mi-acts">
+                      <form action={linkMeta}><Pending /><input type="hidden" name="inbox" value={x.id} /><input type="hidden" name="lead" value={l.id} /><input type="hidden" name="back" value="1" /><button className="btn ok sm"><Icon n="link" s={15} /> Είναι αυτό το lead</button></form>
+                      <form action={dismissMeta}><Pending /><input type="hidden" name="inbox" value={x.id} /><input type="hidden" name="back" value={l.id} /><button className="btn ghost sm">Δεν είναι lead</button></form>
+                    </div>
+                  </div></li>
+              ))}</ul>
+            </section>
+          ) : null}
+
           <section className="panel pd-comp" id="log">
             <form action={logContact} className="pd-log"><Pending /><input type="hidden" name="id" value={l.id} />
               <div className="pd-tabs" role="radiogroup" aria-label="Τρόπος">
@@ -369,7 +390,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
               <h3 className="ld-h3"><Icon n="link" s={17} /> Σύνδεσμος εγγραφής</h3>
               <CopyLink url={leadLink(l.token)} />
               <p className="meta">Όποιος γραφτεί από εδώ συνδέεται με αυτό το lead («Εγγραφή»).{l.consent === "cold" ? " Χωρίς άδεια για μηνύματα: μόνο προσωπικά." : ""}</p>
-              <p className="meta"><Icon n="mail" s={14} /> Τα email με Bcc ή προώθηση στο <b>{CRM_INBOX}</b> γράφονται μόνα τους στο ιστορικό. <Link href="/diaxeirisi/leads/email">Email στο CRM</Link> · <Link href="/diaxeirisi/leads/meta">Messenger & Instagram</Link></p>
+              <p className="meta"><Icon n="mail" s={14} /> Τα email με Bcc ή προώθηση στο <b>{CRM_INBOX}</b> γράφονται μόνα τους στο ιστορικό.{soc?.length ? <> Συνδεδεμένα: {soc.map((x) => `${x.platform === "instagram" ? "Instagram" : "Messenger"} ${x.username ? "@" + x.username : x.name ?? ""}`).join(", ")}: τα μηνύματά τους γράφονται εδώ.</> : null}</p>
               <details className="ld-pitch"><summary><Icon n="chat" s={16} /> Έτοιμο μήνυμα</summary><textarea readOnly rows={5} defaultValue={pitch(l)} aria-label="Έτοιμο μήνυμα" /></details>
             </section>
           ) : null}
