@@ -63,12 +63,22 @@ export default function FormHints() {
     };
     // Hidden helper inputs (brand, date) change without an input event of their own.
     const recheck = () => document.querySelectorAll<HTMLInputElement>("[aria-invalid=true]").forEach((el) => { if (el.validity.valid) clear(el); });
+    // An error message that appears inside a form (server answer shown in place) is scrolled into view.
+    const seen = new WeakSet<Element>();
+    const mo = new MutationObserver(() => {
+      document.querySelectorAll<HTMLElement>("p.err[role=alert]").forEach((el) => {
+        if (seen.has(el) || !el.offsetParent) return; seen.add(el);
+        el.scrollIntoView({ block: "center", behavior: "smooth" });
+      });
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
     document.addEventListener("invalid", onInvalid, true);
     document.addEventListener("input", onInput, true);
     document.addEventListener("change", onInput, true);
     const onClick = () => setTimeout(recheck, 0);
     document.addEventListener("click", onClick, true);
     return () => {
+      mo.disconnect();
       document.removeEventListener("invalid", onInvalid, true);
       document.removeEventListener("input", onInput, true);
       document.removeEventListener("change", onInput, true);

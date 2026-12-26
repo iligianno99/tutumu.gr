@@ -75,7 +75,9 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset, st
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
+    const form = e.currentTarget, ph = form.elements.namedItem("phone") as HTMLInputElement | null, em = form.elements.namedItem("email") as HTMLInputElement | null;
+    if (ph && !ph.value.trim() && !em?.value.trim()) { ph.setCustomValidity("Γράψε κινητό ή email, για να του στείλεις την πρόσκληση."); form.reportValidity(); return; }
+    const f = new FormData(form);
     const sname = services.find((s) => s.id === f.get("service"))?.name;
     f.set("summary", type === "booking"
       ? `ραντεβού${sname ? ` για «${sname}»` : ""} στις ${fmtDate(day).slice(0, 5)}, ${win ? `${win.label} ${win.start}–${win.end}` : time}`
@@ -140,8 +142,8 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset, st
               <label htmlFor="ne-name">Όνομα πελάτη</label>
               <input id="ne-name" name="name" autoFocus required maxLength={80} placeholder="π.χ. Γιώργος Παπαδόπουλος" />
               <div className="two">
-                <div><label htmlFor="ne-phone">Κινητό</label><input id="ne-phone" type="tel" autoComplete="off" name="phone" inputMode="tel" maxLength={20} defaultValue={isEmail || plateQ ? "" : q.trim()} placeholder="69…" /></div>
-                <div><label htmlFor="ne-email">Email</label><input id="ne-email" name="email" type="email" maxLength={120} defaultValue={isEmail ? q.trim() : ""} placeholder="προαιρετικό" /></div>
+                <div><label htmlFor="ne-phone">Κινητό</label><input id="ne-phone" type="tel" onInput={(e) => e.currentTarget.setCustomValidity("")} autoComplete="off" name="phone" inputMode="tel" maxLength={20} defaultValue={isEmail || plateQ ? "" : q.trim()} placeholder="69…" /></div>
+                <div><label htmlFor="ne-email">Email</label><input id="ne-email" onInput={() => (document.getElementById("ne-phone") as HTMLInputElement | null)?.setCustomValidity("")} name="email" type="email" maxLength={120} defaultValue={isEmail ? q.trim() : ""} placeholder="προαιρετικό" /></div>
               </div>
               <label><span className="ne-n">2</span> Αυτοκίνητο</label>
             </>
@@ -179,11 +181,11 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset, st
 
           {type === "booking" ? (
             <>
-              <input type="hidden" name="day" value={day} /><input type="hidden" name="time" value={time} />
               <label>Μέρα</label>
               <div className="days">{days.map((d) => (
                 <button type="button" key={d} className={d === day ? "on" : undefined} onClick={() => { setDay(d); setTime(""); }}><small>{dayShort(d)}</small><b>{dayNum(d)}</b></button>
               ))}</div>
+              <input className="vh-req" name="day" value={day} onChange={() => {}} required inputMode="none" tabIndex={-1} aria-label="Μέρα" data-err="Διάλεξε μέρα." />
               {wmode ? (
                 <>
                   <label>Χρονικό παράθυρο</label>
@@ -204,6 +206,7 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset, st
                   ) : <p className="meta">Δεν υπάρχει ελεύθερη ώρα αυτή τη μέρα.</p>}
                 </>
               )}
+              <input className="vh-req" name="time" value={time} onChange={() => {}} required inputMode="none" tabIndex={-1} aria-label="Ώρα" data-err={wmode ? "Διάλεξε χρονικό παράθυρο." : "Διάλεξε ώρα."} />
               {atCustomer && (
                 <>
                   <label htmlFor="ne-address">Διεύθυνση πελάτη</label>
