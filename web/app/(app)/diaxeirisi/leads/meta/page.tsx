@@ -34,7 +34,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
       <p className="lead">Μηνύματα στο Instagram/Messenger του Tutumu από λογαριασμούς που δεν είναι ακόμα σε lead. Σύνδεσε τον καθένα μία φορά με το lead του (εδώ ή από τη σελίδα του lead) και μετά γράφονται μόνα τους στο ιστορικό. Αν το username ταιριάζει με το Instagram ενός lead, συνδέεται αυτόματα.</p>
       <Notice error={sp.error} info={sp.ok ? "Συνδέθηκε με το lead." : undefined} />
       <section className="panel">
-        <H i="user" n={inbox?.length ?? 0}>Να αντιστοιχιστεί</H>
+        <H i="user" n={inbox?.length ?? 0}>Χρειάζεται αντιστοίχιση</H>
         {inbox?.length ? (
           <ul className="em-log">{inbox.map((x) => (
             <li key={x.id}><span className={x.platform === "instagram" ? "em-ok mi-ig" : "em-ok mi-fb"}><Icon n={x.platform === "instagram" ? "instagram" : "facebook"} s={14} /></span>
@@ -51,8 +51,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
           ))}</ul>
         ) : <p className="meta">Τίποτα για αντιστοίχιση.</p>}
       </section>
-      <details className="panel">
-        <summary><H i="wrench">Τεχνικές ρυθμίσεις</H></summary>
+      <details className="panel mt-det">
+        <summary><H i="wrench">Τεχνικές ρυθμίσεις</H><span className="mt-chev"><Icon n="chevron" s={18} /></span></summary>
         <ol className="em-steps">
           {step(!!s.has_secret, <>App secret στο Supabase Vault (<code>meta_app_secret</code>)</>)}
           {step(!!s.has_ig_secret, <>Instagram app secret στο Supabase Vault (<code>meta_ig_app_secret</code>, από «API setup with Instagram login»: υπογράφει τα μηνύματα του Instagram)</>)}
