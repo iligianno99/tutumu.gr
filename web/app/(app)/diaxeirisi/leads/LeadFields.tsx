@@ -7,7 +7,7 @@ import DupCheck from "./DupCheck";
 
 // The lead form fields, shared by "new lead" and "edit". A new lead asks the essentials first (fast on a phone outside the shop)
 // and folds the rest under «Περισσότερα στοιχεία»; it also checks for duplicates while typing.
-export default function LeadFields({ l, areas = [], init }: { l?: Lead; areas?: string[]; init?: { name?: string; source?: string; instagram?: string; notes?: string } }) {
+export default function LeadFields({ l, areas = [], init, meta }: { l?: Lead; areas?: string[]; init?: { name?: string; source?: string; instagram?: string; notes?: string }; meta?: number }) {
   const quick = !l;
   const needNext = !l || (isOpen(l.stage) && l.stage !== "new");
   const essentials = (
@@ -19,7 +19,7 @@ export default function LeadFields({ l, areas = [], init }: { l?: Lead; areas?: 
         <div><label className="ld-lbl" htmlFor="area"><Icon n="pin" s={15} /> Περιοχή</label><input id="area" name="area" list="ld-areas" defaultValue={l?.area ?? ""} placeholder="π.χ. Χαλάνδρι" /></div>
       </div>
       {areas.length ? <datalist id="ld-areas">{areas.map((a) => <option key={a} value={a} />)}</datalist> : null}
-      {quick ? <DupCheck /> : null}
+      {quick ? <DupCheck meta={meta} /> : null}
       <div className="two">
         <div><label className="ld-lbl" htmlFor="type"><Icon n="wrench" s={15} /> Είδος</label>
           <select id="type" name="type" defaultValue={l?.type ?? ""}><option value="">—</option>{BUSINESS_TYPES.map((t) => <option key={t}>{t}</option>)}</select></div>

@@ -8,11 +8,12 @@ export async function linkMeta(fd: FormData) {
   await requireRole("admin");
   const supabase = await createClient();
   const lead = String(fd.get("lead") ?? "");
-  const { error } = await supabase.rpc("meta_link", { p_inbox: Number(fd.get("inbox")), p_lead: lead });
-  const back = fd.get("back") ? `/diaxeirisi/leads/${lead}` : "/diaxeirisi/leads/meta";
+  const toLead = !!(fd.get("back") || fd.get("meta")); // from the lead page, or from the new-lead form's duplicate warning
+  const { error } = await supabase.rpc("meta_link", { p_inbox: Number(fd.get("inbox") ?? fd.get("meta")), p_lead: lead });
+  const back = toLead ? `/diaxeirisi/leads/${lead}` : "/diaxeirisi/leads/meta";
   if (error) redirect(back + "?error=" + encodeURIComponent(error.message));
   revalidatePath(`/diaxeirisi/leads/${lead}`);
-  redirect(fd.get("back") ? `${back}?ok=meta#log` : `${back}?ok=1`);
+  redirect(toLead ? `${back}?ok=meta#log` : `${back}?ok=1`);
 }
 
 export async function dismissMeta(fd: FormData) {

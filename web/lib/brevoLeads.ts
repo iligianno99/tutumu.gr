@@ -2,7 +2,7 @@ import "server-only";
 import { fetchAll } from "@/lib/fetchAll";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-// «Συγχρονισμός Brevo»: takes the most recent sent email campaign and reads, for the CRM leads that were emailed
+// «Συγχρονισμός Brevo»: takes the email campaign the admin picks (default: the most recent sent one) and reads, for the CRM leads that were emailed
 // (a lead event of kind «email»), what each one did in that campaign only. It warms them up: opened → «Κανονικό» (only from «Κρύο»), clicked → «Ζεστό». Heat never goes down.
 // An unsubscribe or a blocked address sets «do_not_contact»; a hard bounce is noted once.
 const API = "https://api.brevo.com/v3";
@@ -13,13 +13,29 @@ type Lead = { id: string; email: string; heat: string; do_not_contact: boolean }
 
 export type BrevoSync = { campaign?: string; checked: number; opened: number; clicked: number; warmed: number; hot: number; unsub: number; bounced: number; missing: number; error?: string };
 
-export async function syncLeadsFromBrevo(supabase: SupabaseClient): Promise<BrevoSync> {
+export type BrevoCampaign = { id: number; name: string; sentDate?: string };
+
+/** The latest sent email campaigns, newest first (for the campaign picker of «Συγχρονισμός Brevo»). */
+export async function listSentCampaigns(limit = 15): Promise<{ campaigns: BrevoCampaign[]; error?: string }> {
+  const key = process.env.BREVO_API_KEY;
+  if (!key) return { campaigns: [], error: "Λείπει το BREVO_API_KEY." };
+  const r = await fetch(`${API}/emailCampaigns?status=sent&limit=${limit}&sort=desc&excludeHtmlContent=true`, { headers: { "api-key": key, accept: "application/json" }, cache: "no-store" });
+  if (!r.ok) return { campaigns: [], error: `Brevo ${r.status}` };
+  const j = (await r.json()) as { campaigns?: BrevoCampaign[] };
+  return { campaigns: (j.campaigns ?? []).map(({ id, name, sentDate }) => ({ id, name, sentDate })) };
+}
+
+/** campaignId: the campaign the admin picked; without it, the most recent sent one. */
+export async function syncLeadsFromBrevo(supabase: SupabaseClient, campaignId?: number): Promise<BrevoSync> {
   const out: BrevoSync = { checked: 0, opened: 0, clicked: 0, warmed: 0, hot: 0, unsub: 0, bounced: 0, missing: 0 };
   const key = process.env.BREVO_API_KEY;
   if (!key) return { ...out, error: "Λείπει το BREVO_API_KEY." };
-  const cr = await fetch(`${API}/emailCampaigns?status=sent&limit=1&sort=desc&excludeHtmlContent=true`, { headers: { "api-key": key, accept: "application/json" }, cache: "no-store" });
+  const cr = campaignId
+    ? await fetch(`${API}/emailCampaigns/${campaignId}?excludeHtmlContent=true`, { headers: { "api-key": key, accept: "application/json" }, cache: "no-store" })
+    : await fetch(`${API}/emailCampaigns?status=sent&limit=1&sort=desc&excludeHtmlContent=true`, { headers: { "api-key": key, accept: "application/json" }, cache: "no-store" });
   if (!cr.ok) return { ...out, error: `Brevo ${cr.status}` };
-  const camp = ((await cr.json()) as { campaigns?: { id: number; name: string }[] }).campaigns?.[0];
+  const cj = (await cr.json()) as { id?: number; name?: string; campaigns?: { id: number; name: string }[] };
+  const camp = campaignId ? (cj.id ? { id: cj.id, name: cj.name ?? "" } : undefined) : cj.campaigns?.[0];
   if (!camp) return { ...out, error: "Δεν βρέθηκε σταλμένη καμπάνια." };
   const campId = camp.id, campName = camp.name;
   out.campaign = campName;

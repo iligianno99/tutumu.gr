@@ -32,7 +32,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
       <Notice error={error} />
       <form action={createLead} className="panel"><Pending />
         {mi ? <input type="hidden" name="meta" value={mi.id} /> : null}
-        <LeadFields areas={areas} init={init} />
+        <LeadFields areas={areas} init={init} meta={mi?.id} />
         <button className="btn full" style={{ marginTop: 14 }}><Icon n="check" s={18} /> Αποθήκευση</button>
       </form>
 

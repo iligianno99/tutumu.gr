@@ -5,10 +5,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth";
-import { STAGES, KINDS, CONSENT, LOST_L, PLATFORM_L, HEAT_L, isOpen, nameKey, phoneKey, spreadDates, SOURCES } from "@/lib/leads";
+import { STAGES, KINDS, CONSENT, LOST_L, PLATFORM_L, HEAT_L, isOpen, nameKey, phoneKey, spreadDates, SOURCES, socialHandle } from "@/lib/leads";
 import { addDays } from "@/lib/bookings";
 import { today } from "@/lib/cars";
-import { syncLeadsFromBrevo } from "@/lib/brevoLeads";
+import { listSentCampaigns, syncLeadsFromBrevo } from "@/lib/brevoLeads";
 import { PLAN_PRICE } from "@/lib/deals";
 
 const s = (f: FormData, k: string, max = 300) => String(f.get(k) ?? "").trim().slice(0, max);
@@ -44,7 +44,7 @@ export async function createLead(f: FormData) {
   if (!row.name) back(here, "Συμπλήρωσε το όνομα της επιχείρησης.");
   if (!row.next_at) back(here, NO_NEXT);
   if (f.get("force") !== "on") {
-    const dup = await duplicates(row.name, row.phone);
+    const dup = await duplicates(row.name, row.phone, undefined, row.instagram);
     if (dup.length) back(here, `Υπάρχει ήδη: ${dup.map((d) => d.name).join(", ")}. Αν είναι άλλη επιχείρηση, τσέκαρε «Είναι διαφορετική επιχείρηση».`);
   }
   const supabase = await createClient();
@@ -182,20 +182,20 @@ export async function deleteLead(f: FormData) {
 }
 
 /** Existing leads with the same phone (last 10 digits) or the same / containing name. */
-async function duplicates(name: string, phone: string | null, exclude?: string) {
-  const n = nameKey(name), p = phoneKey(phone);
-  if (n.length < 3 && p.length < 8) return [];
+async function duplicates(name: string, phone: string | null, exclude?: string, instagram?: string | null) {
+  const n = nameKey(name), p = phoneKey(phone), ig = (socialHandle(instagram, "instagram") ?? "").toLowerCase();
+  if (n.length < 3 && p.length < 8 && ig.length < 2) return [];
   const supabase = await createClient();
-  const { data } = { data: await fetchAll((a, b) => supabase.from("leads").select("id, name, area, phone, stage").order("id").range(a, b)) };
-  return (data ?? []).filter((d) => d.id !== exclude && ((p.length >= 8 && phoneKey(d.phone) === p)
+  const { data } = { data: await fetchAll((a, b) => supabase.from("leads").select("id, name, area, phone, stage, instagram").order("id").range(a, b)) };
+  return (data ?? []).filter((d) => d.id !== exclude && ((ig.length >= 2 && (socialHandle(d.instagram, "instagram") ?? "").toLowerCase() === ig) || (p.length >= 8 && phoneKey(d.phone) === p)
     || (n.length >= 3 && (nameKey(d.name) === n || (n.length >= 6 && nameKey(d.name).includes(n)) || (nameKey(d.name).length >= 6 && n.includes(nameKey(d.name))))))).slice(0, 5)
     .map(({ id, name, area, stage }) => ({ id, name, area, stage }));
 }
 
 /** Live duplicate check while typing a new lead. */
-export async function findDuplicates(name: string, phone: string) {
+export async function findDuplicates(name: string, phone: string, instagram = "") {
   await requireRole("admin");
-  return duplicates(String(name).slice(0, 160), String(phone).slice(0, 30));
+  return duplicates(String(name).slice(0, 160), String(phone).slice(0, 30), undefined, String(instagram).slice(0, 200));
 }
 
 /** Pipeline board: move a lead to another open stage (not lost, not paying: those need details). */
@@ -304,11 +304,18 @@ export async function startBatch(f: FormData) {
 }
 
 /** «Ενημέρωση από Brevo»: opened → Κανονικό, clicked → Ζεστό, unsubscribed → do not contact. */
-export async function syncBrevo() {
+export async function syncBrevo(f?: FormData) {
   await requireRole("admin");
   const supabase = await createClient();
-  const r = await syncLeadsFromBrevo(supabase);
+  const cid = Number(f?.get("campaign")) || undefined;
+  const r = await syncLeadsFromBrevo(supabase, cid);
   revalidatePath("/diaxeirisi/leads", "layout");
   if (r.error) back("/diaxeirisi/leads", `Το Brevo δεν απάντησε: ${r.error}`);
   redirect(`/diaxeirisi/leads?c=${encodeURIComponent(r.campaign ?? "")}&ok=brevo_${r.checked}_${r.opened}_${r.clicked}_${r.warmed}_${r.hot}_${r.unsub}_${r.bounced}`);
+}
+
+/** Campaign picker of «Συγχρονισμός Brevo». */
+export async function brevoCampaigns() {
+  await requireRole("admin");
+  return listSentCampaigns();
 }
