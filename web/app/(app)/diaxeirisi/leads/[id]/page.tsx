@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
@@ -8,7 +9,7 @@ import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
 import CopyLink from "@/components/CopyLink";
 import DateInput from "@/components/DateInput";
-import { CONSENT, KINDS, KIND_ICON, KIND_L, LEAD_COLS, SOURCE_ICON, platformsText, LOST_REASONS, RECONTACT, STAGES, STAGE_L, aging, contactLinks, socialLinks, isOpen, isPool, leadLink, pageLink, mapsLink, pitch, stageIx, type Lead } from "@/lib/leads";
+import { CONSENT, KINDS, KIND_ICON, KIND_L, LEAD_COLS, SOURCE_ICON, STAGE_ICON, platformsText, LOST_REASONS, RECONTACT, STAGES, STAGE_L, aging, contactLinks, socialLinks, isOpen, isPool, leadLink, pageLink, mapsLink, pitch, socialHandle, stageIx, type Lead } from "@/lib/leads";
 import { fmtDate, today } from "@/lib/cars";
 import { deleteLead, linkBusiness, logContact, quickOutcome, setStage, updateLead } from "../actions";
 import LeadFields from "../LeadFields";
@@ -102,7 +103,23 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const hf = HF.find(([k]) => k === (sp.h ?? "")) ?? HF[0];
   const shown = (events ?? []).filter((e) => hf[2](e.kind));
   const nextTone = !l.next_at ? "" : l.next_at < now ? "late" : l.next_at === now ? "today" : "";
-  const contacts: [keyof typeof links, string, IconName][] = [["call", "Κλήση", "phone"], ["viber", "Viber", "chat"], ["whatsapp", "WhatsApp", "chat"], ["sms", "SMS", "chat"], ["email", "Email", "mail"]];
+  const so = socialLinks(l);
+  const social = (k: "messenger" | "instagram" | "tiktok", label: string, icon: IconName) => so[k].known ? <SocialMsg text={pitch(l)} items={[{ k, label, icon, ...so[k] }]} /> : null;
+  const cbtn = (k: keyof ReturnType<typeof contactLinks>, label: string, ic: IconName) => links[k] ? <a key={k} className="btn ghost sm" href={links[k]} target={k === "whatsapp" ? "_blank" : undefined} rel="noopener" title={label}><Icon n={ic} s={16} /> {label}</a> : null;
+  const handle = (v: string | null, h: "facebook" | "instagram" | "tiktok") => { const x = socialHandle(v, h); return x ? `@${x}` : v; };
+  const rows: [IconName, string, string | null, ReactNode?][] = [
+    ["phone", "Τηλέφωνο", l.phone, <>{cbtn("call", "Κλήση", "phone")}{cbtn("viber", "Viber", "viber")}{cbtn("whatsapp", "WhatsApp", "whatsapp")}{cbtn("sms", "SMS", "chat")}
+      {isOpen(l.stage) && l.phone ? <form action={quickOutcome}><Pending /><input type="hidden" name="id" value={l.id} /><input type="hidden" name="o" value="noanswer" /><input type="hidden" name="back" value="lead" /><button className="btn ghost sm ld-noans"><Icon n="phoneoff" s={16} /> Δεν σήκωσε</button></form> : null}</>],
+    ["mail", "Email", l.email, cbtn("email", "Email", "mail")],
+    ["pin", "Διεύθυνση", l.address], ["globe", "Ιστοσελίδα", l.website],
+    ["facebook", "Facebook", handle(l.facebook, "facebook"), social("messenger", "Μήνυμα", "facebook")],
+    ["instagram", "Instagram", handle(l.instagram, "instagram"), social("instagram", "Μήνυμα", "instagram")],
+    ["tiktok", "TikTok", handle(l.tiktok, "tiktok"), social("tiktok", "Μήνυμα", "tiktok")],
+    ["store", "Ανταγωνιστές", l.platforms?.length ? platformsText(l) : null],
+    ["shield", "Άδεια", CONSENT[l.consent] + (l.consent_note ? ` (${l.consent_note})` : "")],
+    ["euro", "Πακέτο", l.plan ? `${l.plan}${yearly(items) ? ` · ${eur(yearly(items))}/χρόνο` : ""}` : null],
+    ["note", "Σημειώσεις", l.notes], ["clock", "Καταχώριση", fmtDate(l.created_at.slice(0, 10))],
+  ];
 
   return (
     <div className="ld-d pd">
@@ -129,7 +146,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         {STAGES.map((s, i) => {
           const done = l.stage !== "lost" && i <= cur;
           const d = daysIn(s.k);
-          const label = <><b>{s.l}</b><small>{i === cur ? `${d} ${d === 1 ? "μέρα" : "μέρες"}` : done ? `${d}μ` : ""}</small></>;
+          const label = <><b><Icon n={done && i !== cur ? "check" : STAGE_ICON[s.k]} s={14} /> {s.l}</b><small>{i === cur ? `${d} ${d === 1 ? "μέρα" : "μέρες"}` : done ? `${d}μ` : ""}</small></>;
           return (
             <li key={s.k} className={`${done ? "done" : ""}${i === cur ? " cur" : ""}${i === cur && age.tone ? ` ${age.tone}` : ""}`} title={s.d}>
               {s.k === "paying" && l.stage !== "paying" ? <Link href={`/diaxeirisi/leads/${l.id}?plironei=1#stage-pay`}>{label}</Link> : (
@@ -181,17 +198,6 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           ) : null}
 
           <section className="panel pd-comp" id="log">
-            {!blocked ? (
-              <div className="pd-acts">
-                {contacts.map(([k, label, ic]) => links[k] ? <a key={k} className="btn ghost sm" href={links[k]} target={k === "whatsapp" ? "_blank" : undefined} rel="noopener"><Icon n={ic} s={17} /> {label}</a> : null)}
-                <SocialMsg text={pitch(l)} items={(() => { const so = socialLinks(l); return [
-                  { k: "messenger", label: "Facebook", icon: "facebook" as IconName, ...so.messenger },
-                  { k: "instagram", label: "Instagram", icon: "instagram" as IconName, ...so.instagram },
-                  { k: "tiktok", label: "TikTok", icon: "tiktok" as IconName, ...so.tiktok }]; })()} />
-                {isOpen(l.stage) && l.phone ? <form action={quickOutcome}><Pending /><input type="hidden" name="id" value={l.id} /><input type="hidden" name="o" value="noanswer" /><input type="hidden" name="back" value="lead" /><button className="btn ghost sm ld-noans"><Icon n="phoneoff" s={17} /> Δεν σήκωσε</button></form> : null}
-                {!l.phone && !l.email ? <p className="meta">Πρόσθεσε τηλέφωνο ή email για να επικοινωνήσεις.</p> : null}
-              </div>
-            ) : null}
             <form action={logContact} className="pd-log"><Pending /><input type="hidden" name="id" value={l.id} />
               <div className="pd-tabs" role="radiogroup" aria-label="Τρόπος">
                 {KINDS.map(([k, label], i) => <label key={k}><input type="radio" name="kind" value={k} defaultChecked={i === 0} /><span><Icon n={KIND_ICON[k]} s={15} /> {label}</span></label>)}
@@ -313,10 +319,10 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <aside className="pd-side">
           <section className="panel">
             <div className="ld-h"><H i="info">Στοιχεία</H>{sp.edit ? null : <Link className="btn ghost sm" href={`/diaxeirisi/leads/${l.id}?edit=1`}><Icon n="edit" s={16} /> Αλλαγή</Link>}</div>
-          <dl className="ld-dl">
-            {([["phone", "Τηλέφωνο", l.phone], ["mail", "Email", l.email], ["pin", "Διεύθυνση", l.address], ["globe", "Ιστοσελίδα", l.website], ["facebook", "Facebook", l.facebook], ["instagram", "Instagram", l.instagram], ["tiktok", "TikTok", l.tiktok], ["store", "Ανταγωνιστές", l.platforms?.length ? platformsText(l) : null], ["shield", "Άδεια", CONSENT[l.consent] + (l.consent_note ? ` (${l.consent_note})` : "")], ["cal", "Επόμενη ενέργεια", l.next_action ? `${l.next_action}${l.next_at ? ` · ${fmtDate(l.next_at)}` : ""}` : l.next_at ? fmtDate(l.next_at) : null], ["euro", "Πακέτο", l.plan ? `${l.plan}${yearly(items) ? ` · ${eur(yearly(items))}/χρόνο` : ""}` : null], ["note", "Σημειώσεις", l.notes], ["clock", "Καταχώριση", fmtDate(l.created_at.slice(0, 10))]] as [IconName, string, string | null][])
-              .filter(([, , v]) => v).map(([ic, k, v]) => <div key={k}><dt><Icon n={ic} s={15} /> {k}</dt><dd>{v}</dd></div>)}
+          <dl className="ld-dl pd-dl">
+            {rows.filter(([, , v]) => v).map(([ic, k, v, extra]) => <div key={k}><dt><Icon n={ic} s={15} /> {k}</dt><dd>{v}{extra && !blocked ? <span className="pd-ca">{extra}</span> : null}</dd></div>)}
           </dl>
+          {!blocked && !l.phone && !l.email ? <p className="meta">Πρόσθεσε τηλέφωνο ή email για να επικοινωνήσεις.</p> : null}
           </section>
 
       <section className="panel">

@@ -624,3 +624,6 @@ html:has(.jump){scroll-behavior:smooth}
 .pd-side .ld-dl div{grid-template-columns:110px 1fr}
 .pd-pb>summary{cursor:pointer;list-style:none}.pd-pb>summary::-webkit-details-marker{display:none}
 .pd-stagef{margin-bottom:14px}
+.pd-dl dd{display:grid;gap:6px;justify-items:start}
+.pd-ca{display:flex;flex-wrap:wrap;gap:6px}.pd-ca form{margin:0}.pd-ca .btn{padding:6px 10px;font-size:13px}.pd-ca .ld-copied{flex-basis:100%;margin:0}
+.pd-pipe b{display:inline-flex;align-items:center;gap:5px}.pd-pipe b svg{flex:none}
