@@ -87,7 +87,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const sub = renewalLines(items);
   const planItem = items.find((i) => i.kind === "plan" && !i.ended_on);
   const health = ((hl ?? []) as Health[]).find((h) => h.business_id === l.business_id);
-  const showDeals = !!l.business_id || l.stage === "paying" || deals.length > 0;
+  // Renewals, upselling and payments belong to customers: a lead still in Sales (even signed up and using the app) shows none.
+  const showDeals = l.stage === "paying" || deals.length > 0;
   const links = contactLinks(l);
   const cur = stageIx(l.stage);
   const now = today();
@@ -126,116 +127,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     ["note", "Σημειώσεις", l.notes], ["clock", "Καταχώριση", fmtDate(l.created_at.slice(0, 10))],
   ];
 
-  return (
-    <div className="ld-d pd">
-      <Link href="/diaxeirisi/leads" className="back"><Icon n="back" s={18} /> CRM</Link>
-      <header className="pd-head">
-        <div className="pd-title">
-          <h1>{l.name}</h1>
-        </div>
-        <div className="pd-won">
-          <HeatPick id={l.id} k={l.heat} />
-          {l.stage !== "paying" ? <Link className="btn ok sm" href={`/diaxeirisi/leads/${l.id}?plironei=1#stage-pay`}><Icon n="euro" s={16} /> Πελάτης</Link> : <span className="pd-badge ok"><Icon n="check" s={15} /> Πελάτης</span>}
-          {l.stage !== "lost" ? <Link className="btn no sm" href={`/diaxeirisi/leads/${l.id}?xathike=1#lost`}><Icon n="x" s={16} /> Χάθηκε</Link> : <span className="pd-badge no"><Icon n="x" s={15} /> Χάθηκε</span>}
-        </div>
-      </header>
-
-      <ol className={`pd-pipe${l.stage === "lost" ? " lost" : ""}`} aria-label="Στάδιο">
-        {STAGES.map((s, i) => {
-          const done = l.stage !== "lost" && i <= cur;
-          const d = daysIn(s.k);
-          const label = <><b><Icon n={done && i !== cur ? "check" : STAGE_ICON[s.k]} s={14} /> {s.l}</b><small>{i === cur ? `${d} ${d === 1 ? "μέρα" : "μέρες"}` : done ? `${d}μ` : ""}</small></>;
-          return (
-            <li key={s.k} className={`${done ? "done" : ""}${i === cur ? " cur" : ""}${i === cur && age.tone ? ` ${age.tone}` : ""}`} title={s.d}>
-              {s.k === "paying" && l.stage !== "paying" ? <Link href={`/diaxeirisi/leads/${l.id}?plironei=1#stage-pay`}>{label}</Link> : (
-                <form action={setStage}><Pending /><input type="hidden" name="id" value={l.id} /><input type="hidden" name="stage" value={s.k} /><button disabled={i === cur}>{label}</button></form>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-      <Notice error={sp.error} info={sp.ok ? OKS[sp.ok] : undefined} />
-      {blocked ? <p className="err"><Icon n="phoneoff" s={16} /> Ζήτησε να μην επικοινωνήσουμε ξανά. Οι ενέργειες επικοινωνίας είναι κρυφές.</p> : null}
-      {sp.plironei || sp.xathike || l.stage === "lost" ? <section className="panel pd-stagef">
-        {sp.plironei ? (
-          <form action={setStage} className="ld-sub" id="stage-pay"><Pending /><input type="hidden" name="id" value={l.id} /><input type="hidden" name="stage" value="paying" />
-            <div className="two"><div><label htmlFor="pplan">Πακέτο</label><input id="pplan" name="plan" defaultValue={planItem?.title ?? l.plan ?? "Pro"} maxLength={80} /></div>
-              <div><label htmlFor="pprice">Τιμή τον χρόνο (ευρώ)</label><input id="pprice" name="price" inputMode="decimal" defaultValue={planItem?.price ?? PLAN_PRICE} /></div></div>
-            <div className="two"><div><label htmlFor="pdisc">Έκπτωση % (κάθε χρόνο)</label><input id="pdisc" name="discount_pct" inputMode="decimal" defaultValue={planItem?.discount_pct || ""} placeholder="0" /></div>
-              <div><label htmlFor="pstart">Ξεκίνησε στις</label><DateInput id="pstart" name="starts_on" defaultValue={planItem?.starts_on ?? now} /></div></div>
-            <label htmlFor="pren">Ανανέωση στις (κενό = ένας χρόνος μετά)</label><DateInput id="pren" name="renews_at" defaultValue={l.renews_at ?? ""} />
-            <p className="meta">Η συνδρομή είναι πάντα ετήσια. 45 μέρες πριν την ανανέωση, ο πελάτης μπαίνει μόνος του στο pipeline «Renewals» με το ποσό της επόμενης χρονιάς.</p>
-            <button className="btn sm ok"><Icon n="euro" s={16} /> Έγινε πελάτης</button>
-          </form>
-        ) : null}
-        {l.stage === "lost" ? <p className="err"><Icon n="x" s={15} /> Χάθηκε{l.lost_at ? ` στις ${fmtDate(l.lost_at.slice(0, 10))}` : ""}: {l.lost_reason}{l.next_at ? ` · επανεπικοινωνία ${fmtDate(l.next_at)}` : ""}</p> : sp.xathike ? (
-          <form action={setStage} className="ld-sub" id="lost"><Pending /><input type="hidden" name="id" value={l.id} /><input type="hidden" name="stage" value="lost" />
-            <fieldset className="ld-fs"><legend>Γιατί χάθηκε;</legend>
-              <div className="chips ld-kinds">{LOST_REASONS.map(([k, t]) => <label key={k} className="chip"><input type="radio" name="lost_code" value={k} required /> {t}</label>)}</div>
-            </fieldset>
-            <label htmlFor="lost_reason">Λεπτομέρειες (προαιρετικά)</label><input id="lost_reason" name="lost_reason" maxLength={300} placeholder="π.χ. του φαίνεται ακριβό το Pro" />
-            <label htmlFor="recontact">Να το ξαναδοκιμάσουμε;</label>
-            <select id="recontact" name="recontact" defaultValue="90">{RECONTACT.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select>
-            <p className="meta">Τα χαμένα leads συχνά επιστρέφουν: η επανεπικοινωνία εμφανίζεται στο «Σήμερα» την ημέρα της.</p>
-            <button className="btn sm danger"><Icon n="x" s={16} /> Σήμανση ως χαμένο</button>
-          </form>
-        ) : null}
-        {l.stage === "lost" ? <p className="meta">Πάτα ένα στάδιο στη μπάρα για να το ανοίξεις ξανά.</p> : null}
-      </section> : null}
-
-      <div className="pd-grid">
-        <main className="pd-main">
-          {sp.edit ? (
-            <section className="panel">
-              <H i="edit">Αλλαγή στοιχείων</H>
-              <form action={updateLead}><Pending /><input type="hidden" name="id" value={l.id} />
-                <LeadFields l={l} />
-                <div className="row" style={{ gap: 8, marginTop: 14 }}><button className="btn">Αποθήκευση</button><Link className="btn no" href={`/diaxeirisi/leads/${l.id}`}>Άκυρο</Link></div>
-              </form>
-            </section>
-          ) : null}
-
-          <section className="panel pd-comp" id="log">
-            <form action={logContact} className="pd-log"><Pending /><input type="hidden" name="id" value={l.id} />
-              <div className="pd-tabs" role="radiogroup" aria-label="Τρόπος">
-                {KINDS.map(([k, label], i) => <label key={k}><input type="radio" name="kind" value={k} defaultChecked={i === 0} /><span><Icon n={KIND_ICON[k]} s={15} /> {label}</span></label>)}
-              </div>
-              <textarea id="body" name="body" rows={3} aria-label="Τι ειπώθηκε" placeholder="Τι ειπώθηκε; π.χ. Ενδιαφέρεται, να ξαναπάρω μετά τις γιορτές" />
-              <div className="pd-next">
-                <div><label htmlFor="lnext">Επόμενη ενέργεια</label><input id="lnext" name="next_action" defaultValue={l.next_action ?? ""} placeholder="π.χ. Παρουσίαση στο συνεργείο" /></div>
-                <div><label htmlFor="lnext_at">Πότε</label><DateInput id="lnext_at" name="next_at" defaultValue={l.next_at && l.next_at > now ? l.next_at : ""} min={now} required={isOpen(l.stage)} /></div>
-                <button className="btn"><Icon n="check" s={18} /> Καταγραφή</button>
-              </div>
-            </form>
-          </section>
-
-          <section className={`panel pd-focus ${nextTone}`}>
-            <H i="flag">Επόμενο βήμα</H>
-            {l.next_at || l.next_action ? (
-              <p className="pd-nx"><Icon n="cal" s={18} /> <b>{l.next_action || "Επικοινωνία"}</b> <span>{l.next_at ? (l.next_at === now ? "σήμερα" : l.next_at < now ? `αργεί από ${fmtDate(l.next_at)}` : fmtDate(l.next_at)) : ""}</span></p>
-            ) : isOpen(l.stage) && !isPool(l) ? <p className="ld-nonext-bar"><Icon n="alert" s={18} /> <b>Χωρίς επόμενο βήμα.</b> Γράψε το στην καταγραφή από πάνω.</p> : <p className="meta">Κανένα προγραμματισμένο βήμα.</p>}
-            {deals.filter((d) => isDealOpen(d.stage) && d.next_at).map((d) => <p key={d.id} className="pd-nx sub"><Icon n="redo" s={16} /> {d.next_action || "Επικοινωνία"} · {dealName(d)} <span>{d.next_at === now ? "σήμερα" : fmtDate(d.next_at!)}</span></p>)}
-          </section>
-
-          <section className="panel">
-            <div className="ld-h"><H i="history" n={events?.length ?? 0}>Ιστορικό</H></div>
-            <nav className="pd-hf" aria-label="Φίλτρο ιστορικού">
-              {HF.map(([k, t, f]) => <Link key={k} href={`/diaxeirisi/leads/${l.id}${k ? `?h=${k}` : ""}`} scroll={false} className={hf[0] === k ? "on" : undefined}>{t} <small>{(events ?? []).filter((e) => f(e.kind)).length}</small></Link>)}
-            </nav>
-            {shown.length ? (
-              <ol className="ld-tl">
-                {shown.map((e) => (
-                  <li key={e.id} className={`k-${e.kind}`}>
-                    <span className="ld-tli"><Icon n={KIND_ICON[e.kind] ?? "info"} s={13} /></span>
-                    <div><b>{e.kind === "stage" ? `${STAGE_L[e.from_stage ?? ""] ?? "—"} → ${STAGE_L[e.to_stage ?? ""] ?? "—"}` : KIND_L[e.kind] ?? e.kind}</b> <small className="meta">{when(e.at)}</small></div>
-                    {e.body ? <p>{e.body}</p> : null}
-                  </li>
-                ))}
-              </ol>
-            ) : <p className="meta"><Icon n="history" s={15} /> Τίποτα εδώ ακόμα.</p>}
-          </section>
-
-      {showDeals ? (
+  // A customer is worked only through its Renewal and Upselling deals: they come first and the Sales next step is hidden.
+  const customer = l.stage === "paying";
+  const dealsSec = showDeals ? (
         <section className="panel" id="deals">
           <div className="ld-h"><H i="redo" n={deals.filter((d) => isDealOpen(d.stage)).length}>Ανανεώσεις & upselling</H>
             <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
@@ -309,7 +203,120 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             })}</ul>
           ) : !sp.neadeal ? <p className="meta">Καμία ευκαιρία ακόμα.{l.stage === "paying" ? " Η ανανέωση ανοίγει μόνη της 45 μέρες πριν τη λήξη." : ""}</p> : null}
         </section>
-      ) : null}
+      ) : null;
+
+  return (
+    <div className="ld-d pd">
+      <Link href="/diaxeirisi/leads" className="back"><Icon n="back" s={18} /> CRM</Link>
+      <header className="pd-head">
+        <div className="pd-title">
+          <h1>{l.name}</h1>
+        </div>
+        <div className="pd-won">
+          <HeatPick id={l.id} k={l.heat} />
+          {l.stage !== "paying" ? <Link className="btn ok sm" href={`/diaxeirisi/leads/${l.id}?plironei=1#stage-pay`}><Icon n="euro" s={16} /> Πελάτης</Link> : <span className="pd-badge ok"><Icon n="check" s={15} /> Πελάτης</span>}
+          {l.stage !== "lost" ? <Link className="btn no sm" href={`/diaxeirisi/leads/${l.id}?xathike=1#lost`}><Icon n="x" s={16} /> Χάθηκε</Link> : <span className="pd-badge no"><Icon n="x" s={15} /> Χάθηκε</span>}
+        </div>
+      </header>
+
+      <ol className={`pd-pipe${l.stage === "lost" ? " lost" : ""}`} aria-label="Στάδιο">
+        {STAGES.map((s, i) => {
+          const done = l.stage !== "lost" && i <= cur;
+          const d = daysIn(s.k);
+          const label = <><b><Icon n={done && i !== cur ? "check" : STAGE_ICON[s.k]} s={14} /> {s.l}</b><small>{i === cur ? `${d} ${d === 1 ? "μέρα" : "μέρες"}` : done ? `${d}μ` : ""}</small></>;
+          return (
+            <li key={s.k} className={`${done ? "done" : ""}${i === cur ? " cur" : ""}${i === cur && age.tone ? ` ${age.tone}` : ""}`} title={s.d}>
+              {s.k === "paying" && l.stage !== "paying" ? <Link href={`/diaxeirisi/leads/${l.id}?plironei=1#stage-pay`}>{label}</Link> : (
+                <form action={setStage}><Pending /><input type="hidden" name="id" value={l.id} /><input type="hidden" name="stage" value={s.k} /><button disabled={i === cur}>{label}</button></form>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      <Notice error={sp.error} info={sp.ok ? OKS[sp.ok] : undefined} />
+      {blocked ? <p className="err"><Icon n="phoneoff" s={16} /> Ζήτησε να μην επικοινωνήσουμε ξανά. Οι ενέργειες επικοινωνίας είναι κρυφές.</p> : null}
+      {sp.plironei || sp.xathike || l.stage === "lost" ? <section className="panel pd-stagef">
+        {sp.plironei ? (
+          <form action={setStage} className="ld-sub" id="stage-pay"><Pending /><input type="hidden" name="id" value={l.id} /><input type="hidden" name="stage" value="paying" />
+            <div className="two"><div><label htmlFor="pplan">Πακέτο</label><input id="pplan" name="plan" defaultValue={planItem?.title ?? l.plan ?? "Pro"} maxLength={80} /></div>
+              <div><label htmlFor="pprice">Τιμή τον χρόνο (ευρώ)</label><input id="pprice" name="price" inputMode="decimal" defaultValue={planItem?.price ?? PLAN_PRICE} /></div></div>
+            <div className="two"><div><label htmlFor="pdisc">Έκπτωση % (κάθε χρόνο)</label><input id="pdisc" name="discount_pct" inputMode="decimal" defaultValue={planItem?.discount_pct || ""} placeholder="0" /></div>
+              <div><label htmlFor="pstart">Ξεκίνησε στις</label><DateInput id="pstart" name="starts_on" defaultValue={planItem?.starts_on ?? now} /></div></div>
+            <label htmlFor="pren">Ανανέωση στις (κενό = ένας χρόνος μετά)</label><DateInput id="pren" name="renews_at" defaultValue={l.renews_at ?? ""} />
+            <p className="meta">Η συνδρομή είναι πάντα ετήσια. 45 μέρες πριν την ανανέωση, ο πελάτης μπαίνει μόνος του στο pipeline «Renewals» με το ποσό της επόμενης χρονιάς.</p>
+            <button className="btn sm ok"><Icon n="euro" s={16} /> Έγινε πελάτης</button>
+          </form>
+        ) : null}
+        {l.stage === "lost" ? <p className="err"><Icon n="x" s={15} /> Χάθηκε{l.lost_at ? ` στις ${fmtDate(l.lost_at.slice(0, 10))}` : ""}: {l.lost_reason}{l.next_at ? ` · επανεπικοινωνία ${fmtDate(l.next_at)}` : ""}</p> : sp.xathike ? (
+          <form action={setStage} className="ld-sub" id="lost"><Pending /><input type="hidden" name="id" value={l.id} /><input type="hidden" name="stage" value="lost" />
+            <fieldset className="ld-fs"><legend>Γιατί χάθηκε;</legend>
+              <div className="chips ld-kinds">{LOST_REASONS.map(([k, t]) => <label key={k} className="chip"><input type="radio" name="lost_code" value={k} required /> {t}</label>)}</div>
+            </fieldset>
+            <label htmlFor="lost_reason">Λεπτομέρειες (προαιρετικά)</label><input id="lost_reason" name="lost_reason" maxLength={300} placeholder="π.χ. του φαίνεται ακριβό το Pro" />
+            <label htmlFor="recontact">Να το ξαναδοκιμάσουμε;</label>
+            <select id="recontact" name="recontact" defaultValue="90">{RECONTACT.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select>
+            <p className="meta">Τα χαμένα leads συχνά επιστρέφουν: η επανεπικοινωνία εμφανίζεται στο «Σήμερα» την ημέρα της.</p>
+            <button className="btn sm danger"><Icon n="x" s={16} /> Σήμανση ως χαμένο</button>
+          </form>
+        ) : null}
+        {l.stage === "lost" ? <p className="meta">Πάτα ένα στάδιο στη μπάρα για να το ανοίξεις ξανά.</p> : null}
+      </section> : null}
+
+      <div className="pd-grid">
+        <main className="pd-main">
+          {sp.edit ? (
+            <section className="panel">
+              <H i="edit">Αλλαγή στοιχείων</H>
+              <form action={updateLead}><Pending /><input type="hidden" name="id" value={l.id} />
+                <LeadFields l={l} />
+                <div className="row" style={{ gap: 8, marginTop: 14 }}><button className="btn">Αποθήκευση</button><Link className="btn no" href={`/diaxeirisi/leads/${l.id}`}>Άκυρο</Link></div>
+              </form>
+            </section>
+          ) : null}
+
+          {customer ? dealsSec : null}
+
+          <section className="panel pd-comp" id="log">
+            <form action={logContact} className="pd-log"><Pending /><input type="hidden" name="id" value={l.id} />
+              <div className="pd-tabs" role="radiogroup" aria-label="Τρόπος">
+                {KINDS.map(([k, label], i) => <label key={k}><input type="radio" name="kind" value={k} defaultChecked={i === 0} /><span><Icon n={KIND_ICON[k]} s={15} /> {label}</span></label>)}
+              </div>
+              <textarea id="body" name="body" rows={3} aria-label="Τι ειπώθηκε" placeholder="Τι ειπώθηκε; π.χ. Ενδιαφέρεται, να ξαναπάρω μετά τις γιορτές" />
+              {customer ? <div className="pd-next pd-next-c"><button className="btn"><Icon n="check" s={18} /> Καταγραφή</button></div> : <div className="pd-next">
+                <div><label htmlFor="lnext">Επόμενη ενέργεια</label><input id="lnext" name="next_action" defaultValue={l.next_action ?? ""} placeholder="π.χ. Παρουσίαση στο συνεργείο" /></div>
+                <div><label htmlFor="lnext_at">Πότε</label><DateInput id="lnext_at" name="next_at" defaultValue={l.next_at && l.next_at > now ? l.next_at : ""} min={now} required={isOpen(l.stage)} /></div>
+                <button className="btn"><Icon n="check" s={18} /> Καταγραφή</button>
+              </div>}
+            </form>
+          </section>
+
+          <section className={`panel pd-focus ${nextTone}`}>
+            <H i="flag">Επόμενο βήμα</H>
+            {customer ? (deals.some((d) => isDealOpen(d.stage) && d.next_at) ? null : <p className="meta">Κανένα βήμα στα Renewal / Upselling.</p>) : l.next_at || l.next_action ? (
+              <p className="pd-nx"><Icon n="cal" s={18} /> <b>{l.next_action || "Επικοινωνία"}</b> <span>{l.next_at ? (l.next_at === now ? "σήμερα" : l.next_at < now ? `αργεί από ${fmtDate(l.next_at)}` : fmtDate(l.next_at)) : ""}</span></p>
+            ) : isOpen(l.stage) && !isPool(l) ? <p className="ld-nonext-bar"><Icon n="alert" s={18} /> <b>Χωρίς επόμενο βήμα.</b> Γράψε το στην καταγραφή από πάνω.</p> : <p className="meta">Κανένα προγραμματισμένο βήμα.</p>}
+            {deals.filter((d) => isDealOpen(d.stage) && d.next_at).map((d) => <p key={d.id} className="pd-nx sub"><Icon n="redo" s={16} /> {d.next_action || "Επικοινωνία"} · {dealName(d)} <span>{d.next_at === now ? "σήμερα" : fmtDate(d.next_at!)}</span></p>)}
+          </section>
+
+          <section className="panel">
+            <div className="ld-h"><H i="history" n={events?.length ?? 0}>Ιστορικό</H></div>
+            <nav className="pd-hf" aria-label="Φίλτρο ιστορικού">
+              {HF.map(([k, t, f]) => <Link key={k} href={`/diaxeirisi/leads/${l.id}${k ? `?h=${k}` : ""}`} scroll={false} className={hf[0] === k ? "on" : undefined}>{t} <small>{(events ?? []).filter((e) => f(e.kind)).length}</small></Link>)}
+            </nav>
+            {shown.length ? (
+              <ol className="ld-tl">
+                {shown.map((e) => (
+                  <li key={e.id} className={`k-${e.kind}`}>
+                    <span className="ld-tli"><Icon n={KIND_ICON[e.kind] ?? "info"} s={13} /></span>
+                    <div><b>{e.kind === "stage" ? `${STAGE_L[e.from_stage ?? ""] ?? "—"} → ${STAGE_L[e.to_stage ?? ""] ?? "—"}` : KIND_L[e.kind] ?? e.kind}</b> <small className="meta">{when(e.at)}</small></div>
+                    {e.body ? <p>{e.body}</p> : null}
+                  </li>
+                ))}
+              </ol>
+            ) : <p className="meta"><Icon n="history" s={15} /> Τίποτα εδώ ακόμα.</p>}
+          </section>
+
+      {!customer ? dealsSec : null}
 
       {showDeals || pays.length ? <Payments leadId={l.id} pays={pays} sp={sp} now={now} suggest={sub.total} /> : null}
         </main>

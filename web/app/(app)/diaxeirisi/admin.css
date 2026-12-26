@@ -653,3 +653,4 @@ html:has(.jump){scroll-behavior:smooth}
 .mi-find{display:flex;gap:6px;margin:0 0 6px}.mi-find input{flex:1;min-width:0}
 .mi-res{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.mi-res form{margin:0}
 .mi-skip{font-size:13px;padding:6px 10px}
+.pd-next-c{grid-template-columns:1fr!important;justify-items:end}
