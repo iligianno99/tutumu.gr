@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 // Only the fields it needs are passed on (no HTML, headers or attachments).
 export async function POST(req: Request, { params }: { params: Promise<{ key: string }> }) {
   const { key } = await params;
-  if (!/^[0-9a-f]{48}$/.test(key)) return new NextResponse(null, { status: 404 });
+  if (!/^[0-9a-f]{48}$/.test(key)) return new NextResponse("not found", { status: 404 });
   let body: { items?: Record<string, unknown>[] };
   try { body = await req.json(); } catch { return new NextResponse(null, { status: 400 }); }
   const keep = ["From", "To", "Cc", "Subject", "RawTextBody", "ExtractedMarkdownMessage", "MessageId", "SentAtDate"];
@@ -17,6 +17,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ key: st
   });
   const supabase = await createClient();
   const { error } = await supabase.rpc("crm_inbound_email", { p_secret: key, p: { items } });
-  if (error) return new NextResponse(null, { status: error.code === "42501" ? 403 : 500 });
+  if (error) return new NextResponse(error.code === "42501" ? "forbidden" : "error", { status: error.code === "42501" ? 403 : 500 });
   return NextResponse.json({ ok: true });
 }
