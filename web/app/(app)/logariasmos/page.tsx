@@ -90,10 +90,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         <section className="panel">
           <h2><Icon n="star" s={20} /> Πώς σε αξιολογούν οι επιχειρήσεις</h2>
           {trust && <><p className="meta">Αυτό βλέπουν οι επιχειρήσεις όπου κλείνεις ραντεβού:</p><DriverTrust t={trust} /></>}
-          {mr && mr.communication != null ? (
+          {mr && mr.communication != null && (
             <div className="acc-rate">{CUSTOMER_CRITERIA.map(([k, l]) => <p key={k} className="acc-row"><span className="meta">{l}</span><Stars value={Number(mr[k])} s={16} count={mr.rated} /></p>)}</div>
-          ) : <p className="meta">{mr?.rated ? `Έχεις ${mr.rated} ${mr.rated === 1 ? "αξιολόγηση" : "αξιολογήσεις"}. ` : ""}Ο μέσος όρος φαίνεται από {RATING_MIN} αξιολογήσεις και πάνω.</p>}
-          <p className="meta">Μετά από εργασία, η επιχείρηση μπορεί να σε αξιολογήσει σε Συνεννόηση και Πληρωμή. Οι επιχειρήσεις όπου έχεις ραντεβού βλέπουν μόνο τον μέσο όρο, όχι ποιος έγραψε τι, μαζί με το πόσα ραντεβού σου ολοκληρώθηκαν, ακύρωσες ή δεν ήρθες. Μια ακύρωση λιγότερο από 24 ώρες πριν μετράει μισή, και η ένδειξη βγαίνει μετά από 3 ραντεβού. Αν κάτι δεν σου φαίνεται σωστό, γράψε μας στο hello@tutumu.gr.</p>
+          )}
+          <ul className="acc-pts">
+            <li><Icon n="check" s={15} /> <span>Η ένδειξη βγαίνει μετά από 3 ραντεβού.</span></li>
+            <li><Icon n="clock" s={15} /> <span>Ακύρωση λιγότερο από 24 ώρες πριν μετράει μισή.</span></li>
+            <li><Icon n="star" s={15} /> <span>Μετά από εργασία σε βαθμολογούν σε Συνεννόηση και Πληρωμή{mr?.communication == null ? ` · ο μέσος όρος φαίνεται από ${RATING_MIN} αξιολογήσεις${mr?.rated ? ` (έχεις ${mr.rated})` : ""}` : ""}.</span></li>
+            <li><Icon n="shield" s={15} /> <span>Οι επιχειρήσεις βλέπουν μόνο τον μέσο όρο, όχι ποιος έγραψε τι.</span></li>
+            <li><Icon n="mail" s={15} /> <span>Κάτι λάθος; Γράψε μας στο hello@tutumu.gr.</span></li>
+          </ul>
         </section>
       )}
 
