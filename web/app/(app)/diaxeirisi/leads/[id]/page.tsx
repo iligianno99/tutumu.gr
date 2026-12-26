@@ -104,17 +104,17 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const shown = (events ?? []).filter((e) => hf[2](e.kind));
   const nextTone = !l.next_at ? "" : l.next_at < now ? "late" : l.next_at === now ? "today" : "";
   const so = socialLinks(l);
-  const social = (k: "messenger" | "instagram" | "tiktok", label: string, icon: IconName) => so[k].known ? <SocialMsg text={pitch(l)} items={[{ k, label, icon, ...so[k] }]} /> : null;
-  const cbtn = (k: keyof ReturnType<typeof contactLinks>, label: string, ic: IconName) => links[k] ? <a key={k} className="btn ghost sm" href={links[k]} target={k === "whatsapp" ? "_blank" : undefined} rel="noopener" title={label}><Icon n={ic} s={16} /> {label}</a> : null;
+  const social = (k: "messenger" | "instagram" | "tiktok", label: string, icon: IconName) => so[k].known ? <SocialMsg iconOnly text={pitch(l)} items={[{ k, label, icon, ...so[k] }]} /> : null;
+  const cbtn = (k: keyof ReturnType<typeof contactLinks>, label: string, ic: IconName) => links[k] ? <a key={k} className={`pd-ib b-${k}`} href={links[k]} target={k === "whatsapp" ? "_blank" : undefined} rel="noopener" title={label} aria-label={label}><Icon n={ic} s={17} /></a> : null;
   const handle = (v: string | null, h: "facebook" | "instagram" | "tiktok") => { const x = socialHandle(v, h); return x ? `@${x}` : v; };
   const rows: [IconName, string, string | null, ReactNode?][] = [
     ["phone", "Τηλέφωνο", l.phone, <>{cbtn("call", "Κλήση", "phone")}{cbtn("viber", "Viber", "viber")}{cbtn("whatsapp", "WhatsApp", "whatsapp")}{cbtn("sms", "SMS", "chat")}
-      {isOpen(l.stage) && l.phone ? <form action={quickOutcome}><Pending /><input type="hidden" name="id" value={l.id} /><input type="hidden" name="o" value="noanswer" /><input type="hidden" name="back" value="lead" /><button className="btn ghost sm ld-noans"><Icon n="phoneoff" s={16} /> Δεν σήκωσε</button></form> : null}</>],
+      {isOpen(l.stage) && l.phone ? <form action={quickOutcome}><Pending /><input type="hidden" name="id" value={l.id} /><input type="hidden" name="o" value="noanswer" /><input type="hidden" name="back" value="lead" /><button className="pd-ib b-noans" title="Δεν σήκωσε: καταγραφή και ξανά την επόμενη εργάσιμη" aria-label="Δεν σήκωσε"><Icon n="phoneoff" s={17} /></button></form> : null}</>],
     ["mail", "Email", l.email, cbtn("email", "Email", "mail")],
     ["pin", "Διεύθυνση", l.address], ["globe", "Ιστοσελίδα", l.website],
-    ["facebook", "Facebook", handle(l.facebook, "facebook"), social("messenger", "Μήνυμα", "facebook")],
-    ["instagram", "Instagram", handle(l.instagram, "instagram"), social("instagram", "Μήνυμα", "instagram")],
-    ["tiktok", "TikTok", handle(l.tiktok, "tiktok"), social("tiktok", "Μήνυμα", "tiktok")],
+    ["facebook", "Facebook", handle(l.facebook, "facebook"), social("messenger", "Facebook", "facebook")],
+    ["instagram", "Instagram", handle(l.instagram, "instagram"), social("instagram", "Instagram", "instagram")],
+    ["tiktok", "TikTok", handle(l.tiktok, "tiktok"), social("tiktok", "TikTok", "tiktok")],
     ["store", "Ανταγωνιστές", l.platforms?.length ? platformsText(l) : null],
     ["shield", "Άδεια", CONSENT[l.consent] + (l.consent_note ? ` (${l.consent_note})` : "")],
     ["euro", "Πακέτο", l.plan ? `${l.plan}${yearly(items) ? ` · ${eur(yearly(items))}/χρόνο` : ""}` : null],
@@ -319,9 +319,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <aside className="pd-side">
           <section className="panel">
             <div className="ld-h"><H i="info">Στοιχεία</H>{sp.edit ? null : <Link className="btn ghost sm" href={`/diaxeirisi/leads/${l.id}?edit=1`}><Icon n="edit" s={16} /> Αλλαγή</Link>}</div>
-          <dl className="ld-dl pd-dl">
-            {rows.filter(([, , v]) => v).map(([ic, k, v, extra]) => <div key={k}><dt><Icon n={ic} s={15} /> {k}</dt><dd>{v}{extra && !blocked ? <span className="pd-ca">{extra}</span> : null}</dd></div>)}
-          </dl>
+          <ul className="pd-rows">
+            {rows.filter(([, , v]) => v).map(([ic, k, v, extra]) => <li key={k}><span className="pd-ic"><Icon n={ic} s={16} /></span><div className="pd-v"><small>{k}</small><span>{v}</span></div>{extra && !blocked ? <span className="pd-ca">{extra}</span> : null}</li>)}
+          </ul>
           {!blocked && !l.phone && !l.email ? <p className="meta">Πρόσθεσε τηλέφωνο ή email για να επικοινωνήσεις.</p> : null}
           </section>
 
