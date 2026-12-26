@@ -60,7 +60,6 @@ begin
   return n;
 end $$;
 revoke all on function public.meta_inbound(text, text, jsonb) from public;
-revoke all on function public.meta_inbound(text, text, jsonb) from public;
 grant execute on function public.meta_inbound(text, text, jsonb) to anon, authenticated;
 
 create or replace function public.meta_setup() returns jsonb language plpgsql security definer set search_path = public as $$
