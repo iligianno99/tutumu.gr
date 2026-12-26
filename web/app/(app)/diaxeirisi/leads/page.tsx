@@ -64,10 +64,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   const noNext = open.filter((l) => !l.next_at && !isPool(l));
   // Renewal / Upselling deals (renewals open on their own 45 days before the paid period ends) and customer health.
   await Promise.all([supabase.rpc("crm_sync"), fillLeadProfiles(supabase)]);
-  const [{ data: dl }, { data: hl }, { data: pd }] = await Promise.all([
+  const [{ data: dl }, { data: hl }, { data: pd }, { count: metaN }] = await Promise.all([
     supabase.from("deals").select(DEAL_COLS).or(`closed_at.is.null,closed_at.gte.${addDays(now, -90)}`).order("created_at", { ascending: false }).limit(1000),
     supabase.rpc("admin_business_health"),
     supabase.from("payments").select(PAY_COLS).is("paid_on", null).lte("due_on", addDays(now, 7)).order("due_on").limit(200),
+    supabase.from("meta_inbox").select("id", { count: "exact", head: true }),
   ]);
   const deals = (dl ?? []) as Deal[];
   const paysDue = (pd ?? []) as Payment[];
@@ -104,6 +105,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   return (
     <>
       <div className="ld-top"><h1>CRM</h1><div className="row ld-topacts" style={{ gap: 8, flexWrap: "wrap" }}><form action={syncBrevo} style={{ margin: 0 }}><Pending /><button className="btn ghost sm" title="Από την πιο πρόσφατη καμπάνια: όσοι άνοιξαν γίνονται Κανονικό, όσοι πάτησαν το link Ζεστό"><Icon n="redo" s={18} /> <span className="ld-long">Συγχρονισμός </span>Brevo</button></form><Link className="btn ghost sm" href="/diaxeirisi/leads/eisagogi"><Icon n="list" s={18} /> Εισαγωγή</Link><Link className="btn sm" href="/diaxeirisi/leads/neo"><Icon n="plus" s={18} /> Νέο lead</Link></div></div>
+      {/* Automatic capture of communications: email by Bcc/forward, Instagram/Messenger DMs (unmatched senders wait here) */}
+      <div className="ld-in">
+        <Link href="/diaxeirisi/leads/email"><Icon n="mail" s={16} /> Email στο CRM</Link>
+        <Link href="/diaxeirisi/leads/meta" className={metaN ? "on" : undefined}><Icon n="instagram" s={16} /> Instagram & Messenger{metaN ? <b>{metaN} να αντιστοιχιστ{metaN === 1 ? "εί" : "ούν"}</b> : null}</Link>
+      </div>
       <Notice error={sp.error} info={okMsg} />
       <nav className="ld-tabs" aria-label="Προβολή">
         {VIEWS.map(([k, l, ic]) => (
