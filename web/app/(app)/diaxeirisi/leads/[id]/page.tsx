@@ -10,7 +10,7 @@ import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
 import CopyLink from "@/components/CopyLink";
 import DateInput from "@/components/DateInput";
-import { CONSENT, KINDS, KIND_ICON, KIND_L, LEAD_COLS, SOURCE_ICON, STAGE_ICON, platformsText, LOST_REASONS, RECONTACT, STAGES, STAGE_L, aging, contactLinks, socialLinks, isOpen, isPool, leadLink, pageLink, mapsLink, pitch, socialHandle, stageIx, type Lead } from "@/lib/leads";
+import { CONSENT, KINDS, KIND_ICON, KIND_L, LEAD_COLS, SOURCE_ICON, STAGE_ICON, platformsText, LOST_REASONS, RECONTACT, STAGES, STAGE_L, aging, contactLinks, socialLinks, isOpen, isPool, leadLink, pageLink, mapsLink, pitch, socialHandle, CRM_INBOX, stageIx, type Lead } from "@/lib/leads";
 import { fmtDate, today } from "@/lib/cars";
 import { deleteLead, linkBusiness, logContact, quickOutcome, setStage, updateLead } from "../actions";
 import LeadFields from "../LeadFields";
@@ -362,6 +362,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
               <h3 className="ld-h3"><Icon n="link" s={17} /> Σύνδεσμος εγγραφής</h3>
               <CopyLink url={leadLink(l.token)} />
               <p className="meta">Όποιος γραφτεί από εδώ συνδέεται με αυτό το lead («Εγγραφή»).{l.consent === "cold" ? " Χωρίς άδεια για μηνύματα: μόνο προσωπικά." : ""}</p>
+              <p className="meta"><Icon n="mail" s={14} /> Τα email με Bcc ή προώθηση στο <b>{CRM_INBOX}</b> γράφονται μόνα τους στο ιστορικό. <Link href="/diaxeirisi/leads/email">Email στο CRM</Link></p>
               <details className="ld-pitch"><summary><Icon n="chat" s={16} /> Έτοιμο μήνυμα</summary><textarea readOnly rows={5} defaultValue={pitch(l)} aria-label="Έτοιμο μήνυμα" /></details>
             </section>
           ) : null}

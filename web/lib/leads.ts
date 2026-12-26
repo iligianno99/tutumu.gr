@@ -98,6 +98,8 @@ export const pitch = (l: Pick<Lead, "contact_name" | "name" | "token">) =>
   `Με την εγγραφή (2 λεπτά, χωρίς κάρτα) δημοσιεύεται: οι πελάτες σας παίρνουν υπενθύμιση για το επόμενο service και ξαναγυρίζουν σε εσάς, και οι οδηγοί της περιοχής κλείνουν ραντεβού online.`;
 
 /** Contact links for a lead: tel, Viber, WhatsApp, SMS, email (prefilled with the pitch). */
+/** Bcc or forward emails here and they land in the lead's history (Brevo inbound parsing → /api/inbound, migration 112). */
+export const CRM_INBOX = "log@crm.tutumu.gr";
 export function contactLinks(l: Lead) {
   const m = l.phone ? intl(l.phone) : "";
   const text = encodeURIComponent(pitch(l));
@@ -106,7 +108,7 @@ export function contactLinks(l: Lead) {
     viber: m ? `viber://chat?number=%2B${m}` : "",
     whatsapp: m ? `https://wa.me/${m}?text=${text}` : "",
     sms: m ? `sms:+${m}?&body=${text}` : "",
-    email: l.email ? `mailto:${l.email}?subject=${encodeURIComponent(`Δωρεάν σελίδα για ${l.name} στο Tutumu`)}&body=${text}` : "",
+    email: l.email ? `mailto:${l.email}?bcc=${encodeURIComponent(CRM_INBOX)}&subject=${encodeURIComponent(`Δωρεάν σελίδα για ${l.name} στο Tutumu`)}&body=${text}` : "",
   };
 }
 

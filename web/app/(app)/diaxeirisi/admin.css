@@ -644,3 +644,7 @@ html:has(.jump){scroll-behavior:smooth}
 .pd-cgrid{flex-basis:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:4px}
 .pd-cgrid form{grid-column:1/-1;margin:0;display:grid}.pd-cgrid .pd-cb{padding:8px 4px}
 @media(min-width:1000px){.pd-cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.em-steps{list-style:none;margin:8px 0 14px;padding:0;display:grid;gap:8px}.em-steps li{display:flex;gap:8px;align-items:flex-start;color:var(--mut)}.em-steps li.ok{color:inherit}.em-steps li.ok svg{color:#1f8a4c}
+.em-log{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}.em-log li{display:flex;gap:10px;align-items:flex-start}
+.em-log .em-ok,.em-log .em-no{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;background:#1f8a4c}.em-log .em-no{background:var(--mut)}
+.em-note{white-space:pre-wrap;font-size:13px;max-height:240px;overflow:auto}
