@@ -28,7 +28,7 @@ channel, source and campaign show on `/diaxeirisi/statistika` → «Από πο�
 - Made in the session (HTML scenes rendered frame by frame with Playwright, joined with ffmpeg). Saved to Google Drive in **Tutumu/Videos**, with a `<name> – λεζάντα.txt` next to it: caption, hashtags and the message for Claude in Chrome. The owner drags the video into Meta Business Suite → Reel; Claude in Chrome sets the caption and the schedule.
 
 ## UTM convention
-- `utm_source` = `facebook` | `instagram`
+- `utm_source` = `facebook` | `instagram` | `email` (emails we send ourselves, e.g. Brevo campaigns, with `utm_medium=email`; never `brevo`)
 - `utm_medium` = `social` (feed post) | `carousel` | `story` | `group` (Facebook groups) | `dm` (personal messages to businesses on Instagram/Messenger, e.g. `/gia-epixeiriseis?utm_source=instagram&utm_medium=dm&utm_campaign=biz-dm`) | `print` (flyers, channel «Έντυπα / QR»; the business flyer's QR is the short link `tutumu.gr/f`)
 - `utm_campaign` = one name per guide (e.g. `teli2027`, `kteo`)
 - Listings on other sites (directories, classifieds): `utm_source=<site, e.g. vrisko>&utm_medium=referral&utm_campaign=listing` → channel «Παραπομπές»; paid ads there use `utm_medium=display` (banner) or `cpc` (pay per click) with `utm_campaign=<ad name>`.
