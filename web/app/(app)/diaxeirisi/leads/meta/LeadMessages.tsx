@@ -20,8 +20,11 @@ export default function LeadMessages({ lead, rows, linked }: { lead: string; row
   }, [q, rows]);
   return (
     <>
-      <button type="button" className={"btn ghost sm lm-open" + (rows.length ? " on" : "")} onClick={() => ref.current?.showModal()}>
-        <Icon n="instagram" s={16} /> Μηνύματα Instagram/Messenger{rows.length ? <b>{rows.length}</b> : null}
+      <button type="button" className={"lm-open" + (rows.length ? " on" : "")} onClick={() => ref.current?.showModal()}>
+        <span className="lm-ic"><Icon n="chat" s={16} /></span>
+        <span className="lm-t"><b>Μηνύματα χωρίς lead</b><small>{rows.length ? `${rows.length} από Instagram/Messenger: σύνδεσε όποιο είναι αυτή η επιχείρηση` : "Κανένα αυτή τη στιγμή"}</small></span>
+        {rows.length ? <span className="lm-n">{rows.length}</span> : null}
+        <Icon n="chevron" s={16} />
       </button>
       {linked.length ? <p className="meta lm-linked"><Icon n="link" s={13} /> Συνδεδεμένα: {linked.join(", ")}</p> : null}
       <dialog ref={ref} className="lm-dlg" onClick={(e) => { if (e.target === ref.current) ref.current?.close(); }}>
