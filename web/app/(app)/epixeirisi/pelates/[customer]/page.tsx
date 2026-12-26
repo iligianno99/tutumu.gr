@@ -7,6 +7,7 @@ import { allowedKinds, getBusy, getMyBusiness } from "@/lib/business";
 import { CUSTOMER_CRITERIA, STATUS, bookingWhen, type BookingStatus } from "@/lib/bookings";
 import { JOB_KINDS, eur, fmtDate, jobLabel, kmFmt } from "@/lib/cars";
 import CopyLink from "@/components/CopyLink";
+import InviteSheet from "@/components/InviteSheet";
 import Icon from "@/components/Icon";
 import NewEntry from "@/components/NewEntry";
 import DriverTrust from "@/components/DriverTrust";
@@ -20,7 +21,7 @@ import "../../biz.css";
 
 export const metadata: Metadata = { title: "Πελάτης" };
 const OK: Record<string, string> = {
-  invite: "Καταχωρήθηκε. Στείλε του τώρα την πρόσκληση για να το δει στο Tutumu.",
+  invite: "Καταχωρήθηκε. Στείλε τώρα την πρόσκληση με ένα πάτημα.",
   job: "Η εργασία μπήκε στο βιβλίο service του πελάτη. Πήρε ειδοποίηση.",
   rated: "Η αξιολόγηση αποθηκεύτηκε. Ο πελάτης δεν βλέπει ποια επιχείρηση τον αξιολόγησε.",
 };
@@ -55,10 +56,12 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   let share: { link: string; text: string } | null = null;
   if (c.invite && !c.invite.claimed_at) {
     const link = `${await siteUrl()}/prosklisi/${c.invite.token}`;
-    share = { link, text: `👋 Γεια ${c.invite.name.split(" ")[0]}! Η ${data.biz.name} κατέγραψε ${c.invite.summary || "μια εργασία"} για το ${c.invite.brand} ${c.invite.model} (${c.invite.plate}). Δες το και κράτα το βιβλίο service του αυτοκινήτου σου στο Tutumu: ${link}` };
+    // A booking made for them comes first: «σου έκλεισε ραντεβού …»; otherwise the recorded job.
+    const next = c.bookings.filter((b) => b.status === "requested" || b.status === "approved").sort((a, b) => a.starts_at.localeCompare(b.starts_at)).find((b) => b.starts_at > new Date().toISOString());
+    const car = `${c.invite.brand} ${c.invite.model} (${c.invite.plate})`;
+    const what = next ? `σου έκλεισε ραντεβού ${bookingWhen(next)} για το ${car}. Δες το ραντεβού` : `κατέγραψε ${c.invite.summary || "μια εργασία"} για το ${car}. Δες το`;
+    share = { link, text: `👋 Γεια ${c.invite.name.split(" ")[0]}! Η ${data.biz.name} ${what} και κράτα το βιβλίο service του αυτοκινήτου σου στο Tutumu, δωρεάν: ${link}` };
   }
-  const t = share ? encodeURIComponent(share.text) : "";
-  const wa = phone.replace(/\D/g, "").slice(-10);
 
   return (
     <>
@@ -81,13 +84,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <h2>Πρόσκληση στο Tutumu</h2>
           <p className="meta">{c.invite!.email
             ? c.invite!.email_sent_at ? `Στάλθηκε email στο ${c.invite!.email} στις ${fmtDate(c.invite!.email_sent_at.slice(0, 10))}.` : `Θα σταλεί email στο ${c.invite!.email}.`
-            : "Δεν υπάρχει email. Στείλ' του τον σύνδεσμο από το κινητό σου."} Μόλις την αποδεχτεί, το αυτοκίνητο και οι εργασίες μπαίνουν στο γκαράζ του.</p>
-          <div className="share">
-            <a className="btn sm" href={`viber://forward?text=${t}`}><Icon n="chat" s={16} /> Viber</a>
-            <a className="btn sm" href={`https://wa.me/${wa.length === 10 ? `30${wa}` : ""}?text=${t}`} target="_blank" rel="noreferrer"><Icon n="chat" s={16} /> WhatsApp</a>
-            <a className="btn sm" href={`sms:${phone}?&body=${t}`}><Icon n="chat" s={16} /> SMS</a>
-            {email && <a className="btn sm" href={`mailto:${email}?subject=${encodeURIComponent(`${data.biz.name}: το βιβλίο service του αυτοκινήτου σου`)}&body=${t}`}><Icon n="mail" s={16} /> Email</a>}
-          </div>
+            : "Δεν υπάρχει email: στείλ' την εσύ με ένα πάτημα."} Μόλις την αποδεχτεί, το αυτοκίνητο και οι εργασίες μπαίνουν στο γκαράζ του.</p>
+          <InviteSheet first={c.invite!.name.split(" ")[0]} text={share.text} link={share.link} phone={phone} email={email} auto={sp.ok === "invite"} />
           <CopyLink url={share.link} />
         </section>
       )}

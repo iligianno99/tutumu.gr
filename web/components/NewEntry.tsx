@@ -104,7 +104,7 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset, st
           <p className="meta">Γράψε ολόκληρη την πινακίδα <b>με ελληνικά γράμματα</b> (π.χ. ΙΚΧ1234), ή το κινητό ή το email. Με την πινακίδα βρίσκεις κατευθείαν το αυτοκίνητο και τον οδηγό.</p>
           {found === undefined && (
             <div className="ne-new">
-              <p><b>Νέος πελάτης;</b> Αν δεν έχει λογαριασμό στο Tutumu, τον φτιάχνεις εσύ: όνομα, κινητό ή email και αυτοκίνητο. Του στέλνουμε πρόσκληση να δει το ραντεβού και το βιβλίο service.</p>
+              <p><b>Νέος πελάτης;</b> Αν δεν έχει λογαριασμό στο Tutumu, τον φτιάχνεις εσύ: όνομα, κινητό ή email και αυτοκίνητο. Με email του στέλνουμε εμείς την πρόσκληση· με κινητό τη στέλνεις εσύ με ένα πάτημα από WhatsApp, Viber ή SMS.</p>
               <button type="button" className="btn ghost sm" onClick={() => { setErr(""); setFound(null); setCar("new"); }}><Icon n="plus" s={16} /> Φτιάξε νέο πελάτη</button>
             </div>
           )}
