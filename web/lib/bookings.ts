@@ -112,9 +112,12 @@ export type Trust = {
 // What a business rates in a customer, the mirror of the driver's review CRITERIA; «Συνέπεια» comes from the bookings.
 export const CUSTOMER_CRITERIA: ["communication" | "payment", string][] = [["communication", "Συνεννόηση"], ["payment", "Πληρωμή"]];
 export const RATING_MIN = 3; // ratings needed before averages show (keep in step with customer_rating_summary)
+export const TRUST_MIN = 3; // bookings the driver was responsible for before any verdict
 export function trustLevel(t: Trust): { tone: "new" | "ok" | "mid" | "bad"; label: string } {
-  const judged = t.completed + t.no_show + t.late_cancel; // what the driver was responsible for
-  if (judged < 2) return { tone: "new", label: "Νέος πελάτης" };
-  const r = t.completed / judged;
-  return r >= 0.85 ? { tone: "ok", label: "Αξιόπιστος" } : r >= 0.6 ? { tone: "mid", label: "Κάποιες απουσίες" } : { tone: "bad", label: "Πολλές απουσίες" };
+  // What the driver was responsible for; a late cancel (under 24 hours, his own booking) weighs half a no-show.
+  if (t.completed + t.no_show + t.late_cancel < TRUST_MIN) return { tone: "new", label: "Νέος πελάτης" };
+  const r = t.completed / (t.completed + t.no_show + t.late_cancel * 0.5);
+  if (r >= 0.85) return { tone: "ok", label: "Αξιόπιστος" };
+  if (r >= 0.6) return { tone: "mid", label: "Κάποιες ακυρώσεις ή απουσίες" };
+  return { tone: "bad", label: t.no_show > t.late_cancel ? "Συχνά δεν έρχεται" : "Ακυρώνει την τελευταία μέρα" };
 }

@@ -9,7 +9,8 @@ import InlineSave from "@/components/InlineSave";
 import Pending from "@/components/Pending";
 import { deleteAccount, saveMarketing, saveNews } from "./actions";
 import { fmtDate } from "@/lib/cars";
-import { CUSTOMER_CRITERIA, RATING_MIN } from "@/lib/bookings";
+import { CUSTOMER_CRITERIA, RATING_MIN, type Trust } from "@/lib/bookings";
+import DriverTrust from "@/components/DriverTrust";
 import Stars from "@/components/Stars";
 
 export const metadata: Metadata = { title: "Λογαριασμός" };
@@ -32,6 +33,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   // How businesses rate this driver as a customer: averages only, from RATING_MIN ratings up (my_customer_rating).
   const { data: myRating } = owner ? await supabase.rpc("my_customer_rating").maybeSingle() : { data: null };
   const mr = myRating as { rated: number; communication: number | null; payment: number | null } | null;
+  // The same reliability counts the businesses see (my_trust).
+  const { data: myTrust } = owner ? await supabase.rpc("my_trust").maybeSingle() : { data: null };
+  const trust = myTrust ? ({ ...(myTrust as Trust), communication: null }) : undefined; // stars are shown below
   return (
     <div className="acc">
       <h1>Λογαριασμός</h1>
@@ -85,10 +89,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
       {owner && (
         <section className="panel">
           <h2><Icon n="star" s={20} /> Πώς σε αξιολογούν οι επιχειρήσεις</h2>
+          {trust && <><p className="meta">Αυτό βλέπουν οι επιχειρήσεις όπου κλείνεις ραντεβού:</p><DriverTrust t={trust} /></>}
           {mr && mr.communication != null ? (
             <div className="acc-rate">{CUSTOMER_CRITERIA.map(([k, l]) => <p key={k} className="acc-row"><span className="meta">{l}</span><Stars value={Number(mr[k])} s={16} count={mr.rated} /></p>)}</div>
           ) : <p className="meta">{mr?.rated ? `Έχεις ${mr.rated} ${mr.rated === 1 ? "αξιολόγηση" : "αξιολογήσεις"}. ` : ""}Ο μέσος όρος φαίνεται από {RATING_MIN} αξιολογήσεις και πάνω.</p>}
-          <p className="meta">Μετά από εργασία, η επιχείρηση μπορεί να σε αξιολογήσει σε Συνεννόηση και Πληρωμή. Οι επιχειρήσεις όπου έχεις ραντεβού βλέπουν μόνο τον μέσο όρο, όχι ποιος έγραψε τι, μαζί με το πόσα ραντεβού σου ολοκληρώθηκαν. Αν κάτι δεν σου φαίνεται σωστό, γράψε μας στο hello@tutumu.gr.</p>
+          <p className="meta">Μετά από εργασία, η επιχείρηση μπορεί να σε αξιολογήσει σε Συνεννόηση και Πληρωμή. Οι επιχειρήσεις όπου έχεις ραντεβού βλέπουν μόνο τον μέσο όρο, όχι ποιος έγραψε τι, μαζί με το πόσα ραντεβού σου ολοκληρώθηκαν, ακύρωσες ή δεν ήρθες. Μια ακύρωση λιγότερο από 24 ώρες πριν μετράει μισή, και η ένδειξη βγαίνει μετά από 3 ραντεβού. Αν κάτι δεν σου φαίνεται σωστό, γράψε μας στο hello@tutumu.gr.</p>
         </section>
       )}
 
