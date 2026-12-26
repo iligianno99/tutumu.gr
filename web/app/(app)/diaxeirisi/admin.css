@@ -637,3 +637,10 @@ html:has(.jump){scroll-behavior:smooth}
 .pd-ib.b-instagram{background:#d62976}.pd-ib.b-messenger{background:#1877f2}.pd-ib.b-tiktok{background:#111}.pd-ib.b-noans{background:transparent;color:#e08600;box-shadow:inset 0 0 0 1.5px #e08600}
 .pd-ib.b-call{background:#1f8a4c}
 .pd-rows li{flex-wrap:wrap}.pd-rows .pd-v{flex:1 1 120px}.pd-rows .pd-ca{margin-left:auto}
+.pd-cb{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 10px;border-radius:10px;border:0;cursor:pointer;font:inherit;font-size:13px;font-weight:700;color:#fff;background:var(--i);text-decoration:none;white-space:nowrap}
+.pd-cb:hover{filter:brightness(1.12)}.pd-cb.b-call{background:#1f8a4c}.pd-cb.b-viber{background:#7360f2}.pd-cb.b-whatsapp{background:#1ea952}.pd-cb.b-sms{background:#5c6bc0}.pd-cb.b-email{background:#1a73e8}
+.pd-cb.b-instagram{background:#d62976}.pd-cb.b-messenger{background:#1877f2}.pd-cb.b-tiktok{background:#222}
+.pd-cb.b-noans{background:transparent;color:#e08600;box-shadow:inset 0 0 0 1.5px #e08600}
+.pd-cgrid{flex-basis:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:4px}
+.pd-cgrid form{grid-column:1/-1;margin:0;display:grid}.pd-cgrid .pd-cb{padding:8px 4px}
+@media(min-width:1000px){.pd-cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}

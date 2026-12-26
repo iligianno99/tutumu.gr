@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { BIZ_TYPES } from "@/lib/biz";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
@@ -104,17 +105,21 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const shown = (events ?? []).filter((e) => hf[2](e.kind));
   const nextTone = !l.next_at ? "" : l.next_at < now ? "late" : l.next_at === now ? "today" : "";
   const so = socialLinks(l);
-  const social = (k: "messenger" | "instagram" | "tiktok", label: string, icon: IconName) => so[k].known ? <SocialMsg iconOnly text={pitch(l)} items={[{ k, label, icon, ...so[k] }]} /> : null;
-  const cbtn = (k: keyof ReturnType<typeof contactLinks>, label: string, ic: IconName) => links[k] ? <a key={k} className={`pd-ib b-${k}`} href={links[k]} target={k === "whatsapp" ? "_blank" : undefined} rel="noopener" title={label} aria-label={label}><Icon n={ic} s={17} /></a> : null;
+  const social = (k: "messenger" | "instagram" | "tiktok", label: string, icon: IconName) => so[k].known ? <SocialMsg pill text={pitch(l)} items={[{ k, label, icon, ...so[k] }]} /> : null;
+  const cbtn = (k: keyof ReturnType<typeof contactLinks>, label: string, ic: IconName) => links[k] ? <a key={k} className={`pd-cb b-${k}`} href={links[k]} target={k === "whatsapp" ? "_blank" : undefined} rel="noopener"><Icon n={ic} s={16} /> {label}</a> : null;
   const handle = (v: string | null, h: "facebook" | "instagram" | "tiktok") => { const x = socialHandle(v, h); return x ? `@${x}` : v; };
-  const rows: [IconName, string, string | null, ReactNode?][] = [
+  const rows: [IconName, string, ReactNode, ReactNode?, boolean?][] = [
+    [(BIZ_TYPES.find((t) => t.name === l.type)?.icon as IconName | undefined) ?? "store", "Τύπος", l.type],
+    ["pin", "Περιοχή", l.area || l.address ? <a href={mapsLink(l)} target="_blank" rel="noopener">{[l.address, l.area].filter(Boolean).join(", ")}</a> : null],
+    ["user", "Υπεύθυνος", l.contact_name],
     ["phone", "Τηλέφωνο", l.phone, <>{cbtn("call", "Κλήση", "phone")}{cbtn("viber", "Viber", "viber")}{cbtn("whatsapp", "WhatsApp", "whatsapp")}{cbtn("sms", "SMS", "chat")}
-      {isOpen(l.stage) && l.phone ? <form action={quickOutcome}><Pending /><input type="hidden" name="id" value={l.id} /><input type="hidden" name="o" value="noanswer" /><input type="hidden" name="back" value="lead" /><button className="pd-ib b-noans" title="Δεν σήκωσε: καταγραφή και ξανά την επόμενη εργάσιμη" aria-label="Δεν σήκωσε"><Icon n="phoneoff" s={17} /></button></form> : null}</>],
+      {isOpen(l.stage) && l.phone ? <form action={quickOutcome}><Pending /><input type="hidden" name="id" value={l.id} /><input type="hidden" name="o" value="noanswer" /><input type="hidden" name="back" value="lead" /><button className="pd-cb b-noans" title="Καταγράφει την κλήση και το βάζει ξανά την επόμενη εργάσιμη"><Icon n="phoneoff" s={16} /> Δεν σήκωσε</button></form> : null}</>, true],
     ["mail", "Email", l.email, cbtn("email", "Email", "mail")],
-    ["pin", "Διεύθυνση", l.address], ["globe", "Ιστοσελίδα", l.website],
+    ["globe", "Ιστοσελίδα", l.website ? <a href={/^https?:/.test(l.website) ? l.website : `https://${l.website}`} target="_blank" rel="noopener">{l.website.replace(/^https?:\/\/(www\.)?/, "")}</a> : null],
     ["facebook", "Facebook", handle(l.facebook, "facebook"), social("messenger", "Facebook", "facebook")],
     ["instagram", "Instagram", handle(l.instagram, "instagram"), social("instagram", "Instagram", "instagram")],
     ["tiktok", "TikTok", handle(l.tiktok, "tiktok"), social("tiktok", "TikTok", "tiktok")],
+    [(l.source && SOURCE_ICON[l.source]) || "tag", "Πηγή", l.source],
     ["store", "Ανταγωνιστές", l.platforms?.length ? platformsText(l) : null],
     ["shield", "Άδεια", CONSENT[l.consent] + (l.consent_note ? ` (${l.consent_note})` : "")],
     ["euro", "Πακέτο", l.plan ? `${l.plan}${yearly(items) ? ` · ${eur(yearly(items))}/χρόνο` : ""}` : null],
@@ -127,13 +132,6 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       <header className="pd-head">
         <div className="pd-title">
           <h1>{l.name}</h1>
-          <p className="ld-facts ld-facts-top">
-            {l.type ? <Fact i="store">{l.type}</Fact> : null}
-            {l.area ? <Fact i="pin">{l.address || l.area ? <a href={mapsLink(l)} target="_blank" rel="noopener">{l.area}</a> : l.area}</Fact> : null}
-            {l.contact_name ? <Fact i="user">{l.contact_name}</Fact> : null}
-            {l.source ? <Fact i={SOURCE_ICON[l.source] ?? "tag"}>{l.source}</Fact> : null}
-            {l.platforms?.length ? <span className="ld-comp"><Icon n="store" s={13} /> Σε: {platformsText(l)}</span> : null}
-          </p>
         </div>
         <div className="pd-won">
           <HeatPick id={l.id} k={l.heat} />
@@ -320,7 +318,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <section className="panel">
             <div className="ld-h"><H i="info">Στοιχεία</H>{sp.edit ? null : <Link className="btn ghost sm" href={`/diaxeirisi/leads/${l.id}?edit=1`}><Icon n="edit" s={16} /> Αλλαγή</Link>}</div>
           <ul className="pd-rows">
-            {rows.filter(([, , v]) => v).map(([ic, k, v, extra]) => <li key={k}><span className="pd-ic"><Icon n={ic} s={16} /></span><div className="pd-v"><small>{k}</small><span>{v}</span></div>{extra && !blocked ? <span className="pd-ca">{extra}</span> : null}</li>)}
+            {rows.filter(([, , v]) => v).map(([ic, k, v, extra, below]) => <li key={k}><span className="pd-ic"><Icon n={ic} s={16} /></span><div className="pd-v"><small>{k}</small><span>{v}</span></div>{extra && !blocked ? <span className={below ? "pd-cgrid" : "pd-ca"}>{extra}</span> : null}</li>)}
           </ul>
           {!blocked && !l.phone && !l.email ? <p className="meta">Πρόσθεσε τηλέφωνο ή email για να επικοινωνήσεις.</p> : null}
           </section>
