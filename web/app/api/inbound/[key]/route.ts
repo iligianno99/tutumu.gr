@@ -10,9 +10,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ key: st
   let body: { items?: Record<string, unknown>[] };
   try { body = await req.json(); } catch { return new NextResponse(null, { status: 400 }); }
   const keep = ["From", "To", "Cc", "Subject", "RawTextBody", "ExtractedMarkdownMessage", "MessageId", "SentAtDate"];
+  // Only the names of Brevo's own headers (to tell a Brevo campaign or email from a plain one), never their values.
+  const brevoHeaders = (h: unknown) => {
+    const names = Array.isArray(h) ? h.map((x) => String((x as { Name?: string; name?: string })?.Name ?? (x as { name?: string })?.name ?? "")) : h && typeof h === "object" ? Object.keys(h) : [];
+    return Object.fromEntries(names.filter((n) => /^x-(mailin|sib)/i.test(n)).slice(0, 20).map((n) => [n, "1"]));
+  };
   const items = (Array.isArray(body.items) ? body.items : []).slice(0, 50).map((it) => {
     const o: Record<string, unknown> = {};
     for (const k of keep) if (it[k] !== undefined) o[k] = typeof it[k] === "string" ? String(it[k]).slice(0, 20000) : it[k];
+    o.Headers = brevoHeaders(it.Headers);
     return o;
   });
   const supabase = await createClient();
