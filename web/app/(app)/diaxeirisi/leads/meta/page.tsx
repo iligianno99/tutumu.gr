@@ -23,7 +23,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
     supabase.from("meta_status").select("last_at, last_ok").maybeSingle(),
     supabase.from("meta_inbox").select("id, platform, name, username, preview, n, last_at").order("last_at", { ascending: false }),
   ]);
-  const s = (setup ?? {}) as { verify_token?: string; has_secret?: boolean };
+  const s = (setup ?? {}) as { verify_token?: string; has_secret?: boolean; has_ig_secret?: boolean };
   const q = (sp.q ?? "").trim();
   const { data: found } = sp.row && q.length >= 2
     ? await supabase.from("leads").select("id, name, area, instagram, facebook").or(`name.ilike.%${q.replace(/[%,()]/g, " ")}%,instagram.ilike.%${q.replace(/[%,()]/g, " ")}%,facebook.ilike.%${q.replace(/[%,()]/g, " ")}%`).limit(8)
@@ -40,6 +40,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         <H i="flag">Κατάσταση</H>
         <ol className="em-steps">
           {step(!!s.has_secret, <>App secret στο Supabase Vault (<code>meta_app_secret</code>)</>)}
+          {step(!!s.has_ig_secret, <>Instagram app secret στο Supabase Vault (<code>meta_ig_app_secret</code>, από «API setup with Instagram login»: υπογράφει τα μηνύματα του Instagram)</>)}
           {step(token, <>Token σελίδας στο Vercel (<code>META_PAGE_TOKEN</code>) για ονόματα και usernames</>)}
           {step(!!status?.last_ok, status?.last_at ? <>Τελευταίο μήνυμα από το Meta: {when(status.last_at)}{status.last_ok ? "" : " · λάθος υπογραφή (έλεγξε το app secret)"}</> : <>Πρώτο μήνυμα από το Meta</>)}
         </ol>
