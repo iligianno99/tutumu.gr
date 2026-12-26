@@ -38,7 +38,7 @@ export async function syncLeadsFromBrevo(supabase: SupabaseClient, campaignId?: 
   const camp = campaignId ? (cj.id ? { id: cj.id, name: cj.name ?? "" } : undefined) : cj.campaigns?.[0];
   if (!camp) return { ...out, error: "Δεν βρέθηκε σταλμένη καμπάνια." };
   const campId = camp.id, campName = camp.name;
-  out.campaign = campName;
+  out.campaign = campName.replace(/\s*[([](draft|πρόχειρο|προσχέδιο)[)\]]\s*/gi, " ").trim(); // sent campaigns may keep a draft marker in their name
   const inCamp = (a?: Ev[]) => (a ?? []).some((e) => e.campaignId === campId);
   const { data: ev } = { data: await fetchAll((a, b) => supabase.from("lead_events").select("lead_id").eq("kind", "email").order("id").range(a, b)) };
   const ids = [...new Set((ev ?? []).map((e) => e.lead_id as string))];

@@ -10,6 +10,8 @@ const BrevoMark = ({ s = 18 }: { s?: number }) => (
 );
 
 type Camp = { id: number; name: string; sentDate?: string };
+// Only sent campaigns are listed; names written while they were drafts keep «(draft)»/«(πρόχειρο)», so hide it.
+const clean = (n: string) => n.replace(/\s*[([](draft|πρόχειρο|προσχέδιο)[)\]]\s*/gi, " ").trim();
 const day = (s?: string) => (s ? new Date(s).toLocaleDateString("el-GR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Athens" }) : "");
 
 // «Συγχρονισμός Brevo»: pick which sent campaign to read (newest first), then run the sync for that one.
@@ -33,7 +35,7 @@ export default function BrevoSync() {
           {camps?.length ? (
             <form action={syncBrevo}><Pending />
               <ul className="lm-list bs-list">{camps.map((c, i) => (
-                <li key={c.id}><label className="bs-opt"><input type="radio" name="campaign" value={c.id} defaultChecked={i === 0} /> <span><b>{c.name}</b><small className="meta">{day(c.sentDate)}{i === 0 ? " · πιο πρόσφατη" : ""}</small></span></label></li>
+                <li key={c.id}><label className="bs-opt"><input type="radio" name="campaign" value={c.id} defaultChecked={i === 0} /> <span><b>{clean(c.name)}</b><small className="meta">Στάλθηκε {day(c.sentDate)}{i === 0 ? " · πιο πρόσφατη" : ""}</small></span></label></li>
               ))}</ul>
               <button className="btn full" style={{ marginTop: 12 }}><BrevoMark /> Συγχρονισμός</button>
             </form>
