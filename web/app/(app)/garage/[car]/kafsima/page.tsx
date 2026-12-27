@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import ConfirmSubmit from "@/components/ConfirmSubmit";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
@@ -88,7 +89,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
                 <span className="fu-d"><b>{fmtDate(r.filled_on)}</b><small>{kmFmt(r.km)}</small></span>
                 <span className="fu-m"><b>{eur(r.cost)}</b><small>{r.liters ? `${num(r.liters, r.liters % 1 ? 2 : 0)} ${e.u} · ${num(r.cost / r.liters, 3)} ευρώ/${e.u}` : `χωρίς ${e.unit}`}{r.full_tank ? ` · ${e.fullShort}` : ""}</small></span>
                 <form action={deleteFuel}><Pending /><input type="hidden" name="car" value={car.id} /><input type="hidden" name="id" value={r.id} />
-                  <button className="icon-btn" aria-label={`Διαγραφή καταγραφής ${fmtDate(r.filled_on)}`}><Icon n="trash" s={16} /></button></form>
+                  <ConfirmSubmit className="icon-btn" ariaLabel={`Διαγραφή καταγραφής ${fmtDate(r.filled_on)}`} label={<Icon n="trash" s={16} />} title="Διαγραφή καταγραφής καυσίμων;" confirm="Διαγραφή καταγραφής">Σβήνεται η καταγραφή της <b>{fmtDate(r.filled_on)}</b> ({eur(r.cost)}) και οι μέσοι όροι κατανάλωσης υπολογίζονται ξανά χωρίς αυτήν.</ConfirmSubmit></form>
               </li>
             ))}
           </ul>

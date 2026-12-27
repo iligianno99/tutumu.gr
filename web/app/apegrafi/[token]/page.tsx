@@ -33,12 +33,12 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       ) : (
         <>
           <h1>Ενημερωτικά email</h1>
-          <p>Θέλεις να σταματήσεις να λαμβάνεις ενημερωτικά email από το Tutumu;</p>
+          <p>Δεν θα σου στέλνουμε πια ενημερωτικά email (νέα του Tutumu, προσφορές, οδηγοί).</p>
           <p className="meta">Οι υπενθυμίσεις για ΚΤΕΟ, ασφάλεια, service και ραντεβού δεν επηρεάζονται.</p>
           <form action={setNews}><Pending /><input type="hidden" name="token" value={token} /><input type="hidden" name="off" value="1" />
-            <button className="btn full">Ναι, σταμάτησέ τα</button>
+            <button className="btn full">Διακοπή ενημερωτικών email</button>
           </form>
-          <Link className="btn ghost full" href="/" style={{ marginTop: 10 }}>Όχι, άκυρο</Link>
+          <Link className="btn ghost full" href="/" style={{ marginTop: 10 }}>Τα κρατάω</Link>
         </>
       )}
     </main>

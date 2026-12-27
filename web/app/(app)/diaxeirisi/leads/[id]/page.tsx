@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import ConfirmSubmit from "@/components/ConfirmSubmit";
 import type { ReactNode } from "react";
 import { BIZ_TYPES } from "@/lib/biz";
 import Link from "next/link";
@@ -387,7 +388,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
           <details className="ld-del">
             <summary><Icon n="trash" s={15} /> Διαγραφή lead</summary>
-            <form action={deleteLead}><Pending /><input type="hidden" name="id" value={l.id} /><p className="meta">Διαγράφεται μαζί με όλο το ιστορικό. Δεν αναιρείται.</p><button className="btn sm danger"><Icon n="trash" s={16} /> Οριστική διαγραφή</button></form>
+            <form action={deleteLead}><Pending /><input type="hidden" name="id" value={l.id} /><p className="meta">Σβήνεται το {l.name} μαζί με όλο το ιστορικό του.</p><ConfirmSubmit className="btn sm danger" label={<><Icon n="trash" s={16} /> Διαγραφή lead</>} title="Διαγραφή lead;" confirm="Διαγραφή lead">Σβήνεται για πάντα το <b>{l.name}</b> με όλο το ιστορικό του (επαφές, στάδια, email, μηνύματα). Δεν γίνεται να το πάρεις πίσω.</ConfirmSubmit></form>
           </details>
         </aside>
       </div>

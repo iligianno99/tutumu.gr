@@ -287,13 +287,14 @@ export default function BizCalendar({ events, hours, today, nowMin, date: d0, vi
 
       {move ? (
         <div className="cal-move" role="dialog" aria-live="polite" aria-label="Αλλαγή ώρας">
+          <p className="cal-move-t"><b>Αλλαγή ώρας ραντεβού;</b></p>
           <p><b>{move.ev.cust}</b> · {move.ev.title}<br />
             <s>{(() => { const a = athens(move.ev.starts_at); return `${WD[dow(a.ymd)]} ${dnum(a.ymd)}/${a.ymd.slice(5, 7)} ${minText(a.min)}`; })()}</s> → <b>{WD[dow(move.day)]} {dnum(move.day)}/{move.day.slice(5, 7)} {minText(move.s)}</b></p>
           <small>Ο πελάτης θα ειδοποιηθεί για τη νέα ώρα.</small>
           {moveErr ? <p className="cal-err" role="alert">{moveErr}</p> : null}
           <div className="row">
             <button type="button" className="btn sm ok" onClick={saveMove} disabled={saving}><Icon n="check" s={16} /> {saving ? "Αποθήκευση…" : "Αλλαγή ώρας"}</button>
-            <button type="button" className="btn no sm" onClick={() => setMove(null)} disabled={saving}>Άκυρο</button>
+            <button type="button" className="btn no sm" onClick={() => setMove(null)} disabled={saving}>Κράτα την παλιά ώρα</button>
           </div>
         </div>
       ) : null}

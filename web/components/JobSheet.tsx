@@ -50,11 +50,11 @@ export default function JobSheet(p: Props) {
           {p.title !== p.kindLabel && <ul className="ds-info"><li><Icon n="wrench" s={16} /> {p.kindLabel}</li></ul>}
           {p.mine ? (ask ? (
             <div className="js-ask">
-              <p><b>Να διαγραφεί η εργασία;</b> Σβήνονται και οι φωτογραφίες της. Οι ημερομηνίες του αυτοκινήτου δεν αλλάζουν.</p>
+              <p><b>Διαγραφή εργασίας «{p.title}»;</b> Σβήνεται από το βιβλίο service μαζί με τις φωτογραφίες της. Οι ημερομηνίες του αυτοκινήτου δεν αλλάζουν.</p>
               {err && <p className="ds-err" role="alert">{err}</p>}
               <button type="button" className="btn danger-btn ds-save" onClick={remove} disabled={busy}>
-                {busy ? <><span className="ds-spin" aria-hidden /> Διαγράφεται…</> : <><Icon n="trash" s={18} /> Ναι, διαγραφή</>}</button>
-              <button type="button" className="btn no ds-save" onClick={() => setAsk(false)} disabled={busy}>Άκυρο</button>
+                {busy ? <><span className="ds-spin" aria-hidden /> Διαγράφεται…</> : <><Icon n="trash" s={18} /> Διαγραφή εργασίας</>}</button>
+              <button type="button" className="btn no ds-save" onClick={() => setAsk(false)} disabled={busy}>Την κρατάω</button>
             </div>
           ) : (<>
             <Link className="btn ds-save" href={`/garage/${p.carId}?job=${p.jobId}#job-${p.jobId}`} scroll={false} onClick={close}><Icon n="edit" s={18} /> Επεξεργασία</Link>

@@ -105,7 +105,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         <div className="modal" role="dialog" aria-modal="true" aria-labelledby="cx-h">
           <Link href="/rantevou" className="modal-bg" aria-label="Κλείσιμο" scroll={false} />
           <div className="modal-c">
-            <div className="modal-h"><h2 id="cx-h">Ακύρωση ραντεβού;</h2><Link className="ibtn dark" href="/rantevou" aria-label="Κλείσιμο" scroll={false}><Icon n="x" /></Link></div>
+            <div className="modal-h"><h2 id="cx-h">Ακύρωση ραντεβού στο {cx.businesses?.name ?? "συνεργείο"};</h2><Link className="ibtn dark" href="/rantevou" aria-label="Κλείσιμο" scroll={false}><Icon n="x" /></Link></div>
             <ul className="bkc-rows">
               <li><Icon n="clock" s={18} /><span>{bookingWhen(cx)}</span></li>
               <li><Icon n="store" s={18} /><span>{cx.businesses?.name}{cx.services ? ` · ${cx.services.name}` : ""}</span></li>
@@ -114,9 +114,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
             <p className="meta">Η επιχείρηση θα ενημερωθεί και η ώρα θα ελευθερωθεί για άλλους.</p>
             {late && <p className="cx-warn"><Icon n="alert" s={18} /> Το ραντεβού είναι σε λιγότερο από 24 ώρες. Οι ακυρώσεις της τελευταίας στιγμής φαίνονται στις επιχειρήσεις όταν κλείνεις ραντεβού.</p>}
             <div className="cx-btns">
-              <Link className="btn ghost" href="/rantevou" scroll={false}>Πίσω</Link>
+              <Link className="btn ghost" href="/rantevou" scroll={false}>Το κρατάω</Link>
               <form action={cancelBooking}><Pending /><input type="hidden" name="id" value={cx.id} />
-                <button className="btn no"><Icon n="x" s={18} /> Ναι, ακύρωση</button></form>
+                <button className="btn no"><Icon n="x" s={18} /> Ακύρωση ραντεβού</button></form>
             </div>
           </div>
         </div>

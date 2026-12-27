@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { fmtDate } from "@/lib/cars";
 import Icon, { type IconName } from "@/components/Icon";
 import DateInput from "@/components/DateInput";
 import { saveDueInline, removeDueInline } from "@/app/(app)/garage/actions";
@@ -24,11 +25,12 @@ export default function DueSheet(p: Props) {
   const [busy, start] = useTransition();
   const [doing, setDoing] = useState<"save" | "rm" | null>(null);
   const [err, setErr] = useState("");
+  const [ask, setAsk] = useState(false); // named confirmation before removing a date
   const [toast, setToast] = useState<{ t: string; k: number } | null>(null);
 
   useEffect(() => { if (!toast) return; const id = setTimeout(() => setToast(null), 4200); return () => clearTimeout(id); }, [toast]);
 
-  const open = () => { setErr(""); ref.current?.showModal(); };
+  const open = () => { setErr(""); setAsk(false); ref.current?.showModal(); };
   const close = () => ref.current?.close();
   const done = (t: string) => { close(); setToast({ t, k: Date.now() }); };
 
@@ -96,7 +98,13 @@ export default function DueSheet(p: Props) {
             {err && <p className="ds-err" role="alert">{err}</p>}
             <button className="btn ds-save" disabled={busy}>{busy && doing === "save" ? <><span className="ds-spin" aria-hidden /> Αποθηκεύεται…</> : "Αποθήκευση"}</button>
           </form>
-          {p.dueOn && <button type="button" className="link-btn ds-rm" onClick={remove} disabled={busy}>{busy && doing === "rm" ? <><span className="ds-spin" aria-hidden /> Αφαιρείται…</> : <><Icon n="trash" s={16} /> Αφαίρεση λήξης</>}</button>}
+          {p.dueOn && ask && !busy ? (
+            <div className="js-ask">
+              <p><b>Αφαίρεση λήξης «{p.label}»;</b> Σβήνεται η ημερομηνία {fmtDate(p.dueOn)} και δεν θα σου θυμίσουμε πια αυτή τη λήξη, μέχρι να βάλεις νέα.</p>
+              <button type="button" className="btn danger-btn ds-save" onClick={() => { setAsk(false); remove(); }}><Icon n="trash" s={18} /> Αφαίρεση λήξης</button>
+              <button type="button" className="btn no ds-save" onClick={() => setAsk(false)}>Την κρατάω</button>
+            </div>
+          ) : p.dueOn && <button type="button" className="link-btn ds-rm" onClick={() => setAsk(true)} disabled={busy}>{busy && doing === "rm" ? <><span className="ds-spin" aria-hidden /> Αφαιρείται…</> : <><Icon n="trash" s={16} /> Αφαίρεση λήξης</>}</button>}
         </div>
       </dialog>
       {toast && <p key={toast.k} className="toast-msg" role="status">{toast.t}</p>}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import ConfirmSubmit from "@/components/ConfirmSubmit";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
@@ -50,9 +51,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       <form action={deleteCar} className="panel danger-zone"><Pending />
         <input type="hidden" name="car" value={car.id} />
         <h2>Διαγραφή αυτοκινήτου</h2>
-        <p className="meta">Σβήνονται μαζί οι λήξεις, το βιβλίο service και οι φωτογραφίες. Δεν αναιρείται.</p>
-        <label className="check"><input type="checkbox" name="confirm" /> Ναι, θέλω να διαγραφεί</label>
-        <button className="btn danger-btn">Διαγραφή</button>
+        <p className="meta">Σβήνεται το {car.brand} {car.model} ({car.plate}) μαζί με τις λήξεις, το βιβλίο service και τις φωτογραφίες του. Δεν γίνεται να τα πάρεις πίσω.</p>
+        <input type="hidden" name="confirm" value="on" />
+        <ConfirmSubmit className="btn danger-btn" label={<><Icon n="trash" s={18} /> Διαγραφή αυτοκινήτου</>} title={`Διαγραφή ${car.brand} ${car.model};`} confirm="Διαγραφή αυτοκινήτου" cancel="Το κρατάω">Σβήνεται για πάντα το <b>{car.brand} {car.model} · {car.plate}</b>: οι λήξεις, το βιβλίο service και οι φωτογραφίες του. Δεν γίνεται να τα πάρεις πίσω.</ConfirmSubmit>
       </form>
     </div>
   );

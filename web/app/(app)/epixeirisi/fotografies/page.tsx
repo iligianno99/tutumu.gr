@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import ConfirmSubmit from "@/components/ConfirmSubmit";
 import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { getMyBusiness } from "@/lib/business";
@@ -96,7 +97,7 @@ export default async function Page() {
                 <div className="gal-tools">
                   {i > 0 && <form action={moveGallery}><Pending /><input type="hidden" name="id" value={p.id} /><button name="dir" value="up" aria-label="Πιο μπροστά"><Icon n="back" s={16} /></button></form>}
                   {i < photos.length - 1 && <form action={moveGallery}><Pending /><input type="hidden" name="id" value={p.id} /><button name="dir" value="down" aria-label="Πιο πίσω"><Icon n="chevron" s={16} /></button></form>}
-                  <form action={removeGallery}><Pending /><input type="hidden" name="id" value={p.id} /><button className="del" aria-label="Διαγραφή φωτογραφίας"><Icon n="trash" s={16} /></button></form>
+                  <form action={removeGallery}><Pending /><input type="hidden" name="id" value={p.id} /><ConfirmSubmit className="del" ariaLabel="Διαγραφή φωτογραφίας" label={<Icon n="trash" s={16} />} title="Διαγραφή φωτογραφίας;" confirm="Διαγραφή φωτογραφίας">Η φωτογραφία {i + 1} σβήνεται από τη σελίδα της επιχείρησης. Για να ξαναμπεί, πρέπει να την ανεβάσεις πάλι.</ConfirmSubmit></form>
                 </div>
               </li>
             ))}

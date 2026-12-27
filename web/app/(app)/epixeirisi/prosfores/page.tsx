@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import ConfirmSubmit from "@/components/ConfirmSubmit";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
@@ -78,7 +79,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
             </form>
             {editing && (
               <form action={deletePromo} className="d-rm"><Pending /><input type="hidden" name="id" value={editing.id} />
-                <button className="link-btn danger"><Icon n="trash" s={16} /> Διαγραφή προσφοράς</button></form>
+                <ConfirmSubmit className="link-btn danger" label={<><Icon n="trash" s={16} /> Διαγραφή προσφοράς</>} title="Διαγραφή προσφοράς;" confirm="Διαγραφή προσφοράς">Η προσφορά <b>{editing.title}</b> φεύγει αμέσως από τη σελίδα σου και από τις προσφορές που βλέπουν οι οδηγοί.</ConfirmSubmit></form>
             )}
           </div>
         </div>

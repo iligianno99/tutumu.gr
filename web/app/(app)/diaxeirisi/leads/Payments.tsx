@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ConfirmSubmit from "@/components/ConfirmSubmit";
 import Icon from "@/components/Icon";
 import Pending from "@/components/Pending";
 import DateInput from "@/components/DateInput";
@@ -87,7 +88,7 @@ export default function Payments({ leadId, pays, sp, now, suggest }: { leadId: s
                   <Link className="btn sm ok" href={`${base}?plirothike=${p.id}#pay`}><Icon n="check" s={16} /> Πληρώθηκε</Link>
                   {!p.parts ? <Link className="btn ghost sm" href={`${base}?doseis=${p.id}#pay`}><Icon n="list" s={16} /> Σε δόσεις</Link> : null}
                   <Link className="btn ghost sm" href={`${base}?allagi=${p.id}#pay`}><Icon n="edit" s={16} /> Αλλαγή</Link>
-                  <form action={deletePayment}><Pending /><input type="hidden" name="id" value={p.id} /><button className="btn ghost sm bkc-x" aria-label="Διαγραφή"><Icon n="trash" s={16} /></button></form>
+                  <form action={deletePayment}><Pending /><input type="hidden" name="id" value={p.id} /><ConfirmSubmit className="btn ghost sm bkc-x" ariaLabel="Διαγραφή πληρωμής" label={<Icon n="trash" s={16} />} title="Διαγραφή πληρωμής;" confirm="Διαγραφή πληρωμής">Σβήνεται η πληρωμή <b>{eur(Number(p.amount))}</b> που οφείλεται {p.due_on === now ? "σήμερα" : fmtDate(p.due_on)}. Δεν θα εμφανίζεται στις οφειλές ούτε στις αναφορές.</ConfirmSubmit></form>
                 </div>
               )}
             </li>

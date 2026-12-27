@@ -200,12 +200,12 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <div className="modal m-sheet" role="alertdialog" aria-modal="true" aria-labelledby="rej-h" aria-describedby="rej-d">
           <Link href={`/garage/${car.id}#job-${rejectJob.id}`} className="modal-bg" aria-label="Άκυρο" scroll={false} />
           <div className="modal-c narrow-m">
-            <div className="modal-h"><h2 id="rej-h">Δεν αναγνωρίζεις αυτή την εργασία;</h2><Link className="ibtn dark" href={`/garage/${car.id}#job-${rejectJob.id}`} aria-label="Άκυρο" scroll={false}><Icon n="x" /></Link></div>
+            <div className="modal-h"><h2 id="rej-h">Αφαίρεση εργασίας από το βιβλίο service;</h2><Link className="ibtn dark" href={`/garage/${car.id}#job-${rejectJob.id}`} aria-label="Άκυρο" scroll={false}><Icon n="x" /></Link></div>
             <div className="rej-job"><b>{rejectJob.title || jobLabel(rejectJob.kind)}</b><span className="meta">{fmtDate(rejectJob.done_on)}{rejectJob.businesses ? ` · ${rejectJob.businesses.name}` : ""}</span></div>
-            <p id="rej-d">Η εργασία θα αφαιρεθεί από το βιβλίο service του {car.brand} {car.model} και η επιχείρηση θα ειδοποιηθεί ότι δεν την αναγνώρισες. Αυτό δεν αναιρείται.</p>
+            <p id="rej-d">Η εργασία θα αφαιρεθεί από το βιβλίο service του {car.brand} {car.model} και η επιχείρηση θα ειδοποιηθεί ότι δεν την αναγνώρισες. Δεν γίνεται να την πάρεις πίσω.</p>
             <form action={rejectBusinessJob} className="rej-act"><Pending /><input type="hidden" name="car" value={car.id} /><input type="hidden" name="id" value={rejectJob.id} />
-              <button className="btn danger full"><Icon n="x" s={18} /> Ναι, αφαίρεσέ την</button>
-              <Link className="btn no full" href={`/garage/${car.id}#job-${rejectJob.id}`} scroll={false}>Άκυρο, την κρατάω</Link>
+              <button className="btn danger full"><Icon n="x" s={18} /> Αφαίρεση εργασίας</button>
+              <Link className="btn no full" href={`/garage/${car.id}#job-${rejectJob.id}`} scroll={false}>Την κρατάω</Link>
             </form>
           </div>
         </div>
