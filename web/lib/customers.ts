@@ -11,6 +11,7 @@ export type Invite = {
 export type Customer = {
   key: string; name: string; phone: string; email: string; cars: string[]; brands: string[]; last: string; first: string; invite: boolean;
   bookings: number; upcoming: number; next: string; noShow: number; jobs: number; revenue: number;
+  needs: string[]; // need tags of the customer's cars (lib/needs.ts)
 };
 const CAR_COLS = "id, brand, model, plate, year, km, owner_id";
 export const INVITE_COLS = "id, token, name, email, phone, brand, model, plate, year, summary, email_sent_at, claimed_at, created_at";
@@ -18,11 +19,14 @@ export const INVITE_COLS = "id, token, name, email, phone, brand, model, plate, 
 // Customers with counts for the business's CRM list: bookings, upcoming, no-shows, jobs, revenue, first and last visit.
 export async function listCustomers(bizId: string) {
   const supabase = await createClient();
-  const [{ data: bk }, { data: jobs }, { data: inv }] = await Promise.all([
+  const [{ data: bk }, { data: jobs }, { data: inv }, { data: nd }] = await Promise.all([
     supabase.from("bookings").select("owner_id, car_id, starts_at, status, invite_id").eq("business_id", bizId).limit(5000),
     supabase.from("activities").select("car_id, done_on, cost, invite_id").eq("business_id", bizId).limit(5000),
     supabase.from("invites").select(INVITE_COLS).eq("business_id", bizId).is("claimed_at", null).order("created_at", { ascending: false }),
+    supabase.rpc("business_customer_needs"),
   ]);
+  const needsOf = new Map<string, Set<string>>();
+  for (const n of (nd ?? []) as { owner_id: string; tag: string }[]) { const x = needsOf.get(n.owner_id) ?? new Set(); x.add(n.tag); needsOf.set(n.owner_id, x); }
   const carIds = [...new Set([...(bk ?? []), ...(jobs ?? [])].map((x) => x.car_id).filter(Boolean))] as string[];
   const { data: cars } = carIds.length ? await supabase.from("cars").select(CAR_COLS).in("id", carIds) : { data: [] };
   const carOf = new Map((cars ?? []).map((c) => [c.id, c as CustomerCar]));
@@ -50,14 +54,14 @@ export async function listCustomers(bizId: string) {
   const list: Customer[] = (profiles ?? []).map((p) => {
     const mine = [...carOf.values()].filter((c) => c.owner_id === p.id);
     return {
-      key: p.id, name: p.name || "Οδηγός", phone: p.phone, email: "", invite: false, ...acc.get(p.id)!,
+      key: p.id, name: p.name || "Οδηγός", phone: p.phone, email: "", invite: false, ...acc.get(p.id)!, needs: [...(needsOf.get(p.id) ?? [])],
       cars: mine.map((c) => `${c.brand} ${c.model} · ${c.plate}`), brands: [...new Set(mine.map((c) => c.brand))],
     };
   });
   for (const i of (inv ?? []) as Invite[]) {
     const a = acc.get(`i-${i.id}`) ?? get(`i-${i.id}`);
     list.push({
-      key: `i-${i.id}`, name: i.name, phone: i.phone, email: i.email, invite: true, ...a,
+      key: `i-${i.id}`, name: i.name, phone: i.phone, email: i.email, invite: true, ...a, needs: [],
       last: a.last || i.created_at.slice(0, 10), first: a.first || i.created_at.slice(0, 10),
       cars: [`${i.brand} ${i.model} · ${i.plate}`], brands: [i.brand],
     });

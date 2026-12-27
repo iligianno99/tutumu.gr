@@ -12,6 +12,7 @@ import { today, fmtDate } from "@/lib/cars";
 import { addDays } from "@/lib/bookings";
 import { channelLabel } from "@/lib/channels";
 import SourceIcon from "@/components/SourceIcon";
+import { NEEDS } from "@/lib/needs";
 import { revenueStreams, type Readiness } from "@/lib/revenue";
 import "../../garage.css";
 import "../../epixeirisi/biz.css";
@@ -124,6 +125,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   type RefRow = { business_id: string; business: string; slug: string; kind: string; user_id: string; name: string; signed_at: string; counted: boolean; why: string | null };
   const refRows = ((await supabase.rpc("admin_referrals")).data ?? []) as RefRow[];
   const brands = ((await supabase.rpc("admin_brands")).data ?? []) as { brand: string; cars: number; drivers: number; models: [string, number][] }[];
+  const needs = ((await supabase.rpc("admin_need_tags")).data ?? []) as { tag: string; cars: number; drivers: number; opt_in: number }[];
   const brandCars = brands.reduce((a, b) => a + b.cars, 0), brandMax = Math.max(1, ...brands.map((b) => b.cars));
   const refMap = new Map<string, { id: string; name: string; slug: string; d: number; b: number; no: number; rows: RefRow[] }>();
   for (const r of refRows) {
@@ -324,6 +326,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
           { name: "Ενεργοποίηση", icon: "car", tone: "b", steps: [["Νέοι οδηγοί", d.signed], ["Έβαλαν αυτοκίνητο", d.car, d.signed], ["Σκορ ≥ 60", d.score60, d.car], ["ΚΤΕΟ & ασφάλεια", d.kteo_ins, d.car]] },
           { name: "Χρήση", icon: "wrench", tone: "c", steps: [["Έγραψαν εργασία", d.job, d.signed], ["Έκλεισαν ραντεβού", d.booking, d.signed], ["Ξαναμπήκαν", d.came_back, d.signed]] },
         ]} />
+      </section>
+      <section className="panel jump-t" id="anagkes">
+        <h2>Ανάγκες οδηγών (στόχευση)</h2>
+        <p className="meta">Πραγματικοί οδηγοί σήμερα, ανά ανάγκη: ημερομηνία μέσα στον μήνα ή έως 3 μήνες εκπρόθεσμη, ή 2+ detailing/πλυσίματα σε 6 μήνες. «Δέχονται προσφορές» = όσοι θα λάβουν το μελλοντικό «Email σε οδηγούς» (ανοίγει από 50+ ανά περιοχή).</p>
+        <div className="kp">{NEEDS.map((n) => { const r = needs.find((x) => x.tag === n.k); return (
+          <Kpi key={n.k} icon={n.icon} tone="s" label={n.short} value={r?.drivers ?? 0} sub={`${r?.opt_in ?? 0} δέχονται προσφορές · ${r?.cars ?? 0} αυτοκίνητα`} />
+        ); })}</div>
       </section>
       <section className="panel jump-t" id="markes">
         <h2>Αυτοκίνητα ανά μάρκα</h2>

@@ -7,6 +7,7 @@ import { listCustomers, type Customer } from "@/lib/customers";
 import { addDays, whenText } from "@/lib/bookings";
 import { eur, fmtDate, today } from "@/lib/cars";
 import Icon from "@/components/Icon";
+import { NEEDS, NEED_OF } from "@/lib/needs";
 import "../../garage.css";
 import "../biz.css";
 
@@ -21,6 +22,7 @@ const FILTERS: [string, string, (c: Customer, t: string) => boolean][] = [
   ["anenergoi", "Χωρίς επίσκεψη 6+ μήνες", (c, t) => !c.upcoming && !!c.last && c.last < addDays(t, -182)],
   ["den-irthan", "Δεν ήρθαν", (c) => c.noShow > 0],
   ["prosklisi", "Χωρίς λογαριασμό", (c) => c.invite],
+  ...NEEDS.map((n) => [n.k, n.short, (c: Customer) => c.needs.includes(n.k)] as [string, string, (c: Customer, t: string) => boolean]),
 ];
 const SORTS: [string, string, (a: Customer, b: Customer) => number][] = [
   ["", "Πιο πρόσφατοι", (a, b) => (b.next || b.last).localeCompare(a.next || a.last)],
@@ -65,7 +67,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     <>
       <div className="head-row"><h1>Πελάτες</h1>
         {active && <Link className="btn sm" href="/epixeirisi/rantevou?nea=1" scroll={false}><Icon n="plus" s={18} /> Νέα καταχώριση</Link>}</div>
-      <p className="meta">Οδηγοί που εξυπηρέτησες και πελάτες που κατέγραψες χωρίς λογαριασμό.</p>
+      <p className="meta">Οδηγοί που εξυπηρέτησες και πελάτες που κατέγραψες χωρίς λογαριασμό. Οι ετικέτες δείχνουν ποιοι θέλουν service, ΚΤΕΟ ή ελαστικά μέσα στον μήνα και ποιοι κάνουν τακτικά detailing σε σένα: πάρε τους τηλέφωνο πριν πάνε αλλού.</p>
 
       {all.length > 0 && (
         <>
@@ -96,6 +98,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
               <span className="cust-b">
                 <b>{c.name}</b>{c.invite && <> <span className="tag-inv">χωρίς λογαριασμό</span></>}
                 <span className="meta">{c.cars.join(", ")}</span>
+                {c.needs.length > 0 && <span className="need-tags">{c.needs.map((k) => <span key={k} className="need-tag"><Icon n={NEED_OF[k].icon} s={12} /> {NEED_OF[k].short}</span>)}</span>}
                 <span className="crm-nums">
                   <span><b>{c.bookings}</b> ραντεβού</span><span><b>{c.jobs}</b> εργασίες</span>{c.revenue > 0 && <span><b>{eur(c.revenue)}</b></span>}
                   {c.noShow > 0 && <span className="crm-warn">{c.noShow} δεν ήρθε</span>}
@@ -110,7 +113,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
             <thead><tr><th>Πελάτης</th><th>Αυτοκίνητα</th><th className="n">Ραντεβού</th><th className="n">Εργασίες</th><th className="n">Τζίρος</th><th>Επόμενο ραντεβού</th><th>Τελευταία επίσκεψη</th></tr></thead>
             <tbody>{list.map((c) => (
               <tr key={c.key}>
-                <td><Link href={`/epixeirisi/pelates/${c.key}`}><b>{c.name}</b></Link>{c.invite && <> <span className="tag-inv">χωρίς λογαριασμό</span></>}<br /><span className="meta">{c.phone}</span></td>
+                <td><Link href={`/epixeirisi/pelates/${c.key}`}><b>{c.name}</b></Link>{c.invite && <> <span className="tag-inv">χωρίς λογαριασμό</span></>}<br /><span className="meta">{c.phone}</span>{c.needs.length > 0 && <span className="need-tags">{c.needs.map((k) => <span key={k} className="need-tag"><Icon n={NEED_OF[k].icon} s={12} /> {NEED_OF[k].short}</span>)}</span>}</td>
                 <td>{c.cars.map((x) => <div key={x}>{x}</div>)}</td>
                 <td className="n">{c.bookings}{c.noShow > 0 && <div className="crm-warn">{c.noShow} δεν ήρθε</div>}</td>
                 <td className="n">{c.jobs}</td>
