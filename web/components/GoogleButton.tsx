@@ -2,11 +2,12 @@ import { signInGoogle } from "@/app/auth/actions";
 import Pending from "@/components/Pending";
 import SignUpSource from "@/components/SignUpSource";
 import Link from "next/link";
+import OpenInBrowser from "@/components/OpenInBrowser";
 
 // «Συνέχεια με Google» on the driver sign-up and the sign-in page, with a divider before the email form.
 export default function GoogleButton({ next, from }: { next?: string; from: "eisodos" | "eggrafi" }) {
   return (
-    <>
+    <OpenInBrowser>
       <form action={signInGoogle} className="g-form"><Pending />
         <input type="hidden" name="next" value={next ?? ""} />
         <input type="hidden" name="from" value={from} />
@@ -18,6 +19,6 @@ export default function GoogleButton({ next, from }: { next?: string; from: "eis
       </form>
       {from === "eggrafi" && <p className="g-terms">Συνεχίζοντας αποδέχεσαι τους <Link href="/oroi">Όρους χρήσης</Link> και την <Link href="/aporrito">Πολιτική απορρήτου</Link>.</p>}
       <p className="or-sep"><span>ή με email</span></p>
-    </>
+    </OpenInBrowser>
   );
 }
