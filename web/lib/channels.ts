@@ -3,7 +3,7 @@
 export const CHANNELS = {
   organic_search: "Οργανική αναζήτηση", direct: "Απευθείας", organic_social: "Social", referral: "Παραπομπές",
   ai: "AI βοηθοί", email: "Email", paid_search: "Διαφήμιση αναζήτησης", paid_social: "Διαφήμιση social",
-  display: "Display", video: "Video", sms: "SMS / Viber", other: "Άλλο", invite: "Πρόσκληση επιχείρησης", friend: "Σύσταση φίλου", print: "Έντυπα / QR",
+  display: "Display", video: "Video", sms: "SMS", other: "Άλλο", invite: "Πρόσκληση επιχείρησης", friend: "Σύσταση φίλου", print: "Έντυπα / QR",
 } as const;
 export type Channel = keyof typeof CHANNELS;
 export const channelLabel = (k: string) => CHANNELS[k as Channel] ?? k;
@@ -43,7 +43,7 @@ export function classify(referrer: string, query: string): { channel: Channel; s
   // Keep only the slug: when a link is pasted, apps sometimes glue the next word to it (fb-omadesΕίναι).
   const campaign = cleanCampaign(q.get("utm_campaign"));
   const source = src || (host ? short(host) : null);
-  const sk = kind(src) ?? (/^(google|bing|yahoo|duckduckgo|ecosia)$/.test(src) ? "search" : /^(facebook|fb|instagram|ig|twitter|x|linkedin|tiktok|reddit|pinterest|threads|messenger|whatsapp|telegram)$/.test(src) ? "social" : /^(youtube|vimeo)$/.test(src) ? "video" : /^(chatgpt|openai|perplexity|claude|gemini|copilot)$/.test(src) ? "ai" : null) ?? kind(host);
+  const sk = kind(src) ?? (/^(google|bing|yahoo|duckduckgo|ecosia)$/.test(src) ? "search" : /^(facebook|fb|instagram|ig|twitter|x|linkedin|tiktok|reddit|pinterest|threads|messenger|whatsapp|viber|telegram)$/.test(src) ? "social" : /^(youtube|vimeo)$/.test(src) ? "video" : /^(chatgpt|openai|perplexity|claude|gemini|copilot)$/.test(src) ? "ai" : null) ?? kind(host);
   const out = (channel: Channel) => ({ channel, source: source ?? (channel === "paid_search" ? "google" : channel === "organic_social" && q.has("fbclid") ? "facebook" : null), campaign });
 
   // Printed flyers (QR codes): /f redirects with utm_medium=print.
@@ -53,7 +53,7 @@ export function classify(referrer: string, query: string): { channel: Channel; s
     if (/^(.*cp.*|ppc|retargeting|paid.*)$/.test(med)) return out(sk === "social" ? "paid_social" : sk === "search" ? "paid_search" : sk === "video" ? "video" : "display");
     if (/^(display|banner|expandable|interstitial|cpm)$/.test(med)) return out("display");
     if (/^(e[-_ ]?mail|newsletter)$/.test(med) || src === "email" || src === "newsletter") return out("email");
-    if (/^(sms|viber)$/.test(med) || src === "sms" || src === "viber") return out("sms");
+    if (med === "sms" || src === "sms") return out("sms");
     if (/^(social|social[-_ ]?(network|media)|sm|organic[-_ ]?social)$/.test(med)) return out("organic_social");
     if (med === "organic") return out(sk === "ai" ? "ai" : "organic_search");
     if (med === "video") return out("video");
