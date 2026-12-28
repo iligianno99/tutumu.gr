@@ -48,7 +48,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const { car: c, dues, cover, missions: ms, score: sc } = car;
   const supabase = await createClient();
   const now = new Date().toISOString(), d0 = today();
-  const [{ data: bk }, { data: jobs }, { data: promos }, { count: toReview }, { data: spot }] = await Promise.all([
+  const [{ data: bk }, { data: jobs }, { data: promos }, { count: toReview }, { data: spot }, { data: refRows }] = await Promise.all([
     supabase.from("bookings").select("id, starts_at, ends_at, slot_label, status, car_id, businesses(name, slug), services(name)")
       .in("status", ["requested", "approved"]).gte("ends_at", now).order("starts_at").limit(4),
     supabase.from("activities").select("id, kind, title, done_on, cost, businesses(name)").eq("car_id", c.id)
@@ -58,7 +58,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
       .or(`brands.eq.{},brands.cs.{"${c.brand.replace(/"/g, "")}"}`).order("created_at", { ascending: false }).limit(3),
     supabase.from("activities").select("id", { count: "exact", head: true }).not("business_id", "is", null).eq("reviewed", false),
     supabase.from("parking").select("created_at, paid_until").eq("car_id", c.id).maybeSingle(),
+    supabase.rpc("my_ref_business"),
   ]);
+  // Signed up from a business's link or QR: book there (migration 119), until the first booking with it.
+  const refBiz = ((refRows ?? []) as { name: string; slug: string; booked: boolean }[])[0];
+  const bookHref = refBiz ? `/epixeiriseis/${refBiz.slug}?rantevou=1#rantevou` : "/epixeiriseis";
   // Daily tiles: where the car is parked, fuel log.
   const hm = (iso: string) => new Intl.DateTimeFormat("el-GR", { timeZone: "Europe/Athens", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(iso));
   const paidLeft = spot?.paid_until ? new Date(spot.paid_until).getTime() - Date.now() : null;
@@ -99,7 +103,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
             <p className="meta"><span className="plate-s"><i>GR</i>{c.plate}</span>{c.year ? ` ${c.year}` : ""}{c.km ? ` · ${kmFmt(c.km)}` : ""}</p>
           </div>
           <div className="gh-act">
-            <Link className="btn yel" href="/epixeiriseis"><Icon n="cal" s={18} /> Κλείσε ραντεβού</Link>
+            <Link className="btn yel" href={bookHref}><Icon n="cal" s={18} /> Κλείσε ραντεβού</Link>
             <Link className="btn ghost" href={`/garage/${c.id}?nea=1#vivlio`}><Icon n="plus" s={18} /> Εργασία</Link>
             <Link className="btn ghost" href={`/garage/${c.id}#vivlio`}><Icon n="book" s={18} /> Βιβλίο service</Link>
           </div>
@@ -142,6 +146,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         </section>
 
         <div className="gh-side">
+          {refBiz && !refBiz.booked && (
+            <Link className="gh-ref" href={bookHref}>
+              <span className="gh-ref-ic"><Icon n="cal" s={20} /></span>
+              <span><b>Κλείσε ραντεβού στο {refBiz.name}</b><small>Σε έφερε στο Tutumu: διάλεξε υπηρεσία και ώρα σε ένα λεπτό.</small></span>
+              <Icon n="chevron" s={18} />
+            </Link>
+          )}
           <section className="gh-box">
             <div className="gh-bh"><h2>Ραντεβού</h2><Link href="/rantevou">Όλα</Link></div>
             {bookings.length ? (

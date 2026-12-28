@@ -8,7 +8,7 @@ import { SITE } from "@/lib/site";
 import { qrSvg } from "@/lib/qr";
 import { fmtDate } from "@/lib/cars";
 import { athens } from "@/lib/bookings";
-import { BIZ_STEPS, DRIVER_STEPS, bizLink, driverLink, signupLink, nextStep, type Referrals } from "@/lib/referrals";
+import { BIZ_STEPS, DRIVER_STEPS, bizLink, signupLink, nextStep, type Referrals } from "@/lib/referrals";
 import Icon from "@/components/Icon";
 import CopyLink from "@/components/CopyLink";
 import ShareButtons from "@/components/ShareButtons";
@@ -25,8 +25,8 @@ export default async function Page() {
   const { data: raw } = await (await createClient()).rpc("my_referrals");
   const r = raw as Referrals | null;
   if (!r) redirect("/epixeirisi");
-  const dl = driverLink(SITE, data.biz.slug, r.code), bl = bizLink(SITE, r.code);
-  const qr = await qrSvg(signupLink(SITE, r.code));
+  const dl = signupLink(SITE, r.code), bl = bizLink(SITE, r.code);
+  const qr = await qrSvg(dl);
   const nd = nextStep(r.drivers12, DRIVER_STEPS), nb = nextStep(r.biz12, BIZ_STEPS);
 
   return (
@@ -43,12 +43,16 @@ export default async function Page() {
 
       <section className="c-sec">
         <h2><Icon n="car" s={20} /> Για τους πελάτες σου (οδηγούς)</h2>
-        <p className="meta">Ανοίγει τη σελίδα σου στο Tutumu: ο πελάτης βλέπει τις υπηρεσίες σου, κλείνει ραντεβού και φτιάχνει δωρεάν λογαριασμό για το αυτοκίνητό του. Βάλε το QR στον πάγκο ή στείλε το link με Viber ή WhatsApp.</p>
-        <ShareButtons url={dl} text={`👋 Γεια! Κλείσε το επόμενο ραντεβού σου στο ${data.biz.name} από το Tutumu και κράτα δωρεάν το βιβλίο service και τις λήξεις του αυτοκινήτου σου (ΚΤΕΟ, ασφάλεια, σέρβις).`} />
+        <p className="meta">Ο πελάτης γράφεται δωρεάν με το όνομά σου και ξαναγυρνάει σε σένα.</p>
+        <ShareButtons url={dl} text={`👋 Γεια! Σου άνοιξα δωρεάν βιβλίο service στο Tutumu για το αυτοκίνητό σου: λήξεις ΚΤΕΟ, ασφάλειας και service σε ένα μέρος, με υπενθύμιση. Από εκεί κλείνεις και ραντεβού σε εμάς (${data.biz.name}).`} />
         <CopyLink url={dl} label="Link για οδηγούς" />
         <QrFull svg={qr} title={`Σκάναρε και κράτα δωρεάν το βιβλίο service του αυτοκινήτου σου · ${data.biz.name}`} />
-        <p className="meta">Το QR ανοίγει κατευθείαν την εγγραφή οδηγού, με τη σύστασή σου: ο πελάτης βλέπει ότι τον προσκάλεσες εσύ και μετράει σε σένα. Άνοιξέ το στον πάγκο για να το σκανάρει, ή κράτα το με στιγμιότυπο οθόνης.</p>
-        <p className="meta">Μετράνε και οι πελάτες που γράφονται από τις προσκλήσεις που τους στέλνεις όταν τους καταχωρείς.</p>
+        <ul className="ref-why">
+          <li><Icon n="bell" s={18} /><span><b>Τον θυμίζουμε εμείς</b> πότε θέλει ΚΤΕΟ, service και ασφάλεια.</span></li>
+          <li><Icon n="cal" s={18} /><span><b>Κλείνει ραντεβού σε σένα</b> με ένα πάτημα, από την αρχική του.</span></li>
+          <li><Icon n="star" s={18} /><span><b>Μετράει στις συστάσεις σου</b> για έκπτωση στο Pro.</span></li>
+        </ul>
+        <p className="meta"><Icon n="info" s={15} /> Βάλε το QR στον πάγκο ή κράτα το με στιγμιότυπο. Μετράνε και οι προσκλήσεις που στέλνεις όταν καταχωρείς πελάτη.</p>
       </section>
 
       <section className="c-sec">
