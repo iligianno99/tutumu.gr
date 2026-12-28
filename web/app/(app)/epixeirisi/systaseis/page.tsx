@@ -43,12 +43,12 @@ export default async function Page() {
 
       <section className="c-sec">
         <h2><Icon n="car" s={20} /> Για τους πελάτες σου (οδηγούς)</h2>
-        <p className="meta">Ο πελάτης γράφεται δωρεάν και βλέπει ότι τον προσκάλεσες εσύ.</p>
+        <p className="meta">Στείλε το link ή δείξε το QR. Ο πελάτης φτιάχνει δωρεάν λογαριασμό στο Tutumu και η εγγραφή του μετράει ως δική σου σύσταση.</p>
         <ShareButtons url={dl} text={`👋 Γεια! Σου προτείνω το Tutumu, δωρεάν βιβλίο service για το αυτοκίνητό σου: λήξεις ΚΤΕΟ, ασφάλειας και service σε ένα μέρος, με υπενθύμιση.`} />
         <CopyLink url={dl} label="Link για οδηγούς" />
         <QrFull svg={qr} title={`Σκάναρε και κράτα δωρεάν το βιβλίο service του αυτοκινήτου σου · ${data.biz.name}`} />
         <ul className="ref-why">
-          <li><Icon n="bell" s={18} /><span><b>Τον θυμίζουμε εμείς</b> πότε θέλει ΚΤΕΟ, service και ασφάλεια.</span></li>
+          <li><Icon n="bell" s={18} /><span><b>Παίρνει υπενθυμίσεις</b> πριν λήξουν το ΚΤΕΟ, η ασφάλεια και το service.</span></li>
           <li><Icon n="cal" s={18} /><span><b>Βλέπει τη σελίδα σου</b> και τις υπηρεσίες σου στο Tutumu.</span></li>
           <li><Icon n="star" s={18} /><span><b>Μετράει στις συστάσεις σου</b> για έκπτωση στο Pro.</span></li>
         </ul>
