@@ -5,4 +5,6 @@ export const DRIVER_STEPS = [10, 25, 50];
 export const BIZ_STEPS = [1, 2, 6];
 export const nextStep = (n: number, steps: number[]) => steps.find((s) => s > n) ?? null;
 export const driverLink = (site: string, slug: string, code: string) => `${site}/epixeiriseis/${slug}?ref=${code}`;
+/** Driver sign-up credited to the business (its QR, migration 118 names it on /eggrafi). */
+export const signupLink = (site: string, code: string) => `${site}/eggrafi?ref=${code}`;
 export const bizLink = (site: string, code: string) => `${site}/gia-epixeiriseis?ref=${code}`;

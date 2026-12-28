@@ -7,15 +7,17 @@ import GoogleButton from "@/components/GoogleButton";
 
 export const metadata: Metadata = { title: "Εγγραφή", robots: { index: false } };
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string; next?: string; prosklisi?: string }> }) {
-  const { error, next, prosklisi } = await searchParams;
+export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string; next?: string; prosklisi?: string; ref?: string }> }) {
+  const { error, next, prosklisi, ref } = await searchParams;
   // Invitation from a business: prefill the details it entered.
   const inv = prosklisi ? (await (await createClient()).rpc("invite_info", { p_token: prosklisi })).data as { business: string; name: string; email: string; phone: string; claimed: boolean } | null : null;
   const invite = inv && !inv.claimed ? prosklisi : undefined;
+  // From a business's QR (/eggrafi?ref=<code>): name it. The touch itself is kept by VisitTracker (channel friend).
+  const refBiz = !invite && ref ? ((await (await createClient()).rpc("ref_business", { p_code: ref })).data as string | null) : null;
   return (
     <main className="auth">
       <h1>Εγγραφή</h1>
-      <p className="meta">{invite ? `Η επιχείρηση ${inv!.business} σου άνοιξε βιβλίο service. Φτιάξε κωδικό και είσαι έτοιμος.` : "Δωρεάν, σε ένα λεπτό."}</p>
+      <p className="meta">{invite ? `Η επιχείρηση ${inv!.business} σου άνοιξε βιβλίο service. Φτιάξε κωδικό και είσαι έτοιμος.` : refBiz ? `Σε προσκάλεσε η επιχείρηση ${refBiz}. Κράτα δωρεάν το βιβλίο service και τις λήξεις του αυτοκινήτου σου (ΚΤΕΟ, ασφάλεια, service).` : "Δωρεάν, σε ένα λεπτό."}</p>
       {!invite && <div className="tabs"><Link className="on" href="/eggrafi">Οδηγός</Link><Link href="/eggrafi/epixeirisi">Επιχείρηση</Link></div>}
       <Notice error={error} />
       {!invite && <GoogleButton next={next} from="eggrafi" />}
