@@ -91,10 +91,14 @@ export const LEAD_COLS = "id, name, type, area, address, contact_name, phone, em
 
 export const leadLink = (token: string) => `${SITE}/eggrafi/epixeirisi?lead=${token}`;
 /** The lead's ready page (preview of its Tutumu page, built from leads.profile), shared in calls and messages. */
-export const pageLink = (token: string) => `${SITE}/selida/${token}`;
-export const pitch = (l: Pick<Lead, "contact_name" | "name" | "token">) =>
+/** With `src` it carries UTM tags (docs/marketing.md): utm_source = the app it is sent with, utm_medium=dm (email: email),
+ *  utm_campaign `biz-call` (sent after a call, the phone buttons and copies) or `biz-dm` (a cold message on social). */
+export type PageSrc = "viber" | "whatsapp" | "sms" | "email" | "instagram" | "facebook" | "tiktok";
+export const pageLink = (token: string, src?: PageSrc, campaign: "biz-call" | "biz-dm" = "biz-call") =>
+  `${SITE}/selida/${token}${src ? `?utm_source=${src}&utm_medium=${src === "email" ? "email" : "dm"}&utm_campaign=${campaign}` : ""}`;
+export const pitch = (l: Pick<Lead, "contact_name" | "name" | "token">, src?: PageSrc, campaign?: "biz-call" | "biz-dm") =>
   `👋 Γεια${l.contact_name ? ` ${l.contact_name.split(" ")[0]}` : ""}! Είμαι από το Tutumu, την εφαρμογή για οδηγούς και συνεργεία. ` +
-  `Ετοιμάσαμε δωρεάν τη σελίδα της ${l.name} με τις υπηρεσίες σας: ${pageLink(l.token)} ` +
+  `Ετοιμάσαμε δωρεάν τη σελίδα της ${l.name} με τις υπηρεσίες σας: ${pageLink(l.token, src, campaign)}\n\n` +
   `Με την εγγραφή (2 λεπτά, χωρίς κάρτα) δημοσιεύεται: οι πελάτες σας παίρνουν υπενθύμιση για το επόμενο service και ξαναγυρίζουν σε εσάς, και οι οδηγοί της περιοχής κλείνουν ραντεβού online.`;
 
 /** Contact links for a lead: tel, Viber, WhatsApp, SMS, email (prefilled with the pitch). */
@@ -102,13 +106,13 @@ export const pitch = (l: Pick<Lead, "contact_name" | "name" | "token">) =>
 export const CRM_INBOX = "log@crm.tutumu.gr";
 export function contactLinks(l: Lead) {
   const m = l.phone ? intl(l.phone) : "";
-  const text = encodeURIComponent(pitch(l));
+  const text = (src: PageSrc) => encodeURIComponent(pitch(l, src));
   return {
     call: m ? `tel:+${m}` : "",
     viber: m ? `viber://chat?number=%2B${m}` : "",
-    whatsapp: m ? `https://wa.me/${m}?text=${text}` : "",
-    sms: m ? `sms:+${m}?&body=${text}` : "",
-    email: l.email ? `mailto:${l.email}?bcc=${encodeURIComponent(CRM_INBOX)}&subject=${encodeURIComponent(`Δωρεάν σελίδα για ${l.name} στο Tutumu`)}&body=${text}` : "",
+    whatsapp: m ? `https://wa.me/${m}?text=${text("whatsapp")}` : "",
+    sms: m ? `sms:+${m}?&body=${text("sms")}` : "",
+    email: l.email ? `mailto:${l.email}?bcc=${encodeURIComponent(CRM_INBOX)}&subject=${encodeURIComponent(`Δωρεάν σελίδα για ${l.name} στο Tutumu`)}&body=${text("email")}` : "",
   };
 }
 

@@ -53,7 +53,7 @@ export function classify(referrer: string, query: string): { channel: Channel; s
     if (/^(.*cp.*|ppc|retargeting|paid.*)$/.test(med)) return out(sk === "social" ? "paid_social" : sk === "search" ? "paid_search" : sk === "video" ? "video" : "display");
     if (/^(display|banner|expandable|interstitial|cpm)$/.test(med)) return out("display");
     if (/^(e[-_ ]?mail|newsletter)$/.test(med) || src === "email" || src === "newsletter") return out("email");
-    if (/^(sms|viber)$/.test(med) || src === "sms") return out("sms");
+    if (/^(sms|viber)$/.test(med) || src === "sms" || src === "viber") return out("sms");
     if (/^(social|social[-_ ]?(network|media)|sm|organic[-_ ]?social)$/.test(med)) return out("organic_social");
     if (med === "organic") return out(sk === "ai" ? "ai" : "organic_search");
     if (med === "video") return out("video");

@@ -110,14 +110,14 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const shown = (events ?? []).filter((e) => hf[2](e.kind));
   const nextTone = !l.next_at ? "" : l.next_at < now ? "late" : l.next_at === now ? "today" : "";
   const so = socialLinks(l);
-  const social = (k: "messenger" | "instagram" | "tiktok", label: string, icon: IconName) => so[k].known ? <SocialMsg pill text={pitch(l)} items={[{ k, label, icon, ...so[k] }]} /> : null;
+  const social = (k: "messenger" | "instagram" | "tiktok", label: string, icon: IconName) => so[k].known ? <SocialMsg pill text={pitch(l, k === "messenger" ? "facebook" : k, l.attempt_at || l.contacted_at ? "biz-call" : "biz-dm")} items={[{ k, label, icon, ...so[k] }]} /> : null;
   const cbtn = (k: keyof ReturnType<typeof contactLinks>, label: string, ic: IconName) => links[k] ? <a key={k} className={`pd-cb b-${k}`} href={links[k]} target={k === "whatsapp" ? "_blank" : undefined} rel="noopener"><Icon n={ic} s={16} /> {label}</a> : null;
   const handle = (v: string | null, h: "facebook" | "instagram" | "tiktok") => { const x = socialHandle(v, h); return x ? `@${x}` : v; };
   const rows: [IconName, string, ReactNode, ReactNode?, boolean?][] = [
     [(BIZ_TYPES.find((t) => t.name === l.type)?.icon as IconName | undefined) ?? "store", "Τύπος", l.type],
     ["pin", "Περιοχή", l.area || l.address ? <a href={mapsLink(l)} target="_blank" rel="noopener">{[l.address, l.area].filter(Boolean).join(", ")}</a> : null],
     ["user", "Υπεύθυνος", l.contact_name],
-    ["phone", "Τηλέφωνο", l.phone, <>{cbtn("call", "Κλήση", "phone")}{cbtn("viber", "Viber", "viber")}{cbtn("whatsapp", "WhatsApp", "whatsapp")}{cbtn("sms", "SMS", "chat")}
+    ["phone", "Τηλέφωνο", l.phone, <>{cbtn("call", "Κλήση", "phone")}{links.viber ? <SocialMsg pill pillLabel="Viber" text={pitch(l, "viber")} items={[{ k: "viber", label: "Viber", icon: "viber", url: links.viber, known: true }]} /> : null}{cbtn("whatsapp", "WhatsApp", "whatsapp")}{cbtn("sms", "SMS", "chat")}
       {isOpen(l.stage) && l.phone ? <form action={quickOutcome}><Pending /><input type="hidden" name="id" value={l.id} /><input type="hidden" name="o" value="noanswer" /><input type="hidden" name="back" value="lead" /><button className="pd-cb b-noans" title="Καταγράφει την κλήση και το βάζει ξανά την επόμενη εργάσιμη"><Icon n="phoneoff" s={16} /> Δεν σήκωσε</button></form> : null}</>, true],
     ["mail", "Email", l.email, cbtn("email", "Email", "mail")],
     ["globe", "Ιστοσελίδα", l.website ? <a href={/^https?:/.test(l.website) ? l.website : `https://${l.website}`} target="_blank" rel="noopener">{l.website.replace(/^https?:\/\/(www\.)?/, "")}</a> : null],
@@ -368,14 +368,14 @@ export default async function Page({ params, searchParams }: { params: Promise<{
               <H i="link">Σύνδεσμοι</H>
               {!l.business_id && (<>
                 <h3 className="ld-h3"><Icon n="store" s={17} /> Έτοιμη σελίδα</h3>
-                <CopyLink url={pageLink(l.token)} />
+                <CopyLink url={pageLink(l.token, "instagram")} />
                 <p className="meta">Η σελίδα τους όπως θα είναι στο Tutumu{l.profile?.services?.length ? `, με ${l.profile.services.length} υπηρεσίες` : ""}. <a href={pageLink(l.token)} target="_blank" rel="noopener">Άνοιγμα</a>. Όταν την ανοίξουν, γράφεται στο ιστορικό.</p>
               </>)}
               <h3 className="ld-h3"><Icon n="link" s={17} /> Σύνδεσμος εγγραφής</h3>
               <CopyLink url={leadLink(l.token)} />
               <p className="meta">Όποιος γραφτεί από εδώ συνδέεται με αυτό το lead («Εγγραφή»).{l.consent === "cold" ? " Χωρίς άδεια για μηνύματα: μόνο προσωπικά." : ""}</p>
               <p className="meta"><Icon n="mail" s={14} /> Τα email με Bcc ή προώθηση στο <b>{CRM_INBOX}</b> γράφονται μόνα τους στο ιστορικό.</p>
-              <details className="ld-pitch"><summary><Icon n="chat" s={16} /> Έτοιμο μήνυμα</summary><textarea readOnly rows={5} defaultValue={pitch(l)} aria-label="Έτοιμο μήνυμα" /></details>
+              <details className="ld-pitch"><summary><Icon n="chat" s={16} /> Έτοιμο μήνυμα</summary><textarea readOnly rows={5} defaultValue={pitch(l, "instagram")} aria-label="Έτοιμο μήνυμα" /></details>
             </section>
           ) : null}
 

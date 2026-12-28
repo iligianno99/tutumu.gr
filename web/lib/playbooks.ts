@@ -60,5 +60,5 @@ export function fill(t: string, l?: Pick<Lead, "contact_name" | "name" | "area" 
     .replaceAll("{επαφή}", first ? ` ${first}` : "")
     .replaceAll("{επιχείρηση}", l?.name ?? "την επιχείρησή σας")
     .replaceAll("{περιοχή}", l?.area ? `στην περιοχή ${l.area} ` : "της περιοχής ")
-    .replaceAll("{σελίδα}", l ? pageLink(l.token) : "[σύνδεσμος έτοιμης σελίδας]");
+    .replaceAll("{σελίδα}", l ? pageLink(l.token, "instagram") : "[σύνδεσμος έτοιμης σελίδας]");
 }
