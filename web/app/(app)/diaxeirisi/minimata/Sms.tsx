@@ -6,6 +6,8 @@ import { saveSmsMode } from "./actions";
 // «SMS» tab: who gets SMS (sms_settings.mode), which texts have one, and every SMS of the last 30 days (sms_log, migration 124).
 export type SmsRow = { id: string; created_at: string; name: string; tpl: string; phone: string; body: string; status: string; reason: string; sent_at: string | null; clicked_at: string | null };
 
+export type SmsPerson = { id: string; name: string; role: string; business: string | null; has_mobile: boolean; opt_out: boolean; changed_at: string | null; sms_sent: number; last_sms: string | null };
+
 const MODES: [string, string, string][] = [
   ["off", "Κλειστά", "Δεν ετοιμάζεται κανένα SMS."],
   ["admin", "Μόνο σε μένα", "Δοκιμή: φεύγουν μόνο στο δικό σου κινητό. Τα υπόλοιπα καταγράφονται ως «Δεν στάλθηκε», για να βλέπεις τι θα έφευγε."],
@@ -18,7 +20,7 @@ const ST: Record<string, [string, string]> = {
 const when = (iso: string) => new Intl.DateTimeFormat("el-GR", { timeZone: "Europe/Athens", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(iso));
 const hide = (p: string) => `${p.slice(2, 5)} ••• ${p.slice(-3)}`;
 
-export default function Sms({ mode, rows, tpls }: { mode: string; rows: SmsRow[]; tpls: Tpl[] }) {
+export default function Sms({ mode, rows, tpls, people }: { mode: string; rows: SmsRow[]; tpls: Tpl[]; people: SmsPerson[] }) {
   const label = (k: string) => tpls.find((t) => t.key === k)?.label ?? (k === "test" ? "Δοκιμή" : k);
   const withSms = tpls.filter((t) => t.sms);
   const sent = rows.filter((r) => r.status === "sent");
@@ -36,6 +38,8 @@ export default function Sms({ mode, rows, tpls }: { mode: string; rows: SmsRow[]
         <button className="btn sm">Αποθήκευση</button>
         <p className="meta">Αποστολή μέσω Brevo (αποστολέας «Tutumu»), με τα SMS credits του λογαριασμού. Αν τελειώσουν, τα SMS γράφονται «Χωρίς credits» και τα email φεύγουν κανονικά. Ο οδηγός τα κλείνει από τον Λογαριασμό του.</p>
       </form>
+
+      <People people={people} />
 
       <section className="panel">
         <h2>Μηνύματα με SMS ({withSms.length})</h2>
@@ -68,5 +72,37 @@ export default function Sms({ mode, rows, tpls }: { mode: string; rows: SmsRow[]
         )}
       </section>
     </>
+  );
+}
+
+// Who gets SMS: on (mobile and not closed), closed by the user (with when), no Greek mobile. Drivers and businesses, real accounts only.
+function People({ people }: { people: SmsPerson[] }) {
+  const groups: [string, string, SmsPerson[], boolean][] = [
+    ["off", "Τα έκλεισαν", people.filter((p) => p.opt_out), true],
+    ["on", "Ενεργά", people.filter((p) => !p.opt_out && p.has_mobile), false],
+    ["nomob", "Χωρίς κινητό", people.filter((p) => !p.opt_out && !p.has_mobile), false],
+  ];
+  const day = (iso: string) => new Intl.DateTimeFormat("el-GR", { timeZone: "Europe/Athens", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(iso));
+  const count = (l: SmsPerson[], r: string) => l.filter((p) => p.role === r).length;
+  return (
+    <section className="panel">
+      <h2>Ποιοι λαμβάνουν SMS</h2>
+      <p className="meta">Οδηγοί και επιχειρήσεις. Το κλείνουν από τον Λογαριασμό τους (διακόπτης «SMS»). Οι πελάτες χωρίς λογαριασμό λαμβάνουν μόνο για τα ραντεβού τους.</p>
+      {groups.map(([k, title, list, open]) => (
+        <details key={k} open={open && list.length > 0} style={{ marginTop: 8 }}>
+          <summary><b>{title}: {list.length}</b> <small className="meta">({count(list, "owner")} οδηγοί · {count(list, "business")} επιχειρήσεις)</small></summary>
+          {list.length > 0 ? (
+            <ul className="acc-list" style={{ marginTop: 6 }}>{list.map((p) => (
+              <li key={p.id}>
+                <Link href={`/diaxeirisi/xristes/${p.id}`} style={{ display: "contents" }}>
+                  <span className="acc-k">{p.business ?? (p.name || "—")}<br /><small className="meta">{p.role === "business" ? `Επιχείρηση${p.name ? ` · ${p.name}` : ""}` : "Οδηγός"}</small></span>
+                  <span className="acc-v"><small className="meta">{k === "off" && p.changed_at ? `Έκλεισε ${day(p.changed_at)}` : p.sms_sent ? `${p.sms_sent} SMS${p.last_sms ? ` · τελευταίο ${day(p.last_sms)}` : ""}` : k === "on" ? "Κανένα SMS ακόμα" : ""}</small></span>
+                </Link>
+              </li>
+            ))}</ul>
+          ) : <p className="meta">Κανείς.</p>}
+        </details>
+      ))}
+    </section>
   );
 }
