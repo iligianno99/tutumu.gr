@@ -125,11 +125,17 @@ export function socialHandle(v: string | null | undefined, host: "facebook" | "i
   return /^@?[\w.\-]{2,60}$/.test(t) ? t.replace(/^@/, "") : null;
 }
 
+/** Every handle in a field that may hold several (Instagram: comma, space or new line between them). */
+export function socialHandles(v: string | null | undefined, host: "facebook" | "instagram" | "tiktok") {
+  const all = (v ?? "").split(/[\s,;]+/).map((x) => socialHandle(x, host)).filter((x): x is string => !!x);
+  return [...new Map(all.map((h) => [h.toLowerCase(), h])).values()];
+}
+
 /** Social message links: the chat when the profile is known, otherwise a search for the business. */
 export function socialLinks(l: Pick<Lead, "name" | "area" | "website" | "facebook" | "instagram" | "tiktok">) {
   const q = encodeURIComponent([l.name, l.area].filter(Boolean).join(" "));
   const fb = socialHandle(l.facebook, "facebook") ?? socialHandle(l.website, "facebook");
-  const ig = socialHandle(l.instagram, "instagram"), tt = socialHandle(l.tiktok, "tiktok");
+  const ig = socialHandles(l.instagram, "instagram")[0] ?? null, tt = socialHandle(l.tiktok, "tiktok");
   return {
     messenger: { known: !!fb, url: fb ? `https://m.me/${fb}` : `https://www.facebook.com/search/pages/?q=${q}` },
     instagram: { known: !!ig, url: ig ? `https://ig.me/m/${ig}` : `https://www.google.com/search?q=${encodeURIComponent("site:instagram.com ")}${q}` },

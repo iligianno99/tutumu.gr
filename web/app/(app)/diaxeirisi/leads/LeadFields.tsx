@@ -56,7 +56,7 @@ export default function LeadFields({ l, areas = [], init, meta }: { l?: Lead; ar
       </div>
       <div className="ld-three">
         <div><label className="ld-lbl" htmlFor="facebook"><Icon n="facebook" s={15} /> Facebook</label><input id="facebook" name="facebook" defaultValue={l?.facebook ?? ""} placeholder="σελίδα ή link" maxLength={200} /></div>
-        <div><label className="ld-lbl" htmlFor="instagram"><Icon n="instagram" s={15} /> Instagram</label><input id="instagram" name="instagram" defaultValue={l?.instagram ?? init?.instagram ?? ""} placeholder="@όνομα ή link" maxLength={200} /></div>
+        <div><label className="ld-lbl" htmlFor="instagram"><Icon n="instagram" s={15} /> Instagram</label><input id="instagram" name="instagram" defaultValue={l?.instagram ?? init?.instagram ?? ""} placeholder="@όνομα ή link · για 2: @ένα, @δεύτερο" maxLength={400} /></div>
         <div><label className="ld-lbl" htmlFor="tiktok"><Icon n="tiktok" s={15} /> TikTok</label><input id="tiktok" name="tiktok" defaultValue={l?.tiktok ?? ""} placeholder="@όνομα ή link" maxLength={200} /></div>
       </div>
       <label className="ld-lbl" htmlFor="consent"><Icon n="shield" s={15} /> Άδεια για μηνύματα</label>

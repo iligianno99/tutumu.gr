@@ -11,7 +11,7 @@ import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
 import CopyLink from "@/components/CopyLink";
 import DateInput from "@/components/DateInput";
-import { CONSENT, KINDS, KIND_ICON, KIND_L, LEAD_COLS, SOURCE_ICON, STAGE_ICON, platformsText, LOST_REASONS, RECONTACT, STAGES, STAGE_L, aging, contactLinks, socialLinks, isOpen, isPool, leadLink, pageLink, mapsLink, pitch, socialHandle, CRM_INBOX, stageIx, type Lead } from "@/lib/leads";
+import { CONSENT, KINDS, KIND_ICON, KIND_L, LEAD_COLS, SOURCE_ICON, STAGE_ICON, platformsText, LOST_REASONS, RECONTACT, STAGES, STAGE_L, aging, contactLinks, socialLinks, isOpen, isPool, leadLink, pageLink, mapsLink, pitch, socialHandle, socialHandles, CRM_INBOX, stageIx, type Lead } from "@/lib/leads";
 import { fmtDate, today } from "@/lib/cars";
 import { deleteLead, linkBusiness, logContact, quickOutcome, setStage, updateLead } from "../actions";
 import LeadFields from "../LeadFields";
@@ -109,7 +109,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const hf = HF.find(([k]) => k === (sp.h ?? "")) ?? HF[0];
   const shown = (events ?? []).filter((e) => hf[2](e.kind));
   const nextTone = !l.next_at ? "" : l.next_at < now ? "late" : l.next_at === now ? "today" : "";
-  const so = socialLinks(l);
+  const so = socialLinks(l), igs = socialHandles(l.instagram, "instagram");
   const social = (k: "messenger" | "instagram" | "tiktok", label: string, icon: IconName) => so[k].known ? <SocialMsg pill text={pitch(l, k === "messenger" ? "facebook" : k, l.attempt_at || l.contacted_at ? "biz-call" : "biz-dm")} items={[{ k, label, icon, ...so[k] }]} /> : null;
   const cbtn = (k: keyof ReturnType<typeof contactLinks>, label: string, ic: IconName) => links[k] ? <a key={k} className={`pd-cb b-${k}`} href={links[k]} target={k === "whatsapp" ? "_blank" : undefined} rel="noopener"><Icon n={ic} s={16} /> {label}</a> : null;
   const handle = (v: string | null, h: "facebook" | "instagram" | "tiktok") => { const x = socialHandle(v, h); return x ? `@${x}` : v; };
@@ -122,7 +122,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     ["mail", "Email", l.email, cbtn("email", "Email", "mail")],
     ["globe", "Ιστοσελίδα", l.website ? <a href={/^https?:/.test(l.website) ? l.website : `https://${l.website}`} target="_blank" rel="noopener">{l.website.replace(/^https?:\/\/(www\.)?/, "")}</a> : null],
     ["facebook", "Facebook", handle(l.facebook, "facebook"), social("messenger", "Facebook", "facebook")],
-    ["instagram", "Instagram", handle(l.instagram, "instagram"), social("instagram", "Instagram", "instagram")],
+    ["instagram", "Instagram", igs.length ? igs.map((h) => `@${h}`).join(" · ") : l.instagram, igs.length > 1
+      ? <SocialMsg pill text={pitch(l, "instagram", l.attempt_at || l.contacted_at ? "biz-call" : "biz-dm")} items={igs.map((h) => ({ k: `instagram-${h}`, label: `@${h}`, icon: "instagram" as IconName, url: `https://ig.me/m/${h}`, known: true }))} />
+      : social("instagram", "Instagram", "instagram")],
     ["tiktok", "TikTok", handle(l.tiktok, "tiktok"), social("tiktok", "TikTok", "tiktok")],
     [(l.source && SOURCE_ICON[l.source]) || "tag", "Πηγή", l.source],
     ["store", "Ανταγωνιστές", l.platforms?.length ? platformsText(l) : null],

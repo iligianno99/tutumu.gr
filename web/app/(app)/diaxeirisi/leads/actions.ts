@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth";
-import { STAGES, KINDS, CONSENT, LOST_L, PLATFORM_L, HEAT_L, isOpen, nameKey, phoneKey, spreadDates, SOURCES, socialHandle } from "@/lib/leads";
+import { STAGES, KINDS, CONSENT, LOST_L, PLATFORM_L, HEAT_L, isOpen, nameKey, phoneKey, spreadDates, SOURCES, socialHandles } from "@/lib/leads";
 import { addDays } from "@/lib/bookings";
 import { today } from "@/lib/cars";
 import { listSentCampaigns, syncLeadsFromBrevo } from "@/lib/brevoLeads";
@@ -25,7 +25,7 @@ function fields(f: FormData) {
   const row = {
     name: s(f, "name", 160), type: orNull(s(f, "type")), area: orNull(s(f, "area", 80)), address: orNull(s(f, "address")),
     contact_name: orNull(s(f, "contact_name", 120)), phone: orNull(s(f, "phone", 30)), email: orNull(s(f, "email", 160).toLowerCase()),
-    website: orNull(s(f, "website")), facebook: orNull(s(f, "facebook", 200)), instagram: orNull(s(f, "instagram", 200)), tiktok: orNull(s(f, "tiktok", 200)), source: orNull(s(f, "source", 80)),
+    website: orNull(s(f, "website")), facebook: orNull(s(f, "facebook", 200)), instagram: orNull(s(f, "instagram", 400)), tiktok: orNull(s(f, "tiktok", 200)), source: orNull(s(f, "source", 80)),
     consent: consent in CONSENT ? consent : "cold", consent_note: orNull(s(f, "consent_note")),
     do_not_contact: f.get("do_not_contact") === "on", heat: s(f, "heat") in HEAT_L ? s(f, "heat") : "normal",
     next_action: orNull(s(f, "next_action", 200)), next_at: ymd(s(f, "next_at")),
@@ -183,11 +183,11 @@ export async function deleteLead(f: FormData) {
 
 /** Existing leads with the same phone (last 10 digits) or the same / containing name. */
 async function duplicates(name: string, phone: string | null, exclude?: string, instagram?: string | null) {
-  const n = nameKey(name), p = phoneKey(phone), ig = (socialHandle(instagram, "instagram") ?? "").toLowerCase();
-  if (n.length < 3 && p.length < 8 && ig.length < 2) return [];
+  const n = nameKey(name), p = phoneKey(phone), igs = socialHandles(instagram, "instagram").map((h) => h.toLowerCase()).filter((h) => h.length >= 2);
+  if (n.length < 3 && p.length < 8 && !igs.length) return [];
   const supabase = await createClient();
   const { data } = { data: await fetchAll((a, b) => supabase.from("leads").select("id, name, area, phone, stage, instagram").order("id").range(a, b)) };
-  return (data ?? []).filter((d) => d.id !== exclude && ((ig.length >= 2 && (socialHandle(d.instagram, "instagram") ?? "").toLowerCase() === ig) || (p.length >= 8 && phoneKey(d.phone) === p)
+  return (data ?? []).filter((d) => d.id !== exclude && ((igs.length && socialHandles(d.instagram, "instagram").some((h) => igs.includes(h.toLowerCase()))) || (p.length >= 8 && phoneKey(d.phone) === p)
     || (n.length >= 3 && (nameKey(d.name) === n || (n.length >= 6 && nameKey(d.name).includes(n)) || (nameKey(d.name).length >= 6 && n.includes(nameKey(d.name))))))).slice(0, 5)
     .map(({ id, name, area, stage }) => ({ id, name, area, stage }));
 }
