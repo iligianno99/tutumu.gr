@@ -9,7 +9,9 @@ export type FuelStats = {
 };
 
 export function fuelStats(rows: Fuel[], today: string): FuelStats {
-  const r = [...rows].sort((a, b) => a.km - b.km || a.filled_on.localeCompare(b.filled_on));
+  // In date order: a fill whose km is not above the one before (a typo, or a deleted fill in between) is left out of
+  // consumption and cost per km, so one wrong number never shows a made-up figure.
+  const r = [...rows].sort((a, b) => a.filled_on.localeCompare(b.filled_on) || a.km - b.km);
   let lit = 0, dist = 0, last: number | null = null, segLit = 0, segOk = true;
   for (let i = 0; i < r.length; i++) {
     const f = r[i];
@@ -19,8 +21,11 @@ export function fuelStats(rows: Fuel[], today: string): FuelStats {
       last = i; segLit = 0; segOk = true;
     }
   }
-  const span = r.length > 1 ? r[r.length - 1].km - r[0].km : 0;
-  const costAfterFirst = r.slice(1).reduce((s, f) => s + Number(f.cost), 0);
+  let span = 0, costAfterFirst = 0;
+  for (let i = 1; i < r.length; i++) {
+    const d = r[i].km - r[i - 1].km;
+    if (d > 0) { span += d; costAfterFirst += Number(r[i].cost); }
+  }
   const withL = r.filter((f) => f.liters && f.cost > 0);
   const sumL = withL.reduce((s, f) => s + Number(f.liters), 0);
   const ym = today.slice(0, 7), y = today.slice(0, 4);
