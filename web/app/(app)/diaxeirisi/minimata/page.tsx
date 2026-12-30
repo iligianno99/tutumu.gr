@@ -9,6 +9,8 @@ import Outreach from "./Outreach";
 import Sms, { type SmsPerson, type SmsRow } from "./Sms";
 import Notice from "@/components/Notice";
 import { liveGuides } from "@/lib/guides";
+import { TPL_GROUPS, TPL_WHEN } from "@/lib/tplGroups";
+import Icon from "@/components/Icon";
 import "../admin.css";
 
 export const metadata: Metadata = { title: "Μηνύματα" };
@@ -85,12 +87,21 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ v
           <section key={a}>
             <h2 style={{ marginBottom: 2 }}>{title}</h2>
             <p className="meta" style={{ marginTop: 0 }}>{note}</p>
-            <ul className="tpl-list">{list.map((t) => {
+            {(() => {
+              const groups = [...(TPL_GROUPS[a] ?? []), { key: "", title: "Άλλα", icon: "bell" as const }];
+              return groups.map((g) => {
+                const items = list.filter((t) => (g.key ? TPL_WHEN[t.key]?.g === g.key : !(TPL_GROUPS[a] ?? []).some((x) => x.key === TPL_WHEN[t.key]?.g)));
+                if (!items.length) return null;
+                return (
+                  <div key={g.key || "other"} className="tpl-grp">
+                    <h3><Icon n={g.icon} s={16} /> {g.title} <small>{items.length}</small></h3>
+                    <ul className="tpl-list">{items.map((t) => {
               const changed = t.emoji !== t.def_emoji || t.subject !== t.def_subject || t.body !== t.def_body || t.button !== t.def_button || t.sms !== t.def_sms;
+              const w = TPL_WHEN[t.key];
               return (
                 <li key={t.key}>
                   <Link href={`/diaxeirisi/minimata/${t.key}`} className="tpl-row">
-                    <span className="tpl-t"><b>{t.label}</b><small>{t.about}</small><em>{t.emoji ? `${t.emoji} ` : ""}«{fill(t.subject, t.sample ?? {})}»</em></span>
+                    <span className="tpl-t"><b>{t.label}</b>{w && <span className={`tpl-when${w.timed ? " tm" : ""}`}><Icon n={w.timed ? "clock" : "bolt"} s={13} /> {w.when}</span>}<small>{t.about}</small><em>{t.emoji ? `${t.emoji} ` : ""}«{fill(t.subject, t.sample ?? {})}»</em></span>
                     <span className="tpl-b">
                       {t.email ? <span className="tpl-tag on">Email</span> : <span className="tpl-tag">Μόνο στην εφαρμογή</span>}
                       {t.sms && <span className="tpl-tag on">SMS</span>}
@@ -100,6 +111,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ v
                 </li>
               );
             })}</ul>
+                  </div>
+                );
+              });
+            })()}
           </section>
         );
       })}
