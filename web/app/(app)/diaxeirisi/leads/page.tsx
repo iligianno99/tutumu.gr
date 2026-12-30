@@ -185,7 +185,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
           );
         }) : open.length ? <Empty i="check" title={w === "todo" ? "Τίποτα για σήμερα" : "Καμία ενέργεια εδώ"}>{w === "todo" ? <>Καμία ενέργεια για σήμερα ή από πριν. Δες τις <Link href={q("week")}>επόμενες 7 μέρες</Link> ή ξεκίνα από τη <Link href="/diaxeirisi/leads?vw=lista&stadio=vasi&gr=perioxi">βάση σου ανά περιοχή</Link>.</> : "Άλλαξε φίλτρο για να δεις κι άλλες."}</Empty>
           : <Empty i="userplus" title="Δεν υπάρχουν leads ακόμα">Πρόσθεσε την πρώτη επιχείρηση που θέλεις να φέρεις στο Tutumu. <Link href="/diaxeirisi/leads/neo">Νέο lead</Link></Empty>}
-        <p className="meta act-help"><Icon n="info" s={14} /> «Έγινε» γράφει την ενέργεια στο ιστορικό και αδειάζει το βήμα: όρισε το επόμενο στο «Χωρίς επόμενο βήμα» πιο κάτω. «Αρχειοθέτηση» τη βγάζει χωρίς να έγινε.</p>
+        <p className="meta act-help"><Icon n="info" s={14} /> «Έγινε» γράφει την ενέργεια στο ιστορικό και αδειάζει το βήμα· αν χρειάζεται, όρισε το επόμενο στο «Χωρίς επόμενο βήμα» πιο κάτω ή στη σελίδα του lead. «Αρχειοθέτηση» τη βγάζει χωρίς να έγινε.</p>
       </section>
     );
   }
