@@ -9,7 +9,10 @@ import Icon from "@/components/Icon";
 import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
 import { StarInput } from "@/components/Stars";
-import { addReview, cancelBooking } from "./actions";
+import { addBookingPhotos, addReview, cancelBooking, removeBookingPhoto } from "./actions";
+import { BOOKING_PHOTOS_MAX, loadBookingPhotos } from "@/lib/bookingPhotos";
+import BookingPhotos from "@/components/BookingPhotos";
+import PhotoPick from "@/components/PhotoPick";
 import "../garage.css";
 import "./rantevou.css";
 
@@ -18,6 +21,8 @@ const OK: Record<string, string> = {
   new: "Το αίτημα στάλθηκε. Θα λάβεις ειδοποίηση μόλις το επιβεβαιώσει η επιχείρηση.",
   cancel: "Το ραντεβού ακυρώθηκε.",
   review: "Ευχαριστούμε για την κριτική!",
+  photos: "Οι φωτογραφίες ανέβηκαν. Τις βλέπει η επιχείρηση στο ραντεβού.",
+  photodel: "Η φωτογραφία αφαιρέθηκε.",
 };
 
 type Row = {
@@ -43,6 +48,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   // A booking marked «Έτοιμο για παραλαβή» stays on top until the business completes it.
   const upcoming = list.filter((b) => (b.status === "requested" || b.status === "approved") && (b.ends_at >= now || !!b.ready_at)).reverse();
   const past = list.filter((b) => !upcoming.includes(b));
+  const photos = await loadBookingPhotos(supabase, upcoming.map((b) => b.id));
   const rev = sp.kritiki ? toReview.find((a) => a.id === sp.kritiki) : undefined;
   const cx = sp.akyrosi ? upcoming.find((b) => b.id === sp.akyrosi) : undefined;
   const late = cx ? new Date(cx.starts_at).getTime() - Date.now() < 24 * 3600 * 1000 : false;
@@ -55,6 +61,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         <p><Link href={`/epixeiriseis/${b.businesses?.slug}`}><b>{b.businesses?.name}</b></Link>{b.services ? ` · ${b.services.name}` : ""}</p>
         <p className="meta">{b.cars ? `${b.cars.brand} ${b.cars.model} · ${b.cars.plate}` : ""}{b.address ? ` · Στη διεύθυνσή σου: ${b.address}` : b.businesses?.address ? ` · ${b.businesses.address}` : ""}</p>
         <span className={`bk-st ${statusOf(b).tone}`}>{statusOf(b).label}</span>
+        {open && <BookingPhotos photos={photos[b.id]} bookingId={b.id} remove={removeBookingPhoto} />}
+        {open && !b.ready_at && (photos[b.id]?.length ?? 0) < BOOKING_PHOTOS_MAX && (
+          <details className="bp-add">
+            <summary><Icon n="camera" s={16} /> {photos[b.id]?.length ? "Κι άλλες φωτογραφίες" : "Στείλε φωτογραφίες για εκτίμηση"}</summary>
+            <form action={addBookingPhotos}><Pending /><input type="hidden" name="booking" value={b.id} />
+              <PhotoPick room={BOOKING_PHOTOS_MAX - (photos[b.id]?.length ?? 0)} label="Διάλεξε φωτογραφίες" />
+              <button className="btn sm">Αποστολή</button></form>
+          </details>
+        )}
         {open && b.ready_at && b.status === "approved" && <p className="bk-pickup"><Icon n="key" s={18} /> Πέρνα να πάρεις το αυτοκίνητο από την {b.businesses?.name}.</p>}
         {open && (
           <div className="dbk-act">

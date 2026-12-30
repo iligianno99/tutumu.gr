@@ -305,7 +305,8 @@ export async function completeBooking(form: FormData) {
   const km = Math.max(0, Math.round(Number(txt(form, "km", 9).replace(/\D/g, "")) || 0));
   const cost = Math.max(0, Number(txt(form, "cost", 12).replace(/\./g, "").replace(",", ".")) || 0);
   const doneOn = txt(form, "done_on", 10);
-  const { error } = await supabase.rpc("complete_booking", {
+  const { data: bk } = await supabase.from("bookings").select("owner_id").eq("id", id).maybeSingle();
+  const { data: aid, error } = await supabase.rpc("complete_booking", {
     p_booking: id, p_kind: txt(form, "kind", 30), p_title: txt(form, "title", 120), p_done_on: /^\d{4}-\d\d-\d\d$/.test(doneOn) ? doneOn : null,
     p_km: km, p_cost: Math.round(cost * 100) / 100, p_comment: txt(form, "comment", 1000), p_important: form.get("important") === "on",
     p_next_months: [12, 24].includes(Number(form.get("next_months"))) ? Number(form.get("next_months")) : null,
@@ -314,6 +315,8 @@ export async function completeBooking(form: FormData) {
   const cal = txt(form, "tab", 20) === "imerologio";
   if (error) redirect(`${cal ? calBack(form) : "/epixeirisi/rantevou?katastasi=epomena"}&oloklirosi=${id}&error=${encodeURIComponent(dbErr(error.message))}`);
   revalidatePath("/epixeirisi", "layout");
+  // A registered customer: open the customer rating straight away (owner, 30/12/2026; it can be skipped).
+  if (bk?.owner_id && typeof aid === "string") redirect(`/epixeirisi/pelates/${bk.owner_id}?axiologisi=${aid}&ok=done`);
   redirect(cal ? `${calBack(form)}&ok=done` : "/epixeirisi/rantevou?katastasi=istoriko&ok=done");
 }
 

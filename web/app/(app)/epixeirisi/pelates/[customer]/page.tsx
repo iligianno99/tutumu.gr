@@ -23,6 +23,7 @@ export const metadata: Metadata = { title: "Πελάτης" };
 const OK: Record<string, string> = {
   invite: "Καταχωρήθηκε. Στείλε τώρα την πρόσκληση με ένα πάτημα.",
   job: "Η εργασία μπήκε στο βιβλίο service του πελάτη. Πήρε ειδοποίηση.",
+  done: "Ολοκληρώθηκε. Η εργασία μπήκε στο βιβλίο service και ο πελάτης πήρε μήνυμα για κριτική.",
   rated: "Η αξιολόγηση αποθηκεύτηκε. Ο πελάτης δεν βλέπει ποια επιχείρηση τον αξιολόγησε.",
 };
 
@@ -140,7 +141,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <div className="modal" role="dialog" aria-modal="true" aria-labelledby="cr-h">
           <Link href={here} className="modal-bg" aria-label="Κλείσιμο" scroll={false} />
           <div className="modal-c">
-            <div className="modal-h"><h2 id="cr-h">Αξιολόγηση πελάτη</h2><Link className="ibtn dark" href={here} aria-label="Κλείσιμο" scroll={false}><Icon n="x" /></Link></div>
+            <div className="modal-h"><h2 id="cr-h">{sp.ok === "done" ? "Πώς ήταν ο πελάτης;" : "Αξιολόγηση πελάτη"}</h2><Link className="ibtn dark" href={here} aria-label="Κλείσιμο" scroll={false}><Icon n="x" /></Link></div>
             <p className="meta">{rating.title || jobLabel(rating.kind)} · {fmtDate(rating.done_on)} · {carName(rating.car_id)}</p>
             <Notice error={sp.error} />
             <form action={rateCustomer} className="cr-form"><Pending />
@@ -150,6 +151,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
                 <textarea name="note" maxLength={500} rows={2} defaultValue={ratings[rating.id]?.note ?? ""} placeholder="π.χ. προτιμά μήνυμα στο Viber" /></label>
               <p className="meta">Μένει ιδιωτικό. Οι άλλες επιχειρήσεις και ο πελάτης βλέπουν μόνο τον μέσο όρο όλων των επιχειρήσεων, από 3 αξιολογήσεις και πάνω, ποτέ ποιος έγραψε τι. Τη σημείωση τη βλέπεις μόνο εσύ. Η Συνέπεια μετράει μόνη της από τα ραντεβού.</p>
               <button className="btn full">Αποθήκευση</button>
+              {sp.ok === "done" && <Link className="btn ghost full" href={here} scroll={false}>Παράλειψη</Link>}
             </form>
           </div>
         </div>

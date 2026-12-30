@@ -61,6 +61,13 @@ export async function deleteAccount(form: FormData) {
     const paths = [...(cp ?? []), ...(jp ?? [])].map((p) => p.path);
     for (let i = 0; i < paths.length; i += 100) await supabase.storage.from("media").remove(paths.slice(i, i + 100));
   }
+  // Photos the driver sent with bookings (bookings/<id>/, migration 132).
+  const { data: mine } = await supabase.from("bookings").select("id").eq("owner_id", me.id).limit(2000);
+  if (mine?.length) {
+    const { data: bp } = await supabase.from("booking_photos").select("path").in("booking_id", mine.map((b) => b.id));
+    const paths = (bp ?? []).map((p) => p.path);
+    for (let i = 0; i < paths.length; i += 100) await supabase.storage.from("media").remove(paths.slice(i, i + 100));
+  }
   // A business's public photos (logo, cover, gallery) go too.
   const { data: bizs } = await supabase.from("businesses").select("id, logo_path, cover_path").eq("owner_id", me.id);
   for (const b of bizs ?? []) {

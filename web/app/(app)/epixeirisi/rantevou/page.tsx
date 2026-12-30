@@ -15,6 +15,8 @@ import { getRatings, getTrust } from "@/lib/customers";
 import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
 import { completeBooking, setBookingStatus } from "../actions";
+import { loadBookingPhotos } from "@/lib/bookingPhotos";
+import BookingPhotos from "@/components/BookingPhotos";
 import "../../garage.css";
 import "../biz.css";
 
@@ -51,6 +53,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
   const istoriko = all.filter((b) => !nea.includes(b) && !epomena.includes(b)).reverse();
   const tab = TABS.some(([k]) => k === sp.katastasi) ? sp.katastasi! : nea.length ? "nea" : "epomena";
   const list = tab === "nea" ? nea : tab === "epomena" ? epomena : tab === "istoriko" ? istoriko : [];
+  const photos = await loadBookingPhotos(supabase, list.slice(0, 100).map((b) => b.id));
   // Calendar: bookings around the chosen date (enough for the month grid), cancelled ones left out.
   const cal = tab === "imerologio";
   const calDay = /^\d{4}-\d\d-\d\d$/.test(sp.d ?? "") ? sp.d! : today();
@@ -129,6 +132,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
                   {b.address && <li><Icon n="pin" s={16} /><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.address)}`} target="_blank" rel="noopener">Στον χώρο του πελάτη: {b.address}</a></li>}
                   {b.note && <li><Icon n="note" s={16} /><span className="j-c">«{b.note}»</span></li>}
                 </ul>
+                <BookingPhotos photos={photos[b.id]} />
                 {b.owner_id && !b.invites && <DriverTrust t={trust[b.owner_id]} compact />}
                 {b.status === "requested" && <div className="bkc-main">{act(b, "approved", <><Icon n="check" s={20} /> Αποδοχή</>, "btn ok")}</div>}
                 {b.status === "approved" && <div className="bkc-main"><Link className="btn ok" href={`/epixeirisi/rantevou?katastasi=epomena&oloklirosi=${b.id}`} scroll={false}><Icon n="check" s={20} /> Ολοκλήρωση</Link></div>}

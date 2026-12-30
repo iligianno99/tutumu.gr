@@ -7,7 +7,8 @@ export type TplGroup = { key: string; title: string; icon: IconName };
 
 export const TPL_GROUPS: Record<string, TplGroup[]> = {
   driver: [
-    { key: "welcome", title: "Καλωσόρισμα νέου οδηγού", icon: "userplus" },
+    { key: "nocar", title: "Νέος οδηγός χωρίς αυτοκίνητο", icon: "userplus" },
+    { key: "welcome", title: "Νέος οδηγός με αυτοκίνητο", icon: "car" },
     { key: "dues", title: "Λήξεις και υπενθυμίσεις", icon: "bell" },
     { key: "booking", title: "Ραντεβού", icon: "cal" },
     { key: "jobs", title: "Βιβλίο service", icon: "book" },
@@ -28,8 +29,8 @@ export const TPL_GROUPS: Record<string, TplGroup[]> = {
 
 const NOW = "Αμέσως";
 export const TPL_WHEN: Record<string, { g: string; when: string; timed?: boolean }> = {
-  no_car_1: { g: "welcome", when: "1 μέρα μετά την εγγραφή", timed: true },
-  no_car_2: { g: "welcome", when: "4 μέρες μετά την εγγραφή", timed: true },
+  no_car_1: { g: "nocar", when: "1 μέρα μετά την εγγραφή", timed: true },
+  no_car_2: { g: "nocar", when: "4 μέρες μετά την εγγραφή", timed: true },
   welcome_dates: { g: "welcome", when: "2 μέρες μετά την εγγραφή", timed: true },
   welcome_job: { g: "welcome", when: "5 μέρες μετά την εγγραφή", timed: true },
   welcome_km: { g: "welcome", when: "9 μέρες μετά την εγγραφή", timed: true },

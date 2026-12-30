@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth";
 import { minText, toMin } from "@/lib/bookings";
+import { photoFiles, storeBookingPhotos } from "@/lib/bookingPhotos";
 
 const txt = (f: FormData, k: string, max = 200) => String(f.get(k) ?? "").trim().slice(0, max);
 // Database rules raise Greek messages; anything else gets a general one.
@@ -28,11 +29,12 @@ export async function book(form: FormData) {
   const win = /^(\d\d:\d\d)-(\d\d:\d\d)$/.exec(txt(form, "time", 11));
   if (win && /^\d{4}-\d{2}-\d{2}$/.test(day)) {
     // time window: the database checks it is one of the business's windows and that it has room
-    const { error } = await supabase.from("bookings").insert({
+    const { data: nb, error } = await supabase.from("bookings").insert({
       car_id: car, owner_id: me.id, business_id: bizId, service_id: service || null, note, address,
       starts_at: `${day} ${win[1]}:00 Europe/Athens`, ends_at: `${day} ${win[2]}:00 Europe/Athens`,
-    });
+    }).select("id").single();
     if (error) back(dbErr(error.message));
+    await storeBookingPhotos(supabase, nb!.id, photoFiles(form));
     revalidatePath("/rantevou");
     redirect("/rantevou?ok=new");
   }
@@ -45,13 +47,33 @@ export async function book(form: FormData) {
   }
   const end = toMin(time) + dur;
   if (end > 24 * 60) back("Εκτός ωραρίου");
-  const { error } = await supabase.from("bookings").insert({
+  const { data: nb, error } = await supabase.from("bookings").insert({
     car_id: car, owner_id: me.id, business_id: bizId, service_id: service || null, note, address,
     starts_at: `${day} ${time}:00 Europe/Athens`, ends_at: `${day} ${minText(end)}:00 Europe/Athens`,
-  });
+  }).select("id").single();
   if (error) back(dbErr(error.message));
+  await storeBookingPhotos(supabase, nb!.id, photoFiles(form));
   revalidatePath("/rantevou");
   redirect("/rantevou?ok=new");
+}
+
+// Driver adds photos to an open booking (requested or approved; the database checks it and the limit of 5).
+export async function addBookingPhotos(form: FormData) {
+  await requireRole("owner");
+  const supabase = await createClient();
+  const id = txt(form, "booking", 40);
+  const n = await storeBookingPhotos(supabase, id, photoFiles(form));
+  revalidatePath("/rantevou");
+  redirect(n ? "/rantevou?ok=photos" : `/rantevou?error=${encodeURIComponent("Οι φωτογραφίες δεν ανέβηκαν. Δοκίμασε ξανά.")}`);
+}
+
+export async function removeBookingPhoto(form: FormData) {
+  await requireRole("owner");
+  const supabase = await createClient();
+  const { data } = await supabase.from("booking_photos").delete().eq("id", txt(form, "id", 40)).eq("booking_id", txt(form, "booking", 40)).select("path");
+  if (data?.length) await supabase.storage.from("media").remove(data.map((r) => r.path));
+  revalidatePath("/rantevou");
+  redirect("/rantevou?ok=photodel");
 }
 
 // Driver cancels an open booking.

@@ -17,6 +17,8 @@ import { setBookingStatus } from "./actions";
 import type { Referrals } from "@/lib/referrals";
 import NewsCard from "@/components/NewsCard";
 import { latestNews, newsFor } from "@/lib/whatsnew";
+import { loadBookingPhotos } from "@/lib/bookingPhotos";
+import BookingPhotos from "@/components/BookingPhotos";
 import "../garage.css";
 import "./biz.css";
 
@@ -61,6 +63,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const later = approved.filter((b) => athens(b.starts_at).ymd > last).length;
   const byDay = next.reduce<Record<string, Row[]>>((m, b) => { (m[athens(b.starts_at).ymd] ??= []).push(b); return m; }, {});
   const live = biz.status === "active";
+  const bkPhotos = await loadBookingPhotos(supabase, all.map((b) => b.id));
   const trust = await getTrust(requests.slice(0, 3).map((b) => (b.invites ? null : b.owner_id)));
 
   const act = (b: Row, status: string, label: React.ReactNode, cls = "btn ghost sm") => (
@@ -85,6 +88,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         </div>
         {b.address && <p className="meta"><a className="bk-link" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.address)}`} target="_blank" rel="noopener"><Icon n="pin" s={15} /> Στον χώρο του πελάτη: {b.address}</a></p>}
         {b.note && <p className="j-c">«{b.note}»</p>}
+        <BookingPhotos photos={bkPhotos[b.id]} />
         {b.status === "requested" && b.owner_id && <DriverTrust t={trust[b.owner_id]} />}
       </div>
     );

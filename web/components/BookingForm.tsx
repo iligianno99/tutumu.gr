@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/Icon";
 import Pending from "@/components/Pending";
+import PhotoPick from "@/components/PhotoPick";
 import { book } from "@/app/(app)/rantevou/actions";
 import { bookDays, dayLong, dayNum, dayShort, daySlots, dayWindows, minText, type Busy } from "@/lib/bookings";
 import { durText, type Business, type Service } from "@/lib/biz";
@@ -109,6 +110,8 @@ export default function BookingForm({ biz, services, cars, busy, now, pre, lastA
       )}
       <label htmlFor="note">Σημείωση <span className="opt">προαιρετικό</span></label>
       <textarea id="note" name="note" rows={2} maxLength={500} placeholder="π.χ. ακούγεται θόρυβος στα φρένα" />
+      <label>Φωτογραφίες <span className="opt">προαιρετικό · για εκτίμηση από την επιχείρηση</span></label>
+      <PhotoPick room={5} />
       <button className="btn full lg" disabled={!time}><Icon n="cal" s={18} /> {!time ? (wmode ? "Διάλεξε παράθυρο" : "Διάλεξε ώρα") : wmode ? `Κλείσε για ${dayNum(day)} · ${win?.label ?? ""}` : `Κλείσε για ${dayNum(day)} στις ${time}`}</button>
       <p className="meta center">Η επιχείρηση επιβεβαιώνει το ραντεβού και σου στέλνουμε ειδοποίηση.</p>
     </form>
