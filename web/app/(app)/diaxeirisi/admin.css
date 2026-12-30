@@ -703,3 +703,14 @@ html:has(.jump){scroll-behavior:smooth}
 .lb-card{position:relative}.lb-card .lb-name{padding-right:34px}.lb-heat{position:absolute;top:8px;right:8px}.ld-heat-ic{width:28px;height:28px;padding:0;justify-content:center;border-radius:50%}
 .lb-f .ld-age{margin-right:auto}.lb-tip{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer}.lb-tip.late{color:light-dark(#b3311b,#ff9a85);border-color:currentColor}.lb-tip.today{color:light-dark(#8a6a00,#ffcc0d);border-color:currentColor}.lb-tip.on{background:color-mix(in srgb,currentColor 15%,transparent)}
 @media (hover:hover) and (pointer:fine){.lb-card .lb-mv{display:none}}
+/* CRM «Ενέργειες» */
+.act-per,.act-typ{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}
+.act-per a,.act-typ a{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;border:1px solid var(--line);color:inherit;text-decoration:none;font-weight:700;font-size:14px}
+.act-typ a{font-weight:600;font-size:13px;padding:5px 10px}
+.act-per a small,.act-typ a small{color:var(--mut);font-weight:700}
+.act-per a.on,.act-typ a.on{background:var(--i,#170a96);border-color:transparent;color:#fff}.act-per a.on small,.act-typ a.on small{color:#fff;opacity:.85}
+.act-per a.red:not(.on){border-color:#e53935;color:#e53935}.act-per a.red:not(.on) small{color:#e53935}
+.act-g{margin-top:14px}.act-g h3{margin:0;font-size:15px;display:flex;gap:8px;align-items:center}.act-g h3 small{color:var(--mut);font-weight:700}
+.act-g.red h3{color:#e53935}
+.act-help{margin-top:12px}
+@media(max-width:600px){.act-g .ld-qa .btn{font-size:13px;padding-left:6px;padding-right:6px}.act-g .ld-qa .act-arch svg{display:none}}

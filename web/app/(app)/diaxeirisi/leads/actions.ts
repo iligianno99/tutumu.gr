@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth";
-import { STAGES, KINDS, CONSENT, LOST_L, PLATFORM_L, HEAT_L, isOpen, nameKey, phoneKey, spreadDates, SOURCES, socialHandles } from "@/lib/leads";
+import { STAGES, KINDS, CONSENT, LOST_L, PLATFORM_L, HEAT_L, isOpen, nameKey, phoneKey, spreadDates, SOURCES, socialHandles, actType, actKind } from "@/lib/leads";
 import { addDays } from "@/lib/bookings";
 import { today } from "@/lib/cars";
 import { listSentCampaigns, syncLeadsFromBrevo } from "@/lib/brevoLeads";
@@ -220,9 +220,17 @@ export async function quickOutcome(f: FormData) {
     await supabase.from("leads").update({ next_at: nextWorkday(now), next_action: !l.next_action || l.next_action === "Πρώτη επαφή" ? "Τηλέφωνο ξανά" : l.next_action, ...(l.stage === "new" ? { stage: "attempt" } : {}) }).eq("id", id);
   } else if (o === "tomorrow" || o === "week") {
     await supabase.from("leads").update({ next_at: o === "week" ? addDays(now, 7) : nextWorkday(now) }).eq("id", id);
+  } else if (o === "done" || o === "archive") {
+    // «Έγινε»: logged as a contact of its type; «Αρχειοθέτηση»: dropped without doing it. Both clear the step.
+    const what = l.next_action || "Επικοινωνία";
+    await supabase.from("lead_events").insert(o === "done"
+      ? { lead_id: id, kind: actKind(actType(what)), body: `Έγινε: ${what}.` }
+      : { lead_id: id, kind: "system", body: `Αρχειοθετήθηκε το βήμα «${what}».` });
+    await supabase.from("leads").update({ next_at: null, next_action: null, ...(o === "done" && (l.stage === "new" || l.stage === "attempt") ? { stage: "contacted" } : {}) }).eq("id", id);
   } else return;
   revalidatePath("/diaxeirisi/leads", "layout");
-  redirect(s(f, "back", 10) === "lead" ? `/diaxeirisi/leads/${id}?ok=${o}` : `/diaxeirisi/leads?v=simera&ok=${o}`);
+  const w = s(f, "w", 10);
+  redirect(s(f, "back", 10) === "lead" ? `/diaxeirisi/leads/${id}?ok=${o}` : `/diaxeirisi/leads?v=simera${w ? `&w=${w}` : ""}&ok=${o}`);
 }
 
 /** Set the next action of a lead from the lists (for leads that have none). */

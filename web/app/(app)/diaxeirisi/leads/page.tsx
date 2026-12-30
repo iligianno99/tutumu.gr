@@ -10,6 +10,7 @@ import DateInput from "@/components/DateInput";
 import {
   LEAD_COLS, LOST, LOST_REASONS, PLATFORMS, SOURCE_ICON, platformsText, STAGES, STAGE_ICON, aging, areaKey, bySource, contactLinks, conversions, isOpen, isPool, heatRank, HEATS, routeLink, stageStats, coverTone, STAGE_L, FUNNEL, funnelKey,
   type Lead, type StageEvent,
+  ACT_TYPES, actType,
 } from "@/lib/leads";
 import { addDays } from "@/lib/bookings";
 import { fillLeadProfiles } from "@/lib/leadProfileFill";
@@ -36,12 +37,12 @@ import "../admin.css";
 export const metadata: Metadata = { title: "CRM" };
 export const maxDuration = 60; // «Βρες τες» on the map works in rounds of ~45 seconds (1 OpenStreetMap request a second)
 
-type SP = { gr?: string; vw?: string; per?: string; typ?: string; pipe?: string; pl?: string; v?: string; q?: string; stadio?: string; p?: string; ok?: string; error?: string; ola?: string; th?: string; c?: string };
-const VIEWS: [string, string, IconName][] = [["pipeline", "Pipeline", "kanban"], ["simera", "Σήμερα", "sun"], ["ygeia", "Υγεία", "gauge"], ["anafores", "Αναφορές", "chart"], ["senaria", "Σενάρια", "book"]];
+type SP = { w?: string; t?: string; gr?: string; vw?: string; per?: string; typ?: string; pipe?: string; pl?: string; v?: string; q?: string; stadio?: string; p?: string; ok?: string; error?: string; ola?: string; th?: string; c?: string };
+const VIEWS: [string, string, IconName][] = [["pipeline", "Pipeline", "kanban"], ["simera", "Ενέργειες", "list"], ["ygeia", "Υγεία", "gauge"], ["anafores", "Αναφορές", "chart"], ["senaria", "Σενάρια", "book"]];
 const PERIODS: [string, string][] = [["", "Όλα"], ["30", "30 ημέρες"], ["90", "90 ημέρες"]];
 const OKS: Record<string, string> = {
-  deleted: "Το lead διαγράφηκε.", noanswer: "Καταγράφηκε: δεν απάντησε. Ξανά την επόμενη εργάσιμη.", tomorrow: "Μετατέθηκε για την επόμενη εργάσιμη.",
-  week: "Μετατέθηκε για σε μία εβδομάδα.",  deal_new: "Η ευκαιρία αποθηκεύτηκε.", health_next: "Μπήκε στο «Σήμερα» με την προτεινόμενη ενέργεια.", next: "Η επόμενη ενέργεια αποθηκεύτηκε.", batch_0: "Δεν έμεινε κανένα lead στη λίστα.",
+  deleted: "Το lead διαγράφηκε.", noanswer: "Καταγράφηκε: δεν απάντησε. Ξανά την επόμενη εργάσιμη.", done: "Έγινε· γράφτηκε στο ιστορικό.", archive: "Η ενέργεια αρχειοθετήθηκε.", tomorrow: "Μετατέθηκε για την επόμενη εργάσιμη.",
+  week: "Μετατέθηκε για μία εβδομάδα από σήμερα.",  deal_new: "Η ευκαιρία αποθηκεύτηκε.", health_next: "Μπήκε στις «Ενέργειες» με την προτεινόμενη ενέργεια.", next: "Η επόμενη ενέργεια αποθηκεύτηκε.", batch_0: "Δεν έμεινε κανένα lead στη λίστα.",
 };
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
 const eur = (n: number) => n.toLocaleString("el-GR", { style: "currency", currency: "EUR" });
@@ -119,39 +120,81 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     </>
   );
 
+  // «Ενέργειες» (owner, 30/12/2026, like Pipedrive's Activities): every next step of leads and Renewal/Upselling deals,
+  // grouped by day (late, today, tomorrow, next 7 days, later), filtered by period `w` and type `t` (actType()).
+  function Activities() {
+    type Act = { key: string; id: string; leadId: string; name: string; action: string; at: string; type: string; l?: Lead; d?: Deal };
+    const acts: Act[] = [
+      ...all.filter((l) => l.next_at && l.stage !== "paying").map((l): Act => ({ key: `l${l.id}`, id: l.id, leadId: l.id, name: l.name, action: l.next_action || "Επικοινωνία", at: l.next_at!, type: actType(l.next_action), l })),
+      ...openDeals.filter((d) => d.next_at).map((d): Act => ({ key: `d${d.id}`, id: d.id, leadId: d.lead_id, name: leadById.get(d.lead_id)?.name ?? "Lead", action: d.next_action || "Επικοινωνία", at: d.next_at!, type: actType(d.next_action), d, l: leadById.get(d.lead_id) })),
+    ].sort((x, y) => x.at.localeCompare(y.at) || x.name.localeCompare(y.name, "el"));
+    const tom = addDays(now, 1), wk = addDays(now, 7);
+    const bucket = (at: string) => at < now ? "late" : at === now ? "today" : at === tom ? "tomorrow" : at <= wk ? "week" : "later";
+    const PER: [string, string, (b: string) => boolean][] = [
+      ["todo", "Για να γίνουν", (b) => b === "late" || b === "today"], ["late", "Έχουν περάσει", (b) => b === "late"], ["today", "Σήμερα", (b) => b === "today"],
+      ["tomorrow", "Αύριο", (b) => b === "tomorrow"], ["week", "Επόμενες 7 μέρες", (b) => b === "tomorrow" || b === "week"], ["all", "Όλες", () => true],
+    ];
+    const w = PER.some(([k]) => k === sp.w) ? sp.w! : "todo", t = ACT_TYPES.some(([k]) => k === sp.t) ? sp.t! : "";
+    const inPer = (a: Act, k: string) => PER.find(([x]) => x === k)![2](bucket(a.at));
+    const shown = acts.filter((a) => inPer(a, w) && (!t || a.type === t));
+    const GROUPS: [string, string, string][] = [["late", "Έχουν περάσει", "red"], ["today", "Σήμερα", ""], ["tomorrow", "Αύριο", ""], ["week", "Επόμενες 7 μέρες", ""], ["later", "Αργότερα", ""]];
+    const q = (k: string, tt = t) => `/diaxeirisi/leads?v=simera${k !== "todo" ? `&w=${k}` : ""}${tt ? `&t=${tt}` : ""}`;
+    const when = (at: string) => { const b = bucket(at); const days = Math.round((Date.parse(now) - Date.parse(at)) / 86400000); return b === "late" ? `${fmtDate(at)} · ${dd(days)} πριν` : b === "today" ? "σήμερα" : b === "tomorrow" ? "αύριο" : fmtDate(at); };
+    const Btn = ({ a, o, ic, label, cls = "btn ghost sm" }: { a: Act; o: string; ic: IconName; label: string; cls?: string }) => (
+      <form action={a.d ? dealOutcome : quickOutcome}><Pending /><input type="hidden" name="id" value={a.id} /><input type="hidden" name="o" value={o} /><input type="hidden" name="w" value={w === "todo" ? "" : w} />{a.d ? <input type="hidden" name="from" value="simera" /> : null}<button className={cls}><Icon n={ic} s={16} /> {label}</button></form>
+    );
+    return (
+      <section className="panel">
+        <H i="list" n={acts.filter((a) => inPer(a, "todo")).length}>Ενέργειες</H>
+        <nav className="act-per" aria-label="Πότε">
+          {PER.map(([k, l]) => { const n = acts.filter((a) => inPer(a, k) && (!t || a.type === t)).length; return <Link key={k} href={q(k)} scroll={false} className={`${w === k ? "on" : ""}${k === "late" && n ? " red" : ""}`}>{l} <small>{n}</small></Link>; })}
+        </nav>
+        <nav className="act-typ" aria-label="Είδος">
+          <Link href={q(w, "")} scroll={false} className={!t ? "on" : ""}>Όλα</Link>
+          {ACT_TYPES.map(([k, l, ic]) => { const n = acts.filter((a) => inPer(a, w) && a.type === k).length; return n || t === k ? <Link key={k} href={q(w, k)} scroll={false} className={t === k ? "on" : ""}><Icon n={ic} s={15} /> {l} <small>{n}</small></Link> : null; })}
+        </nav>
+        {shown.length ? GROUPS.map(([g, gl, tone]) => {
+          const rows = shown.filter((a) => bucket(a.at) === g);
+          if (!rows.length) return null;
+          return (
+            <div key={g} className={`act-g ${tone}`}>
+              <h3>{gl} <small>{rows.length}</small></h3>
+              <ul className="ld-today">
+                {rows.slice(0, 120).map((a) => {
+                  const c = a.l ? contactLinks(a.l) : null, dnc = a.l?.do_not_contact, ic = (ACT_TYPES.find(([k]) => k === a.type) ?? ACT_TYPES[4])[2];
+                  return (
+                    <li key={a.key}>
+                      <div className="ld-row"><Link href={a.d ? `/diaxeirisi/leads/${a.leadId}?deal=${a.id}#deals` : `/diaxeirisi/leads/${a.id}`}><b>{a.name}</b></Link>{a.d ? <DealBadge d={a.d} /> : a.l ? <StageBadge k={a.l.stage} /> : null}</div>
+                      <span className={`ld-next ${g === "late" ? "late" : g === "today" ? "today" : ""}`}><Icon n={ic} s={14} /> {a.action} · {when(a.at)}</span>
+                      {a.l && !a.d ? <Facts l={a.l} /> : a.d ? <span className="ld-facts"><Fact i="tag">{dealName(a.d)}</Fact>{a.d.amount ? <Fact i="euro">{dealAmount(a.d)}</Fact> : null}</span> : null}
+                      <div className="ld-qa">
+                        {!dnc && c?.call ? <a className="btn ghost sm" href={c.call}><Icon n="phone" s={16} /> Κλήση</a> : null}
+                        {!dnc && c?.viber && a.type !== "call" ? <a className="btn ghost sm" href={c.viber}><Icon n="chat" s={16} /> Viber</a> : null}
+                        <Btn a={a} o="done" ic="check" label="Έγινε" cls="btn sm ok" />
+                        {!a.d && a.type === "call" ? <Btn a={a} o="noanswer" ic="phoneoff" label="Δεν σήκωσε" cls="btn ghost sm ld-noans" /> : null}
+                        {g === "late" || g === "today" ? <Btn a={a} o="tomorrow" ic="redo" label="Αύριο" /> : null}
+                        <Btn a={a} o="week" ic="cal" label="+1 εβδομάδα" />
+                        <Btn a={a} o="archive" ic="x" label="Αρχειοθέτηση" cls="btn ghost sm act-arch" />
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+              {rows.length > 120 ? <p className="meta">Και {rows.length - 120} ακόμα.</p> : null}
+            </div>
+          );
+        }) : open.length ? <Empty i="check" title={w === "todo" ? "Τίποτα για σήμερα" : "Καμία ενέργεια εδώ"}>{w === "todo" ? <>Καμία ενέργεια για σήμερα ή από πριν. Δες τις <Link href={q("week")}>επόμενες 7 μέρες</Link> ή ξεκίνα από τη <Link href="/diaxeirisi/leads?vw=lista&stadio=vasi&gr=perioxi">βάση σου ανά περιοχή</Link>.</> : "Άλλαξε φίλτρο για να δεις κι άλλες."}</Empty>
+          : <Empty i="userplus" title="Δεν υπάρχουν leads ακόμα">Πρόσθεσε την πρώτη επιχείρηση που θέλεις να φέρεις στο Tutumu. <Link href="/diaxeirisi/leads/neo">Νέο lead</Link></Empty>}
+        <p className="meta act-help"><Icon n="info" s={14} /> «Έγινε» γράφει την ενέργεια στο ιστορικό και αδειάζει το βήμα: όρισε το επόμενο στο «Χωρίς επόμενο βήμα» πιο κάτω. «Αρχειοθέτηση» τη βγάζει χωρίς να έγινε.</p>
+      </section>
+    );
+  }
+
   function Today() {
-    const upcoming = open.filter((l) => l.next_at && l.next_at > now && l.next_at <= addDays(now, 7)).sort((a, b) => a.next_at!.localeCompare(b.next_at!));
     const stuck = open.filter((l) => aging(l, ms).tone === "late" && !due.includes(l));
     return (
       <>
-        <section className="panel">
-          <H i="sun" n={due.length}>Για σήμερα</H>
-          {due.length ? (
-            <ul className="ld-today">
-              {due.slice(0, 40).map((l) => {
-                const late = Math.round((Date.parse(now) - Date.parse(l.next_at!)) / 86400000);
-                const c = contactLinks(l);
-                return (
-                  <li key={l.id}>
-                    <div className="ld-row"><Link href={`/diaxeirisi/leads/${l.id}`}><b>{l.name}</b></Link><StageBadge k={l.stage} /></div>
-                    <span className={`ld-next ${late > 0 ? "late" : "today"}`}><Icon n="cal" s={14} /> {l.next_action || "Επικοινωνία"}{late > 0 ? ` · ${dd(late)} καθυστέρηση` : " · σήμερα"}</span>
-                    <Facts l={l} /><span className="ld-badges"><HeatBadge k={l.heat} /><Comp l={l} /></span>
-                    <div className="ld-qa">
-                      {!l.do_not_contact && c.call ? <a className="btn ghost sm" href={c.call}><Icon n="phone" s={16} /> Κλήση</a> : null}
-                      {!l.do_not_contact && c.viber ? <a className="btn ghost sm" href={c.viber}><Icon n="chat" s={16} /> Viber</a> : null}
-                      <Link className="btn sm ok" href={`/diaxeirisi/leads/${l.id}#log`}><Icon n="check" s={16} /> Μιλήσαμε</Link>
-                      {([["noanswer", "Δεν σήκωσε", "phoneoff"], ["tomorrow", "Αύριο", "redo"], ["week", "+1 εβδομάδα", "cal"]] as const).map(([o, t, ic]) => (
-                        <form key={o} action={quickOutcome}><Pending /><input type="hidden" name="id" value={l.id} /><input type="hidden" name="o" value={o} /><button className={`btn ghost sm${o === "noanswer" ? " ld-noans" : ""}`}><Icon n={ic} s={16} /> {t}</button></form>
-                      ))}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : open.length ? <Empty i="check" title="Τίποτα για σήμερα">Καμία ενέργεια δεν λήγει σήμερα. Νέα leads που δεν έχεις ξεκινήσει θα βρεις στο Pipeline, στη <Link href="/diaxeirisi/leads?vw=lista&stadio=vasi&gr=perioxi">βάση σου ανά περιοχή</Link> ή στον <Link href="/diaxeirisi/leads?vw=xartis">Χάρτη</Link>.</Empty>
-            : <Empty i="userplus" title="Δεν υπάρχουν leads ακόμα">Πρόσθεσε την πρώτη επιχείρηση που θέλεις να φέρεις στο Tutumu. <Link href="/diaxeirisi/leads/neo">Νέο lead</Link></Empty>}
-          {due.length > 40 ? <p className="meta">Και {due.length - 40} ακόμα.</p> : null}
-        </section>
+        <Activities />
 
         {paysDue.length ? (
           <section className={`panel${paysLate.length ? " ld-warnbox" : ""}`}>
@@ -171,33 +214,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
                 </li>
               );
             })}</ul>
-          </section>
-        ) : null}
-
-        {dealsDue.length ? (
-          <section className="panel">
-            <H i="redo" n={dealsDue.length}>Ανανεώσεις και upselling για σήμερα</H>
-            <ul className="ld-today">
-              {dealsDue.slice(0, 30).map((d) => {
-                const l = leadById.get(d.lead_id);
-                const late = Math.round((Date.parse(now) - Date.parse(d.next_at!)) / 86400000);
-                const c = l ? contactLinks(l) : null;
-                return (
-                  <li key={d.id}>
-                    <div className="ld-row"><Link href={`/diaxeirisi/leads/${d.lead_id}?deal=${d.id}#deals`}><b>{l?.name ?? "Lead"}</b></Link><DealBadge d={d} /></div>
-                    <span className={`ld-next ${late > 0 ? "late" : "today"}`}><Icon n="cal" s={14} /> {d.next_action || "Επικοινωνία"}{late > 0 ? ` · ${dd(late)} καθυστέρηση` : " · σήμερα"}</span>
-                    <span className="ld-facts"><Fact i="tag">{dealName(d)}</Fact>{d.amount ? <Fact i="euro">{dealAmount(d)}</Fact> : null}{d.due_at ? <Fact i="flag">λήξη {fmtDate(d.due_at)}</Fact> : null}</span>
-                    <div className="ld-qa">
-                      {l && !l.do_not_contact && c?.call ? <a className="btn ghost sm" href={c.call}><Icon n="phone" s={16} /> Κλήση</a> : null}
-                      <Link className="btn sm ok" href={`/diaxeirisi/leads/${d.lead_id}?deal=${d.id}#deals`}><Icon n="check" s={16} /> Ενημέρωση</Link>
-                      {([["tomorrow", "Αύριο", "redo"], ["week", "+1 εβδομάδα", "cal"]] as const).map(([o, t, ic]) => (
-                        <form key={o} action={dealOutcome}><Pending /><input type="hidden" name="id" value={d.id} /><input type="hidden" name="o" value={o} /><input type="hidden" name="from" value="simera" /><button className="btn ghost sm"><Icon n={ic} s={16} /> {t}</button></form>
-                      ))}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
           </section>
         ) : null}
 
@@ -236,12 +252,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
           </section>
         ) : null}
 
-        {upcoming.length ? (
-          <section className="panel">
-            <H i="cal" n={upcoming.length}>Επόμενες 7 μέρες</H>
-            <ul className="ld-mini">{upcoming.map((l) => <li key={l.id}><Link href={`/diaxeirisi/leads/${l.id}`}><b>{l.name}</b> <Next l={l} /></Link></li>)}</ul>
-          </section>
-        ) : null}
       </>
     );
   }
@@ -356,7 +366,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
                     <div className="ld-qa">
                       {l && !l.do_not_contact && l.phone ? <a className="btn ghost sm" href={`tel:${l.phone.replace(/[^\d+]/g, "")}`}><Icon n="phone" s={16} /> Κλήση</a> : null}
                       {k !== "good" ? (
-                        <form action={healthNext}><Pending /><input type="hidden" name="lead_id" value={h.lead_id} /><input type="hidden" name="next_action" value={act} /><input type="hidden" name="why" value={h.reasons.join(" · ")} /><button className="btn sm"><Icon n="sun" s={16} /> Στο «Σήμερα»</button></form>
+                        <form action={healthNext}><Pending /><input type="hidden" name="lead_id" value={h.lead_id} /><input type="hidden" name="next_action" value={act} /><input type="hidden" name="why" value={h.reasons.join(" · ")} /><button className="btn sm"><Icon n="sun" s={16} /> Στις «Ενέργειες»</button></form>
                       ) : (
                         <Link className="btn sm" href="/diaxeirisi/leads?pipe=upsell"><Icon n="spark" s={16} /> Upselling</Link>
                       )}

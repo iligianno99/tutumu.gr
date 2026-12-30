@@ -217,3 +217,16 @@ export function spreadDates(n: number, start: string, perDay: number) {
   }
   return out;
 }
+
+/** CRM «Ενέργειες»: the type of a next step, read from its text (owner, 30/12/2026). */
+export const ACT_TYPES: [string, string, IconName][] = [["call", "Κλήσεις", "phone"], ["msg", "Μηνύματα", "chat"], ["email", "Email", "mail"], ["meet", "Συναντήσεις", "users"], ["other", "Άλλα", "flag"]];
+export function actType(text: string | null | undefined): string {
+  const t = (text ?? "").toLowerCase();
+  if (/τηλ[εέ]φ|κλ[ηή]σ|ξαναπ[αά]ρ|πάρε|call/.test(t)) return "call";
+  if (/viber|whatsapp|sms|μ[ηή]νυμ|instagram|messenger|dm|tiktok/.test(t)) return "msg";
+  if (/email|e-mail|mail/.test(t)) return "email";
+  if (/επ[ιί]σκεψ|συν[αά]ντ|παρουσ[ιί]α|ραντεβ|demo/.test(t)) return "meet";
+  return "other";
+}
+/** The event kind a done step is logged as. */
+export const actKind = (type: string) => ({ call: "call", msg: "note", email: "email", meet: "meeting" } as Record<string, string>)[type] ?? "note";

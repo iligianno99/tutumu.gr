@@ -31,7 +31,7 @@ const back = (path: string, msg: string): never => redirect(`${path}${path.inclu
 const done = (leadId: string, ok: string, from: string) => {
   revalidatePath("/diaxeirisi/leads", "layout");
   redirect(from === "board-renewal" ? `/diaxeirisi/leads?pipe=renewal&ok=${ok}` : from === "board-upsell" ? `/diaxeirisi/leads?pipe=upsell&ok=${ok}`
-    : from === "simera" ? `/diaxeirisi/leads?v=simera&ok=${ok}` : from === "ygeia" ? `/diaxeirisi/leads?v=ygeia&ok=${ok}` : `/diaxeirisi/leads/${leadId}?ok=${ok}#deals`);
+    : from === "simera" ? `/diaxeirisi/leads?v=simera&ok=${ok}` : from.startsWith("simera-") ? `/diaxeirisi/leads?v=simera&w=${from.slice(7)}&ok=${ok}` : from === "ygeia" ? `/diaxeirisi/leads?v=ygeia&ok=${ok}` : `/diaxeirisi/leads/${leadId}?ok=${ok}#deals`);
 };
 
 /** New deal from the lead page (upsell or a manual renewal). */
@@ -108,11 +108,16 @@ export async function dealOutcome(f: FormData) {
   const id = s(f, "id", 40), o = s(f, "o", 20), now = today();
   if (!uuid(id)) return;
   const supabase = await createClient();
-  const { data: d } = await supabase.from("deals").select("lead_id, stage, pipeline").eq("id", id).single();
+  const { data: d } = await supabase.from("deals").select("lead_id, stage, pipeline, next_action").eq("id", id).single();
   if (!d) return;
   if (o === "tomorrow" || o === "week") await supabase.from("deals").update({ next_at: addDays(now, o === "week" ? 7 : 1) }).eq("id", id);
-  else return;
-  done(d.lead_id, o, s(f, "from", 20));
+  else if (o === "done" || o === "archive") {
+    const what = d.next_action || "Επικοινωνία", p = d.pipeline === "renewal" ? "Ανανέωση" : "Upselling";
+    await supabase.from("lead_events").insert({ lead_id: d.lead_id, kind: o === "done" ? "note" : "system", body: o === "done" ? `${p}: έγινε «${what}».` : `${p}: αρχειοθετήθηκε το βήμα «${what}».` });
+    await supabase.from("deals").update({ next_at: null, next_action: null }).eq("id", id);
+  } else return;
+  const w = s(f, "w", 10);
+  done(d.lead_id, o, s(f, "from", 20) === "simera" && w ? `simera-${w}` : s(f, "from", 20));
 }
 
 /** Health view: give the lead of a business the suggested next action for today. */

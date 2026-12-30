@@ -32,7 +32,7 @@ import "../../admin.css";
 export const metadata: Metadata = { title: "Lead" };
 
 type SP = { ok?: string; error?: string; edit?: string; xathike?: string; neapliromi?: string; plirothike?: string; doseis?: string; allagi?: string; plironei?: string; deal?: string; neadeal?: string; h?: string };
-const OKS: Record<string, string> = { pay_new: "Η πληρωμή αποθηκεύτηκε.", pay_paid: "Σημειώθηκε ως πληρωμένη.", pay_undo: "Η πληρωμή άνοιξε ξανά.", pay_split: "Χωρίστηκε σε δόσεις.", pay_saved: "Αποθηκεύτηκε.", pay_deleted: "Η πληρωμή διαγράφηκε.", new: "Το lead αποθηκεύτηκε. Στείλε του τον σύνδεσμο εγγραφής.", saved: "Αποθηκεύτηκε.", stage: "Το στάδιο άλλαξε.", log: "Η επαφή καταγράφηκε.", archived: "Το βήμα αρχειοθετήθηκε.", meta: "Συνδέθηκε: τα μηνύματα αυτού του λογαριασμού γράφονται πλέον εδώ.", link: "Συνδέθηκε.", deal_new: "Η ευκαιρία αποθηκεύτηκε.", deal_saved: "Η ευκαιρία αποθηκεύτηκε.", deal_won: "Κερδήθηκε· ο πελάτης ενημερώθηκε.", deal_lost: "Σημειώθηκε ως χαμένη.", tomorrow: "Μετατέθηκε για αύριο.", week: "Μετατέθηκε για σε μία εβδομάδα.", noanswer: "Καταγράφηκε: δεν σήκωσε. Ξανά την επόμενη εργάσιμη." };
+const OKS: Record<string, string> = { pay_new: "Η πληρωμή αποθηκεύτηκε.", pay_paid: "Σημειώθηκε ως πληρωμένη.", pay_undo: "Η πληρωμή άνοιξε ξανά.", pay_split: "Χωρίστηκε σε δόσεις.", pay_saved: "Αποθηκεύτηκε.", pay_deleted: "Η πληρωμή διαγράφηκε.", new: "Το lead αποθηκεύτηκε. Στείλε του τον σύνδεσμο εγγραφής.", saved: "Αποθηκεύτηκε.", stage: "Το στάδιο άλλαξε.", log: "Η επαφή καταγράφηκε.", archived: "Το βήμα αρχειοθετήθηκε.", meta: "Συνδέθηκε: τα μηνύματα αυτού του λογαριασμού γράφονται πλέον εδώ.", link: "Συνδέθηκε.", deal_new: "Η ευκαιρία αποθηκεύτηκε.", deal_saved: "Η ευκαιρία αποθηκεύτηκε.", deal_won: "Κερδήθηκε· ο πελάτης ενημερώθηκε.", deal_lost: "Σημειώθηκε ως χαμένη.", tomorrow: "Μετατέθηκε για αύριο.", week: "Μετατέθηκε για μία εβδομάδα από σήμερα.", noanswer: "Καταγράφηκε: δεν σήκωσε. Ξανά την επόμενη εργάσιμη." };
 const ST_L: Record<string, string> = { active: "ενεργή", pending: "προς έγκριση", rejected: "απορρίφθηκε" };
 /** Upsell pricing: yearly or once, discount, and (yearly) what it costs until the next renewal. */
 function UpsellPricing({ id, d }: { id: string; d?: Deal }) {
@@ -261,7 +261,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             <label htmlFor="lost_reason">Λεπτομέρειες (προαιρετικά)</label><input id="lost_reason" name="lost_reason" maxLength={300} placeholder="π.χ. του φαίνεται ακριβό το Pro" />
             <label htmlFor="recontact">Να το ξαναδοκιμάσουμε;</label>
             <select id="recontact" name="recontact" defaultValue="90">{RECONTACT.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select>
-            <p className="meta">Τα χαμένα leads συχνά επιστρέφουν: η επανεπικοινωνία εμφανίζεται στο «Σήμερα» την ημέρα της.</p>
+            <p className="meta">Τα χαμένα leads συχνά επιστρέφουν: η επανεπικοινωνία εμφανίζεται στις «Ενέργειες» την ημέρα της.</p>
             <button className="btn sm danger"><Icon n="x" s={16} /> Σήμανση ως χαμένο</button>
           </form>
         ) : null}
@@ -302,7 +302,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             {customer ? (deals.some((d) => isDealOpen(d.stage) && d.next_at) ? null : <p className="meta">Κανένα βήμα στα Renewal / Upselling.</p>) : l.next_at || l.next_action ? (
               <div className="pd-nx"><Icon n="cal" s={18} /> <b>{l.next_action || "Επικοινωνία"}</b> <span>{l.next_at ? (l.next_at === now ? "σήμερα" : l.next_at < now ? `εκκρεμεί από ${fmtDate(l.next_at)}` : fmtDate(l.next_at)) : ""}</span>
                 <form action={archiveNext} className="pd-arch"><Pending /><input type="hidden" name="id" value={l.id} />
-                  <button className="btn ghost" title="Το βήμα φεύγει από το «Σήμερα» και μένει σημείωση στο ιστορικό"><Icon n="check" s={16} /> Αρχειοθέτηση</button>
+                  <button className="btn ghost" title="Το βήμα φεύγει από τις «Ενέργειες» και μένει σημείωση στο ιστορικό"><Icon n="check" s={16} /> Αρχειοθέτηση</button>
                 </form></div>
             ) : isOpen(l.stage) && !isPool(l) ? <p className="ld-nonext-bar"><Icon n="alert" s={18} /> <b>Χωρίς επόμενο βήμα.</b> Γράψε το στην καταγραφή από πάνω.</p> : <p className="meta">Κανένα προγραμματισμένο βήμα.</p>}
             {deals.filter((d) => isDealOpen(d.stage) && d.next_at).map((d) => <p key={d.id} className="pd-nx sub"><Icon n="redo" s={16} /> {d.next_action || "Επικοινωνία"} · {dealName(d)} <span>{d.next_at === now ? "σήμερα" : fmtDate(d.next_at!)}</span></p>)}

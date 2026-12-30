@@ -175,7 +175,7 @@ export default function FileImport() {
             <div><label className="ld-lbl" htmlFor="fi-pd"><Icon n="clock" s={15} /> Πόσες τη μέρα</label>
               <input id="fi-pd" type="number" inputMode="numeric" min={1} max={200} value={perDay} onChange={(e) => setPerDay(Math.max(1, Math.min(200, Number(e.target.value) || 1)))} /></div>
           </div>
-          <p className="meta">Μόνο εργάσιμες. Έτσι το «Σήμερα» έχει κάθε μέρα όσα προλαβαίνεις, όχι όλα μαζί.</p>
+          <p className="meta">Μόνο εργάσιμες. Έτσι οι «Ενέργειες» έχουν κάθε μέρα όσα προλαβαίνεις, όχι όλα μαζί.</p>
 
           <h3 className="ld-h3"><Icon n="eye" s={17} /> Προεπισκόπηση</h3>
           <ul className="fi-sum">
