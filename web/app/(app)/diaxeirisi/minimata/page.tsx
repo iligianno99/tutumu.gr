@@ -4,7 +4,7 @@ import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { fmtDate } from "@/lib/cars";
 import { AUDIENCES, fill, TPL_COLS, type Tpl } from "@/lib/emailTemplates";
-import Log, { type LogData } from "./Log";
+import Log, { type LogData, type SmsInfo } from "./Log";
 import Outreach from "./Outreach";
 import Sms, { type SmsPerson, type SmsRow } from "./Sms";
 import Notice from "@/components/Notice";
@@ -53,12 +53,23 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ v
     );
   }
   if (view === "apostoles") {
-    const { data: log, error } = await supabase.rpc("admin_notification_log", { p_days: sp.d === "30" ? 30 : 7, p_ahead: 7 });
+    const days = sp.d === "30" ? 30 : 7;
+    const [{ data: log, error }, { data: st }, { data: ppl }, { data: slog }] = await Promise.all([
+      supabase.rpc("admin_notification_log", { p_days: days, p_ahead: 7 }),
+      supabase.from("sms_settings").select("mode").maybeSingle(),
+      supabase.rpc("admin_sms_people"),
+      supabase.from("sms_log").select("user_id, tpl, created_at, status, clicked_at").gte("created_at", new Date(Date.now() - days * 864e5).toISOString()).limit(2000),
+    ]);
+    const sms: SmsInfo = {
+      mode: (st?.mode as string) ?? "off",
+      people: Object.fromEntries(((ppl ?? []) as SmsPerson[]).map((p) => [p.id, { mobile: p.has_mobile, off: p.opt_out }])),
+      log: (slog ?? []) as SmsInfo["log"],
+    };
     return (
       <>
         <h1>Μηνύματα</h1>
         {tabs}
-        {error || !log ? <p className="meta">Δεν φορτώθηκαν οι αποστολές.</p> : <Log data={log as LogData} tpls={all} />}
+        {error || !log ? <p className="meta">Δεν φορτώθηκαν οι αποστολές.</p> : <Log data={log as LogData} tpls={all} sms={sms} />}
       </>
     );
   }

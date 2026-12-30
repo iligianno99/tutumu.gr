@@ -8,6 +8,11 @@ type Sent = {
 };
 type Next = { at: string; tpl: string; user_id: string | null; name: string; test: boolean; what: string; why: string; link: string };
 export type LogData = { recent: Sent[]; upcoming: Next[]; days: number; ahead: number };
+// SMS side (migration 124): mode, each user's mobile/opt-out, and the SMS of the period to match sent notifications.
+export type SmsInfo = { mode: string; people: Record<string, { mobile: boolean; off: boolean }>; log: { user_id: string | null; tpl: string; created_at: string; status: string; clicked_at: string | null }[] };
+const SMS_ST: Record<string, [string, string]> = {
+  queued: ["SMS σε αναμονή", "ch"], sending: ["SMS στέλνεται", "ch"], sent: ["SMS στάλθηκε", "on"], no_credits: ["SMS: χωρίς credits", "no"], failed: ["SMS απέτυχε", "no"], skipped: ["SMS δεν στάλθηκε", ""],
+};
 
 const TZ = "Europe/Athens";
 const dayKey = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(iso));
@@ -38,7 +43,7 @@ function Who({ id, name, test }: { id: string | null; name: string; test: boolea
   return <>{id ? <Link href={`/diaxeirisi/xristes/${id}`}>{n}</Link> : n}{test && <span className="tpl-tag">Δοκιμαστικός</span>}</>;
 }
 
-export default function Log({ data, tpls }: { data: LogData; tpls: Tpl[] }) {
+export default function Log({ data, tpls, sms }: { data: LogData; tpls: Tpl[]; sms: SmsInfo }) {
   const today = dayKey(new Date().toISOString());
   const info = (k: string): [string, string] => {
     const t = tpls.find((x) => x.key === k);
@@ -46,6 +51,31 @@ export default function Log({ data, tpls }: { data: LogData; tpls: Tpl[] }) {
   };
   const sentToday = data.recent.filter((r) => dayKey(r.at) === today).length;
   const real = data.upcoming.filter((u) => !u.test);
+  // What each upcoming row will use: app notification (accounts), email (template on), SMS (template text, mode «all»,
+  // a mobile and not closed; due reminders only 7 days before or after, one a day per person, from 09:00).
+  const dueDay = new Set<string>();
+  const channels = (u: Next) => {
+    const t = tpls.find((x) => x.key === u.tpl);
+    const out: [string, string][] = [];
+    if (u.user_id) out.push(["Εφαρμογή", ""]);
+    if (t?.email) out.push(["Email", ""]);
+    if (t?.sms && sms.mode === "all" && !u.test) {
+      if (!u.user_id) out.push(["SMS αν έχει κινητό", "ch"]);
+      else {
+        const p = sms.people[u.user_id];
+        if (p?.off) out.push(["Χωρίς SMS (τα έκλεισε)", "no"]);
+        else if (!p?.mobile) out.push(["Χωρίς SMS (δεν έχει κινητό)", ""]);
+        else if (u.tpl === "due_reminder") {
+          const k = `${u.user_id}|${dayKey(u.at)}`;
+          if (/30 μέρες/.test(u.why)) out.push(["Χωρίς SMS (30 μέρες πριν)", ""]);
+          else if (dueDay.has(k)) out.push(["Χωρίς SMS (1 τη μέρα)", ""]);
+          else { dueDay.add(k); out.push([time(u.at) < "09:00" ? "SMS στις 09:00" : "SMS", "on"]); }
+        } else out.push(["SMS", "on"]);
+      }
+    }
+    return out;
+  };
+  const smsOf = (r: Sent) => r.user_id ? sms.log.find((l) => l.user_id === r.user_id && l.tpl === r.tpl && Math.abs(Date.parse(l.created_at) - Date.parse(r.at)) < 120e3) : undefined;
   return (
     <>
       <div className="nl-kpis">
@@ -69,6 +99,7 @@ export default function Log({ data, tpls }: { data: LogData; tpls: Tpl[] }) {
                     <b>{emoji} {label}</b>
                     <span><Who id={u.user_id} name={u.name} test={u.test} /> · {u.what}</span>
                     <small>{u.why}</small>
+                    <span className="nl-tags">{channels(u).map(([l, c]) => <span key={l} className={`tpl-tag ${c}`}>{l}</span>)}</span>
                   </span>
                 </li>
               );
@@ -87,6 +118,7 @@ export default function Log({ data, tpls }: { data: LogData; tpls: Tpl[] }) {
             <ul className="nl-list">{rows.map((r, i) => {
               const [label, emoji] = info(r.tpl);
               const [st, cls] = STATUS[r.status];
+              const s = smsOf(r), [sl, sc] = s ? SMS_ST[s.status] ?? [s.status, ""] : ["", ""];
               return (
                 <li key={i} className="nl-row">
                   <span className="nl-tm">{time(r.at)}</span>
@@ -95,6 +127,8 @@ export default function Log({ data, tpls }: { data: LogData; tpls: Tpl[] }) {
                     <span><Who id={r.user_id} name={r.name} test={r.test} /> · {r.subject}</span>
                     <span className="nl-tags">
                       <span className={`tpl-tag ${cls}`}>{st}{r.status === "sent" && r.sent_at ? ` ${time(r.sent_at)}` : ""}</span>
+                      {s && <span className={`tpl-tag ${sc}`}>{sl}</span>}
+                      {s?.clicked_at && <span className="tpl-tag on">Πάτησε το SMS</span>}
                       {r.read_at && <span className="tpl-tag">Διαβάστηκε</span>}
                       {r.clicked_at && <span className="tpl-tag on">{r.tpl === "invite" ? "Έκανε εγγραφή" : "Πάτησε το κουμπί"}</span>}
                     </span>
