@@ -7,7 +7,7 @@ import Icon from "@/components/Icon";
 import DueChoice from "@/components/DueChoice";
 import KindPicker from "@/components/KindPicker";
 import Loader from "@/components/Loader";
-import { JOB_KINDS, JOB_MONTHS, addMonths, dueLabel, fmtDate, today, type Due, type Job, TYRE_SCOPES, tyreScopeOf, bundleFor, BUNDLE_MONTHS } from "@/lib/cars";
+import { JOB_KINDS, JOB_MONTHS, addMonths, roadTaxUntil, dueLabel, fmtDate, today, type Due, type Job, TYRE_SCOPES, tyreScopeOf, bundleFor, BUNDLE_MONTHS } from "@/lib/cars";
 import { shrink } from "@/lib/resize";
 import { addJob, updateJob } from "@/app/(app)/garage/actions";
 
@@ -15,17 +15,38 @@ const MAX_PHOTOS = 6;
 
 // Add a job to the service book, or edit one (`job` given). Photos are shrunk here before they are sent.
 export const KTEO_MONTHS: [number, string][] = [[24, "Σε 2 χρόνια: Ι.Χ. ή μοτοσυκλέτα"], [12, "Σε 1 χρόνο: ταξί, φορτηγό ή επαγγελματικό"]];
+// Kinds whose next date depends on a choice (activities.next_months); the first option is the default. Keep in step with
+// advance_due_dates(), complete_booking() and business_add_entry().
+export const NEXT_CHOICES: Record<string, { legend: string; opts: [number, string][] }> = {
+  kteo: { legend: "Πότε είναι το επόμενο ΚΤΕΟ;", opts: KTEO_MONTHS },
+  insurance: { legend: "Για πόσο ασφαλίστηκε;", opts: [[12, "12 μήνες"], [6, "6 μήνες"]] },
+};
+/** The months that apply to `kind`: the chosen ones if valid, else the default. */
+export const monthsFor = (kind: string, m?: number | null) => {
+  const c = NEXT_CHOICES[kind]; if (!c) return JOB_MONTHS[kind];
+  return c.opts.some(([n]) => n === m) ? m! : c.opts[0][0];
+};
+export function NextMonths({ kind, value, onChange }: { kind: string; value?: number | null; onChange: (n: number) => void }) {
+  const c = NEXT_CHOICES[kind]; if (!c) return null;
+  const v = monthsFor(kind, value);
+  return (
+    <fieldset className="kteo-m">
+      <legend>{c.legend}</legend>
+      {c.opts.map(([n, l]) => <label key={n} className="check"><input type="radio" name="next_months" value={n} checked={v === n} onChange={() => onChange(n)} /> <span>{l}</span></label>)}
+    </fieldset>
+  );
+}
 
 // What a job does to the car's due dates: mirrors advance_due_dates() in the database
-// (done date + months; service also moves oil, and brake fluid only when ticked: `optional`; a later date already set is kept).
-export function dueChanges(kind: string, doneOn: string, dues: Pick<Due, "kind" | "due_on">[], kteoMonths = 24, fuel?: string) {
+// (done date + months; road tax to 31/12, roadTaxUntil(); service also moves oil, and brake fluid only when ticked: `optional`; a later date already set is kept).
+export function dueChanges(kind: string, doneOn: string, dues: Pick<Due, "kind" | "due_on">[], months?: number | null, fuel?: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(doneOn)) return [];
-  const m = kind === "kteo" ? kteoMonths : JOB_MONTHS[kind];
+  const m = monthsFor(kind, months);
   const list: [string, number, boolean?][] = m ? [[kind, m]] : [];
   if (kind === "service") list.push(["oil", 12], ...bundleFor(fuel).map((k): [string, number, boolean] => [k, JOB_MONTHS[k], true]));
   const soon = addMonths(doneOn, BUNDLE_MONTHS);
   return list.map(([k, n, optional = false]) => {
-    const next = addMonths(doneOn, n), cur = dues.find((d) => d.kind === k)?.due_on ?? null;
+    const next = k === "road_tax" ? roadTaxUntil(doneOn) : addMonths(doneOn, n), cur = dues.find((d) => d.kind === k)?.due_on ?? null;
     // suggest: a package item already due by then starts ticked.
     return { kind: k, label: dueLabel(k), cur, next, keep: !!cur && cur >= next, optional, suggest: optional && !!cur && cur <= soon };
   });
@@ -50,7 +71,7 @@ export default function JobForm({ carId, km, first, job, photos = [], dues = [],
 }) {
   const [kind, setKind] = useState(job?.kind ?? "service");
   const [doneOn, setDoneOn] = useState(job?.done_on ?? today());
-  const [kteoM, setKteoM] = useState(job?.next_months ?? 24);
+  const [kteoM, setKteoM] = useState<number | null>(job?.next_months ?? null);
   const [tyre, setTyre] = useState(tyreScopeOf(job?.title));
   const changes = dueChanges(kind, doneOn, dues, kteoM, fuel);
   const router = useRouter();
@@ -122,12 +143,7 @@ export default function JobForm({ carId, km, first, job, photos = [], dues = [],
           })}
         </div>
       )}
-      {kind === "kteo" && (
-        <fieldset className="kteo-m">
-          <legend>Πότε είναι το επόμενο ΚΤΕΟ;</legend>
-          {KTEO_MONTHS.map(([n, l]) => <label key={n} className="check"><input type="radio" name="next_months" value={n} checked={kteoM === n} onChange={() => setKteoM(n)} /> <span>{l}</span></label>)}
-        </fieldset>
-      )}
+      <NextMonths kind={kind} value={kteoM} onChange={setKteoM} />
       {kind === "tyres" && (
         <fieldset className="tyre-s">
           <legend>Τι άλλαξες;</legend>

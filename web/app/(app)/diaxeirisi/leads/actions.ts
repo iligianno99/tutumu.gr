@@ -236,6 +236,21 @@ export async function setNext(f: FormData) {
   redirect("/diaxeirisi/leads?v=simera&ok=next");
 }
 
+/** Archive the next step of a lead without doing it (owner, 30/12/2026): clears it and notes it in the timeline. */
+export async function archiveNext(f: FormData) {
+  await requireRole("admin");
+  const id = s(f, "id", 40);
+  const supabase = await createClient();
+  const { data: l } = await supabase.from("leads").select("next_action, next_at").eq("id", id).maybeSingle();
+  if (!l) back("/diaxeirisi/leads", "Δεν βρέθηκε το lead.");
+  if (l!.next_action || l!.next_at) {
+    await supabase.from("leads").update({ next_at: null, next_action: null }).eq("id", id);
+    await supabase.from("lead_events").insert({ lead_id: id, kind: "system", body: `Αρχειοθετήθηκε το βήμα «${l!.next_action || "Επικοινωνία"}»${l!.next_at ? ` (${l!.next_at.split("-").reverse().join("/")})` : ""}.` });
+  }
+  revalidatePath("/diaxeirisi/leads", "layout");
+  redirect(`/diaxeirisi/leads/${id}?ok=archived`);
+}
+
 export type ImportRow = { name: string; type?: string; area?: string; address?: string; phone?: string; email?: string; website?: string; contact_name?: string; notes?: string };
 
 /** Which rows of a file already exist in the CRM (or earlier in the same file), by phone or name. */

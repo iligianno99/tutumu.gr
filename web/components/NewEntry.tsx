@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import BrandSelect from "@/components/BrandSelect";
 import DateInput from "@/components/DateInput";
-import { KTEO_MONTHS, dueChanges } from "@/components/JobForm";
+import { NextMonths, dueChanges } from "@/components/JobForm";
 import DueChoice from "@/components/DueChoice";
 import KindPicker from "@/components/KindPicker";
 import Icon from "@/components/Icon";
@@ -34,7 +34,7 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset, st
   const [type, setType] = useState<"booking" | "job">(noBook ? "job" : "booking");
   const [svc, setSvc] = useState(services[0]?.id ?? "");
   const [jk, setJk] = useState(kinds[0]?.[0] ?? "");
-  const [kteoM, setKteoM] = useState(24);
+  const [kteoM, setKteoM] = useState<number | null>(null);
   const [doneOn, setDoneOn] = useState(today());
   // The chosen car's current due dates (registered drivers only), to show what a job changes.
   const [dues, setDues] = useState<{ kind: string; due_on: string }[] | null>(null);
@@ -232,12 +232,7 @@ export default function NewEntry({ hours, services, kinds, busy, now, preset, st
                 <div><label htmlFor="done_on">Ημερομηνία</label><DateInput id="done_on" name="done_on" value={doneOn} onChange={setDoneOn} max={today()} required /></div>
                 <div><label htmlFor="km">Χιλιόμετρα</label><input id="km" name="km" inputMode="numeric" maxLength={9} placeholder="85000" /></div>
               </div>
-              {((services.length && svc ? services.find((x) => x.id === svc)?.kind : jk) === "kteo") && (
-                <fieldset className="kteo-m">
-                  <legend>Πότε είναι το επόμενο ΚΤΕΟ;</legend>
-                  {KTEO_MONTHS.map(([n, l]) => <label key={n} className="check"><input type="radio" name="next_months" value={n} checked={kteoM === n} onChange={() => setKteoM(n)} /> <span>{l}</span></label>)}
-                </fieldset>
-              )}
+              <NextMonths kind={(services.length && svc ? services.find((x) => x.id === svc)?.kind : jk) ?? ""} value={kteoM} onChange={setKteoM} />
               {(() => {
                 const jobKind = (services.length && svc ? services.find((x) => x.id === svc)?.kind : jk) ?? "custom";
                 if (dues) return <DueChoice key={`${carId}-${jobKind}`} changes={dueChanges(jobKind, doneOn, dues, kteoM)} whose="στο αυτοκίνητο του πελάτη" />;

@@ -104,6 +104,9 @@ export const addMonths = (d: string, n: number) => {
   const last = new Date(Date.UTC(y, m + n, 0)).getUTCDate(); // like Postgres: 31/01 + 1 month = 28/02
   return new Date(Date.UTC(y, m - 1 + n, Math.min(dd, last))).toISOString().slice(0, 10); // UTC date maths only
 };
+// Road tax (owner, 30/12/2026): valid to 31/12. Paid in November or December = next year's tax; earlier = late payment
+// of this year. Mirrors road_tax_until() in the database.
+export const roadTaxUntil = (d: string) => { const [y, m] = d.split("-").map(Number); return `${m >= 11 ? y + 1 : y}-12-31`; };
 export const eur = (n: number) => new Intl.NumberFormat("el-GR", { style: "currency", currency: "EUR" }).format(n);
 export const kmFmt = (n: number) => new Intl.NumberFormat("el-GR").format(n) + " km";
 

@@ -309,7 +309,7 @@ export async function completeBooking(form: FormData) {
   const { data: aid, error } = await supabase.rpc("complete_booking", {
     p_booking: id, p_kind: txt(form, "kind", 30), p_title: txt(form, "title", 120), p_done_on: /^\d{4}-\d\d-\d\d$/.test(doneOn) ? doneOn : null,
     p_km: km, p_cost: Math.round(cost * 100) / 100, p_comment: txt(form, "comment", 1000), p_important: form.get("important") === "on",
-    p_next_months: [12, 24].includes(Number(form.get("next_months"))) ? Number(form.get("next_months")) : null,
+    p_next_months: [6, 12, 24].includes(Number(form.get("next_months"))) ? Number(form.get("next_months")) : null,
     p_keep_due: keepDue(form),
   });
   const cal = txt(form, "tab", 20) === "imerologio";

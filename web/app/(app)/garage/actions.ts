@@ -161,8 +161,9 @@ function jobFields(form: FormData) {
   // Unticked dates, plus `add_<kind>` for service-package kinds ticked (BUNDLE).
   const keep = [...new Set(form.getAll("keep_due").map(String))].filter((k) => isDueKind(k) || (k.startsWith("add_") && BUNDLE.includes(k.slice(4))));
   if (kind === "kteo" && ![12, 24].includes(nm)) return "Διάλεξε σε πόσους μήνες είναι το επόμενο ΚΤΕΟ.";
+  if (kind === "insurance" && ![6, 12].includes(nm)) return "Διάλεξε για πόσους μήνες ασφαλίστηκε.";
   return {
-    next_months: kind === "kteo" ? nm : null,
+    next_months: kind === "kteo" || kind === "insurance" ? nm : null,
     kind, done_on: doneOn, km: Math.round(km), cost, title: title && !(tyre && TYRE_SCOPES.some((s) => s.title === title)) ? title : tyre?.title ?? JOB_KINDS.find(([k]) => k === kind)![1],
     owner_comment: String(form.get("comment") ?? "").trim(), important: form.get("important") === "on",
     // Due dates the driver chose not to move with this job (unticked in JobForm).
