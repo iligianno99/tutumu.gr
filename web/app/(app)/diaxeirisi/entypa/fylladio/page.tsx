@@ -11,17 +11,20 @@ export const metadata: Metadata = { title: "Φυλλάδιο για επιχει
 
 // A5 flyer for garages (two sides). Print or «Αποθήκευση ως PDF» from the browser; the QR points to /f
 // (→ /gia-epixeiriseis with utm_source=flyer, utm_medium=print: channel «Έντυπα / QR»).
+// Keep every line true to the app (owner, 30/12/2026): reminders for service and KTEO come from Tutumu, not from
+// the business; the business gets the customer back because its job is in the customer's service book.
 const WINS: [IconName, string, string][] = [
-  ["users", "Πελάτες που επιστρέφουν", "Υπενθυμίσεις για service, λάδια και ΚΤΕΟ φέρνουν τον πελάτη πίσω σε εσάς, όχι στο διπλανό."],
-  ["cal", "Ραντεβού online", "Οι οδηγοί της περιοχής κλείνουν ώρα από τη σελίδα σας και εσείς εγκρίνετε."],
-  ["store", "Σελίδα στον κατάλογο", "Υπηρεσίες, ωράριο, φωτογραφίες και κριτικές μόνο από πραγματικούς πελάτες."],
+  ["cal", "Ημερολόγιο ραντεβού", "Τα αιτήματα των οδηγών και τα δικά σας ραντεβού σε ένα ημερολόγιο. Εγκρίνετε ή αλλάζετε ώρα με ένα πάτημα."],
+  ["bell", "Ο πελάτης ενημερώνεται αυτόματα", "Υπενθύμιση την προηγούμενη μέρα και μήνυμα όταν το αυτοκίνητο είναι έτοιμο για παραλαβή. Χωρίς τηλέφωνα από εσάς."],
+  ["users", "Πελατολόγιο με ιστορικό", "Κάθε πελάτης με το αυτοκίνητο και τις εργασίες του. Βλέπετε ποιος πλησιάζει service, ΚΤΕΟ ή ελαστικά."],
+  ["store", "Σελίδα στον κατάλογο", "Υπηρεσίες, ωράριο, φωτογραφίες, προσφορές και κριτικές μόνο από πελάτες που εξυπηρετήσατε."],
 ];
 const STEPS = [
-  "Τελειώνετε μια εργασία και την καταγράφετε από το κινητό, σε 30 δευτερόλεπτα.",
-  "Ο πελάτης τη βλέπει στο βιβλίο service του και παίρνει υπενθύμιση όταν πλησιάζει το επόμενο service ή το ΚΤΕΟ.",
-  "Ξαναέρχεται σε εσάς: σας καλεί ή κλείνει ραντεβού με ένα πάτημα.",
+  "Προσκαλείτε τον πελάτη από το κινητό (Viber, WhatsApp, SMS ή QR στον πάγκο). Γράφεται δωρεάν με το όνομά σας.",
+  "Βάζετε ραντεβού ή εργασία σε 30 δευτερόλεπτα. Ο πελάτης παίρνει υπενθύμιση και μήνυμα όταν το αυτοκίνητο είναι έτοιμο.",
+  "Το Tutumu του θυμίζει το επόμενο service και το ΚΤΕΟ. Στο βιβλίο service του φαίνεται ότι την εργασία την κάνατε εσείς, οπότε ξέρει πού να ξανάρθει.",
 ];
-const FREE = ["Σελίδα στον κατάλογο", "Ραντεβού online", "Πελατολόγιο και βιβλίο service", "Επιβεβαιωμένες κριτικές", "Στατιστικά προβολών"];
+const FREE = ["Σελίδα στον κατάλογο", "Ημερολόγιο και ραντεβού online", "Πελατολόγιο και βιβλίο service", "Υπενθύμιση ραντεβού", "Προσφορές ανά μάρκα", "Επιβεβαιωμένες κριτικές", "Ειδοποίηση για νέο αίτημα", "Στατιστικά προβολών"];
 
 export default async function Page() {
   await requireRole("admin");
@@ -42,8 +45,8 @@ export default async function Page() {
           <small>Για συνεργεία και επιχειρήσεις αυτοκινήτου</small>
         </header>
         <div className="fl-body">
-          <h2>Οι πελάτες σας <em>ξαναγυρίζουν</em> σε εσάς</h2>
-          <p className="fl-lead">Καταγράφετε την εργασία σε 30 δευτερόλεπτα. Ο πελάτης έχει το βιβλίο service στο κινητό και παίρνει υπενθύμιση για το επόμενο service και το ΚΤΕΟ, με το όνομά σας.</p>
+          <h2>Ραντεβού και πελάτες, <em>οργανωμένα</em> σε ένα σημείο</h2>
+          <p className="fl-lead">Ο πελάτης σας έχει δωρεάν στο κινητό το βιβλίο service με τις εργασίες που του κάνατε, και το Tutumu του θυμίζει πότε θέλει το επόμενο service και ΚΤΕΟ. Έτσι ξαναγυρίζει σε εσάς.</p>
           <ul className="fl-wins">{WINS.map(([ic, t, d]) => <li key={t}><span className="fl-ic"><Icon n={ic} s={20} /></span><span><b>{t}</b>{d}</span></li>)}</ul>
           <p className="fl-pill">Δωρεάν · Χωρίς κάρτα · Εγγραφή σε 2 λεπτά</p>
           <div className="fl-qr">
@@ -59,7 +62,7 @@ export default async function Page() {
           <ol className="fl-steps">{STEPS.map((s) => <li key={s}>{s}</li>)}</ol>
           <div className="fl-shots">
             <figure><img src="/screens/biz-dash.webp" alt="" /><figcaption>Ο πίνακας της επιχείρησης</figcaption></figure>
-            <figure><img src="/screens/app-inbox.webp" alt="" /><figcaption>Η υπενθύμιση στον πελάτη</figcaption></figure>
+            <figure><img src="/screens/biz-customers.webp" alt="" /><figcaption>Οι πελάτες σας με το ιστορικό τους</figcaption></figure>
           </div>
           <div className="fl-free"><b>Δωρεάν για εσάς</b><ul>{FREE.map((f) => <li key={f}><Icon n="check" s={14} /> {f}</li>)}</ul></div>
           <p className="fl-help">Θέλετε να τη στήσουμε μαζί σας; Περνάμε από το συνεργείο, 10 λεπτά.</p>

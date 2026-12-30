@@ -4,21 +4,24 @@
 
 export type GoalKey = "drivers" | "car_pct" | "biz_active" | "biz_invite5" | "leads_contacted" | "ret_pct" | "bookings" | "paying";
 
-export type Goal = { key: GoalKey; label: string; target: number; base: number; pct?: boolean; href: string; note?: string };
+import type { IconName } from "@/components/Icon";
+
+/** `hue`: the goal's own colour (icon tile, and the bar before the month starts), one of the `.mg-h*` classes in admin.css. */
+export type Goal = { key: GoalKey; label: string; target: number; base: number; pct?: boolean; href: string; note?: string; icon: IconName; hue: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 };
 export type GoalSet = { month: string; title: string; goals: Goal[] };
 
 export const GOAL_SETS: GoalSet[] = [
   {
     month: "2027-01", title: "Ιανουάριος 2027",
     goals: [
-      { key: "drivers", label: "Οδηγοί", target: 150, base: 36, href: "/diaxeirisi/xristes?rolos=owner" },
-      { key: "biz_active", label: "Ενεργές επιχειρήσεις", target: 20, base: 6, href: "/diaxeirisi/epixeiriseis" },
-      { key: "biz_invite5", label: "Επιχειρήσεις με 5+ προσκλήσεις", target: 10, base: 0, href: "/diaxeirisi/epixeiriseis", note: "Στήνουμε μαζί τους τους πρώτους 10 πελάτες" },
-      { key: "leads_contacted", label: "Leads σε επικοινωνία", target: 200, base: 7, href: "/diaxeirisi/leads?v=simera", note: "1 ώρα και 10 επαφές τη μέρα" },
-      { key: "car_pct", label: "Οδηγοί με αυτοκίνητο", target: 90, base: 78, pct: true, href: "/diaxeirisi/xristes?rolos=owner&aut=oxi" },
-      { key: "ret_pct", label: "Ξαναμπαίνουν μετά από 7+ μέρες", target: 35, base: 16, pct: true, href: "/diaxeirisi/statistika#epistrofi" },
-      { key: "bookings", label: "Ραντεβού τον μήνα", target: 40, base: 0, href: "/diaxeirisi/statistika", note: "Ακυρώσεις κάτω από 25%" },
-      { key: "paying", label: "Επιχειρήσεις που πληρώνουν", target: 1, base: 0, href: "/diaxeirisi/leads" },
+      { key: "drivers", label: "Οδηγοί", target: 150, base: 36, href: "/diaxeirisi/xristes?rolos=owner", icon: "users", hue: 1 },
+      { key: "biz_active", label: "Ενεργές επιχειρήσεις", target: 20, base: 6, href: "/diaxeirisi/epixeiriseis", icon: "store", hue: 2 },
+      { key: "biz_invite5", label: "Επιχειρήσεις με 5+ προσκλήσεις", target: 10, base: 0, href: "/diaxeirisi/epixeiriseis", note: "Στήνουμε μαζί τους τους πρώτους 10 πελάτες", icon: "userplus", hue: 3 },
+      { key: "leads_contacted", label: "Leads σε επικοινωνία", target: 200, base: 7, href: "/diaxeirisi/leads?v=simera", note: "1 ώρα και 10 επαφές τη μέρα", icon: "phone", hue: 4 },
+      { key: "car_pct", label: "Οδηγοί με αυτοκίνητο", target: 90, base: 78, pct: true, href: "/diaxeirisi/xristes?rolos=owner&aut=oxi", icon: "car", hue: 5 },
+      { key: "ret_pct", label: "Ξαναμπαίνουν μετά από 7+ μέρες", target: 35, base: 16, pct: true, href: "/diaxeirisi/statistika#epistrofi", icon: "redo", hue: 6 },
+      { key: "bookings", label: "Ραντεβού τον μήνα", target: 40, base: 0, href: "/diaxeirisi/statistika", note: "Ακυρώσεις κάτω από 25%", icon: "cal", hue: 7 },
+      { key: "paying", label: "Επιχειρήσεις που πληρώνουν", target: 1, base: 0, href: "/diaxeirisi/leads", icon: "euro", hue: 8 },
     ],
   },
 ];

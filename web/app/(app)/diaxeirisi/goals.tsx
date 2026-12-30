@@ -35,7 +35,7 @@ export function MonthGoals({ set, data, today }: { set: GoalSet; data: GoalData;
   return (
     <section className="panel mg">
       <div className="mg-h">
-        <h2><Icon n="flag" s={20} /> Στόχοι · {set.title}</h2>
+        <h2><span className="mg-hi"><Icon n="flag" s={18} /></span> Στόχοι · {set.title}</h2>
         <small>{started ? `${done}/${set.goals.length} πετυχημένοι · ${Math.round(el * 100)}% του μήνα` : `Ξεκινά ${fmtDate(from)} · ως ${fmtDate(to)}`}</small>
       </div>
       <ul className="mg-list">
@@ -50,11 +50,12 @@ export function MonthGoals({ set, data, today }: { set: GoalSet; data: GoalData;
           const status = tone === "ok" ? "Πέτυχε" : tone === "on" ? "Εντός ρυθμού" : tone === "behind" ? `Πίσω · έπρεπε ${Math.ceil(expect)}${unit}` : `Από ${g.base}${unit}`;
           const sub = g.key === "bookings" && data.bookings ? `Ακυρώσεις ${cancelPct}%` : g.note;
           return (
-            <li key={g.key}><Link className={`mg-g t-${tone}`} href={g.href}>
+            <li key={g.key}><Link className={`mg-g mg-h${g.hue} t-${tone}`} href={g.href}>
+              <span className="mg-ic" aria-hidden><Icon n={g.icon} s={20} /></span>
               <span className="mg-t"><b>{g.label}</b>{sub ? <small>{sub}</small> : null}</span>
               <span className="mg-n"><b>{v}{unit}</b><small>/ {g.target}{unit}</small></span>
               <span className="mg-bar" aria-hidden><i style={{ width: `${fill}%` }} />{started && tone !== "ok" ? <em style={{ left: `${mark}%` }} /> : null}</span>
-              <span className="mg-st">{status}</span>
+              <span className="mg-st">{tone === "ok" ? <Icon n="check" s={14} /> : tone === "behind" ? <Icon n="alert" s={14} /> : tone === "on" ? <Icon n="spark" s={14} /> : <Icon n="clock" s={14} />} {status}</span>
             </Link></li>
           );
         })}
