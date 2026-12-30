@@ -9,6 +9,8 @@ import { today } from "@/lib/cars";
 import { addDays } from "@/lib/bookings";
 import type { AdminUser } from "@/lib/adminUsers";
 import { Kpi, NorthStar, type Growth, type Activity } from "./growth";
+import { MonthGoals, type GoalData } from "./goals";
+import { currentGoals, monthRange } from "@/lib/goals";
 import "../garage.css";
 import "../epixeirisi/biz.css";
 import "./admin.css";
@@ -17,20 +19,22 @@ export const metadata: Metadata = { title: "Πίνακας ελέγχου" };
 
 type Todo = { n: number; icon: IconName; tone: "hot" | "do" | "grow"; t: string; d: string; href: string };
 
-// Admin home: headline numbers, the North Star and what needs doing today (only items with something to do).
+// Admin home: headline numbers, urgent items (only when there are some), this month's goals, the North Star.
 export default async function Page() {
   await requireRole("admin");
   const supabase = await createClient();
   const now = today(), week = addDays(now, -6);
   const dayAgo = new Date(Date.now() - 86_400_000).toISOString();
-  const [{ data: gr }, { data: ac }, { data: eng }, { data: users }, pending, leads, stale] = await Promise.all([
+  const goals = currentGoals(now);
+  const [gFrom, gTo] = goals ? monthRange(goals.month) : [now, now];
+  const [{ data: gr }, { data: ac }, { data: eng }, { data: users }, pending, stale, { data: gd }] = await Promise.all([
     supabase.rpc("admin_growth", { p_from: week, p_to: null }),
     supabase.rpc("admin_activity", { p_from: null, p_to: null }),
     supabase.rpc("admin_engagement", { p_from: week, p_to: null }),
     supabase.rpc("admin_users"),
     supabase.from("businesses").select("id, name, types, address, mobile, email").eq("status", "pending").order("created_at"),
-    supabase.from("leads").select("id", { count: "exact", head: true }).lte("next_at", now).neq("stage", "paying"),
     supabase.from("bookings").select("business_id").eq("status", "requested").lt("created_at", dayAgo).gt("starts_at", new Date().toISOString()),
+    supabase.rpc("admin_month_goals", { p_from: gFrom, p_to: gTo }),
   ]);
   const g = gr as Growth | null, a = ac as Activity | null;
   const visitors = (eng as { visitors: number } | null)?.visitors ?? 0;
@@ -44,10 +48,6 @@ export default async function Page() {
   const all: Todo[] = [
     { n: pend.length, icon: "store", tone: "hot", t: "Επιχειρήσεις προς έγκριση", d: "Έλεγξε τα στοιχεία και ενεργοποίησε τη σελίδα", href: "#egkrisi" },
     { n: stale.data?.length ?? 0, icon: "cal", tone: "hot", t: "Ραντεβού χωρίς απάντηση πάνω από 24 ώρες", d: `${staleBiz} επιχειρήσεις δεν απάντησαν · πάρε τηλέφωνο`, href: "/diaxeirisi/epixeiriseis" },
-    { n: leads.count ?? 0, icon: "phone", tone: "do", t: "Επαφές CRM για σήμερα", d: "Επόμενες ενέργειες που λήγουν σήμερα ή έχουν καθυστερήσει", href: "/diaxeirisi/leads?v=simera" },
-    { n: drivers.filter((u) => u.cars === 0).length, icon: "car", tone: "grow", t: "Οδηγοί χωρίς αυτοκίνητο", d: "Στείλε τους υπενθύμιση να βάλουν το αυτοκίνητο", href: "/diaxeirisi/xristes?rolos=owner&aut=oxi" },
-    { n: drivers.filter((u) => u.cars > 0 && !(u.has_kteo || u.has_insurance)).length, icon: "bell", tone: "grow", t: "Αυτοκίνητα χωρίς ΚΤΕΟ ή ασφάλεια", d: "Δεν παίρνουν υπενθυμίσεις: δεν μετράνε στο North Star", href: "/diaxeirisi/xristes?rolos=owner&aut=nai&kteo=oxi" },
-    { n: live.filter((u) => u.biz_complete < 100).length, icon: "store", tone: "grow", t: "Ενεργές σελίδες που δεν είναι πλήρεις", d: "Λείπουν φωτογραφίες, υπηρεσίες ή ωράριο", href: "/diaxeirisi/xristes?rolos=business&sel=nai&plir=lt100" },
   ];
   const todo = all.filter((x) => x.n > 0);
 
@@ -67,11 +67,13 @@ export default async function Page() {
         </div>
       </div>
 
+      {goals && gd ? <MonthGoals set={goals} data={gd as GoalData} today={now} /> : null}
+
       {g ? <NorthStar g={g} /> : null}
 
-      <section className="panel">
-        <h2>Τι έχεις να κάνεις</h2>
-        {todo.length ? <ul className="todo">
+      {todo.length ? <section className="panel">
+        <h2>Επείγοντα</h2>
+        <ul className="todo">
           {todo.map((x) => (
             <li key={x.t}><Link className={`td ${x.tone}`} href={x.href}>
               <span className="td-ic" aria-hidden><Icon n={x.icon} s={20} /></span>
@@ -79,8 +81,8 @@ export default async function Page() {
               <span className="td-n">{x.n}</span><Icon n="chevron" s={18} />
             </Link></li>
           ))}
-        </ul> : <p className="todo-ok"><Icon n="check" s={18} /> Όλα εντάξει, τίποτα εκκρεμές.</p>}
-      </section>
+        </ul>
+      </section> : null}
 
       {pend.length ? <section className="panel" id="egkrisi">
         <h2>Προς έγκριση</h2>
@@ -95,11 +97,6 @@ export default async function Page() {
         ))}
       </section> : null}
 
-      <div className="adm-links">
-        <Link className="btn sm" href="/diaxeirisi/statistika">Όλα τα στατιστικά</Link>
-        <Link className="btn ghost sm" href="/diaxeirisi/xristes">Χρήστες</Link>
-        <Link className="btn ghost sm" href="/diaxeirisi/leads">CRM</Link>
-      </div>
     </>
   );
 }

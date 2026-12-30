@@ -209,7 +209,20 @@
 .td-n{font-weight:800;font-size:18px;min-width:34px;text-align:center;padding:2px 10px;border-radius:99px;background:color-mix(in srgb,var(--c) 16%,transparent)}
 .td.hot{--c:light-dark(#c62828,#ef5350)}.td.do{--c:light-dark(#b45309,#f2a600)}.td.grow{--c:light-dark(#257de0,#338ced)}
 .todo-ok{display:flex;gap:8px;align-items:center;color:var(--mut)}
-.adm-links{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+/* Admin dashboard «Στόχοι μήνα» (goals.tsx, lib/goals.ts): row per goal, bar to target, pace mark */
+.mg-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin-bottom:6px}.mg-h h2{display:flex;align-items:center;gap:8px;margin:0}.mg-h small{color:var(--mut);font-size:13px}
+.mg-list{list-style:none;margin:0;padding:0;display:grid;gap:0}
+@media(min-width:900px){.mg-list{grid-template-columns:1fr 1fr;column-gap:28px}}
+.mg-list li{border-top:1px solid var(--line)}
+.mg-g{display:grid;grid-template-columns:1fr auto;gap:6px 10px;padding:12px 0;color:inherit;text-decoration:none}
+.mg-t{display:grid;gap:2px;min-width:0}.mg-t b{font-size:15px}.mg-t small{color:var(--mut);font-size:12.5px}
+.mg-n{text-align:right;white-space:nowrap}.mg-n b{font-size:20px;font-weight:800}.mg-n small{color:var(--mut);font-size:13px;margin-left:3px}
+.mg-bar{grid-column:1/-1;position:relative;height:8px;border-radius:99px;background:color-mix(in srgb,var(--c) 16%,transparent)}
+.mg-bar i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--c);min-width:4px}
+.mg-bar em{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink);border-radius:2px}
+.mg-st{grid-column:1/-1;font-size:12.5px;font-weight:600;color:var(--c)}
+.mg-g.t-ok{--c:light-dark(#1d7a3a,#4caf6a)}.mg-g.t-on{--c:light-dark(#257de0,#338ced)}.mg-g.t-behind{--c:light-dark(#c62828,#ef5350)}.mg-g.t-wait{--c:light-dark(#6b6790,#9a96c0)}
+.mg-foot{color:var(--mut);font-size:13px;margin:10px 0 0}
 .adm-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.adm-top h1{margin-right:auto}.adm-top .btn{display:inline-flex;align-items:center;gap:6px}
 /* CRM pipeline */
 .ld-tabs{display:flex;gap:4px;overflow-x:auto;margin:10px 0 12px;border-bottom:1px solid var(--line);scrollbar-width:none}.ld-tabs::-webkit-scrollbar{display:none}
