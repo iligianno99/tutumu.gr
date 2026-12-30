@@ -35,6 +35,40 @@ type Channels = {
   campaigns: [string, string | null, number, number][]; landing: [string, number, number, number][];
 };
 
+// Welcome series for new drivers (admin_welcome_stats): per email, sent → button → did the step it asks for
+// within 3 days → came back to the app within 3 days. The last two count only emails sent 3+ days ago.
+type Welcome = {
+  since: string | null; drivers: number; drivers_ripe: number; drivers_did: number;
+  rows: { tpl: string; label: string; emoji: string; sent: number; emailed: number; clicked: number; ripe: number; did: number; back: number }[];
+};
+function WelcomeSeries({ w }: { w: Welcome }) {
+  const cell = (v: number, of: number) => of ? <><b>{pct(v, of)}%</b> <small>{v}/{of}</small></> : <span className="meta">—</span>;
+  return (
+    <section className="panel jump-t" id="kalosorisma">
+      <h2>Σειρά email νέων οδηγών</h2>
+      <p className="meta">Τα 5 email των πρώτων 3 εβδομάδων (Μηνύματα → Κείμενα, «Νέος οδηγός»). Κάθε email φεύγει μόνο αν λείπει αυτό που ζητάει. «Έκαναν το βήμα»: έβαλαν μέσα σε 3 μέρες αυτό που ζητούσε το email (π.χ. ΚΤΕΟ ή ασφάλεια, εργασία). Το βήμα και η επιστροφή μετράνε μόνο για email που στάλθηκαν πριν από 3+ μέρες.</p>
+      {w.drivers ? (<>
+        <div className="coh-sum">
+          <div><b>{w.drivers}</b><small>οδηγοί πήραν email{w.since ? ` από ${fmtDate(w.since.slice(0, 10))}` : ""}</small></div>
+          <div><b>{w.drivers_ripe ? `${pct(w.drivers_did, w.drivers_ripe)}%` : "—"}</b><small>έκαναν τουλάχιστον ένα βήμα ({w.drivers_did}/{w.drivers_ripe})</small></div>
+        </div>
+        <table className="adm-coh">
+          <thead><tr><th>Email</th><th>Στάλθηκαν</th><th>Πάτησαν το κουμπί</th><th>Έκαναν το βήμα σε 3 μέρες</th><th>Ξαναμπήκαν σε 3 μέρες</th></tr></thead>
+          <tbody>{w.rows.map((r) => (
+            <tr key={r.tpl}>
+              <td>{r.emoji} {r.label.replace(/^Νέος οδηγός\s*/, "")}</td>
+              <td><b>{r.sent}</b>{r.sent !== r.emailed ? <small> ({r.emailed} με email)</small> : null}</td>
+              <td>{cell(r.clicked, r.emailed)}</td>
+              <td>{cell(r.did, r.ripe)}</td>
+              <td>{cell(r.back, r.ripe)}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </>) : <p className="meta">Δεν έχει σταλεί ακόμα κανένα email της σειράς. Το πρώτο φεύγει στις 31/12, 10:10.</p>}
+    </section>
+  );
+}
+
 // Where visitors came from (GA4-style channels): share of visits per channel, then sources, campaigns and landing pages.
 function Sources({ c }: { c: Channels }) {
   const max = Math.max(1, ...c.channels.map((x) => x[1]));
@@ -126,6 +160,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   const refRows = ((await supabase.rpc("admin_referrals")).data ?? []) as RefRow[];
   const brands = ((await supabase.rpc("admin_brands")).data ?? []) as { brand: string; cars: number; drivers: number; models: [string, number][] }[];
   const needs = ((await supabase.rpc("admin_need_tags")).data ?? []) as { tag: string; cars: number; drivers: number; opt_in: number }[];
+  const welcome = ((await supabase.rpc("admin_welcome_stats")).data ?? null) as Welcome | null;
   const brandCars = brands.reduce((a, b) => a + b.cars, 0), brandMax = Math.max(1, ...brands.map((b) => b.cars));
   const refMap = new Map<string, { id: string; name: string; slug: string; d: number; b: number; no: number; rows: RefRow[] }>();
   for (const r of refRows) {
@@ -376,6 +411,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
         </>) : <p className="meta">Δεν υπάρχουν ακόμα εγγραφές τις τελευταίες 8 εβδομάδες.</p>}
         <p className="meta">Κάθε γραμμή είναι οι οδηγοί μιας εβδομάδας εγγραφής· κάθε κουτί, τι ποσοστό τους συνδέθηκε ξανά την 1η, 2η… εβδομάδα μετά. Πάνω, ο μέσος όρος όλων.</p>
       </section>
+      {welcome && <WelcomeSeries w={welcome} />}
       <h2 className="grp jump-t" id="g-epix"><Icon n="store" s={20} /> Επιχειρήσεις <small>σελίδες, ζήτηση και ραντεβού</small></h2>
       <section className="panel jump-t" id="epix">
         <h2>Πορεία επιχειρήσεων</h2>
