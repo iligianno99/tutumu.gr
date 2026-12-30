@@ -1,0 +1,72 @@
+import Link from "next/link";
+import Pending from "@/components/Pending";
+import type { Tpl } from "@/lib/emailTemplates";
+import { saveSmsMode } from "./actions";
+
+// «SMS» tab: who gets SMS (sms_settings.mode), which texts have one, and every SMS of the last 30 days (sms_log, migration 124).
+export type SmsRow = { id: string; created_at: string; name: string; tpl: string; phone: string; body: string; status: string; reason: string; sent_at: string | null; clicked_at: string | null };
+
+const MODES: [string, string, string][] = [
+  ["off", "Κλειστά", "Δεν ετοιμάζεται κανένα SMS."],
+  ["admin", "Μόνο σε μένα", "Δοκιμή: φεύγουν μόνο στο δικό σου κινητό. Τα υπόλοιπα καταγράφονται ως «Δεν στάλθηκε», για να βλέπεις τι θα έφευγε."],
+  ["all", "Σε όλους", "Φεύγουν κανονικά σε οδηγούς, επιχειρήσεις και πελάτες χωρίς λογαριασμό, 09:00–21:00 (η στάθμευση πάντα)."],
+];
+const ST: Record<string, [string, string]> = {
+  queued: ["Σε αναμονή", ""], sending: ["Στέλνεται", ""], sent: ["Στάλθηκε", "on"],
+  no_credits: ["Χωρίς credits", "no"], failed: ["Απέτυχε", "no"], skipped: ["Δεν στάλθηκε", ""],
+};
+const when = (iso: string) => new Intl.DateTimeFormat("el-GR", { timeZone: "Europe/Athens", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(iso));
+const hide = (p: string) => `${p.slice(2, 5)} ••• ${p.slice(-3)}`;
+
+export default function Sms({ mode, rows, tpls }: { mode: string; rows: SmsRow[]; tpls: Tpl[] }) {
+  const label = (k: string) => tpls.find((t) => t.key === k)?.label ?? (k === "test" ? "Δοκιμή" : k);
+  const withSms = tpls.filter((t) => t.sms);
+  const sent = rows.filter((r) => r.status === "sent");
+  return (
+    <>
+      <form action={saveSmsMode} className="panel">
+        <Pending />
+        <h2>Ποιοι λαμβάνουν SMS</h2>
+        {MODES.map(([k, l, d]) => (
+          <label key={k} className="check acc-opt" style={{ marginBottom: 8 }}>
+            <input type="radio" name="mode" value={k} defaultChecked={mode === k} />
+            <span><b>{l}</b><br /><small className="meta">{d}</small></span>
+          </label>
+        ))}
+        <button className="btn sm">Αποθήκευση</button>
+        <p className="meta">Αποστολή μέσω Brevo (αποστολέας «Tutumu»), με τα SMS credits του λογαριασμού. Αν τελειώσουν, τα SMS γράφονται «Χωρίς credits» και τα email φεύγουν κανονικά. Ο οδηγός τα κλείνει από τον Λογαριασμό του.</p>
+      </form>
+
+      <section className="panel">
+        <h2>Μηνύματα με SMS ({withSms.length})</h2>
+        <p className="meta">Το κείμενο του SMS αλλάζει μέσα σε κάθε μήνυμα, στην καρτέλα «Κείμενα». Οι λήξεις στέλνουν SMS μόνο την τελευταία εβδομάδα και μετά τη λήξη, το πολύ 1 τη μέρα ανά οδηγό.</p>
+        <ul className="tpl-list">{withSms.map((t) => (
+          <li key={t.key}><Link href={`/diaxeirisi/minimata/${t.key}`} className="tpl-row"><span className="tpl-t"><b>{t.label}</b><em>«{t.sms}»</em></span></Link></li>
+        ))}</ul>
+      </section>
+
+      <section className="panel">
+        <h2>Τελευταίες 30 μέρες</h2>
+        <p className="meta">{rows.length ? `${rows.length} SMS · ${sent.length} στάλθηκαν · ${sent.filter((r) => r.clicked_at).length} πάτησαν τον σύνδεσμο` : "Δεν έχει ετοιμαστεί ακόμα κανένα SMS."}</p>
+        {rows.length > 0 && (
+          <div style={{ overflowX: "auto" }}>
+            <table className="adm-coh">
+              <thead><tr><th>Πότε</th><th>Προς</th><th>Μήνυμα</th><th>Κατάσταση</th></tr></thead>
+              <tbody>{rows.map((r) => {
+                const [l, c] = ST[r.status] ?? [r.status, ""];
+                return (
+                  <tr key={r.id}>
+                    <td>{when(r.created_at)}</td>
+                    <td>{r.name || "—"}<br /><small className="meta">{hide(r.phone)}</small></td>
+                    <td><b>{label(r.tpl)}</b><br /><small>{r.body}</small></td>
+                    <td><span className={`tpl-tag ${c}`}>{l}</span>{r.clicked_at && <span className="tpl-tag on">Πάτησε</span>}{r.reason && <><br /><small className="meta">{r.reason}</small></>}</td>
+                  </tr>
+                );
+              })}</tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </>
+  );
+}

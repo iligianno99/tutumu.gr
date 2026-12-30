@@ -30,6 +30,16 @@ export async function saveNews(form: FormData): Promise<{ ok: boolean; msg: stri
   return error ? { ok: false, msg: "Δεν αποθηκεύτηκε. Δοκίμασε ξανά." } : { ok: true, msg: OK_MSG[on ? "news-on" : "news-off"] };
 }
 
+export async function saveSms(form: FormData): Promise<{ ok: boolean; msg: string }> {
+  const me = await getProfile();
+  if (!me) redirect("/eisodos");
+  const on = form.get("sms") === "on";
+  const supabase = await createClient();
+  const { error } = await supabase.from("profiles").update({ sms_opt_out: !on }).eq("id", me.id);
+  return error ? { ok: false, msg: "Δεν αποθηκεύτηκε. Δοκίμασε ξανά." }
+    : { ok: true, msg: on ? "Θα λαμβάνεις SMS για τα σημαντικά." : "Δεν θα λαμβάνεις SMS. Τα email και οι ειδοποιήσεις συνεχίζουν κανονικά." };
+}
+
 // Delete the account and everything in it. Photo files go first: the storage rules
 // only allow it while their car or job still exists.
 export async function deleteAccount(form: FormData) {

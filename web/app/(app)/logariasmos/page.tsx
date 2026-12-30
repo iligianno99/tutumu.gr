@@ -7,7 +7,7 @@ import Icon from "@/components/Icon";
 import Notice from "@/components/Notice";
 import InlineSave from "@/components/InlineSave";
 import Pending from "@/components/Pending";
-import { deleteAccount, saveMarketing, saveNews } from "./actions";
+import { deleteAccount, saveMarketing, saveNews, saveSms } from "./actions";
 import { fmtDate } from "@/lib/cars";
 import { CUSTOMER_CRITERIA, RATING_MIN, type Trust } from "@/lib/bookings";
 import DriverTrust from "@/components/DriverTrust";
@@ -28,7 +28,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const p = (await getProfile())!;
   const sp = await searchParams;
   const supabase = await createClient();
-  const { data: mk } = await supabase.from("profiles").select("marketing_opt_in, marketing_opt_in_at, news_opt_out").eq("id", p.id).single();
+  const { data: mk } = await supabase.from("profiles").select("marketing_opt_in, marketing_opt_in_at, news_opt_out, sms_opt_out").eq("id", p.id).single();
   const owner = p.role === "owner";
   // How businesses rate this driver as a customer: averages only, from RATING_MIN ratings up (my_customer_rating).
   const { data: myRating } = owner ? await supabase.rpc("my_customer_rating").maybeSingle() : { data: null };
@@ -85,6 +85,17 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         </label>
         <p className="meta acc-note"><Icon n="bell" s={15} /> <span>Χωρίς αυτό τις βλέπεις μόνο στις ειδοποιήσεις της εφαρμογής. Τα email για λήξεις και ραντεβού έρχονται πάντα.</span></p>
       </InlineSave>
+
+      {p.role !== "admin" && (
+        <InlineSave action={saveSms} className="panel">
+          <h2><Icon n="phone" s={20} /> SMS</h2>
+          <label className="check acc-opt">
+            <input type="checkbox" name="sms" defaultChecked={!mk?.sms_opt_out} />
+            <span>{owner ? "Θέλω SMS για τα σημαντικά: λήξεις την τελευταία εβδομάδα, ραντεβού, πάρκινγκ" : "Θέλω SMS για νέα αιτήματα ραντεβού"}</span>
+          </label>
+          <p className="meta acc-note"><Icon n="info" s={15} /> <span>{p.phone ? "Στέλνονται στο κινητό σου, 09:00–21:00. Τα email και οι ειδοποιήσεις έρχονται πάντα." : "Πρόσθεσε κινητό για να λαμβάνεις SMS."}</span></p>
+        </InlineSave>
+      )}
 
       {owner && (
         <section className="panel">

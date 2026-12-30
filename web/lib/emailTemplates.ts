@@ -4,14 +4,20 @@ export type Tpl = {
   key: string; audience: "driver" | "business" | "admin" | "customer"; position: number; label: string; about: string;
   subject: string; body: string; button: string; emoji: string; vars: string[]; sample: Record<string, string>; email: boolean;
   def_subject: string; def_body: string; def_button: string; def_emoji: string; updated_at: string | null;
+  sms: string; def_sms: string;
 };
-export const TPL_COLS = "key, audience, position, label, about, subject, body, button, emoji, vars, sample, email, def_subject, def_body, def_button, def_emoji, updated_at";
+export const TPL_COLS = "key, audience, position, label, about, subject, body, button, emoji, vars, sample, email, def_subject, def_body, def_button, def_emoji, updated_at, sms, def_sms";
 export const AUDIENCES: [Tpl["audience"], string, string][] = [
   ["driver", "Προς οδηγούς", "Στο email του οδηγού και στις ειδοποιήσεις της εφαρμογής."],
   ["business", "Προς επιχειρήσεις", "Στο email της επιχείρησης και στις ειδοποιήσεις της εφαρμογής."],
   ["admin", "Προς εσένα (διαχείριση)", "Στο email ειδοποιήσεων διαχειριστή."],
   ["customer", "Προς πελάτες χωρίς λογαριασμό", "Μόνο email, χωρίς ειδοποίηση στην εφαρμογή."],
 ];
+
+// SMS: the database adds « tutumu.gr/s/xxxxxxx» (20 characters) after the text. Greek needs Unicode:
+// 70 characters for one SMS, 67 per part when longer; Brevo charges per part.
+export const SMS_LINK = 20;
+export const smsParts = (text: string) => { const n = [...text].length + SMS_LINK; return n <= 70 ? 1 : Math.ceil(n / 67); };
 
 export function fill(t: string, v: Record<string, string>) {
   let s = t ?? "";

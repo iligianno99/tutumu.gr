@@ -6,15 +6,17 @@ import { fmtDate } from "@/lib/cars";
 import { AUDIENCES, fill, TPL_COLS, type Tpl } from "@/lib/emailTemplates";
 import Log, { type LogData } from "./Log";
 import Outreach from "./Outreach";
+import Sms, { type SmsRow } from "./Sms";
+import Notice from "@/components/Notice";
 import { liveGuides } from "@/lib/guides";
 import "../admin.css";
 
 export const metadata: Metadata = { title: "Μηνύματα" };
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ v?: string; d?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ v?: string; d?: string; ok?: string; error?: string }> }) {
   await requireRole("admin");
   const sp = await searchParams;
-  const view = sp.v === "apostoles" ? "apostoles" : sp.v === "etoima" ? "etoima" : "keimena";
+  const view = sp.v === "sms" ? "sms" : sp.v === "apostoles" ? "apostoles" : sp.v === "etoima" ? "etoima" : "keimena";
   const supabase = await createClient();
   const { data } = await supabase.from("email_templates").select(TPL_COLS).order("position");
   const all = (data ?? []) as Tpl[];
@@ -22,6 +24,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ v
     <div className="nl-tabs" aria-label="Ενότητες">
       <Link href="/diaxeirisi/minimata" className={view === "keimena" ? "on" : undefined} aria-current={view === "keimena" ? "page" : undefined}>Κείμενα</Link>
       <Link href="/diaxeirisi/minimata?v=apostoles" className={view === "apostoles" ? "on" : undefined} aria-current={view === "apostoles" ? "page" : undefined}>Αποστολές</Link>
+      <Link href="/diaxeirisi/minimata?v=sms" className={view === "sms" ? "on" : undefined} aria-current={view === "sms" ? "page" : undefined}>SMS</Link>
       <Link href="/diaxeirisi/minimata?v=etoima" className={view === "etoima" ? "on" : undefined} aria-current={view === "etoima" ? "page" : undefined}>Έτοιμα κείμενα</Link>
     </div>
   );
@@ -31,6 +34,20 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ v
         <h1>Μηνύματα</h1>
         {tabs}
         <Outreach guides={liveGuides().map((g) => ({ slug: g.slug, title: g.title, desc: g.desc }))} />
+      </>
+    );
+  }
+  if (view === "sms") {
+    const [{ data: st }, { data: rows }] = await Promise.all([
+      supabase.from("sms_settings").select("mode").maybeSingle(),
+      supabase.from("sms_log").select("id, created_at, name, tpl, phone, body, status, reason, sent_at, clicked_at").gte("created_at", new Date(Date.now() - 30 * 864e5).toISOString()).order("created_at", { ascending: false }).limit(300),
+    ]);
+    return (
+      <>
+        <h1>Μηνύματα</h1>
+        {tabs}
+        <Notice error={sp.error} info={sp.ok === "mode" ? "Αποθηκεύτηκε." : undefined} />
+        <Sms mode={(st?.mode as string) ?? "off"} rows={(rows ?? []) as SmsRow[]} tpls={all} />
       </>
     );
   }
@@ -57,13 +74,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ v
             <h2 style={{ marginBottom: 2 }}>{title}</h2>
             <p className="meta" style={{ marginTop: 0 }}>{note}</p>
             <ul className="tpl-list">{list.map((t) => {
-              const changed = t.emoji !== t.def_emoji || t.subject !== t.def_subject || t.body !== t.def_body || t.button !== t.def_button;
+              const changed = t.emoji !== t.def_emoji || t.subject !== t.def_subject || t.body !== t.def_body || t.button !== t.def_button || t.sms !== t.def_sms;
               return (
                 <li key={t.key}>
                   <Link href={`/diaxeirisi/minimata/${t.key}`} className="tpl-row">
                     <span className="tpl-t"><b>{t.label}</b><small>{t.about}</small><em>{t.emoji ? `${t.emoji} ` : ""}«{fill(t.subject, t.sample ?? {})}»</em></span>
                     <span className="tpl-b">
                       {t.email ? <span className="tpl-tag on">Email</span> : <span className="tpl-tag">Μόνο στην εφαρμογή</span>}
+                      {t.sms && <span className="tpl-tag on">SMS</span>}
                       {changed && <span className="tpl-tag ch" title={t.updated_at ? `Αλλαγή ${fmtDate(t.updated_at.slice(0, 10))}` : undefined}>Αλλαγμένο</span>}
                     </span>
                   </Link>

@@ -21,7 +21,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const { data } = await supabase.from("email_templates").select(TPL_COLS).eq("key", key).maybeSingle();
   if (!data) notFound();
   const t = data as Tpl;
-  const changed = t.emoji !== t.def_emoji || t.subject !== t.def_subject || t.body !== t.def_body || t.button !== t.def_button;
+  const changed = t.emoji !== t.def_emoji || t.subject !== t.def_subject || t.body !== t.def_body || t.button !== t.def_button || t.sms !== t.def_sms;
   return (
     <>
       <p className="meta" style={{ marginBottom: 0 }}><Link href="/diaxeirisi/minimata">← Όλα τα μηνύματα</Link> · {AUDIENCES.find(([a]) => a === t.audience)?.[1]}</p>
