@@ -12,6 +12,8 @@ const SECURITY_HEADERS = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The Google Maps browser key (Vercel: GOOGLE_MAPS_KEY, restricted to tutumu.gr) for the business address picker.
+  env: { NEXT_PUBLIC_GOOGLE_MAPS_KEY: process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY || process.env.GOOGLE_MAPS_KEY || "" },
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },
