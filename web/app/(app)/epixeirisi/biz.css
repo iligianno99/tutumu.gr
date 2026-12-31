@@ -467,3 +467,11 @@ select#capacity{max-width:120px}
 .dpromo li.soon{background:rgba(255,77,79,.1)}.dpromo li.soon .dpromo-d{color:#ff6b6b;font-weight:700}
 .dpromo>.meta{margin:8px 0 0}.dpromo-w{display:flex;gap:6px;align-items:flex-start;margin:8px 0 0;font-size:13px;color:#ff8a8a}.dpromo-w svg{flex:none;margin-top:2px}
 .biz-ttl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.biz-ttl h1{margin:0}.biz-edit{min-height:32px;padding:4px 12px}
+/* «Στείλε μήνυμα» from the customer card (owner 31/12/2026) */
+.dopp-who{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}.dopp-who span{font-size:12.5px;background:var(--line);border-radius:20px;padding:3px 9px}
+.btn.bm-go{background:var(--y);color:#170a96}.btn.bm-go:disabled{opacity:.5}
+.bm textarea,.bm select{width:100%;margin:4px 0 2px}.bm-l{display:block;font-weight:700;font-size:14px;margin-top:12px}.bm-tip{margin:0;font-size:12.5px}
+.bm-who{background:light-dark(#f4f3ff,rgba(0,0,0,.25));border-radius:12px;padding:10px 12px;margin:12px 0 8px;display:grid;gap:4px}
+.bm-ok,.bm-no{display:flex;gap:6px;align-items:flex-start;margin:0;font-size:14px}.bm-ok{color:#2ecc71;font-weight:700}.bm-no{color:light-dark(#c62828,#ff8a8a);font-size:13.5px}
+.bm-ok svg,.bm-no svg{flex:none;margin-top:2px}.bm-no a{color:inherit;text-decoration:underline}
+.bm-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.bm-act .btn{flex:1 1 160px;justify-content:center}

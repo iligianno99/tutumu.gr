@@ -179,6 +179,7 @@ export default async function Page({ params, searchParams }: P & SP) {
                 <ul className="rv-list">{reviews.map((r) => (
                   <li key={r.id}>
                     <div className="rv-h"><b>{r.author_name || "Πελάτης"}</b><Stars value={avg(r)} s={14} /><span className="meta">{fmtDate(r.created_at.slice(0, 10))}</span></div>
+                    {r.job && <p className="rv-job"><Icon n={JOB_ICON[r.job.kind] ?? "wrench"} s={14} /> {r.job.title}</p>}
                     {r.comment && <p>{r.comment}</p>}
                     {r.reply && <p className="rv-reply"><b>Απάντηση της επιχείρησης</b>{r.reply}</p>}
                   </li>

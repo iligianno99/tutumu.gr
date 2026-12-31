@@ -527,3 +527,8 @@ label.btn{display:inline-flex;font-size:inherit;color:inherit;margin:0}
 .gh-bh a:has(>svg){display:inline-flex;align-items:center;gap:5px}
 button.modal-bg{border:0;padding:0;cursor:default}.nep-load{display:flex;align-items:center;gap:8px;padding:18px 0}.nep-load .spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:nep-spin .8s linear infinite}@keyframes nep-spin{to{transform:rotate(360deg)}}
 .tn-where{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:6px 0 4px;font-size:13px;font-weight:600;color:var(--y)}.tn-where span{display:inline-flex;align-items:center;gap:4px}.tn-where svg{opacity:.8}
+/* Review nudges on the garage home (owner 31/12/2026) */
+.gh-rev{justify-content:space-between;flex-wrap:wrap}.gh-rev>span{display:inline-flex;align-items:center;gap:6px}
+.btn.gh-rev-b{background:var(--y);color:#170a96;min-height:32px;padding:4px 12px}.btn.gh-rev-b svg{color:#170a96}
+.gh-jobs li{display:flex;align-items:center;gap:8px}.gh-jobs li>a:first-child{flex:1;min-width:0}
+.gh-jobs a.gh-rate{flex:none;display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:20px;background:var(--y);color:#170a96;font-size:12.5px;font-weight:800}.gh-jobs a.gh-rate svg{color:#170a96}

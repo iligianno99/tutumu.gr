@@ -45,7 +45,14 @@ export async function getBusinessBySlug(slug: string) {
 export async function getReviews(bizId: string, limit = 30) {
   const supabase = await createClient();
   const { data } = await supabase.from("reviews").select(REVIEW_COLS).eq("business_id", bizId).order("created_at", { ascending: false }).limit(limit);
-  return (data ?? []) as Review[];
+  const list = (data ?? []) as (Review & { job?: { title: string; kind: string } })[];
+  // The job each review is about (title and kind only; owner 31/12/2026).
+  if (list.length) {
+    const { data: jobs } = await supabase.rpc("review_jobs", { p_reviews: list.map((r) => r.id) });
+    const of = new Map(((jobs ?? []) as { review_id: string; title: string; kind: string }[]).map((j) => [j.review_id, j]));
+    for (const r of list) { const j = of.get(r.id); if (j) r.job = { title: j.title, kind: j.kind }; }
+  }
+  return list;
 }
 
 // Busy times of a business for the next 31 days (no names), as local Greek dates and minutes.

@@ -24,6 +24,7 @@ import { SITE } from "@/lib/site";
 import { signupLink } from "@/lib/referrals";
 import { listCustomers } from "@/lib/customers";
 import { bizOpp } from "@/lib/bizOpps";
+import BizMsgPop from "@/components/BizMsgPop";
 import { fmtDate } from "@/lib/cars";
 import NewsCard from "@/components/NewsCard";
 import { latestNews, newsFor } from "@/lib/whatsnew";
@@ -82,6 +83,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const newCust = customers.filter((c) => c.first && c.first >= addDays(t, -30)).length;
   const opp0 = live ? bizOpp(biz.types, customers, t) : null;
   const opp = opp0?.icon === "percent" ? null : opp0;
+  const oppOwners = (opp?.who ?? []).filter((c) => !c.invite).map((c) => c.key);
+  const oppInv = (opp?.who ?? []).filter((c) => c.invite).length;
+  const oppReady = oppOwners.length ? (((await supabase.rpc("biz_message_check", { p_owners: oppOwners })).data as { ok: string[] } | null)?.ok.length ?? 0) : 0;
   const dl = refs ? signupLink(SITE, refs.code) : "";
   const qr = dl ? await qrSvg(dl) : "";
   const stOf = (b: Row): [string, IconName, string] => b.ready_at ? ["Έτοιμο για παραλαβή", "key", "rd"] : b.ends_at < now ? ["Πέρασε η ώρα", "clock", "late"] : b.starts_at <= now ? ["Τώρα", "wrench", "now"] : ["Επιβεβαιωμένο", "check", "ok"];
@@ -260,7 +264,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
             <section className="dopp">
               <p className="dopp-t"><Icon n={opp.icon} s={20} /><b>{opp.title}</b></p>
               <p className="meta">{opp.text}</p>
-              <div className="dopp-a"><Link className="btn sm" href={opp.cta[1]}>{opp.cta[0]}</Link>{opp.more && <Link className="btn sm ghost" href={opp.more[1]}>{opp.more[0]}</Link>}</div>
+              {opp.who && opp.who.length > 0 && <p className="dopp-who">{opp.who.slice(0, 2).map((c) => <span key={c.key}>{c.name.split(" ")[0]}{c.name.split(" ")[1] ? ` ${c.name.split(" ")[1][0]}.` : ""}{c.cars[0] ? ` · ${c.cars[0].split(" · ")[0].split(" ").slice(-1)[0]}` : ""}</span>)}{opp.who.length > 2 && <span>+{opp.who.length - 2}</span>}</p>}
+              {opp.who && opp.msg && <p className="meta">Το μήνυμα θα φτάσει σε <b>{oppReady} από {opp.who.length}</b>.</p>}
+              <div className="dopp-a">
+                {opp.who && opp.msg ? <BizMsgPop owners={oppOwners} invites={oppInv} total={opp.who.length} ready={oppReady} label={opp.label ?? "πελάτες"} text={opp.msg} promos={promos} /> : <Link className="btn sm" href={opp.cta[1]}>{opp.cta[0]}</Link>}
+                {opp.more && <Link className="btn sm ghost" href={opp.more[1]}>{opp.more[0]}</Link>}
+                {opp.who && opp.msg && <Link className="btn sm ghost" href={opp.cta[1] === "/epixeirisi/prosfores?nea=1" ? opp.cta[1] : "/epixeirisi/prosfores?nea=1"}><Icon n="percent" s={15} /> Προσφορά</Link>}
+              </div>
             </section>
           )}
         </aside>

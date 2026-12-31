@@ -21,7 +21,7 @@ export const metadata: Metadata = { title: "Γκαράζ" };
 const MAIN = ["kteo", "insurance", "road_tax", "emissions"];
 const MISSION_ICON: Record<string, IconName> = { year: "cal", km: "gauge", kteo: "badge", insurance: "shield", road_tax: "receipt", service: "wrench", oil: "oil", tyres: "tyre", photo: "camera", firstjob: "book" };
 type Bk = { id: string; starts_at: string; ends_at: string; slot_label: string; status: BookingStatus; car_id: string; businesses: { name: string; slug: string } | null; services: { name: string } | null };
-type Jb = { id: string; kind: string; title: string; done_on: string; cost: number; businesses: { name: string } | null };
+type Jb = { id: string; kind: string; title: string; done_on: string; cost: number; business_id: string | null; reviewed: boolean; businesses: { name: string } | null };
 type Pr = { id: string; title: string; description: string; valid_until: string; businesses: { name: string; slug: string } | null };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ ok?: string; car?: string }> }) {
@@ -48,15 +48,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const { car: c, dues, cover, missions: ms, score: sc } = car;
   const supabase = await createClient();
   const now = new Date().toISOString(), d0 = today();
-  const [{ data: bk }, { data: jobs }, { data: promos }, { count: toReview }, { data: spot }] = await Promise.all([
+  const [{ data: bk }, { data: jobs }, { data: promos }, { data: revRows, count: toReview }, { data: spot }] = await Promise.all([
     supabase.from("bookings").select("id, starts_at, ends_at, slot_label, status, car_id, businesses(name, slug), services(name)")
       .in("status", ["requested", "approved"]).gte("ends_at", now).order("starts_at").limit(4),
-    supabase.from("activities").select("id, kind, title, done_on, cost, businesses(name)").eq("car_id", c.id)
+    supabase.from("activities").select("id, kind, title, done_on, cost, business_id, reviewed, businesses(name)").eq("car_id", c.id)
       .order("done_on", { ascending: false }).order("created_at", { ascending: false }).limit(3),
     supabase.from("promotions").select("id, title, description, valid_until, businesses!inner(name, slug, status)")
       .eq("businesses.status", "active").gte("valid_until", d0)
       .or(`brands.eq.{},brands.cs.{"${c.brand.replace(/"/g, "")}"}`).order("created_at", { ascending: false }).limit(3),
-    supabase.from("activities").select("id", { count: "exact", head: true }).not("business_id", "is", null).eq("reviewed", false),
+    supabase.from("activities").select("id", { count: "exact" }).not("business_id", "is", null).eq("reviewed", false).order("done_on", { ascending: false }).limit(1),
     supabase.from("parking").select("created_at, paid_until").eq("car_id", c.id).maybeSingle(),
   ]);
   // Daily tiles: where the car is parked, fuel log.
@@ -160,10 +160,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
             ) : (
               <p className="gh-empty">Δεν έχεις κλείσει ραντεβού. <Link href="/epixeiriseis">Βρες συνεργείο κοντά σου</Link></p>
             )}
-            {!!toReview && <Link className="gh-rev" href="/rantevou"><Icon n="star" s={16} /> {toReview === 1 ? "Μία εργασία περιμένει" : `${toReview} εργασίες περιμένουν`} την κριτική σου</Link>}
+            {!!toReview && <div className="gh-rev"><span><Icon n="star" s={16} /> {toReview === 1 ? "Μία εργασία περιμένει" : `${toReview} εργασίες περιμένουν`} την κριτική σου</span><Link className="btn sm gh-rev-b" href={revRows?.[0] ? `/rantevou?kritiki=${revRows[0].id}` : "/rantevou"} scroll={false}><Icon n="star" s={15} /> Αξιολόγησε</Link></div>}
           </section>
 
-          <HideBox id="offers" title={`Προσφορές για το ${c.brand}`}>
+          <HideBox id="offers" title="Προσφορές για σένα">
             {offers.length ? (
               <ul className="gh-of">{offers.map((o) => (
                 <li key={o.id}>
@@ -188,6 +188,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
                     <span><b>{j.title || jobLabel(j.kind)}</b><small>{fmtDate(j.done_on)}{j.businesses?.name ? ` · ${j.businesses.name}` : ""}</small></span>
                     {j.cost > 0 && <em>{eur(j.cost)}</em>}
                   </Link>
+                  {j.business_id && !j.reviewed && <Link className="gh-rate" href={`/rantevou?kritiki=${j.id}`} scroll={false}><Icon n="star" s={14} /> Αξιολόγησε</Link>}
                 </li>
               ))}</ul>
             ) : (
