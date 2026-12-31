@@ -81,7 +81,15 @@ export async function setupSmsHook() {
   if (error || !secret) redirect(`${back}&error=${encodeURIComponent("Δεν βρέθηκε ο κωδικός στη βάση.")}`);
   const cur = await smsHook();
   if (cur.ok) redirect(`${back}&ok=hook`);
-  const r = await brevo("/webhooks", { method: "POST", body: JSON.stringify({ type: "transactional", channel: "sms", events: ["delivered", "softBounce", "hardBounce", "reject", "blacklisted", "skip"], url: `${INBOUND_BASE}/api/sms/${secret}`, description: "Tutumu: SMS delivery reports" }) });
-  if (!r.ok) redirect(`${back}&error=${encodeURIComponent(`Το Brevo δεν το δέχτηκε (${r.status}): ${(await r.text()).slice(0, 200)}`)}`);
+  // Brevo documents only some SMS event names (delivered, softBounce…), so try the fullest set first and fall back.
+  const sets = [["delivered", "softBounce", "hardBounce", "rejected"], ["delivered", "softBounce", "hardBounce"], ["delivered", "softBounce", "rejected"], ["delivered", "softBounce"]];
+  let last = "";
+  for (const events of sets) {
+    const r = await brevo("/webhooks", { method: "POST", body: JSON.stringify({ type: "transactional", channel: "sms", events, url: `${INBOUND_BASE}/api/sms/${secret}`, description: "Tutumu: SMS delivery reports" }) });
+    if (r.ok) redirect(`${back}&ok=hook`);
+    last = `(${r.status}): ${(await r.text()).slice(0, 200)}`;
+    if (r.status !== 400) break;
+  }
+  redirect(`${back}&error=${encodeURIComponent(`Το Brevo δεν το δέχτηκε ${last}`)}`);
   redirect(`${back}&ok=hook`);
 }
