@@ -443,7 +443,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
             <Link key={k} href={href({ vw: k === "pinakas" ? "" : k })} className={vw === k ? "on" : ""} aria-current={vw === k ? "page" : undefined}><Icon n={ic} s={16} /> {t}</Link>
           ))}
         </nav>
-        <form className="pl-filters" action="/diaxeirisi/leads">
+        <form key={JSON.stringify(F) + q + vw} className="pl-filters" action="/diaxeirisi/leads">
           {vw !== "pinakas" ? <input type="hidden" name="vw" value={vw} /> : null}
           {vw === "lista" && gr ? <input type="hidden" name="gr" value={gr} /> : null}
           <div className="pl-q"><label className="sr-only" htmlFor="q">Αναζήτηση</label><Icon n="search" s={18} /><input id="q" name="q" type="search" defaultValue={q} placeholder="Όνομα, περιοχή, τηλέφωνο, email" /></div>

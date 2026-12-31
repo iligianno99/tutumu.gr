@@ -11,6 +11,7 @@ export default function IconSelect({ name, value, opts, icon }: { name: string; 
   const [open, setOpen] = useState(false);
   const [hi, setHi] = useState(0);
   const box = useRef<HTMLDivElement>(null);
+  useEffect(() => { setCur(value); }, [value]); // a link that clears filters keeps this component mounted
   const sel = opts.find((o) => o.v === cur) ?? opts[0];
 
   useEffect(() => {
