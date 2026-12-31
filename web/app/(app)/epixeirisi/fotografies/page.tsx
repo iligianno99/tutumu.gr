@@ -24,7 +24,7 @@ export default async function Page() {
   const steps = [
     { id: "logotypo", done: !!biz.logo_path, t: "Λογότυπο", s: biz.logo_path ? "Έτοιμο" : "Λείπει" },
     { id: "exofyllo", done: !!biz.cover_path, t: "Εξώφυλλο", s: biz.cover_path ? "Έτοιμο" : "Λείπει" },
-    { id: "xoros", done: photos.length >= GOOD, t: "Ο χώρος σου", s: photos.length >= GOOD ? `${photos.length} φωτογραφίες` : `${photos.length} από ${GOOD}+` },
+    { id: "xoros", done: photos.length >= GOOD, t: "Φωτογραφίες", s: photos.length >= GOOD ? `${photos.length} φωτογραφίες` : `${photos.length} από ${GOOD}+` },
   ];
   const left = steps.filter((x) => !x.done).length;
   const rm = (kind: "logo" | "cover") => (
@@ -85,7 +85,7 @@ export default async function Page() {
       </section>
 
       <section className="panel" id="xoros">
-        <h2>Ο χώρος σου <small className="meta">{photos.length}/{MAX}</small></h2>
+        <h2>Φωτογραφίες <small className="meta">{photos.length}/{MAX}</small></h2>
         <p className="meta">Ο χώρος, τα μηχανήματα, η ομάδα, δουλειές που κάνατε. Η πρώτη φωτογραφία μπαίνει πρώτη στη σελίδα σου.</p>
         {photos.length === 0 ? <GalleryAdd room={MAX} empty /> : (
           <ul className="gal-edit">

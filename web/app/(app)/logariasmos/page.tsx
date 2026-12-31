@@ -82,7 +82,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
       </div><div className="acc-col">
       {owner && (
         <InlineSave action={saveMarketing} className="panel">
-          <h2><Icon n="tag" s={20} /> Προσφορές</h2>
+          <h2><Icon n="percent" s={20} /> Προσφορές</h2>
           <label className="check acc-opt">
             <input type="checkbox" name="marketing" defaultChecked={!!mk?.marketing_opt_in} />
             <span>Θέλω να λαμβάνω προσφορές από επιχειρήσεις για τα αυτοκίνητά μου (το πολύ 1 την εβδομάδα)</span>

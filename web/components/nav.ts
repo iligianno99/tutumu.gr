@@ -6,7 +6,7 @@ export type NavItem = { href: string; label: string; icon: IconName; also?: stri
 // "Η σελίδα μου": what drivers see about the business, edited in these sub-pages (tabs in components/BizTabs.tsx).
 export const BIZ_PAGE: [string, string, IconName][] = [
   ["/epixeirisi/stoixeia", "Στοιχεία", "info"], ["/epixeirisi/fotografies", "Φωτογραφίες", "camera"], ["/epixeirisi/ypiresies", "Υπηρεσίες", "wrench"],
-  ["/epixeirisi/prosfores", "Προσφορές", "spark"], ["/epixeirisi/orario", "Ωράριο", "clock"], ["/epixeirisi/kritikes", "Κριτικές", "star"],
+  ["/epixeirisi/prosfores", "Προσφορές", "percent"], ["/epixeirisi/orario", "Ωράριο", "clock"], ["/epixeirisi/kritikes", "Κριτικές", "star"],
 ];
 
 // Main menu per role (desktop header, mobile drawer and bottom tab bar).

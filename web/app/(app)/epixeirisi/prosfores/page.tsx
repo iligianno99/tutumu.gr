@@ -37,7 +37,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const who = (b: string[]) => (b.length ? b.join(", ") : "Όλες οι μάρκες");
   const item = (p: Promo, past = false) => (
     <li key={p.id} className={past ? "past" : undefined}>
-      <span className="of-ic" aria-hidden><Icon n="spark" s={18} /></span>
+      <span className="of-ic" aria-hidden><Icon n="percent" s={18} /></span>
       <div className="of-t"><b>{p.title}</b>{p.description && <span>{p.description}</span>}
         <small><Icon n="car" s={14} /> {who(p.brands)} · {past ? "έληξε" : "έως"} {fmtDate(p.valid_until)}</small></div>
       <Link className="ibtn" href={`/epixeirisi/prosfores?edit=${p.id}`} scroll={false} aria-label={`Επεξεργασία: ${p.title}`}><Icon n="edit" s={18} /></Link>
@@ -55,7 +55,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
       </div>
       {biz.status !== "active" && <p className="of-note"><Icon n="info" s={16} /> Η σελίδα σου δεν έχει εγκριθεί ακόμα: οι οδηγοί θα βλέπουν τις προσφορές μόλις εγκριθεί.</p>}
       {live.length ? <ul className="of-list">{live.map((p) => item(p))}</ul> : (
-        <div className="empty-b"><Icon n="spark" s={30} /><p><b>Δεν έχεις ενεργή προσφορά.</b> Π.χ. «Service με λάδια -20% για Toyota» ή «Δωρεάν έλεγχος φρένων με κάθε service». Φαίνεται σε όλους τους οδηγούς με αυτό το αυτοκίνητο.</p></div>
+        <div className="empty-b"><Icon n="percent" s={30} /><p><b>Δεν έχεις ενεργή προσφορά.</b> Π.χ. «Service με λάδια -20% για Toyota» ή «Δωρεάν έλεγχος φρένων με κάθε service». Φαίνεται σε όλους τους οδηγούς με αυτό το αυτοκίνητο.</p></div>
       )}
       {old.length > 0 && <><h2 className="of-h">Έληξαν</h2><ul className="of-list">{old.map((p) => item(p, true))}</ul></>}
 

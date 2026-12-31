@@ -82,6 +82,7 @@ const P = {
   linkedin: <><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M8 11v6M8 7.5h.01M12 17v-6M12 13.5a2.5 2.5 0 0 1 5 0V17" /></>,
   xlogo: <path d="M4 4h4.5L20 20h-4.5ZM19.5 4 13 11.3M4.5 20l6.6-7.3" />,
   tag: <><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z" /><circle cx="7.5" cy="7.5" r="1.5" /></>,
+  percent: <><path d="M19 5 5 19" /><circle cx="6.5" cy="6.5" r="2.5" /><circle cx="17.5" cy="17.5" r="2.5" /></>,
   // car-part icons (owner 31/12/2026)
   battery: <><rect x="2" y="7" width="18" height="12" rx="2" /><path d="M6 7V5h3v2M13 7V5h3v2M6 13h3M14.5 11.5v3M13 13h3" /></>,
   oil: <><path d="M3 10h4l2-2h5l7-3-4 8a2 2 0 0 1-1.8 1H5a2 2 0 0 1-2-2Z" /><path d="M9 8V6M7 6h4" /><path d="M20 15s-1.5 1.8-1.5 2.8a1.5 1.5 0 0 0 3 0c0-1-1.5-2.8-1.5-2.8Z" /></>,

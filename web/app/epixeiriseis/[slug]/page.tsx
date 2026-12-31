@@ -139,7 +139,7 @@ export default async function Page({ params, searchParams }: P & SP) {
               <h2>Προσφορές</h2>
               <ul className="of-list pub">{promos.map((o) => (
                 <li key={o.id}>
-                  <span className="of-ic" aria-hidden><Icon n="spark" s={18} /></span>
+                  <span className="of-ic" aria-hidden><Icon n="percent" s={18} /></span>
                   <div className="of-t"><b>{o.title}</b>{o.description && <span>{o.description}</span>}
                     <small><Icon n="car" s={14} /> {o.brands.length ? o.brands.join(", ") : "Όλες οι μάρκες"} · έως {fmtDate(o.valid_until)}</small></div>
                   {canBook && <Link className="btn sm" href={`${here}?rantevou=1#rantevou`} scroll={false}>Ραντεβού</Link>}

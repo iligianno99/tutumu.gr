@@ -400,3 +400,9 @@ a.cal-slot:hover{background:light-dark(#eef0ff,#221d33)}a.cal-slot:hover::after{
 /* filter chips: hidden scrollbar on phones, wrap on wider screens (owner 31/12/2026) */
 .crm-chips{scrollbar-width:none}.crm-chips::-webkit-scrollbar{display:none}
 @media(min-width:720px){.crm-chips{flex-wrap:wrap;overflow:visible;gap:6px}}
+/* Ωράριο: compact controls (owner 31/12/2026) */
+.mode-pick label{padding:10px 14px}.mode-pick label b,.mode-pick label strong{font-size:15px}
+select#capacity{max-width:120px}
+.closed .row{max-width:420px}
+.or-save{display:flex;justify-content:flex-end;margin-top:18px}.or-save .btn{min-width:180px;min-height:44px}
+@media(max-width:560px){.or-save .btn{width:100%}}
