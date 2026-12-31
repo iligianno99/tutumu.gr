@@ -29,8 +29,6 @@ export default async function Header() {
   const extra = (on: (i: (typeof nav)[number]) => boolean) => nav.filter((i) => i.href !== "/logariasmos" && i.href !== "/ti-neo" && on(i));
   const out = <form action={signOut}><Pending /><button className="um-x"><Icon n="logout" s={19} /> Αποσύνδεση</button></form>;
   const menu = (links: typeof nav) => p && <UserMenu name={p.name || p.email || ""} role={ROLE[p.role]} links={links} latest={latest} signOut={out} />;
-  const cta = p?.role === "owner" ? <Link className="hd-cta" href="/epixeiriseis"><Icon n="cal" s={18} /> Κλείσε ραντεβού</Link>
-    : p?.role === "business" ? <Link className="hd-cta" href="/epixeirisi/rantevou?nea=1"><Icon n="plus" s={18} /> Νέα καταχώριση</Link> : null;
   const bell = p && (
     <Link className="ibtn" href="/eidopoiiseis" aria-label={unread ? `Ειδοποιήσεις, ${unread} νέες` : "Ειδοποιήσεις"}>
       <Icon n="bell" />{unread > 0 && <span className="badge-n">{unread > 9 ? "9+" : unread}</span>}
@@ -61,7 +59,6 @@ export default async function Header() {
         <div className="who desk">
           {p ? (
             <>
-              {cta}
               {bell}
               {menu([])}
             </>

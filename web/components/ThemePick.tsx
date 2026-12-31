@@ -19,7 +19,7 @@ export default function ThemePick() {
   return (
     <div className="theme-pick" role="radiogroup" aria-label="Θέμα">
       {opts.map(([v, l, ic]) => (
-        <button key={v} type="button" role="radio" aria-checked={t === v} className={`chip${t === v ? " on" : ""}`} onClick={() => pick(v)}><Icon n={ic} s={16} /> {l}</button>
+        <button key={v} type="button" role="radio" aria-checked={t === v} className={`tp-o${t === v ? " on" : ""}`} onClick={() => pick(v)}><Icon n={ic} s={22} /><span>{l}</span></button>
       ))}
     </div>
   );
