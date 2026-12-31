@@ -52,6 +52,7 @@ export default async function Page() {
                 <li key={it.t} className="panel">
                   <div className="tn-h"><i><Icon n={ev ? "bolt" : it.ic} s={24} /></i><div><h3>{it.t}</h3><small>{fmtDate(it.d)}{it.d === latest ? " · Νέο" : ""}</small></div></div>
                   <p>{it.text}</p>
+                  <p className="tn-where" aria-label="Πού θα το βρεις"><Icon n="pin" s={14} />{it.where.map((w, j) => <span key={j}>{j > 0 && <Icon n="chevron" s={12} />}{w}</span>)}</p>
                   <ul>{it.pts.map((p) => <li key={p}><Icon n="check" s={16} /> {p}</li>)}</ul>
                   <Link className="btn yel full" href={link(it.href)}>{needsCar ? "Πρόσθεσε αυτοκίνητο" : ev ? "Άνοιξε τις φορτίσεις" : it.cta} <Icon n="arrow" s={16} /></Link>
                 </li>
