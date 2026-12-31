@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { googleCalendarUrl } from "@/lib/ical";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -75,8 +76,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
           <div className="dbk-act">
             {(b.businesses?.mobile || b.businesses?.phone) && <a className="dbk-t" href={`tel:${b.businesses.mobile || b.businesses.phone}`}><Icon n="phone" s={20} /><span>Κλήση</span></a>}
             {!b.address && b.businesses?.address && <a className="dbk-t" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${b.businesses.name}, ${b.businesses.address}`)}`} target="_blank" rel="noopener"><Icon n="pin" s={20} /><span>Οδηγίες</span></a>}
-            <a className="dbk-t" href={`/api/ics/${b.id}.ics`} download><Icon n="cal" s={20} /><span>Ημερολόγιο</span></a>
-            <Link className="btn no sm dbk-c" href={`/rantevou?akyrosi=${b.id}`} scroll={false}><Icon n="x" s={16} /> Ακύρωση ραντεβού</Link>
+            <details className="dbk-t dbk-cal"><summary><Icon n="cal" s={20} /><span>Ημερολόγιο</span></summary>
+              <div className="dbk-menu">
+                <a href={googleCalendarUrl({ start: b.starts_at, end: b.ends_at, summary: `${b.services?.name ?? "Ραντεβού"} · ${b.businesses?.name ?? ""}`, description: [b.slot_label && `Ώρα άφιξης: ${b.slot_label}`, b.cars && `${b.cars.brand} ${b.cars.model} · ${b.cars.plate}`, "tutumu.gr/rantevou"].filter(Boolean).join("\n"), location: b.address || b.businesses?.address || undefined })} target="_blank" rel="noopener">Google Calendar</a>
+                <a href={`/api/ics/${b.id}.ics`}>iPhone / Outlook</a>
+              </div></details>
+            <Link className="dbk-c" href={`/rantevou?akyrosi=${b.id}`} scroll={false}><Icon n="x" s={16} /> Ακύρωση</Link>
           </div>
         )}
       </div>
@@ -103,7 +108,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
       )}
 
       <section className="c-sec">
-        <div className="c-sec-h"><h2>Επόμενα</h2><Link className="btn" href="/epixeiriseis"><Icon n="search" s={18} /> Κλείσε ραντεβού</Link></div>
+        <div className="c-sec-h"><h2>Επόμενα</h2><Link className="btn" href="/epixeiriseis"><Icon n="cal" s={18} /> Κλείσε ραντεβού</Link></div>
         {upcoming.length ? <ul className="bk-list">{upcoming.map((b) => card(b, true))}</ul> : (
           <div className="empty-b"><Icon n="cal" s={30} /><p><b>Δεν έχεις κλείσει ραντεβού.</b> Βρες συνεργείο στον κατάλογο, διάλεξε υπηρεσία και ώρα που σε βολεύει. Η επιχείρηση επιβεβαιώνει και σου θυμίζουμε την προηγούμενη μέρα.</p></div>
         )}

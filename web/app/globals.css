@@ -326,6 +326,6 @@ footer{border-top:1px solid var(--line);padding:18px max(4vw,16px);color:var(--m
 .pp-grid img,.bp-ph img{width:72px;height:72px;object-fit:cover;border-radius:10px;display:block}
 .pp-grid .ph-x,.bp-x{position:absolute;top:-6px;right:-6px;width:28px;height:28px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--r);color:#fff;cursor:pointer;padding:0}
 .bp-row{margin:6px 0}
-.bp-add{margin-top:6px}.bp-add summary{cursor:pointer;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;color:var(--i)}
+.bp-add{margin-top:6px}.bp-add summary{cursor:pointer;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:12px;border:1px dashed light-dark(var(--i),rgba(255,255,255,.35));background:light-dark(#f1efff,rgba(255,255,255,.06));color:light-dark(var(--i),#fff);list-style:none}.bp-add summary::-webkit-details-marker{display:none}.bp-add summary svg{color:light-dark(var(--i),var(--y))}.bp-add[open] summary{border-style:solid}
 .bp-add form{display:grid;gap:8px;margin-top:8px}
 .amt-chips{display:flex;gap:8px;margin-top:8px}.amt-chips .chip{flex:1;min-height:38px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}.amt-chips .chip:active{background:var(--i);color:#fff}

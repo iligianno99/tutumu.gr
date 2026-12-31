@@ -24,5 +24,5 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     status: b.status === "requested" ? "TENTATIVE" : "CONFIRMED",
     url: `${SITE}/rantevou`,
   }]);
-  return new Response(ics, { headers: icsHeaders("rantevou-tutumu.ics") });
+  return new Response(ics, { headers: icsHeaders("rantevou-tutumu.ics", true) });
 }

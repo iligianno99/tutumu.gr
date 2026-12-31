@@ -41,3 +41,12 @@ export const icsHeaders = (file: string, inline = false) => ({
   "Cache-Control": "private, no-store",
   "X-Robots-Tag": "noindex",
 });
+
+/** «Πρόσθεσε στο ημερολόγιο» for one event: Google Calendar's add-event page (owner 31/12/2026). */
+export function googleCalendarUrl(e: { start: string; end: string; summary: string; description?: string; location?: string }) {
+  const z = (t: string) => new Date(t).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const q = new URLSearchParams({ action: "TEMPLATE", text: e.summary, dates: `${z(e.start)}/${z(e.end)}` });
+  if (e.description) q.set("details", e.description);
+  if (e.location) q.set("location", e.location);
+  return `https://calendar.google.com/calendar/render?${q}`;
+}
