@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import Loader from "@/components/Loader";
 
 // Shows the loader when an internal link starts a navigation that takes more than a moment,
-// and hides it when the new page is there; also for plain GET forms (search, filters). Action forms use <Pending /> instead.
+// or when code dispatches "tt-nav-start" before router.push, and hides it when the new page is there; also for plain GET forms (search, filters). Action forms use <Pending /> instead.
 export default function NavLoader() {
   const [on, setOn] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -38,10 +38,13 @@ export default function NavLoader() {
       timer.current = setTimeout(() => setOn(true), 100);
       setTimeout(() => setOn(false), 15000);
     };
+    // Code that navigates with router.push (e.g. tapping a notification) announces it with this event.
+    const onStart = () => { if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => setOn(true), 100); setTimeout(() => setOn(false), 15000); };
+    window.addEventListener("tt-nav-start", onStart);
     // Capture phase: next/link calls preventDefault on its own click, so a normal listener never sees it.
     document.addEventListener("click", onClick, true);
     document.addEventListener("submit", onSubmit);
-    return () => { document.removeEventListener("click", onClick, true); document.removeEventListener("submit", onSubmit); };
+    return () => { window.removeEventListener("tt-nav-start", onStart); document.removeEventListener("click", onClick, true); document.removeEventListener("submit", onSubmit); };
   }, []);
 
   return on ? <Loader /> : null;

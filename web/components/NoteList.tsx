@@ -24,6 +24,7 @@ export default function NoteList({ notes }: { notes: Note[] }) {
   const open = (n: Note) => {
     const saved = done(n.id);
     if (!n.link.startsWith("/")) return;
+    if (n.link !== location.pathname + location.search) window.dispatchEvent(new Event("tt-nav-start")); // NavLoader shows the loader
     router.push(n.link);
     if (saved) saved.then(() => router.refresh());
   };
