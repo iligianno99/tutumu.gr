@@ -179,7 +179,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
           </HideBox>
 
           <section className="gh-box">
-            <div className="gh-bh"><h2>Πρόσφατες εργασίες</h2><Link href={`/garage/${c.id}#vivlio`}>Βιβλίο service</Link></div>
+            <div className="gh-bh"><h2>Πρόσφατες εργασίες</h2><Link href={`/garage/${c.id}#vivlio`}><Icon n="book" s={16} /> Βιβλίο service</Link></div>
             {recent.length ? (
               <ul className="gh-jobs">{recent.map((j) => (
                 <li key={j.id}>

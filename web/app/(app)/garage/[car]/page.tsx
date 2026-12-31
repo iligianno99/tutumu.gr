@@ -136,7 +136,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
       <section id="vivlio" className="c-sec">
         <div className="c-sec-h">
-          <h2>Βιβλίο service</h2>
+          <h2><Icon n="book" s={20} /> Βιβλίο service</h2>
           <Link className="btn" href={`/garage/${car.id}?nea=1#vivlio`} scroll={false}><Icon n="plus" s={18} /> Εργασία</Link>
         </div>
         {jobs.length > 0 && (

@@ -92,7 +92,7 @@ export default async function Page({ params }: { params: Promise<{ id: string; c
       </section>
 
       <section className="c-sec">
-        <h2>Βιβλίο service</h2>
+        <h2><Icon n="book" s={20} /> Βιβλίο service</h2>
         {jobs.length > 0 && (
           <div className="stats">
             <div><b>{jobs.length}</b><span>εργασίες</span></div>
