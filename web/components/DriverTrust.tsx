@@ -2,12 +2,14 @@ import { CUSTOMER_CRITERIA, RATING_MIN, stars1, trustLevel, type Trust } from "@
 import Icon, { type IconName } from "@/components/Icon";
 
 // How reliable a driver is with bookings, across all businesses on Tutumu (counts only).
-export default function DriverTrust({ t, full = false, compact = false }: { t?: Trust; full?: boolean; compact?: boolean }) {
+export default function DriverTrust({ t, full = false, compact = false, self = false }: { t?: Trust; full?: boolean; compact?: boolean; self?: boolean }) {
   if (!t) return null;
   const lv = trustLevel(t);
+  // self: the driver reads his own counts (Λογαριασμός), so the labels speak to him.
+  const cancel = self ? "ακύρωσες εσύ" : "ακύρωσε ο οδηγός", noShow = self ? "δεν ήρθες" : "δεν ήρθε", booked = self ? "ραντεβού που έκλεισες στην εφαρμογή" : "ραντεβού από την εφαρμογή";
   if (compact) {
     // One line: the level and the counts as icon + number (labels in the tooltip and for screen readers).
-    const c: [number, string, string, IconName][] = [[t.booked, "ραντεβού από την εφαρμογή", "", "cal"], [t.completed, t.completed === 1 ? "ολοκληρώθηκε" : "ολοκληρώθηκαν", "ok", "check"], [t.driver_cancel, "ακύρωσε ο ίδιος", t.late_cancel ? "mid" : "", "x"], [t.no_show, "δεν ήρθε", "bad", "alert"]];
+    const c: [number, string, string, IconName][] = [[t.booked, booked, "", "cal"], [t.completed, t.completed === 1 ? "ολοκληρώθηκε" : "ολοκληρώθηκαν", "ok", "check"], [t.driver_cancel, cancel, t.late_cancel ? "mid" : "", "x"], [t.no_show, noShow, "bad", "alert"]];
     return (
       <div className="trust trust-c">
         <span className={`trust-b ${lv.tone}`}><Icon n={lv.tone === "ok" ? "check" : lv.tone === "new" ? "user" : "info"} s={14} /> {lv.label}</span>
@@ -18,10 +20,10 @@ export default function DriverTrust({ t, full = false, compact = false }: { t?: 
   }
   // [count, label, tone, icon]; tones colour only a non-zero count.
   const facts: [number, string, string, IconName][] = [
-    [t.booked, "ραντεβού από την εφαρμογή", "", "cal"],
+    [t.booked, booked, "", "cal"],
     [t.completed, t.completed === 1 ? "ολοκληρώθηκε" : "ολοκληρώθηκαν", "ok", "check"],
-    [t.driver_cancel, "ακύρωσε ο ίδιος", t.late_cancel ? "mid" : "", "x"],
-    [t.no_show, "δεν ήρθε", "bad", "alert"],
+    [t.driver_cancel, cancel, t.late_cancel ? "mid" : "", "x"],
+    [t.no_show, noShow, "bad", "alert"],
   ];
   return (
     <div className={`trust${full ? " full" : ""}`}>

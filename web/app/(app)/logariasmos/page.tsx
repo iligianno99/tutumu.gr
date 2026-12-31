@@ -121,7 +121,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
       {owner && (
         <section className="panel">
           <h2><Icon n="star" s={20} /> Πώς σε αξιολογούν οι επιχειρήσεις</h2>
-          {trust && <><p className="meta">Αυτό βλέπουν οι επιχειρήσεις όπου κλείνεις ραντεβού:</p><DriverTrust t={trust} /></>}
+          {trust && <><p className="meta">Αυτό βλέπουν οι επιχειρήσεις όπου κλείνεις ραντεβού:</p><DriverTrust t={trust} self /></>}
           {mr && mr.communication != null && (
             <div className="acc-rate">{CUSTOMER_CRITERIA.map(([k, l]) => <p key={k} className="acc-row"><span className="meta">{l}</span><Stars value={Number(mr[k])} s={16} count={mr.rated} /></p>)}</div>
           )}
