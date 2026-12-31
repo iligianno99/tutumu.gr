@@ -138,7 +138,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         <section className="dprog">
           <ScoreRing value={pct} size={64} />
           <div className="dprog-m">
-            <p className="dprog-t"><b>Φτάσε τη σελίδα σου στο 100%</b> <span className="meta">· {todo.length === 1 ? "λείπει 1 βήμα" : `λείπουν ${todo.length} βήματα`}</span></p>
+            <p className="dprog-t"><b>Φτάσε τη σελίδα σου στο 100%</b> <span className="dprog-left"><Icon n="flag" s={13} /> {todo.length === 1 ? "Λείπει 1 βήμα" : `Λείπουν ${todo.length} βήματα`}</span></p>
             <p className="meta">Μια πλήρης σελίδα, με φωτογραφίες, υπηρεσίες και ωράριο, πείθει περισσότερους οδηγούς να κλείσουν ραντεβού.</p>
             <div className="dprog-todo">{todo.map((x, i) => (
               <Link key={x.href + x.label} href={x.href} className={i === 0 ? "btn sm" : "chip"}>{i === 0 ? <Icon n="spark" s={15} /> : <Icon n="plus" s={13} />} {x.label}</Link>
