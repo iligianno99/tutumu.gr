@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import AmountChips from "@/components/AmountChips";
 import ConfirmSubmit from "@/components/ConfirmSubmit";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -68,14 +69,14 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <h2><Icon n={e.icon} s={20} /> {e.add}</h2>
         <input type="hidden" name="car" value={car.id} />
         <div className="two">
-          <div><label htmlFor="cost"><Icon n="euro" s={15} /> Πλήρωσα</label><input id="cost" name="cost" inputMode="decimal" maxLength={9} placeholder="π.χ. 50" required autoFocus={!rows.length} /></div>
+          <div><label htmlFor="cost"><Icon n="euro" s={15} /> Πλήρωσα</label><input id="cost" name="cost" inputMode="decimal" maxLength={9} placeholder="π.χ. 50" required autoFocus={!rows.length} /><AmountChips target="cost" values={[20, 50]} /></div>
           <div><label htmlFor="km"><Icon n="gauge" s={15} /> Χιλιόμετρα</label><input id="km" name="km" inputMode="numeric" maxLength={9} defaultValue={car.km || ""} placeholder="π.χ. 85000" required /></div>
         </div>
         <div className="two">
           <div><label htmlFor="liters"><Icon n={e.ev ? "bolt" : "drop"} s={15} /> {e.ev ? "kWh" : "Λίτρα"} <span className="opt">προαιρετικό</span></label><input id="liters" name="liters" inputMode="decimal" maxLength={7} placeholder={e.ev ? "π.χ. 42" : "π.χ. 28,5"} /></div>
           <div><label htmlFor="filled_on"><Icon n="cal" s={15} /> Ημερομηνία</label><DateInput id="filled_on" name="filled_on" defaultValue={today()} max={today()} required /></div>
         </div>
-        <label className="check"><input type="checkbox" name="full_tank" defaultChecked /> <span><b>{e.full}</b><small>{e.fullHint}</small></span></label>
+        <label className="check"><input type="checkbox" name="full_tank" /> <span><b>{e.full}</b><small>{e.fullHint}</small></span></label>
         {last && <p className="meta"><Icon n="history" s={14} /> Τελευταίο: {kmFmt(last.km)} στις {fmtDate(last.filled_on)}</p>}
         <button className="btn yel full lg"><Icon n="check" s={18} /> Καταγραφή</button>
       </form>
