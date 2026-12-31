@@ -24,6 +24,7 @@ import { SITE } from "@/lib/site";
 import { signupLink } from "@/lib/referrals";
 import { listCustomers } from "@/lib/customers";
 import { bizOpp } from "@/lib/bizOpps";
+import { fmtDate } from "@/lib/cars";
 import NewsCard from "@/components/NewsCard";
 import { latestNews, newsFor } from "@/lib/whatsnew";
 import { loadBookingPhotos } from "@/lib/bookingPhotos";
@@ -74,9 +75,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const soon = todays.length >= 4 ? [] : soonDays.map((d) => [d, next.filter((b) => athens(b.starts_at).ymd === d)] as [string, Row[]]);
   const live = biz.status === "active";
   const bkPhotos = await loadBookingPhotos(supabase, all.map((b) => b.id));
-  const [trust, customers] = await Promise.all([getTrust(requests.slice(0, 3).map((b) => (b.invites ? null : b.owner_id))), listCustomers(biz.id)]);
+  const [trust, customers, { data: promoRows }] = await Promise.all([getTrust(requests.slice(0, 3).map((b) => (b.invites ? null : b.owner_id))), listCustomers(biz.id),
+    supabase.from("promotions").select("id, title, valid_until").eq("business_id", biz.id).gte("valid_until", t).order("valid_until")]);
+  const promos = (promoRows ?? []) as { id: string; title: string; valid_until: string }[];
+  const daysTo = (d: string) => Math.round((Date.parse(`${d}T00:00:00Z`) - Date.parse(`${t}T00:00:00Z`)) / 864e5);
   const newCust = customers.filter((c) => c.first && c.first >= addDays(t, -30)).length;
-  const opp = live ? bizOpp(biz.types, customers, t) : null;
+  const opp0 = live ? bizOpp(biz.types, customers, t) : null;
+  const opp = opp0?.icon === "percent" ? null : opp0;
   const dl = refs ? signupLink(SITE, refs.code) : "";
   const qr = dl ? await qrSvg(dl) : "";
   const stOf = (b: Row): [string, IconName, string] => b.ready_at ? ["Έτοιμο για παραλαβή", "key", "rd"] : b.ends_at < now ? ["Πέρασε η ώρα", "clock", "late"] : b.starts_at <= now ? ["Τώρα", "wrench", "now"] : ["Επιβεβαιωμένο", "check", "ok"];
@@ -239,6 +244,18 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
               <Link className="dqr-n" href="/epixeirisi/systaseis"><span><Icon n="userplus" s={16} /> Έχεις φέρει <b>{refs?.drivers12 ?? 0}</b> {(refs?.drivers12 ?? 0) === 1 ? "οδηγό" : "οδηγούς"} · 12 μήνες</span><span className="dqr-nl">Συστάσεις <Icon n="chevron" s={14} /></span></Link>
             </section>
           )}
+          <section className="dpromo">
+            <div className="dpromo-h"><p><Icon n="percent" s={20} /><b>Προσφορές</b></p>
+              <span className={`dpromo-n${promos.length ? " on" : ""}`}>{promos.length ? `${promos.length} ${promos.length === 1 ? "ενεργή" : "ενεργές"}` : "Καμία ενεργή"}</span></div>
+            {promos.length ? (
+              <ul>{promos.slice(0, 3).map((p) => { const n = daysTo(p.valid_until), soon = n <= 7; return (
+                <li key={p.id} className={soon ? "soon" : ""}><span className="dpromo-t">{p.title}</span>
+                  <span className="dpromo-d">{soon && <Icon n="alert" s={13} />}{n === 0 ? "λήγει σήμερα" : n === 1 ? "λήγει αύριο" : soon ? `λήγει σε ${n} μέρες` : `έως ${fmtDate(p.valid_until)}`}</span></li>
+              ); })}</ul>
+            ) : <p className="meta">Οι προσφορές φαίνονται στη σελίδα σου και στέλνονται σε οδηγούς που δέχονται προσφορές.</p>}
+            {promos.some((p) => daysTo(p.valid_until) <= 7) && <p className="dpromo-w"><Icon n="alert" s={14} /> Λήγει σύντομα: ανανέωσέ τη ή φτιάξε νέα, για να μη μείνει άδεια η σελίδα σου.</p>}
+            <div className="dopp-a"><Link className="btn sm" href="/epixeirisi/prosfores?nea=1"><Icon n="plus" s={15} /> Νέα προσφορά</Link>{promos.length > 0 && <Link className="btn sm ghost" href="/epixeirisi/prosfores">Όλες</Link>}</div>
+          </section>
           {opp && (
             <section className="dopp">
               <p className="dopp-t"><Icon n={opp.icon} s={20} /><b>{opp.title}</b></p>

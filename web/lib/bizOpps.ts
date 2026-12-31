@@ -13,7 +13,7 @@ export function bizOpp(types: string[], list: Customer[], t: string): Opp | null
   const has = (x: string) => types.includes(x);
   const n = (f: (c: Customer) => boolean) => list.filter(f).length;
   const pl = (k: number, one: string, many: string) => (k === 1 ? one : many);
-  const offer: [string, string] = ["Στείλε προσφορά", "/epixeirisi/prosfores"];
+  const offer: [string, string] = ["Στείλε προσφορά", "/epixeirisi/prosfores?nea=1"];
   if (has("Car detailing") || has("Πλυντήριο")) {
     const k = n((c) => !c.upcoming && !!c.last && c.last < addDays(t, -30));
     if (k) return { icon: "drop", title: k === 1 ? "1 πελάτης έχει 30+ μέρες να έρθει" : `${k} πελάτες έχουν 30+ μέρες να έρθουν`,
@@ -32,5 +32,5 @@ export function bizOpp(types: string[], list: Customer[], t: string): Opp | null
   }
   const k = n((c) => !c.upcoming && !!c.last && c.last < addDays(t, -182));
   if (k) return { icon: "history", title: `${k} ${pl(k, "πελάτης", "πελάτες")} χωρίς επίσκεψη 6+ μήνες`, text: "Μια προσφορά τους θυμίζει ότι είσαι εδώ.", cta: offer, more: ["Δες τους", "/epixeirisi/pelates?f=anenergoi"] };
-  return { icon: "percent", title: "Φέρε πελάτες με μια προσφορά", text: "Οι προσφορές φαίνονται στη σελίδα σου και στέλνονται σε οδηγούς που δέχονται προσφορές.", cta: ["Φτιάξε προσφορά", "/epixeirisi/prosfores"] };
+  return { icon: "percent", title: "Φέρε πελάτες με μια προσφορά", text: "Οι προσφορές φαίνονται στη σελίδα σου και στέλνονται σε οδηγούς που δέχονται προσφορές.", cta: ["Φτιάξε προσφορά", "/epixeirisi/prosfores?nea=1"] };
 }
