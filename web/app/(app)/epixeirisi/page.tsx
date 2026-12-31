@@ -15,6 +15,7 @@ import { JOB_ICON, today } from "@/lib/cars";
 import { setBookingStatus } from "./actions";
 import type { Referrals } from "@/lib/referrals";
 import NewEntryPop from "@/components/NewEntryPop";
+import ScoreRing from "@/components/ScoreRing";
 import ShareButtons from "@/components/ShareButtons";
 import CopyLink from "@/components/CopyLink";
 import QrFull from "@/components/QrFull";
@@ -125,11 +126,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
       <NewsCard latest={latestNews("business")} text={newsFor("business").filter((n) => n.d === latestNews("business")).map((n) => n.t).join(", ")} />
 
       {pct < 100 && (
-        <div className="dprog">
-          <span>Η σελίδα σου είναι <b>{pct}%</b> έτοιμη</span>
-          <span className="dprog-bar" aria-hidden><i style={{ width: `${pct}%` }} /></span>
-          {todo[0] && <Link href={todo[0].href}><Icon n="spark" s={15} /> {todo[0].label} <Icon n="chevron" s={14} /></Link>}
-        </div>
+        <section className="dprog">
+          <ScoreRing value={pct} size={64} />
+          <div className="dprog-m">
+            <p className="dprog-t"><b>Φτάσε τη σελίδα σου στο 100%</b> <span className="meta">· {todo.length === 1 ? "λείπει 1 βήμα" : `λείπουν ${todo.length} βήματα`}</span></p>
+            <p className="meta">Μια πλήρης σελίδα, με φωτογραφίες, υπηρεσίες και ωράριο, πείθει περισσότερους οδηγούς να κλείσουν ραντεβού.</p>
+            <div className="dprog-todo">{todo.map((x, i) => (
+              <Link key={x.href + x.label} href={x.href} className={i === 0 ? "btn sm" : "chip"}>{i === 0 ? <Icon n="spark" s={15} /> : <Icon n="plus" s={13} />} {x.label}</Link>
+            ))}</div>
+          </div>
+        </section>
       )}
 
       {biz.status === "pending" && (
@@ -229,8 +235,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
                 </ul>
               </div>
               <ShareButtons url={dl} text={`👋 Γεια! Σου προτείνω το Tutumu, δωρεάν βιβλίο service για το αυτοκίνητό σου: λήξεις ΚΤΕΟ, ασφάλειας και service σε ένα μέρος, με υπενθύμιση. Από ${biz.name}.`} />
-              <div className="dqr-more"><CopyLink url={dl} label="Link για πελάτες" compact /><QrFull svg={qr} title={`Σκάναρε και κράτα δωρεάν το βιβλίο service του αυτοκινήτου σου · ${biz.name}`} label="Μεγάλο QR για τον πάγκο" className="btn ghost sm" /></div>
-              <Link className="dqr-n" href="/epixeirisi/systaseis"><span><Icon n="userplus" s={16} /> {(refs?.drivers12 ?? 0) === 0 ? "Κανένας οδηγός ακόμα από εσένα" : <><b>{refs?.drivers12}</b> {refs?.drivers12 === 1 ? "οδηγός γράφτηκε" : "οδηγοί γράφτηκαν"} από εσένα</>} (12 μήνες)</span><span className="dqr-nl">Συστάσεις <Icon n="chevron" s={14} /></span></Link>
+              <div className="dqr-more"><CopyLink url={dl} label="Link για πελάτες" compact /><QrFull svg={qr} title={`Σκάναρε και κράτα δωρεάν το βιβλίο service του αυτοκινήτου σου · ${biz.name}`} label="Πλήρης οθόνη" icon="qr" className="btn ghost sm" /></div>
+              <Link className="dqr-n" href="/epixeirisi/systaseis"><span><Icon n="userplus" s={16} /> <b>{refs?.drivers12 ?? 0}</b> {(refs?.drivers12 ?? 0) === 1 ? "οδηγός" : "οδηγοί"} μέσω σου · 12 μήνες</span><span className="dqr-nl">Συστάσεις <Icon n="chevron" s={14} /></span></Link>
             </section>
           )}
           {opp && (

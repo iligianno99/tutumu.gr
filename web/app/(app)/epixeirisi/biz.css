@@ -407,9 +407,6 @@ select#capacity{max-width:120px}
 .or-save{display:flex;justify-content:flex-end;margin-top:18px}.or-save .btn{min-width:180px;min-height:44px}
 @media(max-width:560px){.or-save .btn{width:100%}}
 /* Dashboard, draft 2 (owner 31/12/2026): progress bar, KPI row, requests + today, QR and one customer nudge */
-.dprog{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:14px 0 4px;font-size:14px}
-.dprog-bar{flex:1 1 160px;max-width:280px;height:8px;border-radius:9px;background:var(--line);overflow:hidden}.dprog-bar i{display:block;height:100%;background:var(--y);border-radius:9px}
-.dprog a{display:inline-flex;align-items:center;gap:4px;color:light-dark(var(--i),var(--y));font-weight:700;text-decoration:none}
 .dkpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 22px}
 .dk{display:flex;flex-direction:column;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;color:inherit;text-decoration:none;transition:border-color .15s}
 .dk:hover{border-color:var(--y)}.dk svg{color:var(--mut)}.dk b{font-size:28px;line-height:1.1}.dk span{color:var(--mut);font-size:13px;line-height:1.25}
@@ -454,3 +451,9 @@ select#capacity{max-width:120px}
 .dcols .ag-h{align-items:center;margin-bottom:10px}.dcols .ag-h h2{margin:0;align-items:baseline;line-height:1.2}
 .dcols .ag-h h2 svg{align-self:center}.dcols .ag-h h2 small{font-size:14px;line-height:1.2}
 .dcols .ag-h h2 .ag-n,.dcols .ag-h h2 .dot-hot{align-self:center}
+.dqr-n span{white-space:nowrap}.dqr-more .btn{overflow:hidden;text-overflow:ellipsis;padding-left:8px;padding-right:8px}
+/* Page completeness: emphasised card (owner 31/12/2026) */
+.dprog{display:flex;align-items:flex-start;gap:14px;margin:16px 0 4px;padding:14px 16px;border:1.5px solid var(--y);border-radius:18px;background:light-dark(#fffbe8,rgba(255,204,13,.08));flex-wrap:nowrap;font-size:inherit}
+.dprog .ring{flex:none}.dprog-m{min-width:0;flex:1}.dprog-t{margin:0 0 2px;font-size:17px}.dprog-m>.meta{margin:0}
+.dprog-todo{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.dprog-todo .chip{display:inline-flex;align-items:center;gap:4px;text-decoration:none}
+@media(max-width:600px){.dprog{padding:12px}.dprog-t{font-size:15.5px}}
