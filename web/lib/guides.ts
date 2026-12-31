@@ -28,7 +28,7 @@ export const UPCOMING: { title: string; category: Guide["category"]; icon: IconN
   { title: "Πότε λήγει το ΚΤΕΟ και τι ελέγχεται", category: "Προθεσμίες", icon: "badge" },
   { title: "Ανανέωση ασφάλειας: τι κοιτάς πριν πληρώσεις", category: "Προθεσμίες", icon: "shield" },
   { title: "Πόσο κοστίζει ένα service ανά κατηγορία αυτοκινήτου", category: "Κόστη", icon: "euro" },
-  { title: "Κάρτα καυσαερίων: πότε και πόσο", category: "Κόστη", icon: "spark" },
+  { title: "Κάρτα καυσαερίων: πότε και πόσο", category: "Κόστη", icon: "smoke" },
   { title: "Λάστιχα χειμώνα: πίεση, φθορά και πότε αλλάζουν", category: "Συντήρηση", icon: "tyre" },
 ];
 

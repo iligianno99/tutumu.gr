@@ -57,7 +57,7 @@ export const DUE_GROUPS: { key: string; label: string; icon: IconName; kinds: st
   { key: "maint", label: "Συντήρηση", icon: "wrench", kinds: ["service", "oil", "tyres", "battery", "timing_belt", "wipers"] },
 ];
 export const dueGroups = () => DUE_GROUPS.map((g) => ({ ...g, items: g.kinds.map((k) => DUE_KINDS.find((d) => d.kind === k)!).filter(Boolean) }));
-export const DUE_ICON: Record<string, IconName> = { kteo: "badge", insurance: "shield", road_tax: "receipt", service: "wrench", oil: "drop", tyres: "tyre", battery: "bolt", wipers: "drop", emissions: "spark", first_aid: "medkit", fire_ext: "extinguisher", timing_belt: "belt", brake_fluid: "disc", air_filter: "filter", cabin_filter: "filter", fuel_filter: "fuel", spark_plugs: "plug", coolant: "thermo" };
+export const DUE_ICON: Record<string, IconName> = { kteo: "badge", insurance: "shield", road_tax: "receipt", service: "wrench", oil: "oil", tyres: "tyre", battery: "battery", wipers: "wiper", emissions: "smoke", first_aid: "medkit", fire_ext: "extinguisher", timing_belt: "belt", brake_fluid: "disc", air_filter: "filter", cabin_filter: "filter", fuel_filter: "fuel", spark_plugs: "plug", coolant: "thermo" };
 // km of the next service: last service job with km + the car's interval (mirrors next_service_km() in the database).
 export function nextServiceKm(car: Pick<Car, "service_every_km">, jobs: { kind: string; km: number; done_on: string }[]): number | null {
   const last = jobs.filter((j) => j.kind === "service" && j.km > 0).sort((a, b) => b.done_on.localeCompare(a.done_on) || b.km - a.km)[0];
@@ -77,8 +77,8 @@ export const JOB_KINDS: [string, string][] = [
 ];
 // Icon per job kind (business services, service book).
 export const JOB_ICON: Record<string, IconName> = {
-  service: "wrench", oil: "drop", kteo: "badge", insurance: "shield", road_tax: "receipt", tyres: "tyre", battery: "bolt", wipers: "drop", first_aid: "medkit", fire_ext: "extinguisher", timing_belt: "belt", brake_fluid: "disc", air_filter: "filter", cabin_filter: "filter", fuel_filter: "fuel", spark_plugs: "plug", coolant: "thermo",
-  emissions: "spark", brakes: "gauge", diag: "engine", ac: "snow", align: "tyre", body: "car", wash: "drop", detailing: "star",
+  service: "wrench", oil: "oil", kteo: "badge", insurance: "shield", road_tax: "receipt", tyres: "tyre", battery: "battery", wipers: "wiper", first_aid: "medkit", fire_ext: "extinguisher", timing_belt: "belt", brake_fluid: "disc", air_filter: "filter", cabin_filter: "filter", fuel_filter: "fuel", spark_plugs: "plug", coolant: "thermo",
+  emissions: "smoke", brakes: "gauge", diag: "engine", ac: "snow", align: "tyre", body: "car", wash: "drop", detailing: "star",
   audio: "speaker", rental: "key", repair: "wrench", custom: "tag",
 };
 export const jobLabel = (kind: string) => JOB_KINDS.find(([k]) => k === kind)?.[1] ?? kind;

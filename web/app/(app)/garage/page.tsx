@@ -19,7 +19,7 @@ import "../garage.css";
 export const metadata: Metadata = { title: "Γκαράζ" };
 
 const MAIN = ["kteo", "insurance", "road_tax", "emissions"];
-const MISSION_ICON: Record<string, IconName> = { year: "cal", km: "gauge", kteo: "badge", insurance: "shield", road_tax: "receipt", service: "wrench", oil: "drop", tyres: "tyre", photo: "camera", firstjob: "book" };
+const MISSION_ICON: Record<string, IconName> = { year: "cal", km: "gauge", kteo: "badge", insurance: "shield", road_tax: "receipt", service: "wrench", oil: "oil", tyres: "tyre", photo: "camera", firstjob: "book" };
 type Bk = { id: string; starts_at: string; ends_at: string; slot_label: string; status: BookingStatus; car_id: string; businesses: { name: string; slug: string } | null; services: { name: string } | null };
 type Jb = { id: string; kind: string; title: string; done_on: string; cost: number; businesses: { name: string } | null };
 type Pr = { id: string; title: string; description: string; valid_until: string; businesses: { name: string; slug: string } | null };

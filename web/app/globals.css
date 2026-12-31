@@ -329,3 +329,7 @@ footer{border-top:1px solid var(--line);padding:18px max(4vw,16px);color:var(--m
 .bp-add{margin-top:6px}.bp-add summary{cursor:pointer;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:12px;border:1px dashed light-dark(var(--i),rgba(255,255,255,.35));background:light-dark(#f1efff,rgba(255,255,255,.06));color:light-dark(var(--i),#fff);list-style:none}.bp-add summary::-webkit-details-marker{display:none}.bp-add summary svg{color:light-dark(var(--i),var(--y))}.bp-add[open] summary{border-style:solid}
 .bp-add form{display:grid;gap:8px;margin-top:8px}
 .amt-chips{display:flex;gap:8px;margin-top:8px}.amt-chips .chip{flex:1;min-height:38px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}.amt-chips .chip:active{background:var(--i);color:#fff}
+/* booking photos: centred, compact (owner 31/12/2026) */
+.bp-add{margin:14px auto 4px;text-align:center;max-width:380px}.bp-add summary{justify-content:center}
+.bp-add form{justify-items:center}.bp-add .pp{width:100%}.bp-add .pick{min-height:48px;padding:10px 14px;font-size:14px}.bp-add .pp-grid{justify-content:center}
+.bp-add form>.btn{width:auto;min-width:140px;min-height:40px;padding:8px 22px}

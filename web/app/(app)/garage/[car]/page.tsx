@@ -41,7 +41,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const specs: [string, IconName, string][] = [
     ["Κυβικά", "engine", car.cc ? `${car.cc.toLocaleString("el-GR")} cc` : ""],
     ["Ίπποι", "bolt", car.hp ? `${car.hp} hp` : ""],
-    ["Λάδι κινητήρα", "drop", car.oil],
+    ["Λάδι κινητήρα", "oil", car.oil],
     ["Ελαστικά", "tyre", car.tyres],
     ["Πίεση ελαστικών", "gauge", car.tyre_front || car.tyre_rear ? `${car.tyre_front || "—"} / ${car.tyre_rear || "—"} PSI` : ""],
     ["Αριθμός πλαισίου", "badge", car.vin],
