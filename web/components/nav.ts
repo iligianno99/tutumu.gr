@@ -12,7 +12,7 @@ export const BIZ_PAGE: [string, string, IconName][] = [
 // Main menu per role (desktop header, mobile drawer and bottom tab bar).
 export const NAV: Record<Role, NavItem[]> = {
   owner: [
-    { href: "/garage", label: "Γκαράζ", icon: "garage" },
+    { href: "/garage", label: "Γκαράζ", icon: "sportcar" },
     { href: "/rantevou", label: "Ραντεβού", icon: "cal" },
     { href: "/epixeiriseis", label: "Επιχειρήσεις", icon: "store" },
     { href: "/chrisima", label: "Χρήσιμα", icon: "book" },
