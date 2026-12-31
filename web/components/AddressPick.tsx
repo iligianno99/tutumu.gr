@@ -33,7 +33,9 @@ function areaOf(parts: any[]): string {
  * Address with Google suggestions (Greece only). Picking one fills the area by itself, shows a small map with a
  * movable pin and keeps the exact point in lat/lng. Without a key it is the plain address field (owner 31/12/2026).
  */
-export default function AddressPick({ areas, address = "", area = "", lat = null, lng = null, placeholder }: {
+export default function AddressPick({ areas, address = "", area = "", lat = null, lng = null, placeholder, save }: {
+  /** Server action for a «save the location only» button next to the address. */
+  save?: (f: FormData) => void | Promise<void>;
   areas: string[]; address?: string; area?: string; lat?: number | null; lng?: number | null; placeholder?: string;
 }) {
   const [v, setV] = useState(address);
@@ -88,6 +90,7 @@ export default function AddressPick({ areas, address = "", area = "", lat = null
   return (
     <>
       <label htmlFor="address"><Icon n="pin" s={17} /> Διεύθυνση</label>
+      <div className={save ? "ap-row" : undefined}>
       <div className="area-in">
         <input id="address" name="address" value={v} required maxLength={160} placeholder={placeholder ?? "π.χ. Αγ. Παρασκευής 112, Χαλάνδρι"} autoComplete={KEY ? "off" : "street-address"}
           role={KEY ? "combobox" : undefined} aria-expanded={KEY ? open && sug.length > 0 : undefined} aria-autocomplete={KEY ? "list" : undefined}
@@ -109,6 +112,8 @@ export default function AddressPick({ areas, address = "", area = "", lat = null
             <li className="ap-by" aria-hidden>Προτάσεις από Google</li>
           </ul>
         )}
+      </div>
+      {save && <button className="btn ap-save" formAction={save} formNoValidate title="Αποθηκεύει διεύθυνση, περιοχή και σημείο στον χάρτη"><Icon n="check" s={16} /> Αποθήκευση</button>}
       </div>
       {KEY && <p className="meta">Γράψε και διάλεξε τη διεύθυνση από τη λίστα. Η περιοχή συμπληρώνεται μόνη της.</p>}
       {KEY && pt && <div className="ap-map" ref={mapEl} aria-label="Χάρτης: σύρε την πινέζα στο σωστό σημείο" />}

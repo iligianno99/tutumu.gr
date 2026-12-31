@@ -12,7 +12,7 @@ import BizTabs from "@/components/BizTabs";
 import { getAreas } from "@/lib/directory";
 import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
-import { saveDetails } from "../actions";
+import { saveDetails, saveLocation } from "../actions";
 import { redirect } from "next/navigation";
 import "../../garage.css";
 import "../biz.css";
@@ -28,7 +28,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
     <>
       <BizTabs slug={b.slug} />
       <h1>Στοιχεία</h1>
-      {sp.ok && <p className="toast-msg">Τα στοιχεία αποθηκεύτηκαν.</p>}
+      {sp.ok && <p className="toast-msg">{sp.ok === "topothesia" ? "Η τοποθεσία αποθηκεύτηκε." : "Τα στοιχεία αποθηκεύτηκαν."}</p>}
       <Notice error={sp.error} />
       <form action={saveDetails} className="panel biz-f"><Pending />
         <label htmlFor="name"><Icon n="store" s={17} /> Επωνυμία</label>
@@ -57,7 +57,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         </fieldset>
 
         <h2 id="epikoinonia" className="f-sec"><Icon n="pin" s={20} /> Πού βρίσκεσαι και πώς σε βρίσκουν</h2>
-        <AddressPick areas={areas} address={b.address} area={b.area} lat={b.lat} lng={b.lng} placeholder="π.χ. Αγ. Παρασκευής 112, Χαλάνδρι 152 34" />
+        <AddressPick save={saveLocation} areas={areas} address={b.address} area={b.area} lat={b.lat} lng={b.lng} placeholder="π.χ. Αγ. Παρασκευής 112, Χαλάνδρι 152 34" />
         <div className="mob-grp">
           <label htmlFor="mobile"><Icon n="phone" s={17} /> Κινητό</label><input id="mobile" name="mobile" type="tel" inputMode="tel" defaultValue={b.mobile} maxLength={20} placeholder="69…" />
           <p className="mob-q">Απαντάς σε αυτό το κινητό και σε:</p>

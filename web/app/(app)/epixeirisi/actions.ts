@@ -33,6 +33,19 @@ function coords(f: FormData): { lat?: number; lng?: number } {
   return String(f.get("lat") ?? "") && lat >= 34 && lat <= 42 && lng >= 19 && lng <= 30 ? { lat, lng } : {};
 }
 
+// Only the location (address, area, map point), from the button next to the address.
+export async function saveLocation(form: FormData) {
+  const { supabase, biz } = await myBiz();
+  const back = (q: string) => redirect(`/epixeirisi/stoixeia?${q}#epikoinonia`);
+  const address = txt(form, "address", 160), area = txt(form, "area", 60);
+  if (!address || !area) back(`error=${encodeURIComponent("Γράψε διεύθυνση και περιοχή.")}`);
+  if (!validArea(area)) back(`error=${encodeURIComponent("Στην «Περιοχή» γράψε μόνο το όνομα της περιοχής, π.χ. Χαλάνδρι.")}`);
+  const { error } = await supabase.from("businesses").update({ address, area, ...coords(form) }).eq("id", biz.id);
+  if (error) back(`error=${encodeURIComponent("Δεν αποθηκεύτηκε. Δοκίμασε ξανά.")}`);
+  revalidatePath("/epixeiriseis", "layout");
+  back("ok=topothesia");
+}
+
 // ---------- details ----------
 export async function saveDetails(form: FormData) {
   const { supabase, biz } = await myBiz();
