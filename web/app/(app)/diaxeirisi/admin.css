@@ -715,3 +715,7 @@ html:has(.jump){scroll-behavior:smooth}
 .act-help{margin-top:12px}
 @media(max-width:719px){.act-g .ld-qa{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.act-g .ld-qa .btn{font-size:14px;height:42px;padding:0 8px;gap:6px}.act-g .ld-qa .btn svg{width:16px;height:16px}}
 .ld-setnext.ld-skip{grid-template-columns:1fr auto;margin-top:8px}.ld-setnext.ld-skip .btn{grid-column:auto}
+@media(max-width:700px){.isel-l{position:fixed;left:10px;right:10px;top:auto;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;min-width:0;max-width:none;max-height:65vh;z-index:3000;box-shadow:0 -8px 40px rgba(0,0,0,.45)}.isel-l li{padding:11px 10px;white-space:normal}}
+.pl-go{display:flex;gap:8px;align-items:stretch}.pl-go>.btn{flex:1;min-height:44px}
+.pl-clr{flex:none;width:48px;display:grid;place-items:center;border-radius:12px;color:light-dark(#c62828,#ef6b6b);background:color-mix(in srgb,light-dark(#c62828,#ef6b6b) 14%,transparent);border:1px solid color-mix(in srgb,light-dark(#c62828,#ef6b6b) 35%,transparent)}
+.pl-clr:hover{background:color-mix(in srgb,light-dark(#c62828,#ef6b6b) 24%,transparent)}

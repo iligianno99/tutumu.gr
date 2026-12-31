@@ -85,10 +85,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   const pipe: Pipe = PIPES.some(([k]) => k === sp.pipe) ? sp.pipe as Pipe : "sales";
   // Map: coordinates per area name (migration 87) and the areas of businesses already on Tutumu
   const [{ data: gd }, { data: bd }] = view === "pipeline" && pipe === "sales" && vw === "xartis"
-    ? await Promise.all([fetchAll((a, b) => supabase.from("area_geo").select("key, name, lat, lon, shape, shape_name, shape_at").order("key").range(a, b)).then((data) => ({ data })), fetchAll((a, b) => supabase.from("businesses").select("area, name").eq("status", "active").order("id").range(a, b)).then((data) => ({ data }))])
+    ? await Promise.all([fetchAll((a, b) => supabase.from("area_geo").select("key, name, lat, lon, shape, shape_name, shape_at").order("key").range(a, b)).then((data) => ({ data })), fetchAll((a, b) => supabase.from("businesses").select("id, area, name, slug").eq("status", "active").order("id").range(a, b)).then((data) => ({ data }))])
     : [{ data: [] }, { data: [] }];
   const geo = new Map(((gd ?? []) as { key: string; name: string; lat: number | null; lon: number | null; shape: unknown; shape_name: string | null; shape_at: string | null }[]).map((g) => [g.key, g]));
-  const bizAreas = ((bd ?? []) as { area: string | null; name: string }[]).filter((b) => b.area && !/\(test\)/i.test(b.name)).map((b) => b.area!);
+  // Active businesses that no lead is linked to (older sign-ups): counted and listed on the map on top of the leads.
+  const linkedBiz = new Set(all.map((l) => l.business_id).filter(Boolean));
+  const bizOut = ((bd ?? []) as { id: string; area: string | null; name: string; slug: string | null }[]).filter((b) => b.area && !/\(test\)/i.test(b.name) && !linkedBiz.has(b.id));
 
   const nextText = (l: Lead) => `${l.next_action || "Επόμενη ενέργεια"}${l.next_at ? ` · ${l.next_at === now ? "σήμερα" : fmtDate(l.next_at)}` : ""}`;
   const nextTone = (l: Lead) => (l.next_at && l.next_at < now ? "late" : l.next_at === now ? "today" : "");
@@ -452,7 +454,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
             <div className={typ ? "set" : ""}><span>Τύπος</span><IconSelect name="typ" value={typ} opts={typeOpts} icon="store" /></div>
             <label className={pl ? "set" : ""}><span>Ανταγωνιστής</span><i><Icon n="flag" s={16} /><select name="pl" defaultValue={pl}><option value="">Αδιάφορο</option><option value="any">Σε οποιονδήποτε</option>{PLATFORMS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></i></label>
           </div>
-          <button className="btn sm pl-go"><Icon n="funnel" s={16} /> Εφαρμογή</button>
+          <div className="pl-go">
+            <button className="btn sm"><Icon n="funnel" s={16} /> Εφαρμογή</button>
+            {active.length || q ? <Link className="pl-clr" href={vw === "pinakas" ? "/diaxeirisi/leads" : `/diaxeirisi/leads?vw=${vw}`} aria-label="Εκκαθάριση φίλτρων" title="Εκκαθάριση φίλτρων"><Icon n="x" s={20} /></Link> : null}
+          </div>
         </form>
         {active.length ? (
           <div className="chips crm-chips pl-on">
@@ -576,8 +581,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   function SalesMap({ rows, href }: { rows: Lead[]; href: (o?: Record<string, string>) => string }) {
     const by = new Map<string, Lead[]>();
     for (const l of rows) { const k = areaKey(l.area); if (k) (by.get(k) ?? by.set(k, []).get(k)!).push(l); }
-    const bizBy = new Map<string, number>();
-    for (const b of bizAreas) { const k = areaKey(b); if (k) bizBy.set(k, (bizBy.get(k) ?? 0) + 1); }
+    const bizBy = new Map<string, typeof bizOut>();
+    for (const b of bizOut) { const k = areaKey(b.area); if (k) (bizBy.get(k) ?? bizBy.set(k, []).get(k)!).push(b); }
     const filtered = Object.values({ q: sp.q, stadio: sp.stadio, th: sp.th, pl: sp.pl, typ: sp.typ }).some(Boolean);
     const keys = new Set([...by.keys(), ...(filtered ? [] : bizBy.keys())]);
     const list = [...keys].map((k) => {
@@ -587,11 +592,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
       return {
         key: k, name: gg?.name ?? ls[0]?.area?.trim() ?? k, lat: gg?.lat ?? null, lon: gg?.lon ?? null, total: ls.length, ls,
         pool: c(isPool), leads: c((l) => !isPool(l)), work: c((l) => l.stage === "attempt" || l.stage === "contacted"), onT: c((l) => l.stage === "signed" || l.stage === "active"),
-        paying: c((l) => l.stage === "paying"), lost: c((l) => l.stage === "lost"), biz: bizBy.get(k) ?? 0, won: 0, den: 0,
+        paying: c((l) => l.stage === "paying"), lost: c((l) => l.stage === "lost"), biz: bizBy.get(k)?.length ?? 0, bl: bizBy.get(k) ?? [], won: 0, den: 0,
       };
     }).map((a) => {
       // On Tutumu = signed/active/paying leads; active businesses that are not leads (older sign-ups) count on top.
-      const inLeads = a.onT + a.paying, extra = Math.max(0, a.biz - inLeads);
+      const inLeads = a.onT + a.paying, extra = a.biz;
       return { ...a, won: inLeads + extra, den: a.total + extra };
     }).sort((a, b) => b.den - a.den || b.won - a.won);
     // One boundary is drawn once: when two areas fall in the same one (Κυψέλη and Αθήνα in «Δήμος Αθηναίων»), the area whose name it carries keeps it.
@@ -606,7 +611,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     const onMap = list.filter((a) => a.lat !== null && a.lon !== null).map((a) => ({
       key: a.key, name: a.name, lat: a.lat!, lon: a.lon!, shape: shapeOf(a.key), total: a.total, pool: a.pool, leads: a.leads, work: a.work, onT: a.onT, paying: a.paying, lost: a.lost, biz: a.biz, won: a.won, den: a.den,
       list: [...a.ls].sort((x, y) => onRank(x) - onRank(y) || x.name.localeCompare(y.name, "el")).slice(0, 25)
-        .map((l) => ({ id: l.id, name: l.name, stage: isPool(l) ? "Βάση" : STAGE_L[l.stage], on: ["signed", "active", "paying"].includes(l.stage) })),
+        .map((l) => ({ id: l.id, name: l.name, stage: isPool(l) ? "Βάση" : STAGE_L[l.stage], on: ["signed", "active", "paying"].includes(l.stage) }))
+        .concat(a.bl.map((b) => ({ id: "", href: b.slug ? `/epixeiriseis/${b.slug}` : "/diaxeirisi/epixeiriseis", name: b.name, stage: "Στο Tutumu (όχι lead)", on: true }))),
     }));
     const missing = list.filter((a) => !geo.has(a.key));
     const noShape = list.filter((a) => a.lat !== null && !geo.get(a.key)?.shape_at);
