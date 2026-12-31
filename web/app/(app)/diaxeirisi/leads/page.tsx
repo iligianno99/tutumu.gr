@@ -25,6 +25,7 @@ import { PAY_COLS, PAY_STATE, payName, payState, type Payment } from "@/lib/paym
 import { DEAL_COLS, DEAL_PRODUCTS, DEAL_STAGES, HEALTH, PIPES, dealAmount, net, perL, yearly, type SubItem, dealName, dealStageL, healthAction, isDealOpen, type Deal, type Health, type Pipe } from "@/lib/deals";
 import Playbooks from "./Playbooks";
 import AreaMap from "./AreaMap";
+import GetForm from "@/components/GetForm";
 import IconSelect, { type IconOpt } from "./IconSelect";
 import { typeByName } from "@/lib/biz";
 import { locateAreas } from "./mapActions";
@@ -443,7 +444,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
             <Link key={k} href={href({ vw: k === "pinakas" ? "" : k })} className={vw === k ? "on" : ""} aria-current={vw === k ? "page" : undefined}><Icon n={ic} s={16} /> {t}</Link>
           ))}
         </nav>
-        <form key={JSON.stringify(F) + q + vw} className="pl-filters" action="/diaxeirisi/leads">
+        <GetForm key={JSON.stringify(F) + q + vw} className="pl-filters" action="/diaxeirisi/leads">
           {vw !== "pinakas" ? <input type="hidden" name="vw" value={vw} /> : null}
           {vw === "lista" && gr ? <input type="hidden" name="gr" value={gr} /> : null}
           <div className="pl-q"><label className="sr-only" htmlFor="q">Αναζήτηση</label><Icon n="search" s={18} /><input id="q" name="q" type="search" defaultValue={q} placeholder="Όνομα, περιοχή, τηλέφωνο, email" /></div>
@@ -458,7 +459,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
             <button className="btn sm"><Icon n="funnel" s={16} /> Εφαρμογή</button>
             {<Link className={`pl-clr${active.length || q ? "" : " off"}`} href={vw === "pinakas" ? "/diaxeirisi/leads" : `/diaxeirisi/leads?vw=${vw}`} aria-label="Εκκαθάριση φίλτρων" title="Εκκαθάριση φίλτρων"><Icon n="x" s={20} /></Link>}
           </div>
-        </form>
+        </GetForm>
         {active.length ? (
           <div className="chips crm-chips pl-on">
             {active.map((k) => <Link key={k} className="chip on" href={href({ [k]: "" })} aria-label={`Αφαίρεση φίλτρου ${chipL[k]}`}>{chipL[k]} <Icon n="x" s={13} /></Link>)}

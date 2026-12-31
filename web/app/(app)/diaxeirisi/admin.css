@@ -725,3 +725,4 @@ html:has(.jump){scroll-behavior:smooth}
 .lb-pool{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}
 .lb-pool>svg{flex:none;color:var(--mut)}.lb-pool>span:nth-child(2){display:grid;min-width:0}.lb-pool small{color:var(--mut);font-size:13px}
 .lb-pool-go{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-weight:700;color:light-dark(var(--i),var(--y));white-space:nowrap}
+.pl-filters.busy .pl-go>.btn{opacity:.7;pointer-events:none}
