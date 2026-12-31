@@ -209,8 +209,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
                 </ul>
               </div>
               <ShareButtons url={dl} text={`👋 Γεια! Σου προτείνω το Tutumu, δωρεάν βιβλίο service για το αυτοκίνητό σου: λήξεις ΚΤΕΟ, ασφάλειας και service σε ένα μέρος, με υπενθύμιση. Από ${biz.name}.`} />
-              <div className="dqr-more"><CopyLink url={dl} label="Link για πελάτες" /><QrFull svg={qr} title={`Σκάναρε και κράτα δωρεάν το βιβλίο service του αυτοκινήτου σου · ${biz.name}`} /></div>
-              <Link className="dqr-n" href="/epixeirisi/systaseis"><Icon n="userplus" s={16} /> Μέσω σου γράφτηκαν <b>{refs?.drivers12 ?? 0}</b> {(refs?.drivers12 ?? 0) === 1 ? "οδηγός" : "οδηγοί"} (12 μήνες) <Icon n="chevron" s={14} /></Link>
+              <div className="dqr-more"><CopyLink url={dl} label="Link για πελάτες" compact /><QrFull svg={qr} title={`Σκάναρε και κράτα δωρεάν το βιβλίο service του αυτοκινήτου σου · ${biz.name}`} label="Μεγάλο QR για τον πάγκο" className="btn ghost sm" /></div>
+              <Link className="dqr-n" href="/epixeirisi/systaseis"><span><Icon n="userplus" s={16} /> {(refs?.drivers12 ?? 0) === 0 ? "Κανένας οδηγός ακόμα από εσένα" : <><b>{refs?.drivers12}</b> {refs?.drivers12 === 1 ? "οδηγός γράφτηκε" : "οδηγοί γράφτηκαν"} από εσένα</>} (12 μήνες)</span><span className="dqr-nl">Συστάσεις <Icon n="chevron" s={14} /></span></Link>
             </section>
           )}
           {opp && (

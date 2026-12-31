@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import Icon from "@/components/Icon";
 
 // A button that opens a QR code full screen (to show at the counter or screenshot), with a close button.
-export default function QrFull({ svg, title }: { svg: string; title: string }) {
+export default function QrFull({ svg, title, label = "Δείξε το QR σε πλήρη οθόνη", className = "btn ghost qr-open" }: { svg: string; title: string; label?: string; className?: string }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!open) return;
@@ -15,7 +15,7 @@ export default function QrFull({ svg, title }: { svg: string; title: string }) {
   }, [open]);
   return (
     <>
-      <button type="button" className="btn ghost qr-open" onClick={() => setOpen(true)}><Icon n="qr" s={18} /> Δείξε το QR σε πλήρη οθόνη</button>
+      <button type="button" className={className} onClick={() => setOpen(true)}><Icon n="expand" s={16} /> {label}</button>
       {open && createPortal(
         <div className="qr-full" role="dialog" aria-modal="true" aria-label={title} onClick={() => setOpen(false)}>
           <button type="button" className="qr-x" aria-label="Κλείσιμο" onClick={() => setOpen(false)}><Icon n="x" s={26} /></button>

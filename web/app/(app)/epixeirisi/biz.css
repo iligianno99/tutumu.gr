@@ -434,11 +434,12 @@ select#capacity{max-width:120px}
 .dqr-lead{margin:0 0 10px}.dqr-box{display:flex;gap:12px;align-items:flex-start}
 .dqr-img{flex:none;width:104px;height:104px;padding:7px;background:#fff;border-radius:12px}.dqr-img svg{display:block;width:100%;height:100%}
 .dqr ul{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:13.5px}.dqr li{display:flex;gap:7px;align-items:flex-start}.dqr li svg{flex:none;color:var(--y);margin-top:2px}
-.dqr .share-btns{margin:12px 0 8px}.dqr-more{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.dqr-more>*{flex:1 1 140px}
-.dqr-n{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;color:var(--mut);text-decoration:none}.dqr-n:hover{color:inherit}
+.dqr .share-btns{margin:12px 0 8px}.dqr-more{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dqr-more .btn{width:100%;justify-content:center;margin:0;min-height:40px;white-space:nowrap}
+.dqr-n{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--mut);text-decoration:none}.dqr-n span{display:inline-flex;align-items:center;gap:6px}.dqr-nl{color:light-dark(var(--i),var(--y));font-weight:700}.dqr-n:hover .dqr-nl{text-decoration:underline}
 .dopp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
 .dopp-t{display:flex;gap:8px;align-items:flex-start;margin:0 0 4px}.dopp-t svg{flex:none;color:var(--y);margin-top:2px}
 .dopp-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 @media(max-width:899px){.dcols{grid-template-columns:1fr}}
 @media(max-width:600px){.dkpis{gap:6px;margin:12px 0 18px}.dk{padding:9px 6px;align-items:center;text-align:center;border-radius:12px}.dk svg{display:none}.dk b{font-size:22px}.dk span{font-size:11px}
   .dtoday li{grid-template-columns:62px minmax(0,1fr)}.dt-act{grid-column:1/-1;justify-content:stretch}.dt-act>*{flex:1}.dt-act .btn{width:100%;justify-content:center}.dqr-img{width:88px;height:88px}}
+@media(max-width:380px){.dqr-more{grid-template-columns:1fr}}
