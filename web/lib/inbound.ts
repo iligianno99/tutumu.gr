@@ -17,3 +17,12 @@ export async function inboundHook(): Promise<{ ok: boolean; id?: number; error?:
   return h ? { ok: true, id: h.id } : { ok: false };
 }
 
+
+/** The transactional SMS webhook (delivery reports) Brevo has for /api/sms/<secret>, if any. */
+export async function smsHook(): Promise<{ ok: boolean; error?: string }> {
+  if (!process.env.BREVO_API_KEY) return { ok: false, error: "Λείπει το BREVO_API_KEY." };
+  const r = await brevo("/webhooks?type=transactional");
+  if (!r.ok) return { ok: false, error: `Brevo ${r.status}` };
+  const j = (await r.json()) as { webhooks?: { url?: string }[] };
+  return { ok: (j.webhooks ?? []).some((w) => w.url?.startsWith(`${INBOUND_BASE}/api/sms/`)) };
+}

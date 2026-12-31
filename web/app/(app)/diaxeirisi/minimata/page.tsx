@@ -6,6 +6,7 @@ import { fmtDate } from "@/lib/cars";
 import { AUDIENCES, fill, TPL_COLS, type Tpl } from "@/lib/emailTemplates";
 import Log, { type LogData, type SmsInfo } from "./Log";
 import Outreach from "./Outreach";
+import { smsHook } from "@/lib/inbound";
 import Sms, { type SmsPerson, type SmsRow } from "./Sms";
 import Notice from "@/components/Notice";
 import { liveGuides } from "@/lib/guides";
@@ -40,17 +41,18 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ v
     );
   }
   if (view === "sms") {
-    const [{ data: st }, { data: rows }, { data: people }] = await Promise.all([
+    const [{ data: st }, { data: rows }, { data: people }, hook] = await Promise.all([
       supabase.from("sms_settings").select("mode").maybeSingle(),
-      supabase.from("sms_log").select("id, created_at, name, tpl, phone, body, status, reason, sent_at, clicked_at").gte("created_at", new Date(Date.now() - 30 * 864e5).toISOString()).order("created_at", { ascending: false }).limit(300),
+      supabase.from("sms_log").select("id, created_at, name, tpl, phone, body, status, reason, sent_at, clicked_at, delivery, retry_of").gte("created_at", new Date(Date.now() - 30 * 864e5).toISOString()).order("created_at", { ascending: false }).limit(300),
       supabase.rpc("admin_sms_people"),
+      smsHook(),
     ]);
     return (
       <>
         <h1>Μηνύματα</h1>
         {tabs}
-        <Notice error={sp.error} info={sp.ok === "mode" ? "Αποθηκεύτηκε." : undefined} />
-        <Sms mode={(st?.mode as string) ?? "off"} rows={(rows ?? []) as SmsRow[]} tpls={all} people={(people ?? []) as SmsPerson[]} />
+        <Notice error={sp.error} info={sp.ok === "mode" ? "Αποθηκεύτηκε." : sp.ok === "hook" ? "Οι αναφορές παράδοσης SMS είναι ενεργές." : undefined} />
+        <Sms hook={hook} mode={(st?.mode as string) ?? "off"} rows={(rows ?? []) as SmsRow[]} tpls={all} people={(people ?? []) as SmsPerson[]} />
       </>
     );
   }

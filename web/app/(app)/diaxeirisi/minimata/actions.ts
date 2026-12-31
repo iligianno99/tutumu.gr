@@ -5,6 +5,7 @@ import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { sendEmail } from "@/lib/mail";
 import { SITE } from "@/lib/site";
+import { brevo, INBOUND_BASE, smsHook } from "@/lib/inbound";
 import { emailHtml, fill, footerOf, TPL_COLS, unknownVars, type Tpl } from "@/lib/emailTemplates";
 
 const txt = (f: FormData, k: string, max: number) => String(f.get(k) ?? "").replace(/\r\n/g, "\n").trim().slice(0, max);
@@ -69,4 +70,18 @@ export async function saveSmsMode(form: FormData) {
   const { error } = await supabase.from("sms_settings").update({ mode, updated_at: new Date().toISOString() }).eq("id", true);
   revalidatePath("/diaxeirisi/minimata");
   redirect(`/diaxeirisi/minimata?v=sms${error ? `&error=${encodeURIComponent("Δεν αποθηκεύτηκε.")}` : "&ok=mode"}`);
+}
+
+// Registers Brevo's SMS delivery webhook (migration 140): delivered / soft / hard bounce into sms_log, one retry on soft bounce.
+export async function setupSmsHook() {
+  await requireRole("admin");
+  const back = "/diaxeirisi/minimata?v=sms";
+  const supabase = await createClient();
+  const { data: secret, error } = await supabase.rpc("crm_inbound_secret");
+  if (error || !secret) redirect(`${back}&error=${encodeURIComponent("Δεν βρέθηκε ο κωδικός στη βάση.")}`);
+  const cur = await smsHook();
+  if (cur.ok) redirect(`${back}&ok=hook`);
+  const r = await brevo("/webhooks", { method: "POST", body: JSON.stringify({ type: "transactional", channel: "sms", events: ["delivered", "softBounce", "hardBounce", "reject", "blacklisted", "skip"], url: `${INBOUND_BASE}/api/sms/${secret}`, description: "Tutumu: SMS delivery reports" }) });
+  if (!r.ok) redirect(`${back}&error=${encodeURIComponent(`Το Brevo δεν το δέχτηκε (${r.status}): ${(await r.text()).slice(0, 200)}`)}`);
+  redirect(`${back}&ok=hook`);
 }
