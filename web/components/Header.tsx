@@ -9,7 +9,7 @@ import TabBar from "@/components/TabBar";
 import { BIZ_CTA, NAV, PUBLIC_NAV } from "@/components/nav";
 import { createClient } from "@/lib/supabase/server";
 import Pending from "@/components/Pending";
-import NewsBtn from "@/components/NewsBtn";
+import UserMenu from "@/components/UserMenu";
 import { latestNews } from "@/lib/whatsnew";
 
 const ROLE = { owner: "Οδηγός", business: "Επιχείρηση", admin: "Διαχειριστής" } as const;
@@ -23,7 +23,14 @@ export default async function Header() {
     const { count } = await supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", p.id).is("read_at", null);
     unread = count ?? 0;
   }
-  const news = p && p.role !== "admin" && <NewsBtn latest={latestNews(p.role === "business" ? "business" : "owner")} />;
+  const latest = p && p.role !== "admin" ? latestNews(p.role === "business" ? "business" : "owner") : "";
+  // Tab bar (phones): the role's main items; the rest go in the avatar menu.
+  const tabs = p ? (() => { const t = NAV[p.role].filter((i) => !i.noTab && i.href !== "/logariasmos"); return t.slice(0, 5); })() : [];
+  const extra = (on: (i: (typeof nav)[number]) => boolean) => nav.filter((i) => i.href !== "/logariasmos" && i.href !== "/ti-neo" && on(i));
+  const out = <form action={signOut}><Pending /><button className="um-x"><Icon n="logout" s={19} /> Αποσύνδεση</button></form>;
+  const menu = (links: typeof nav) => p && <UserMenu name={p.name || p.email || ""} role={ROLE[p.role]} links={links} latest={latest} signOut={out} />;
+  const cta = p?.role === "owner" ? <Link className="hd-cta" href="/epixeiriseis"><Icon n="cal" s={18} /> Κλείσε ραντεβού</Link>
+    : p?.role === "business" ? <Link className="hd-cta" href="/epixeirisi/rantevou?nea=1"><Icon n="plus" s={18} /> Νέα καταχώριση</Link> : null;
   const bell = p && (
     <Link className="ibtn" href="/eidopoiiseis" aria-label={unread ? `Ειδοποιήσεις, ${unread} νέες` : "Ειδοποιήσεις"}>
       <Icon n="bell" />{unread > 0 && <span className="badge-n">{unread > 9 ? "9+" : unread}</span>}
@@ -54,10 +61,9 @@ export default async function Header() {
         <div className="who desk">
           {p ? (
             <>
-              {news}
+              {cta}
               {bell}
-              <Link className="ibtn" href="/logariasmos" aria-label="Λογαριασμός" title="Λογαριασμός"><Icon n="user" /></Link>
-              <form action={signOut}><Pending /><button className="ibtn" aria-label="Έξοδος" title="Έξοδος"><Icon n="logout" /></button></form>
+              {menu([])}
             </>
           ) : (
             <>
@@ -68,13 +74,14 @@ export default async function Header() {
           )}
         </div>
         <div className="mob">
-          {news}
           {bell}
-          {!p && <Link className="ibtn" href="/eisodos" aria-label="Είσοδος"><Icon n="user" /></Link>}
-          <MobileMenu items={nav} title={p ? "Μενού" : "Tutumu"} footer={footer} />
+          {p ? menu(extra((i) => !tabs.some((t) => t.href === i.href))) : <>
+            <Link className="ibtn" href="/eisodos" aria-label="Είσοδος"><Icon n="user" /></Link>
+            <MobileMenu items={nav} title="Tutumu" footer={footer} />
+          </>}
         </div>
       </header>
-      {p && (() => { const t = NAV[p.role].filter((i) => !i.noTab); return <TabBar items={t.length > 5 ? t.filter((i) => i.href !== "/logariasmos").slice(0, 5) : t} />; })()}
+      {p && <TabBar items={tabs} />}
     </>
   );
 }
