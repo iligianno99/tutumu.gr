@@ -19,6 +19,7 @@ const FILTERS: [string, string, (c: Customer, t: string) => boolean][] = [
   ["", "Όλοι", () => true],
   ["epomeno", "Με επόμενο ραντεβού", (c) => c.upcoming > 0],
   ["neoi", "Νέοι (30 μέρες)", (c, t) => c.first >= addDays(t, -30)],
+  ["30meres", "Χωρίς επίσκεψη 30+ μέρες", (c, t) => !c.upcoming && !!c.last && c.last < addDays(t, -30)],
   ["anenergoi", "Χωρίς επίσκεψη 6+ μήνες", (c, t) => !c.upcoming && !!c.last && c.last < addDays(t, -182)],
   ["den-irthan", "Δεν ήρθαν", (c) => c.noShow > 0],
   ["prosklisi", "Χωρίς λογαριασμό", (c) => c.invite],

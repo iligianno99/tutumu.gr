@@ -3,10 +3,9 @@ import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { getMyBusiness } from "@/lib/business";
 import { bizChecklist, bizImg } from "@/lib/biz";
-import Icon from "@/components/Icon";
+import Icon, { type IconName } from "@/components/Icon";
 import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
-import ScoreRing from "@/components/ScoreRing";
 import DriverTrust from "@/components/DriverTrust";
 import { getTrust } from "@/lib/customers";
 import BizStats from "@/components/BizStats";
@@ -16,6 +15,14 @@ import { JOB_ICON, today } from "@/lib/cars";
 import { setBookingStatus } from "./actions";
 import type { Referrals } from "@/lib/referrals";
 import NewEntryPop from "@/components/NewEntryPop";
+import ShareButtons from "@/components/ShareButtons";
+import CopyLink from "@/components/CopyLink";
+import QrFull from "@/components/QrFull";
+import { qrSvg } from "@/lib/qr";
+import { SITE } from "@/lib/site";
+import { signupLink } from "@/lib/referrals";
+import { listCustomers } from "@/lib/customers";
+import { bizOpp } from "@/lib/bizOpps";
 import NewsCard from "@/components/NewsCard";
 import { latestNews, newsFor } from "@/lib/whatsnew";
 import { loadBookingPhotos } from "@/lib/bookingPhotos";
@@ -61,11 +68,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const approved = all.filter((b) => b.status === "approved");
   const todays = approved.filter((b) => athens(b.starts_at).ymd === t);
   const next = approved.filter((b) => { const d = athens(b.starts_at).ymd; return d > t && d <= last; });
-  const later = approved.filter((b) => athens(b.starts_at).ymd > last).length;
-  const byDay = next.reduce<Record<string, Row[]>>((m, b) => { (m[athens(b.starts_at).ymd] ??= []).push(b); return m; }, {});
   const live = biz.status === "active";
   const bkPhotos = await loadBookingPhotos(supabase, all.map((b) => b.id));
-  const trust = await getTrust(requests.slice(0, 3).map((b) => (b.invites ? null : b.owner_id)));
+  const [trust, customers] = await Promise.all([getTrust(requests.slice(0, 3).map((b) => (b.invites ? null : b.owner_id))), listCustomers(biz.id)]);
+  const newCust = customers.filter((c) => c.first && c.first >= addDays(t, -30)).length;
+  const opp = live ? bizOpp(biz.types, customers, t) : null;
+  const dl = refs ? signupLink(SITE, refs.code) : "";
+  const qr = dl ? await qrSvg(dl) : "";
+  const stOf = (b: Row): [string, IconName, string] => b.ready_at ? ["Έτοιμο για παραλαβή", "key", "rd"] : b.ends_at < now ? ["Πέρασε η ώρα", "clock", "late"] : b.starts_at <= now ? ["Τώρα", "wrench", "now"] : ["Επιβεβαιωμένο", "check", "ok"];
 
   const act = (b: Row, status: string, label: React.ReactNode, cls = "btn ghost sm") => (
     <form action={setBookingStatus}><Pending />
@@ -76,7 +86,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const phone = (b: Row) => b.profiles?.phone || b.invites?.phone || "";
   const car = (b: Row) => b.cars ? `${b.cars.brand} ${b.cars.model} · ${b.cars.plate}` : b.invites ? `${b.invites.brand} ${b.invites.model} · ${b.invites.plate}` : "";
   const cust = (b: Row) => b.invites ? `/epixeirisi/pelates/i-${b.invites.id}` : b.owner_id ? `/epixeirisi/pelates/${b.owner_id}` : null;
-  const time = (b: Row) => b.slot_label ? <><b>{b.slot_label}</b><small>{minText(athens(b.starts_at).min)}–{minText(athens(b.ends_at).min)}</small></> : <><b>{minText(athens(b.starts_at).min)}</b><small>έως {minText(athens(b.ends_at).min)}</small></>;
   const body = (b: Row) => {
     const c = cust(b);
     return (
@@ -96,6 +105,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   };
   const tel = (b: Row) => phone(b) ? <a className="btn ghost sm" href={`tel:${phone(b)}`} aria-label={`Κλήση ${who(b)}`}><Icon n="phone" s={16} /> Κλήση</a> : null;
 
+  const kpi = (n: React.ReactNode, l: string, href: string, ic: IconName, hot = false) => (
+    <Link href={href} className={`dk${hot ? " hot" : ""}`}><Icon n={ic} s={18} /><b>{n}</b><span>{l}</span></Link>
+  );
+
   return (
     <>
       <div className="biz-head">
@@ -109,16 +122,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
       <NewsCard latest={latestNews("business")} text={newsFor("business").filter((n) => n.d === latestNews("business")).map((n) => n.t).join(", ")} />
 
       {pct < 100 && (
-        <section className="biz-done">
-          <ScoreRing value={pct} size={72} />
-          <div>
-            <h2>Η σελίδα σου είναι {pct}% έτοιμη</h2>
-            <p className="meta">Οι σελίδες με φωτογραφίες, υπηρεσίες και τιμές παίρνουν πολύ περισσότερες κλήσεις.</p>
-          </div>
-          <ul className="missions">{todo.map((x) => (
-            <li key={x.key}><Link href={x.href}><Icon n="spark" s={16} /><span className="m-t">{x.label}</span><Icon n="chevron" s={16} /></Link></li>
-          ))}</ul>
-        </section>
+        <div className="dprog">
+          <span>Η σελίδα σου είναι <b>{pct}%</b> έτοιμη</span>
+          <span className="dprog-bar" aria-hidden><i style={{ width: `${pct}%` }} /></span>
+          {todo[0] && <Link href={todo[0].href}><Icon n="spark" s={15} /> {todo[0].label} <Icon n="chevron" s={14} /></Link>}
+        </div>
       )}
 
       {biz.status === "pending" && (
@@ -132,59 +140,88 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
       {sp.ok && OK[sp.ok] && <p className="toast-msg">{OK[sp.ok]}</p>}
       <Notice error={sp.error} />
 
-      <section className="ag">
-        <div className="ag-h"><h2>Αιτήματα ραντεβού{requests.length ? <span className="ag-n hot">{requests.length}</span> : null}</h2>
-          {requests.length > 3 && <Link href="/epixeirisi/rantevou?katastasi=nea">Όλα</Link>}</div>
-        {requests.length ? (
-          <ul className="ag-list">{requests.slice(0, 3).map((b) => (
-            <li key={b.id} className="ag-req">
-              <div className="ag-when">{bookingWhen(b)}</div>
-              {body(b)}
-              <div className="ag-act">{act(b, "approved", <><Icon n="check" s={16} /> Αποδοχή</>, "btn sm ok")}{act(b, "cancelled", <><Icon n="x" s={16} /> Απόρριψη</>, "btn sm no")}{tel(b)}</div>
-            </li>
-          ))}</ul>
-        ) : <p className="ag-empty"><Icon n="check" s={18} /> Κανένα αίτημα σε αναμονή.</p>}
-      </section>
-
-      <section className="ag">
-        <div className="ag-h"><h2>Σήμερα <small className="meta">{dayLong(t)}</small></h2></div>
-        {todays.length ? (
-          <ul className="ag-list">{todays.map((b) => (
-            <li key={b.id} className={b.ends_at < now ? "past" : undefined}>
-              <div className="ag-t">{time(b)}</div>
-              {body(b)}
-              <div className="ag-act">
-                <Link className="btn sm ok" href={`/epixeirisi/rantevou?katastasi=epomena&oloklirosi=${b.id}`} scroll={false}><Icon n="check" s={16} /> Ολοκλήρωση</Link>
-                {canReady(b, now) && act(b, "ready", <><Icon n="key" s={16} /> Έτοιμο</>, "btn sm ghost bkc-r")}
-                {b.ready_at ? <span className="bk-st ready">Έτοιμο για παραλαβή</span> : b.ends_at < now ? act(b, "no_show", "Δεν ήρθε", "btn sm warn") : tel(b)}
-              </div>
-            </li>
-          ))}</ul>
-        ) : <p className="ag-empty"><Icon n="cal" s={18} /> Κανένα ραντεβού σήμερα.</p>}
-      </section>
-
-      <section className="ag">
-        <div className="ag-h"><h2>Επόμενες {DAYS} μέρες{next.length ? <span className="ag-n">{next.length}</span> : null}</h2>
-          {(next.length > 0 || later > 0) && <Link href="/epixeirisi/rantevou?katastasi=epomena">Όλα τα επόμενα</Link>}</div>
-        {next.length ? Object.entries(byDay).map(([d, bs]) => (
-          <div key={d} className="ag-day">
-            <h3>{d === addDays(t, 1) ? `Αύριο, ${dayLong(d)}` : dayLong(d)}</h3>
-            <ul className="ag-list">{bs.map((b) => (
-              <li key={b.id}><div className="ag-t">{time(b)}</div>{body(b)}<div className="ag-act">{tel(b)}</div></li>
-            ))}</ul>
-          </div>
-        )) : <p className="ag-empty"><Icon n="cal" s={18} /> Κανένα ραντεβού τις επόμενες {DAYS} μέρες{later ? `. Έχεις ${later} αργότερα.` : "."}</p>}
-        {!live && <p className="meta">Οι οδηγοί κλείνουν ραντεβού μόλις εγκριθεί η σελίδα σου.</p>}
-      </section>
-
-      <div className="biz-quick">
-        <Link className="btn ghost" href={`/epixeiriseis/${biz.slug}`}><Icon n="store" s={22} /> {live ? "Δες τη σελίδα σου" : "Προεπισκόπηση"}</Link>
-        <Link className="btn ghost" href="/epixeirisi/stoixeia"><Icon n="edit" s={22} /> Επεξεργασία</Link>
+      <div className="dkpis">
+        {kpi(requests.length, "Αιτήματα για απάντηση", "/epixeirisi/rantevou?katastasi=nea", "bell", requests.length > 0)}
+        {kpi(todays.length, "Ραντεβού σήμερα", "/epixeirisi/rantevou?katastasi=imerologio", "cal")}
+        {kpi(next.length, `Επόμενες ${DAYS} μέρες`, "/epixeirisi/rantevou?katastasi=epomena", "clock")}
+        {kpi(newCust ? `+${newCust}` : 0, "Νέοι πελάτες (30 μέρες)", "/epixeirisi/pelates?f=neoi", "userplus")}
       </div>
 
-      <Link className="ref-card" href="/epixeirisi/systaseis"><Icon n="userplus" s={26} />
-        <div><b>Συστάσεις</b><span className="meta">{refs ? `Έφερες ${refs.drivers12} ${refs.drivers12 === 1 ? "οδηγό" : "οδηγούς"} και ${refs.biz12} ${refs.biz12 === 1 ? "επιχείρηση" : "επιχειρήσεις"} · ` : ""}Μοιράσου το link σου με πελάτες και επιχειρήσεις</span></div>
-        <Icon n="chevron" s={20} /></Link>
+      <div className="dcols">
+        <div>
+          <section className="ag">
+            <div className="ag-h"><h2>{requests.length > 0 && <span className="dot-hot" aria-hidden />}<Icon n="bell" s={20} /> Αιτήματα ραντεβού{requests.length ? <span className="ag-n hot">{requests.length}</span> : null}</h2>
+              {requests.length > 3 && <Link href="/epixeirisi/rantevou?katastasi=nea">Όλα <Icon n="chevron" s={14} /></Link>}</div>
+            {requests.length ? (
+              <ul className="ag-list">{requests.slice(0, 3).map((b) => (
+                <li key={b.id} className="ag-req">
+                  <div className="ag-when">{bookingWhen(b)}</div>
+                  {body(b)}
+                  <div className="ag-act">{act(b, "approved", <><Icon n="check" s={16} /> Αποδοχή</>, "btn sm ok")}{act(b, "cancelled", <><Icon n="x" s={16} /> Απόρριψη</>, "btn sm no")}{tel(b)}</div>
+                </li>
+              ))}</ul>
+            ) : <p className="ag-empty"><Icon n="check" s={18} /> Κανένα αίτημα σε αναμονή.</p>}
+          </section>
+
+          <section className="ag">
+            <div className="ag-h"><h2><Icon n="cal" s={20} /> Σήμερα <small className="meta">{dayLong(t)}</small></h2>
+              <Link href="/epixeirisi/rantevou?katastasi=imerologio">Ημερολόγιο <Icon n="chevron" s={14} /></Link></div>
+            {todays.length ? (
+              <ul className="dtoday">{todays.map((b) => {
+                const [st, sic, cls] = stOf(b), c = cust(b);
+                return (
+                  <li key={b.id} className={`dt-${cls}`}>
+                    <div className="dt-time"><Icon n="clock" s={15} />{b.slot_label || minText(athens(b.starts_at).min)}<small>έως {minText(athens(b.ends_at).min)}</small></div>
+                    <div className="dt-main">
+                      <p className="dt-svc"><Icon n={JOB_ICON[b.services?.kind ?? ""] ?? "wrench"} s={17} /><b>{b.services?.name ?? "Ραντεβού"}</b></p>
+                      <p className="dt-sub">
+                        {car(b) && <span><Icon n="car" s={14} />{car(b)}</span>}
+                        <span><Icon n="user" s={14} />{c ? <Link href={c}>{who(b)}</Link> : who(b)}</span>
+                        {b.address && <span><Icon n="pin" s={14} />Στον χώρο του πελάτη</span>}
+                        {b.note && <span><Icon n="note" s={14} />«{b.note}»</span>}
+                      </p>
+                      <span className={`dt-st ${cls}`}><Icon n={sic} s={13} /> {st}</span>
+                    </div>
+                    <div className="dt-act">
+                      <Link className="btn sm ok" href={`/epixeirisi/rantevou?katastasi=epomena&oloklirosi=${b.id}`} scroll={false}><Icon n="check" s={16} /> Ολοκλήρωση</Link>
+                      {canReady(b, now) && !b.ready_at && act(b, "ready", <><Icon n="key" s={16} /> Έτοιμο</>, "btn sm ghost bkc-r")}
+                      {!b.ready_at && b.ends_at < now ? act(b, "no_show", <><Icon n="alert" s={16} /> Δεν ήρθε</>, "btn sm warn") : tel(b)}
+                    </div>
+                  </li>
+                );
+              })}</ul>
+            ) : <p className="ag-empty"><Icon n="sun" s={18} /> Κανένα ραντεβού σήμερα.{next.length ? <> Επόμενο: {dayLong(athens(next[0].starts_at).ymd)} στις {minText(athens(next[0].starts_at).min)}.</> : null}</p>}
+            {!live && <p className="meta">Οι οδηγοί κλείνουν ραντεβού μόλις εγκριθεί η σελίδα σου.</p>}
+          </section>
+        </div>
+
+        <aside className="daside">
+          {dl && (
+            <section className="dqr">
+              <h2><Icon n="qr" s={20} /> Μοίρασε το QR σου</h2>
+              <p className="dqr-lead">Οι πελάτες σου γράφονται δωρεάν και <b>σε βρίσκουν ξανά στο κινητό τους</b>.</p>
+              <div className="dqr-box">
+                <div className="dqr-img" dangerouslySetInnerHTML={{ __html: qr }} />
+                <ul>
+                  <li><Icon n="bell" s={16} /><span>Τους θυμίζουμε <b>εμείς</b> πότε θέλουν service, ΚΤΕΟ και ασφάλεια. Χωρίς κόστος για σένα.</span></li>
+                  <li><Icon n="cal" s={16} /><span>Κλείνουν το επόμενο ραντεβού <b>online</b>, χωρίς τηλέφωνα.</span></li>
+                  <li><Icon n="star" s={16} /><span>Κάθε εγγραφή μετράει στις <b>συστάσεις</b> σου, για έκπτωση στο Pro.</span></li>
+                </ul>
+              </div>
+              <ShareButtons url={dl} text={`👋 Γεια! Σου προτείνω το Tutumu, δωρεάν βιβλίο service για το αυτοκίνητό σου: λήξεις ΚΤΕΟ, ασφάλειας και service σε ένα μέρος, με υπενθύμιση. Από ${biz.name}.`} />
+              <div className="dqr-more"><CopyLink url={dl} label="Link για πελάτες" /><QrFull svg={qr} title={`Σκάναρε και κράτα δωρεάν το βιβλίο service του αυτοκινήτου σου · ${biz.name}`} /></div>
+              <Link className="dqr-n" href="/epixeirisi/systaseis"><Icon n="userplus" s={16} /> Μέσω σου γράφτηκαν <b>{refs?.drivers12 ?? 0}</b> {(refs?.drivers12 ?? 0) === 1 ? "οδηγός" : "οδηγοί"} (12 μήνες) <Icon n="chevron" s={14} /></Link>
+            </section>
+          )}
+          {opp && (
+            <section className="dopp">
+              <p className="dopp-t"><Icon n={opp.icon} s={20} /><b>{opp.title}</b></p>
+              <p className="meta">{opp.text}</p>
+              <div className="dopp-a"><Link className="btn sm" href={opp.cta[1]}>{opp.cta[0]}</Link>{opp.more && <Link className="btn sm ghost" href={opp.more[1]}>{opp.more[0]}</Link>}</div>
+            </section>
+          )}
+        </aside>
+      </div>
 
       <BizStats sp={sp} rating={Number(biz.rating)} reviewCount={biz.review_count} />
       {!live && <p className="meta">Οι προβολές και οι επαφές αρχίζουν να μετράνε μόλις εγκριθεί η σελίδα.</p>}
