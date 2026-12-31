@@ -121,10 +121,11 @@ export default async function Page({ params, searchParams }: P & SP) {
           </div>
         </div>
         {b.status === "active" && b.booking_mode === "none" && <p className="meta">Δεν κλείνει ραντεβού online. Κάλεσε ή στείλε μήνυμα για να κανονίσεις.</p>}
-        {canBook && <Link className="btn yel lg full bp-book" href={`${here}?rantevou=1#rantevou`} scroll={false}><Icon n="cal" s={20} /> Κλείσε ραντεβού</Link>}
         {canBook && wins.length > 0 && <p className="meta bp-wins">Ραντεβού σε χρονικό παράθυρο: {wins.map((w) => `${w.label} ${w.start}–${w.end}`).join(" · ")}</p>}
-        {actions.length > 0 && (
-          <div className="bp-act">{actions.map((a) => (
+        {(actions.length > 0 || canBook) && (
+          <div className="bp-act">
+  {canBook && <Link className="btn yel bp-book" href={`${here}?rantevou=1#rantevou`} scroll={false}><Icon n="cal" s={20} /> Κλείσε ραντεβού</Link>}
+            {actions.map((a) => (
             <TrackLink key={a.what} id={b.id} what={a.what} href={a.href} className={a.what === "call" && !canBook ? "btn" : "btn ghost"} {...(a.ext ? { target: "_blank", rel: "noopener" } : {})}>
               <Icon n={a.icon} s={18} /> {a.label}
             </TrackLink>

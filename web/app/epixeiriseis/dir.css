@@ -96,3 +96,6 @@
 .dsort-msg{margin:-4px 0 12px}
 .dsort-i{position:relative;display:grid}.dsort-i>*{min-width:0}
 .dsort-km{position:absolute;z-index:2;top:10px;right:10px;padding:4px 10px;border-radius:99px;background:rgba(10,6,40,.82);color:#fff;font-size:13px;font-weight:700}
+/* book CTA sits first in the action row: clearly the main action, not a full-width bar (owner 31/12/2026) */
+.bp-act .bp-book{margin:0;font-size:16px;padding:10px 26px;min-height:46px;box-shadow:0 6px 18px rgba(255,204,13,.25)}
+@media(max-width:719px){.bp-act .bp-book{flex-basis:100%}}
