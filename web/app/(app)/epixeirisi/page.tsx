@@ -68,6 +68,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const approved = all.filter((b) => b.status === "approved");
   const todays = approved.filter((b) => athens(b.starts_at).ymd === t);
   const next = approved.filter((b) => { const d = athens(b.starts_at).ymd; return d > t && d <= last; });
+  // The next 3 days under «Σήμερα», unless today is already busy (owner 31/12/2026).
+  const soonDays = [1, 2, 3].map((n) => addDays(t, n));
+  const soon = todays.length >= 4 ? [] : soonDays.map((d) => [d, next.filter((b) => athens(b.starts_at).ymd === d)] as [string, Row[]]);
   const live = biz.status === "active";
   const bkPhotos = await loadBookingPhotos(supabase, all.map((b) => b.id));
   const [trust, customers] = await Promise.all([getTrust(requests.slice(0, 3).map((b) => (b.invites ? null : b.owner_id))), listCustomers(biz.id)]);
@@ -190,7 +193,24 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
                   </li>
                 );
               })}</ul>
-            ) : <p className="ag-empty"><Icon n="sun" s={18} /> Κανένα ραντεβού σήμερα.{next.length ? <> Επόμενο: {dayLong(athens(next[0].starts_at).ymd)} στις {minText(athens(next[0].starts_at).min)}.</> : null}</p>}
+            ) : <p className="ag-empty"><Icon n="sun" s={18} /> Κανένα ραντεβού σήμερα.{next.length && !soon.some(([, r]) => r.length) ? <> Επόμενο: {dayLong(athens(next[0].starts_at).ymd)} στις {minText(athens(next[0].starts_at).min)}.</> : null}</p>}
+            {soon.length > 0 && (
+              <div className="dsoon">
+                <h3><Icon n="clock" s={17} /> Επόμενες 3 μέρες</h3>
+                {soon.map(([d, rows]) => (
+                  <div key={d} className="dsoon-d">
+                    <p className="dsoon-h"><b>{dayLong(d)}</b><span className="meta">{rows.length ? `${rows.length} ${rows.length === 1 ? "ραντεβού" : "ραντεβού"}` : "Κανένα ραντεβού"}</span></p>
+                    {rows.length > 0 && <ul>{rows.map((b) => (
+                      <li key={b.id}>
+                        <span className="dsoon-t">{b.slot_label || minText(athens(b.starts_at).min)}</span>
+                        <Icon n={JOB_ICON[b.services?.kind ?? ""] ?? "wrench"} s={15} />
+                        <span className="dsoon-x"><b>{b.services?.name ?? "Ραντεβού"}</b>{car(b) && <> · {car(b)}</>} · {who(b)}</span>
+                      </li>
+                    ))}</ul>}
+                  </div>
+                ))}
+              </div>
+            )}
             {!live && <p className="meta">Οι οδηγοί κλείνουν ραντεβού μόλις εγκριθεί η σελίδα σου.</p>}
           </section>
         </div>
