@@ -74,7 +74,7 @@
 .final h2{font-size:clamp(26px,3.6vw,40px);line-height:1.15;margin:0 auto 10px;max-width:720px;text-wrap:balance}
 .final p{color:#d9d5ff;margin:0 0 24px;font-size:18px}
 
-@media(prefers-color-scheme:dark){.faq summary::after{color:var(--y)}.strip svg{color:var(--y)}.ben-ic{color:var(--y)}}
+@media(prefers-color-scheme:dark){html:not([data-theme=light]) .faq summary::after{color:var(--y)}html:not([data-theme=light]) .strip svg{color:var(--y)}html:not([data-theme=light]) .ben-ic{color:var(--y)}}html[data-theme=dark] .faq summary::after{color:var(--y)}html[data-theme=dark] .strip svg{color:var(--y)}html[data-theme=dark] .ben-ic{color:var(--y)}
 @media(max-width:900px){
   .lp-in,.ben{grid-template-columns:1fr}
   .ben.rev-row .pic{order:0}
@@ -104,5 +104,5 @@ html{scroll-behavior:smooth}section[id]{scroll-margin-top:8px}
 .lp-guide-a>span:nth-child(2){flex:1;display:grid;gap:2px}.lp-guide-a small{color:var(--mut);font-size:14px}
 .lp-guide-ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--y);color:#170a96}
 .lp-guide-k{font-weight:700;text-transform:uppercase;letter-spacing:.3px;font-size:11px!important;color:var(--i)!important}
-@media(prefers-color-scheme:dark){.lp-guide-k{color:var(--y)!important}}
+@media(prefers-color-scheme:dark){html:not([data-theme=light]) .lp-guide-k{color:var(--y)!important}}html[data-theme=dark] .lp-guide-k{color:var(--y)!important}
 .bizband>.bizband-cta{flex:0 0 auto;display:grid;gap:10px}.bizband .btn.ghost{color:#fff}

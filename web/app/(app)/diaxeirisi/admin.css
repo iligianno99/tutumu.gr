@@ -139,7 +139,7 @@
 .adm-ch .n{text-align:right;white-space:nowrap;padding-left:12px}.adm-ch td.n small{color:var(--mut)}
 .adm-ch-l{display:block;font-weight:600}
 .adm-ch-bar{display:block;height:6px;border-radius:0 4px 4px 0;background:var(--i);margin-top:5px;min-width:3px}
-@media(prefers-color-scheme:dark){.adm-ch-bar{background:var(--y)}}
+@media(prefers-color-scheme:dark){html:not([data-theme=light]) .adm-ch-bar{background:var(--y)}}html[data-theme=dark] .adm-ch-bar{background:var(--y)}
 .adm-ch-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px 24px;margin-top:10px}
 .adm-ch-grid h3{font-size:15px;margin:12px 0 4px}
 .adm-ch-list{list-style:none;margin:0;padding:0}
@@ -371,7 +371,7 @@ button.ld-heat{cursor:pointer}
 .nl-b .tpl-tag{margin-left:6px}.nl-tags{display:flex;flex-wrap:wrap;gap:4px}.nl-tags .tpl-tag{margin:0}.tpl-tag.no{background:#fde2e2;color:#8a1c1c}
 /* Channel and source icons (components/SourceIcon), brand colours where known */
 .src-ic{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:var(--card);color:var(--i);flex-shrink:0;vertical-align:middle}
-@media(prefers-color-scheme:dark){.src-ic{color:var(--y)}}
+@media(prefers-color-scheme:dark){html:not([data-theme=light]) .src-ic{color:var(--y)}}html[data-theme=dark] .src-ic{color:var(--y)}
 .src-facebook{color:#1877f2!important;background:#1877f21a}.src-instagram{color:#d62976!important;background:#d629761a}
 .src-tiktok{color:light-dark(#111,#fff)!important}.src-youtube{color:#ff0000!important;background:#ff00001a}
 .src-whatsapp{color:#25d366!important;background:#25d3661a}.src-viber{color:#7360f2!important;background:#7360f21a}

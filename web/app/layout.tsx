@@ -25,7 +25,11 @@ export const viewport: Viewport = { themeColor: "#170a96" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="el">
+    <html lang="el" suppressHydrationWarning>
+      <head>
+        {/* Theme picked on Λογαριασμός (this device), set before paint so there is no flash. */}
+        <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('tt_theme');if(t==='light'||t==='dark'){var d=document.documentElement;d.dataset.theme=t;d.style.colorScheme=t}}catch(e){}" }} />
+      </head>
       <body>
         <Header />
         {children}

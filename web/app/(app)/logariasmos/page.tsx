@@ -4,6 +4,7 @@ import { getProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
 import Icon from "@/components/Icon";
+import ThemePick from "@/components/ThemePick";
 import Notice from "@/components/Notice";
 import InlineSave from "@/components/InlineSave";
 import Pending from "@/components/Pending";
@@ -56,6 +57,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         </ul>
       </section>
 
+      <section className="panel">
+        <h2><Icon n="contrast" s={20} /> Εμφάνιση</h2>
+        <p className="meta">Φωτεινό ή σκούρο θέμα. «Αυτόματο» ακολουθεί τη ρύθμιση της συσκευής σου. Ισχύει σε αυτή τη συσκευή.</p>
+        <ThemePick />
+      </section>
       <section className="panel">
         <h2><Icon n="shield" s={20} /> Σύνδεση</h2>
         <ul className="acc-list acc-links">
