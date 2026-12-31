@@ -49,8 +49,8 @@ const LD = {
     { "@type": "Organization", "@id": `${SITE}/#org`, name: "Tutumu", url: SITE, logo: { "@type": "ImageObject", url: `${SITE}/logo.png`, width: 512, height: 512 }, areaServed: "GR", sameAs: Object.values(SOCIAL),
       description: "Ελληνική εφαρμογή για οδηγούς και επιχειρήσεις αυτοκινήτου: υπενθυμίσεις για ΚΤΕΟ, ασφάλεια και service, ψηφιακό βιβλίο service, κατάλογος συνεργείων με επιβεβαιωμένες κριτικές και ραντεβού online.",
       knowsAbout: ["ΚΤΕΟ", "Ασφάλεια αυτοκινήτου", "Τέλη κυκλοφορίας", "Service αυτοκινήτου", "Συνεργεία αυτοκινήτων", "Κάρτα καυσαερίων"] },
-    { "@type": "WebSite", "@id": `${SITE}/#site`, name: "Tutumu", url: SITE, inLanguage: "el", publisher: { "@id": `${SITE}/#org` },
-      potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${SITE}/epixeiriseis?q={q}` }, "query-input": "required name=q" } },
+    { "@type": "WebSite", "@id": `${SITE}/#site`, name: "Tutumu", url: SITE, inLanguage: "el", publisher: { "@id": `${SITE}/#org` } },
+    // No SearchAction: Google retired the sitelinks search box and crawled the template /epixeiriseis?q={q} as a page (30/12/2026).
     { "@type": "WebApplication", name: "Tutumu", url: SITE, applicationCategory: "LifestyleApplication", operatingSystem: "Web, iOS, Android",
       description: "Υπενθυμίσεις για ΚΤΕΟ, ασφάλεια και service, συνεργεία με τιμές και κριτικές, ραντεβού online και ψηφιακό βιβλίο service.",
       offers: { "@type": "Offer", price: 0, priceCurrency: "EUR" }, inLanguage: "el" },
