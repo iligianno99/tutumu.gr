@@ -1,3 +1,7 @@
+import DirSort from "@/components/DirSort";
+import { areaCoords } from "@/lib/areaCoords";
+import BrandPick from "@/components/BrandPick";
+import BrandBadge from "@/components/BrandBadge";
 import Link from "next/link";
 import BizCard, { type CardBiz } from "@/components/BizCard";
 import Icon from "@/components/Icon";
@@ -20,7 +24,7 @@ export default function Directory({ list, areas, f, title, intro }: {
         <div className="dir-q"><Icon n="search" s={18} /><input name="q" defaultValue={f.q} placeholder="π.χ. λάδια, κλιματισμός, όνομα" aria-label="Αναζήτηση" /></div>
         <select name="typos" defaultValue={f.type ?? ""} aria-label="Τύπος"><option value="">Όλοι οι τύποι</option>{BIZ_TYPES.map((t) => <option key={t.slug} value={t.slug}>{t.plural}</option>)}</select>
         <select name="perioxi" defaultValue={f.area ?? ""} aria-label="Περιοχή"><option value="">Όλες οι περιοχές</option>{areas.map((a) => <option key={a.slug} value={a.slug}>{a.name}</option>)}</select>
-        <select name="marka" defaultValue={f.brand ?? ""} aria-label="Μάρκα"><option value="">Όλες οι μάρκες</option>{BRANDS_AZ.map((b) => <option key={b} value={slugify(b)}>{b}</option>)}</select>
+        <BrandPick name="marka" value={f.brand ?? ""} all="Όλες οι μάρκες" options={BRANDS_AZ.map((b) => ({ v: slugify(b), l: b, badge: <BrandBadge brand={b} size={24} /> }))} />
         <button className="btn">Αναζήτηση</button>
       </form>
       <nav className="dir-types" aria-label="Τύποι επιχειρήσεων">
@@ -28,7 +32,7 @@ export default function Directory({ list, areas, f, title, intro }: {
       </nav>
       <p className="meta">{list.length === 1 ? "1 επιχείρηση" : `${list.length} επιχειρήσεις`}{any && <> · <Link href="/epixeiriseis">Καθαρισμός φίλτρων</Link></>}</p>
       {list.length ? (
-        <div className="bgrid">{list.map((b) => <BizCard key={b.id} b={b} />)}</div>
+        <DirSort items={list.map((b) => ({ id: b.id, node: <BizCard b={b} />, at: areaCoords(b.area), rating: Number(b.rating ?? 0), reviews: b.review_count ?? 0 }))} />
       ) : (
         <div className="empty-b"><Icon n="search" s={30} />
           <p><b>{any ? "Δεν βρήκαμε επιχείρηση με αυτά τα φίλτρα." : "Ο κατάλογος μόλις ξεκινά."}</b> {any ? "Δοκίμασε άλλη περιοχή ή βγάλε κάποιο φίλτρο." : "Οι πρώτες επιχειρήσεις μπαίνουν αυτές τις μέρες."} Έχεις επιχείρηση; <Link href="/eggrafi/epixeirisi">Βάλ’ την δωρεάν</Link>.</p></div>

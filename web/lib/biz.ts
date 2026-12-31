@@ -103,3 +103,10 @@ export const intl = (n: string) => { const d = n.replace(/\D/g, ""); return d.st
 export const mapsUrl = (b: Pick<Business, "name" | "address">) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${b.name}, ${b.address}`)}`;
 export const withHttp = (u: string) => (!u ? "" : /^https?:\/\//i.test(u) ? u : `https://${u}`);
 export const durText = (m: number) => (m < 60 ? `${m}′` : m % 60 ? `${Math.floor(m / 60)} ώρ. ${m % 60}′` : `${m / 60} ${m === 60 ? "ώρα" : "ώρες"}`);
+
+/** A real place name only: letters, spaces, dots, dashes and apostrophes; no email, phone or link (owner 31/12/2026). */
+export const AREA_PATTERN = "[A-Za-zΑ-Ωα-ωΆ-Ώά-ώϊϋΐΰΪΫ .'’\\-]{2,60}";
+export function validArea(s: string) {
+  const v = s.trim();
+  return v.length >= 2 && v.length <= 60 && /^[A-Za-zΑ-Ωα-ωΆ-Ώά-ώϊϋΐΰΪΫ .'’-]+$/.test(v) && /[A-Za-zΑ-Ωα-ωΆ-Ώά-ώ]{2}/.test(v);
+}

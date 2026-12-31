@@ -77,3 +77,22 @@
 .psv-tags .psv-p{color:var(--ink);font-weight:800}
 .psv-tags .psv-p.est{font-weight:700}
 @media(max-width:420px){.svc-list.pub li.psv{grid-template-columns:40px minmax(0,1fr)}.psv-b{grid-column:1/-1;justify-content:center}}
+/* type chips wrap on wider screens: no hidden sideways scroll on desktop (owner 31/12/2026) */
+@media(min-width:720px){.dir-types{flex-wrap:wrap;overflow:visible}}
+/* brand filter with logos */
+.bpk{position:relative;min-width:0}
+.bpk-b{width:100%;height:100%;min-height:48px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;cursor:pointer;text-align:left}
+.bpk-b span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bpk-b>svg{transform:rotate(90deg);flex:none;opacity:.7}
+.bpk-pop{position:absolute;z-index:30;top:calc(100% + 6px);left:0;width:max(100%,260px);max-height:360px;display:flex;flex-direction:column;border-radius:14px;border:1px solid var(--line);background:light-dark(#fff,#1b1450);box-shadow:0 14px 34px rgba(0,0,0,.35);overflow:hidden}
+.bpk-q{margin:8px;min-height:40px}
+.bpk-pop ul{list-style:none;margin:0;padding:0 6px 6px;overflow-y:auto}
+.bpk-pop li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer;font-weight:500}
+.bpk-pop li:hover,.bpk-pop li.on{background:light-dark(#f1efff,rgba(255,255,255,.09))}.bpk-pop li.on{font-weight:700}
+.bpk-all{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:light-dark(#ecebf5,rgba(255,255,255,.1))}
+.bpk-none{cursor:default;opacity:.7}
+.dsort{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.dsort button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.dsort button.on{background:var(--i);border-color:var(--i);color:#fff}
+.dsort-msg{margin:-4px 0 12px}
+.dsort-i{position:relative;display:grid}.dsort-i>*{min-width:0}
+.dsort-km{position:absolute;z-index:2;top:10px;right:10px;padding:4px 10px;border-radius:99px;background:rgba(10,6,40,.82);color:#fff;font-size:13px;font-weight:700}

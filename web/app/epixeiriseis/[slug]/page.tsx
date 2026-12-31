@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Gallery from "@/components/Gallery";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Directory from "@/components/Directory";
@@ -187,10 +188,7 @@ export default async function Page({ params, searchParams }: P & SP) {
 
           {photos.length > 0 && (
             <section className="c-sec"><h2>Φωτογραφίες</h2>
-              <div className="bp-gal">{photos.map((p) => (
-                // eslint-disable-next-line @next/next/no-img-element -- public storage URL
-                <a key={p.id} href={p.url} target="_blank" rel="noopener"><img src={p.url} alt={`${b.name}: φωτογραφία`} loading="lazy" /></a>
-              ))}</div>
+              <Gallery photos={photos} alt={b.name} />
             </section>
           )}
         </div>

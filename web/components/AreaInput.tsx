@@ -1,6 +1,7 @@
 "use client";
 import { useId, useState } from "react";
 import Icon from "@/components/Icon";
+import { AREA_PATTERN } from "@/lib/biz";
 
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 
@@ -17,7 +18,7 @@ export default function AreaInput({ areas, defaultValue = "", id = "area" }: { a
   const pick = (a: string) => { setV(a); setOpen(false); setHi(-1); };
   return (
     <div className="area-in">
-      <input id={id} name="area" value={v} required maxLength={60} placeholder="π.χ. Χαλάνδρι" autoComplete="off"
+      <input id={id} name="area" value={v} required maxLength={60} pattern={AREA_PATTERN} data-err="Γράψε μόνο το όνομα της περιοχής, π.χ. Χαλάνδρι" placeholder="π.χ. Χαλάνδρι" autoComplete="off"
         role="combobox" aria-expanded={show} aria-controls={lid} aria-autocomplete="list"
         aria-activedescendant={show && hi >= 0 ? `${lid}-${hi}` : undefined}
         onChange={(e) => { setV(e.target.value); setOpen(true); setHi(-1); }}

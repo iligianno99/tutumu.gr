@@ -27,7 +27,7 @@ const OK: Record<string, string> = {
 };
 
 type Row = {
-  id: string; starts_at: string; ends_at: string; slot_label: string; status: BookingStatus; ready_at: string | null; note: string; address: string;
+  id: string; starts_at: string; ends_at: string; slot_label: string; status: BookingStatus; ready_at: string | null; note: string; address: string; created_at: string; booked_by: string | null; cancelled_by: string | null; cancelled_at: string | null;
   businesses: { name: string; slug: string; address: string; logo_path: string | null; mobile: string; phone: string } | null;
   services: { name: string } | null; cars: { brand: string; model: string; plate: string } | null;
 };
@@ -38,7 +38,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const sp = await searchParams;
   const supabase = await createClient();
   const [{ data: rows }, { data: todo }] = await Promise.all([
-    supabase.from("bookings").select("id, starts_at, ends_at, slot_label, status, ready_at, note, address, businesses(name, slug, address, logo_path, mobile, phone), services(name), cars(brand, model, plate)")
+    supabase.from("bookings").select("id, starts_at, ends_at, slot_label, status, ready_at, note, address, created_at, booked_by, cancelled_by, cancelled_at, businesses(name, slug, address, logo_path, mobile, phone), services(name), cars(brand, model, plate)")
       .order("starts_at", { ascending: false }).limit(100),
     supabase.from("activities").select("id, title, done_on, businesses(name, slug, logo_path)").not("business_id", "is", null).eq("reviewed", false)
       .order("done_on", { ascending: false }),
@@ -62,6 +62,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         <p><Link href={`/epixeiriseis/${b.businesses?.slug}`}><b>{b.businesses?.name}</b></Link>{b.services ? ` · ${b.services.name}` : ""}</p>
         <p className="meta">{b.cars ? `${b.cars.brand} ${b.cars.model} · ${b.cars.plate}` : ""}{b.address ? ` · Στη διεύθυνσή σου: ${b.address}` : b.businesses?.address ? ` · ${b.businesses.address}` : ""}</p>
         <span className={`bk-st ${statusOf(b).tone}`}>{statusOf(b).label}</span>
+        {!open && <p className="bk-trail meta"><Icon n="history" s={14} /> <span>Κλείστηκε {fmtDate(b.created_at.slice(0, 10))} {b.booked_by === "business" ? "από την επιχείρηση" : "από εσένα"}{b.status === "cancelled" ? ` · Ακυρώθηκε${b.cancelled_at ? ` ${fmtDate(b.cancelled_at.slice(0, 10))}` : ""}${b.cancelled_by === "business" ? " από την επιχείρηση" : b.cancelled_by === "driver" ? " από εσένα" : ""}` : ""}</span></p>}
         {open && <BookingPhotos photos={photos[b.id]} bookingId={b.id} remove={removeBookingPhoto} />}
         {open && !b.ready_at && (photos[b.id]?.length ?? 0) < BOOKING_PHOTOS_MAX && (
           <details className="bp-add">

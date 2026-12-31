@@ -1,4 +1,5 @@
 "use server";
+import { validArea } from "@/lib/biz";
 import { visitFp } from "@/lib/visits";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -58,6 +59,7 @@ export async function signUp(form: FormData) {
     if (lead) meta.lead = lead; // links the sales lead when the business row is created (lead_claim_on_business)
     Object.assign(meta, { business_name: str(form, "business_name"), business_type: BUSINESS_TYPES.includes(type) ? type : BUSINESS_TYPES[0], address: str(form, "address"), area: str(form, "area").slice(0, 60) });
     if (!meta.business_name || !meta.address) back(path, "Συμπλήρωσε επωνυμία και διεύθυνση.");
+    if (meta.area && !validArea(String(meta.area))) back(path, "Στην «Περιοχή» γράψε μόνο το όνομα της περιοχής, π.χ. Χαλάνδρι. Όχι email ή τηλέφωνο.");
   } else {
     meta.marketing = form.get("marketing") === "on";
   }
