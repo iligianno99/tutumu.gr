@@ -92,7 +92,7 @@ export function bizChecklist(b: Business, photos: number, services: number) {
     { key: "contact", label: "Τηλέφωνο και διεύθυνση", done: !!(b.mobile || b.phone) && !!b.address, href: "/epixeirisi/stoixeia#epikoinonia" },
     { key: "logo", label: "Λογότυπο", done: !!b.logo_path, href: "/epixeirisi/fotografies" },
     { key: "cover", label: "Φωτογραφία εξωφύλλου", done: !!b.cover_path, href: "/epixeirisi/fotografies" },
-    { key: "gallery", label: "Τουλάχιστον 3 φωτογραφίες του χώρου", done: photos >= 3, href: "/epixeirisi/fotografies" },
+    { key: "gallery", label: "Τουλάχιστον 3 φωτογραφίες", done: photos >= 3, href: "/epixeirisi/fotografies" },
     { key: "services", label: "Υπηρεσίες με τιμές", done: services > 0, href: "/epixeirisi/ypiresies" },
     { key: "hours", label: "Ωράριο", done: b.open_days.length > 0, href: "/epixeirisi/orario" },
   ];
