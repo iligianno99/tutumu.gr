@@ -22,7 +22,10 @@ export async function updateSession(request: NextRequest) {
       },
     },
   );
-  const { data: { user } } = await supabase.auth.getUser();
+  // getClaims verifies the session token locally (ES256 signing keys, JWKS cached) and refreshes it when it has expired:
+  // no round trip to Supabase Auth on every page, unlike getUser().
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims?.sub ? { id: data.claims.sub } : null;
   const path = request.nextUrl.pathname;
   if (!user && PRIVATE.some((p) => path === p || path.startsWith(p + "/"))) {
     const url = request.nextUrl.clone();

@@ -12,9 +12,11 @@ export const BUSINESS_TYPES = ["Γενικό συνεργείο", "Car detailing
 // The signed-in user's profile, or null. Cached per request (header, menus and page share one lookup).
 export const getProfile = cache(async (): Promise<Profile | null> => {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return null;
-  const { data } = await supabase.from("profiles").select("id, role, name, phone, email").eq("id", user.id).single();
+  // Verified locally from the signed session token (no call to Supabase Auth); the profile read still goes through RLS.
+  const { data: auth } = await supabase.auth.getClaims();
+  const uid = auth?.claims?.sub;
+  if (!uid) return null;
+  const { data } = await supabase.from("profiles").select("id, role, name, phone, email").eq("id", uid).single();
   return (data as Profile) ?? null;
 });
 
