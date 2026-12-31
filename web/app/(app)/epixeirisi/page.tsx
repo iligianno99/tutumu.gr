@@ -15,6 +15,7 @@ import { addDays, athens, bookingWhen, canReady, dayLong, minText, type BookingS
 import { JOB_ICON, today } from "@/lib/cars";
 import { setBookingStatus } from "./actions";
 import type { Referrals } from "@/lib/referrals";
+import NewEntryPop from "@/components/NewEntryPop";
 import NewsCard from "@/components/NewsCard";
 import { latestNews, newsFor } from "@/lib/whatsnew";
 import { loadBookingPhotos } from "@/lib/bookingPhotos";
@@ -103,7 +104,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
           <img className="biz-logo" src={bizImg(biz.logo_path)} alt="" />
         ) : <span className="biz-logo empty"><Icon n="store" s={26} /></span>}
         <div><h1>{biz.name}</h1><p className="meta">{biz.types.join(", ")}{biz.area ? ` · ${biz.area}` : ""}</p></div>
-        {live && <Link className="btn sm biz-new" href="/epixeirisi/rantevou?nea=1" scroll={false}><Icon n="plus" s={18} /> <span>Νέα καταχώριση</span></Link>}
+        {live && <NewEntryPop className="btn sm biz-new" />}
       </div>
       <NewsCard latest={latestNews("business")} text={newsFor("business").filter((n) => n.d === latestNews("business")).map((n) => n.t).join(", ")} />
 

@@ -525,3 +525,4 @@ label.btn{display:inline-flex;font-size:inherit;color:inherit;margin:0}
 /* section headings with an icon (Βιβλίο service, owner 31/12/2026) */
 .c-sec h2:has(>svg){display:flex;align-items:center;gap:8px}.c-sec h2>svg{flex:none;color:light-dark(var(--i),var(--y))}
 .gh-bh a:has(>svg){display:inline-flex;align-items:center;gap:5px}
+button.modal-bg{border:0;padding:0;cursor:default}.nep-load{display:flex;align-items:center;gap:8px;padding:18px 0}.nep-load .spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:nep-spin .8s linear infinite}@keyframes nep-spin{to{transform:rotate(360deg)}}

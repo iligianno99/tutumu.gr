@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import NewEntryPop from "@/components/NewEntryPop";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
@@ -96,7 +97,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
   return (
     <>
       <div className="head-row"><h1>Ραντεβού</h1>
-        {data.biz.status === "active" && <Link className="btn sm" href={`${back}&nea=1`} scroll={false}><Icon n="plus" s={18} /> Νέα καταχώριση</Link>}</div>
+        {data.biz.status === "active" && <NewEntryPop />}</div>
       {sp.ok && OK[sp.ok] && <p className="toast-msg">{OK[sp.ok]}</p>}
       {!finish && <Notice error={sp.error} />}
       {data.biz.status !== "active" && <p className="biz-status pending"><Icon n="info" s={20} /><span>Οι οδηγοί κλείνουν ραντεβού μόλις εγκριθεί η σελίδα σου.</span></p>}
