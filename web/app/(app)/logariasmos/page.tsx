@@ -64,6 +64,21 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         </ul>
       </section>
 
+      <section className="panel acc-data">
+        <h2><Icon n="receipt" s={20} /> Τα δεδομένα σου</h2>
+        <p className="meta">Κατέβασε σε ένα αρχείο ό,τι έχεις στο Tutumu: στοιχεία, αυτοκίνητα, λήξεις, βιβλίο service και ειδοποιήσεις.</p>
+        <a className="btn ghost sm" href="/logariasmos/dedomena" download><Icon n="receipt" s={16} /> Λήψη δεδομένων</a>
+      </section>
+
+      {p.role !== "admin" && (
+        <form action={deleteAccount} id="diagrafi" className="panel danger-zone"><Pending />
+          <h2><Icon n="trash" s={20} /> Διαγραφή λογαριασμού</h2>
+          <p className="meta">Σβήνονται για πάντα ο λογαριασμός, τα αυτοκίνητα, οι λήξεις, το βιβλίο service και οι φωτογραφίες{p.role === "business" ? ", καθώς και η σελίδα της επιχείρησης" : ""}. Δεν αναιρείται. Αν θες, κατέβασε πρώτα τα δεδομένα σου.</p>
+          <label htmlFor="confirm">Γράψε <b>ΔΙΑΓΡΑΦΗ</b> για να επιβεβαιώσεις</label>
+          <input id="confirm" name="confirm" required autoComplete="off" pattern="\s*[ΔδΔ][ΙιΊί][ΑαΆά][ΓγΓ][ΡρΡ][ΑαΆά][ΦφΦ][ΗηΉή]\s*" data-err="Γράψε ΔΙΑΓΡΑΦΗ για να επιβεβαιώσεις." />
+          <button className="btn full danger-btn">Διαγραφή λογαριασμού</button>
+        </form>
+      )}
       </div><div className="acc-col">
       {owner && (
         <InlineSave action={saveMarketing} className="panel">
@@ -114,21 +129,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         </section>
       )}
 
-      <section className="panel">
-        <h2><Icon n="receipt" s={20} /> Τα δεδομένα σου</h2>
-        <p className="meta">Κατέβασε σε ένα αρχείο ό,τι έχεις στο Tutumu: στοιχεία, αυτοκίνητα, λήξεις, βιβλίο service και ειδοποιήσεις.</p>
-        <a className="btn ghost sm" href="/logariasmos/dedomena" download><Icon n="receipt" s={16} /> Λήψη δεδομένων</a>
-      </section>
-
-      {p.role !== "admin" && (
-        <form action={deleteAccount} id="diagrafi" className="panel danger-zone"><Pending />
-          <h2><Icon n="trash" s={20} /> Διαγραφή λογαριασμού</h2>
-          <p className="meta">Σβήνονται για πάντα ο λογαριασμός, τα αυτοκίνητα, οι λήξεις, το βιβλίο service και οι φωτογραφίες{p.role === "business" ? ", καθώς και η σελίδα της επιχείρησης" : ""}. Δεν αναιρείται. Αν θες, κατέβασε πρώτα τα δεδομένα σου.</p>
-          <label htmlFor="confirm">Γράψε <b>ΔΙΑΓΡΑΦΗ</b> για να επιβεβαιώσεις</label>
-          <input id="confirm" name="confirm" required autoComplete="off" pattern="\s*[ΔδΔ][ΙιΊί][ΑαΆά][ΓγΓ][ΡρΡ][ΑαΆά][ΦφΦ][ΗηΉή]\s*" data-err="Γράψε ΔΙΑΓΡΑΦΗ για να επιβεβαιώσεις." />
-          <button className="btn full danger-btn">Διαγραφή λογαριασμού</button>
-        </form>
-      )}
       </div></div>
     </div>
   );

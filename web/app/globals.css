@@ -136,6 +136,7 @@ footer{border-top:1px solid var(--line);padding:18px max(4vw,16px);color:var(--m
 .acc-mail{display:block;color:var(--mut);font-size:14px;overflow-wrap:anywhere}
 .acc-col{display:grid;gap:16px;align-content:start}.acc-col>.panel{margin:0}
 .acc-grid{display:grid;gap:16px}
+@media(max-width:899px){.acc-col{display:contents}.acc-grid .acc-data{order:8}.acc-grid .danger-zone{order:9}}
 @media(min-width:900px){.acc{max-width:1060px}.acc-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}.acc-col{gap:20px}
   .acc-head{padding:22px}.acc-av{width:64px;height:64px;font-size:22px}}
 .acc-av{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--i);color:#fff;font-weight:800;font-size:20px;flex:none}
