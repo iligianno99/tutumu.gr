@@ -15,7 +15,7 @@ export default function NewsBtn({ latest }: { latest: string }) {
   }, [latest]);
   return (
     <Link className={`ibtn news-btn${fresh ? " fresh" : ""}`} href="/ti-neo" aria-label={fresh ? "Τι νέο υπάρχει, έχει κάτι νέο" : "Τι νέο υπάρχει"} title="Τι νέο υπάρχει">
-      <Icon n="gift" />{fresh && <span className="news-dot" aria-hidden />}
+      <Icon n="megaphone" />{fresh && <span className="news-dot" aria-hidden />}
     </Link>
   );
 }

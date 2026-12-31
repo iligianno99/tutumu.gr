@@ -83,6 +83,7 @@ const P = {
   xlogo: <path d="M4 4h4.5L20 20h-4.5ZM19.5 4 13 11.3M4.5 20l6.6-7.3" />,
   tag: <><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z" /><circle cx="7.5" cy="7.5" r="1.5" /></>,
   gift: <><rect x="3" y="8" width="18" height="4" rx="1" /><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5" /></>,
+  megaphone: <><path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1Z" /><path d="M7 14v4a2 2 0 0 0 2 2h1M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12" /></>,
   percent: <><path d="M19 5 5 19" /><circle cx="6.5" cy="6.5" r="2.5" /><circle cx="17.5" cy="17.5" r="2.5" /></>,
   // car-part icons (owner 31/12/2026)
   battery: <><rect x="2" y="7" width="18" height="12" rx="2" /><path d="M6 7V5h3v2M13 7V5h3v2M6 13h3M14.5 11.5v3M13 13h3" /></>,

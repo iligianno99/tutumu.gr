@@ -16,7 +16,7 @@ export const NAV: Record<Role, NavItem[]> = {
     { href: "/rantevou", label: "Ραντεβού", icon: "cal" },
     { href: "/epixeiriseis", label: "Επιχειρήσεις", icon: "store" },
     { href: "/chrisima", label: "Χρήσιμα", icon: "book", noTab: true },
-    { href: "/ti-neo", label: "Τι νέο υπάρχει", icon: "gift", noTab: true },
+    { href: "/ti-neo", label: "Τι νέο υπάρχει", icon: "megaphone", noTab: true },
     { href: "/logariasmos", label: "Λογαριασμός", icon: "user" },
   ],
   business: [
@@ -25,7 +25,7 @@ export const NAV: Record<Role, NavItem[]> = {
     { href: "/epixeirisi/pelates", label: "Πελάτες", icon: "users" },
     { href: "/epixeirisi/stoixeia", label: "Η σελίδα μου", icon: "store", also: BIZ_PAGE.map(([h]) => h), noTab: true },
     { href: "/epixeirisi/systaseis", label: "Συστάσεις", icon: "userplus", noTab: true },
-    { href: "/ti-neo", label: "Τι νέο υπάρχει", icon: "gift", noTab: true },
+    { href: "/ti-neo", label: "Τι νέο υπάρχει", icon: "megaphone", noTab: true },
     { href: "/logariasmos", label: "Λογαριασμός", icon: "user" },
   ],
   admin: [

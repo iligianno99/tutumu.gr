@@ -38,7 +38,7 @@ export default async function Page() {
   return (
     <div className="narrow-f tn">
       <NewsSeen latest={latest} />
-      <p className="tn-tag"><Icon n="gift" s={16} /> Νέα στο Tutumu</p>
+      <p className="tn-tag"><Icon n="megaphone" s={16} /> Νέα στο Tutumu</p>
       <h1>Τι νέο υπάρχει</h1>
       <p className="meta">{who === "owner" ? "Ό,τι προσθέτουμε για εσένα και το αυτοκίνητό σου, με το πιο πρόσφατο πρώτο." : "Ό,τι προσθέτουμε για την επιχείρησή σου, με το πιο πρόσφατο πρώτο."}</p>
       {groups.map(([m, list]) => (

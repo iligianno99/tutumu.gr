@@ -12,7 +12,7 @@ export default function NewsCard({ latest, text }: { latest: string; text: strin
   if (!show) return null;
   return (
     <Link href="/ti-neo" className="news-card">
-      <i><Icon n="gift" s={20} /></i>
+      <i><Icon n="megaphone" s={20} /></i>
       <span><b>Τι νέο υπάρχει</b><small>{text}</small></span>
       <Icon n="arrow" s={18} />
     </Link>
