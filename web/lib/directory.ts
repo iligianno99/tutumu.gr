@@ -14,6 +14,7 @@ export async function listBusinesses(f: { type?: string; area?: string; brand?: 
   if (t) query = query.contains("types", [t.name]);
   const { data } = await query.limit(500);
   let list = (data ?? []) as (CardBiz & Pick<Business, "closed_dates">)[];
+  for (const b of list) if (b.area && !validArea(b.area)) b.area = ""; // an email or phone typed as the area is never shown
   if (f.area) list = list.filter((b) => slugify(b.area) === f.area);
   if (f.brand) list = list.filter((b) => !b.brands.length || b.brands.some((x) => slugify(x) === f.brand));
   if (f.q && list.length) {

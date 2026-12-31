@@ -34,7 +34,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         <BookingModeFields mode={b.booking_mode} windows={b.booking_windows ?? []} capacity={b.capacity} />
         <h2 className="f-sec">Μέρες που είσαι κλειστά</h2>
         <ClosedDates initial={b.closed_dates ?? []} />
-        <div className="or-save"><button className="btn">Αποθήκευση</button></div>
+        <button className="btn full lg" style={{ marginTop: 18 }}>Αποθήκευση</button>
       </form>
     </>
   );

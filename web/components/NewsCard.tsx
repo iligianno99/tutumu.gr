@@ -12,7 +12,7 @@ export default function NewsCard({ latest, text }: { latest: string; text: strin
   if (!show) return null;
   return (
     <Link href="/ti-neo" className="news-card">
-      <i><Icon n="spark" s={20} /></i>
+      <i><Icon n="gift" s={20} /></i>
       <span><b>Τι νέο υπάρχει</b><small>{text}</small></span>
       <Icon n="arrow" s={18} />
     </Link>
@@ -21,6 +21,6 @@ export default function NewsCard({ latest, text }: { latest: string; text: strin
 
 /** On /ti-neo: marks everything up to `latest` as seen. */
 export function NewsSeen({ latest }: { latest: string }) {
-  useEffect(() => { try { localStorage.setItem(NEWS_KEY, latest); } catch { /* private mode */ } }, [latest]);
+  useEffect(() => { try { localStorage.setItem(NEWS_KEY, latest); window.dispatchEvent(new Event("tt-news-seen")); } catch { /* private mode */ } }, [latest]);
   return null;
 }

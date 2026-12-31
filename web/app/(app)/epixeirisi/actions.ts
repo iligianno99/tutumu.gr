@@ -45,7 +45,7 @@ export async function saveDetails(form: FormData) {
   const { error } = await supabase.from("businesses").update({
     name, types, brands, description: txt(form, "description", 1500), address, area, phone, mobile,
     viber: form.get("viber") === "on", whatsapp: form.get("whatsapp") === "on", email,
-    website: txt(form, "website", 200), facebook: txt(form, "facebook", 200), instagram: txt(form, "instagram", 200),
+    website: txt(form, "website", 200), facebook: txt(form, "facebook", 200), instagram: txt(form, "instagram", 200), tiktok: txt(form, "tiktok", 200),
   }).eq("id", biz.id);
   if (error) back("Δεν αποθηκεύτηκε. Δοκίμασε ξανά.");
   refresh(biz.slug);

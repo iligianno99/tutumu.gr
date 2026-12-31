@@ -35,13 +35,13 @@ export type WeekHours = Record<string, [string, string][]>;
 export type Business = {
   id: string; owner_id: string; slug: string; name: string; types: string[]; brands: string[]; description: string;
   address: string; area: string; phone: string; mobile: string; viber: boolean; whatsapp: boolean; email: string;
-  website: string; facebook: string; instagram: string; logo_path: string | null; cover_path: string | null; color: string;
+  website: string; facebook: string; instagram: string; tiktok: string; logo_path: string | null; cover_path: string | null; color: string;
   status: "pending" | "active" | "rejected"; open_days: number[]; open_time: string; close_time: string; week_hours: WeekHours; capacity: number;
   closed_dates: string[]; booking_mode: BookingMode; booking_windows: TimeWindow[]; stats: Record<string, number>; created_at: string; rating: number; review_count: number;
 };
 export type Service = { id: string; business_id: string; name: string; kind: string; duration_min: number; price: number; at_customer: boolean; position: number };
 
-export const BIZ_COLS = "id, owner_id, slug, name, types, brands, description, address, area, phone, mobile, viber, whatsapp, email, website, facebook, instagram, logo_path, cover_path, color, status, open_days, open_time, close_time, week_hours, capacity, closed_dates, booking_mode, booking_windows, stats, created_at, rating, review_count";
+export const BIZ_COLS = "id, owner_id, slug, name, types, brands, description, address, area, phone, mobile, viber, whatsapp, email, website, facebook, instagram, tiktok, logo_path, cover_path, color, status, open_days, open_time, close_time, week_hours, capacity, closed_dates, booking_mode, booking_windows, stats, created_at, rating, review_count";
 export const CARD_COLS = "id, slug, name, types, brands, description, area, address, logo_path, cover_path, color, open_days, open_time, close_time, week_hours, rating, review_count";
 
 const BASE = process.env.NEXT_PUBLIC_SUPABASE_URL;

@@ -78,6 +78,7 @@ export default async function Page({ params, searchParams }: P & SP) {
     ...(b.email ? [{ what: "email", href: `mailto:${b.email}`, icon: "mail" as IconName, label: "Email" }] : []),
     ...(b.website ? [{ what: "web", href: withHttp(b.website), icon: "globe" as IconName, label: "Ιστοσελίδα", ext: true }] : []),
   ];
+  const tt = b.tiktok ? (b.tiktok.startsWith("@") ? `https://www.tiktok.com/${b.tiktok}` : withHttp(b.tiktok)) : "";
   const ig = b.instagram ? (b.instagram.startsWith("@") ? `https://instagram.com/${b.instagram.slice(1)}` : withHttp(b.instagram)) : "";
   const typeOf = BIZ_TYPES.find((x) => b.types.includes(x.name));
   const ld = {
@@ -87,7 +88,7 @@ export default async function Page({ params, searchParams }: P & SP) {
     logo: b.logo_path ? bizImg(b.logo_path) : undefined,
     address: { "@type": "PostalAddress", streetAddress: b.address, addressLocality: b.area, addressCountry: "GR" },
     openingHoursSpecification: WEEK.flatMap((x) => dayRanges(b, x).map(([o, c]) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][x], opens: o, closes: c }))),
-    sameAs: [b.facebook && withHttp(b.facebook), ig].filter(Boolean),
+    sameAs: [b.facebook && withHttp(b.facebook), ig, tt].filter(Boolean),
     aggregateRating: b.review_count ? { "@type": "AggregateRating", ratingValue: Number(b.rating), reviewCount: b.review_count, bestRating: 5, worstRating: 1 } : undefined,
     review: reviews.slice(0, 5).map((r) => ({ "@type": "Review", author: { "@type": "Person", name: r.author_name || "Πελάτης" }, datePublished: r.created_at.slice(0, 10), reviewBody: r.comment || undefined, reviewRating: { "@type": "Rating", ratingValue: avg(r), bestRating: 5, worstRating: 1 } })),
     makesOffer: services.filter((s) => Number(s.price) > 0).map((s) => ({ "@type": "Offer", name: s.name, price: Number(s.price), priceCurrency: "EUR" })),
@@ -143,7 +144,7 @@ export default async function Page({ params, searchParams }: P & SP) {
                   <span className="of-ic" aria-hidden><Icon n="percent" s={18} /></span>
                   <div className="of-t"><b>{o.title}</b>{o.description && <span>{o.description}</span>}
                     <small><Icon n="car" s={14} /> {o.brands.length ? o.brands.join(", ") : "Όλες οι μάρκες"} · έως {fmtDate(o.valid_until)}</small></div>
-                  {canBook && <Link className="btn sm" href={`${here}?rantevou=1#rantevou`} scroll={false}>Ραντεβού</Link>}
+                  {canBook && <Link className="btn sm" href={`${here}?rantevou=1#rantevou`} scroll={false}><Icon n="cal" s={16} /> Ραντεβού</Link>}
                 </li>
               ))}</ul>
             </section>
@@ -215,11 +216,12 @@ export default async function Page({ params, searchParams }: P & SP) {
             <h2>Μάρκες</h2>
             <p>{b.brands.length ? b.brands.join(", ") : "Όλες οι μάρκες"}</p>
           </section>
-          {(b.facebook || ig) && (
+          {(b.facebook || ig || tt) && (
             <section className="panel"><h2>Social</h2>
               <div className="row">
                 {b.facebook && <a className="btn ghost sm" href={withHttp(b.facebook)} target="_blank" rel="noopener">Facebook</a>}
                 {ig && <a className="btn ghost sm" href={ig} target="_blank" rel="noopener">Instagram</a>}
+                {tt && <a className="btn ghost sm" href={tt} target="_blank" rel="noopener">TikTok</a>}
               </div>
             </section>
           )}

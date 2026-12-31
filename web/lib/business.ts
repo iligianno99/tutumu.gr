@@ -1,4 +1,5 @@
 import "server-only";
+import { validArea } from "@/lib/biz";
 import { createClient } from "@/lib/supabase/server";
 import { BIZ_COLS, bizImg, type Business, type Service } from "@/lib/biz";
 import { REVIEW_COLS, athens, type Busy, type Review } from "@/lib/bookings";
@@ -15,7 +16,7 @@ export async function getMyBusiness(ownerId: string) {
     supabase.from("services").select("*").eq("business_id", b.id).order("position").order("created_at"),
   ]);
   return {
-    biz: b as Business,
+    biz: { ...(b as Business), area: validArea((b as Business).area ?? "") ? (b as Business).area : "" },
     photos: (photos ?? []).map((p) => ({ ...p, url: bizImg(p.path) })) as BizPhoto[],
     services: (services ?? []) as Service[],
   };
@@ -33,7 +34,7 @@ export async function getBusinessBySlug(slug: string) {
     supabase.from("promotions").select("id, title, description, brands, valid_until").eq("business_id", b.id).gte("valid_until", d0).order("valid_until"),
   ]);
   return {
-    biz: b as Business,
+    biz: { ...(b as Business), area: validArea((b as Business).area ?? "") ? (b as Business).area : "" },
     photos: (photos ?? []).map((p) => ({ ...p, url: bizImg(p.path) })) as BizPhoto[],
     services: (services ?? []) as Service[],
     promos: (promos ?? []) as { id: string; title: string; description: string; brands: string[]; valid_until: string }[],

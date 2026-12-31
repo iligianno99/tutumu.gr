@@ -86,7 +86,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
           <nav className="chips crm-chips" aria-label="Φίλτρα">{FILTERS.map(([k, l, fn]) => (
             <Link key={k} href={url({ f: k })} className={`chip${filter[0] === k ? " on" : ""}`} scroll={false}>{l} <small>{all.filter((c) => fn(c, t)).length}</small></Link>
           ))}</nav>
-          <p className="meta crm-count">{filtered ? <>Βρέθηκαν <b>{list.length}</b> από {all.length} · <Link href="/epixeirisi/pelates">Καθαρισμός φίλτρων</Link></> : <>{all.length} πελάτες</>}</p>
+          <p className="meta crm-count">{filtered ? <>Βρέθηκαν <b>{list.length}</b> από {all.length} · <Link className="clr-f" href="/epixeirisi/pelates"><Icon n="x" s={14} /> Καθαρισμός φίλτρων</Link></> : <>{all.length} πελάτες</>}</p>
         </>
       )}
 

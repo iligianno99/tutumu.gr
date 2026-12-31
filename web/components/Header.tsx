@@ -9,6 +9,8 @@ import TabBar from "@/components/TabBar";
 import { BIZ_CTA, NAV, PUBLIC_NAV } from "@/components/nav";
 import { createClient } from "@/lib/supabase/server";
 import Pending from "@/components/Pending";
+import NewsBtn from "@/components/NewsBtn";
+import { latestNews } from "@/lib/whatsnew";
 
 const ROLE = { owner: "Οδηγός", business: "Επιχείρηση", admin: "Διαχειριστής" } as const;
 
@@ -21,6 +23,7 @@ export default async function Header() {
     const { count } = await supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", p.id).is("read_at", null);
     unread = count ?? 0;
   }
+  const news = p && p.role !== "admin" && <NewsBtn latest={latestNews(p.role === "business" ? "business" : "owner")} />;
   const bell = p && (
     <Link className="ibtn" href="/eidopoiiseis" aria-label={unread ? `Ειδοποιήσεις, ${unread} νέες` : "Ειδοποιήσεις"}>
       <Icon n="bell" />{unread > 0 && <span className="badge-n">{unread > 9 ? "9+" : unread}</span>}
@@ -47,10 +50,11 @@ export default async function Header() {
           <Image src="/logo-mark.png" alt="" width={62} height={32} priority />
           tutumu
         </Link>
-        <DeskNav items={nav.filter((i) => i.href !== "/logariasmos")} />
+        <DeskNav items={nav.filter((i) => i.href !== "/logariasmos" && i.href !== "/ti-neo")} />
         <div className="who desk">
           {p ? (
             <>
+              {news}
               {bell}
               <Link className="ibtn" href="/logariasmos" aria-label="Λογαριασμός" title="Λογαριασμός"><Icon n="user" /></Link>
               <form action={signOut}><Pending /><button className="ibtn" aria-label="Έξοδος" title="Έξοδος"><Icon n="logout" /></button></form>
@@ -64,6 +68,7 @@ export default async function Header() {
           )}
         </div>
         <div className="mob">
+          {news}
           {bell}
           {!p && <Link className="ibtn" href="/eisodos" aria-label="Είσοδος"><Icon n="user" /></Link>}
           <MobileMenu items={nav} title={p ? "Μενού" : "Tutumu"} footer={footer} />

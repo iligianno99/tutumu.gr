@@ -30,7 +30,7 @@ export default function Directory({ list, areas, f, title, intro }: {
       <nav className="dir-types" aria-label="Τύποι επιχειρήσεων">
         {BIZ_TYPES.map((t) => <Link key={t.slug} href={`/epixeiriseis/${t.slug}`} className={f.type === t.slug ? "on" : undefined}><Icon n={t.icon as "store"} s={16} /> {t.plural}</Link>)}
       </nav>
-      <p className="meta">{list.length === 1 ? "1 επιχείρηση" : `${list.length} επιχειρήσεις`}{any && <> · <Link href="/epixeiriseis">Καθαρισμός φίλτρων</Link></>}</p>
+      <p className="meta">{list.length === 1 ? "1 επιχείρηση" : `${list.length} επιχειρήσεις`}{any && <> · <Link className="clr-f" href="/epixeiriseis"><Icon n="x" s={14} /> Καθαρισμός φίλτρων</Link></>}</p>
       {list.length ? (
         <DirSort items={list.map((b) => ({ id: b.id, node: <BizCard b={b} />, at: areaCoords(b.area), rating: Number(b.rating ?? 0), reviews: b.review_count ?? 0 }))} />
       ) : (

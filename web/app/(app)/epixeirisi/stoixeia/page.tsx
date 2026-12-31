@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import BrandSync from "@/components/BrandSync";
 import { requireRole } from "@/lib/auth";
 import { getMyBusiness } from "@/lib/business";
 import { BIZ_TYPES } from "@/lib/biz";
@@ -44,14 +45,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         <textarea id="description" name="description" rows={5} maxLength={1500} defaultValue={b.description}
           placeholder="π.χ. Οικογενειακό συνεργείο από το 1998. Service όλων των μαρκών με γνήσια ανταλλακτικά, διαγνωστικό, κλιματισμός. Σε περιμένουμε με καφέ." />
 
-        <fieldset><legend><Icon n="car" s={17} /> Μάρκες που εξυπηρετείς</legend>
+        <fieldset id="brands-fs"><BrandSync id="brands-fs" /><legend><Icon n="car" s={17} /> Μάρκες που εξυπηρετείς</legend>
           <label className="chk all"><input type="checkbox" name="all_brands" defaultChecked={!b.brands.length} /><span>Όλες τις μάρκες</span></label>
           <details className="brands-pick" open={b.brands.length > 0}>
             <summary>{b.brands.length ? `${b.brands.length} μάρκες: ${b.brands.slice(0, 4).join(", ")}${b.brands.length > 4 ? "…" : ""}` : "Ή διάλεξε συγκεκριμένες μάρκες"}</summary>
             <div className="chk-grid sm">{ABC.map((x) => (
               <label key={x} className="chk"><input type="checkbox" name="brands" value={x} defaultChecked={b.brands.includes(x)} /><span>{x}</span></label>
             ))}</div>
-            <p className="meta">Αν διαλέξεις μάρκες, βγάλε το «Όλες τις μάρκες».</p>
+            <p className="meta">Διάλεξε όσες εξυπηρετείς. Το «Όλες τις μάρκες» βγαίνει μόνο του.</p>
           </details>
         </fieldset>
 
@@ -71,11 +72,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         <label htmlFor="phone"><Icon n="phone" s={17} /> Σταθερό <span className="opt">προαιρετικό</span></label><input id="phone" name="phone" type="tel" inputMode="tel" defaultValue={b.phone} maxLength={20} placeholder="21…" />
         <label htmlFor="email"><Icon n="mail" s={17} /> Email <span className="opt">προαιρετικό</span></label>
         <input id="email" name="email" type="email" defaultValue={b.email} maxLength={120} autoComplete="email" />
-        <label htmlFor="website"><Icon n="globe" s={17} /> Ιστοσελίδα <span className="opt">προαιρετικό</span></label>
-        <input id="website" name="website" defaultValue={b.website} maxLength={200} inputMode="url" placeholder="π.χ. www.synergeio.gr" />
         <div className="two">
+          <div><label htmlFor="website"><Icon n="globe" s={17} /> Ιστοσελίδα <span className="opt">προαιρετικό</span></label><input id="website" name="website" defaultValue={b.website} maxLength={200} inputMode="url" placeholder="π.χ. www.synergeio.gr" /></div>
           <div><label htmlFor="facebook"><span className="b-ic b-facebook"><Icon n="facebook" s={17} /></span> Facebook <span className="opt">προαιρετικό</span></label><input id="facebook" name="facebook" defaultValue={b.facebook} maxLength={200} inputMode="url" placeholder="Σύνδεσμος σελίδας" /></div>
           <div><label htmlFor="instagram"><span className="b-ic b-instagram"><Icon n="instagram" s={17} /></span> Instagram <span className="opt">προαιρετικό</span></label><input id="instagram" name="instagram" defaultValue={b.instagram} maxLength={200} inputMode="url" placeholder="Σύνδεσμος ή @όνομα" /></div>
+          <div><label htmlFor="tiktok"><span className="b-ic b-tiktok"><Icon n="tiktok" s={17} /></span> TikTok <span className="opt">προαιρετικό</span></label><input id="tiktok" name="tiktok" defaultValue={b.tiktok} maxLength={200} inputMode="url" placeholder="Σύνδεσμος ή @όνομα" /></div>
         </div>
         <button className="btn full lg" style={{ marginTop: 18 }}>Αποθήκευση</button>
       </form>
