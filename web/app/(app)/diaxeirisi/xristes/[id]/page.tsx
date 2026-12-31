@@ -5,7 +5,7 @@ import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
-import { sendUserMessage } from "../actions";
+import { sendUserMessage, sendUserSms } from "../actions";
 import { type AdminUser as U, ROLE_L, MSG_LINKS } from "@/lib/adminUsers";
 import MailQuota from "@/components/MailQuota";
 import { getGarage } from "@/lib/garage";
@@ -20,7 +20,8 @@ export const metadata: Metadata = { title: "Χρήστης", robots: { index: fa
 
 type M = { id: string; subject: string; body: string; link: string; inapp: boolean; email: boolean; email_to: string | null; email_status: string | null; email_error: string | null; created_at: string };
 
-const OKS: Record<string, string> = { inapp: "Η ειδοποίηση στάλθηκε.", email: "Το email στάλθηκε.", both: "Στάλθηκαν η ειδοποίηση και το email." };
+const OKS: Record<string, string> = {
+  sms: "Το SMS στάλθηκε.", inapp: "Η ειδοποίηση στάλθηκε.", email: "Το email στάλθηκε.", both: "Στάλθηκαν η ειδοποίηση και το email." };
 const when = (s: string | null) => (s ? new Date(s).toLocaleString("el-GR", { timeZone: "Europe/Athens", day: "numeric", month: "short", year: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—");
 
 export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; ok?: string }> }) {
@@ -106,6 +107,18 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <button className="btn" style={{ marginTop: 12 }}>Αποστολή</button>
         </form>
         <div style={{ marginTop: 16 }}><MailQuota need={1} /></div>
+      </section>
+
+      <section className="panel" id="sms">
+        <h2>SMS</h2>
+        <form action={sendUserSms} className="um-form"><Pending /><input type="hidden" name="id" value={u.id} />
+          <label htmlFor="smsb">Κείμενο SMS</label>
+          <textarea id="smsb" name="sms" required rows={3} minLength={5} maxLength={300} placeholder={"👋 Γεια " + ((u.name || "").split(" ")[0] || "…") + "! …"} />
+          <label htmlFor="slink">Σύνδεσμος</label>
+          <select id="slink" name="link">{links.map(([v, l]) => <option key={v} value={v || "/"}>{l}{v ? ` (${v})` : ""}</option>)}</select>
+          <p className="meta">Φεύγει αμέσως από τον αποστολέα «Tutumu», με σύντομο link tutumu.gr/s/… στο τέλος. Έως 300 χαρακτήρες (κάθε 160 περίπου μετράνε ως ένα SMS). Δεν στέλνεται σε όσους έχουν κλείσει τα SMS ή δεν έχουν ελληνικό κινητό. Μόνο για κάτι που αφορά τον χρήστη, όχι διαφήμιση.</p>
+          <button className="btn" style={{ marginTop: 12 }}>Αποστολή SMS</button>
+        </form>
       </section>
 
       <section className="panel">

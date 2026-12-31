@@ -42,11 +42,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   return (
     <>
       <h1>Χρήστες</h1>
-      <form className="crm-tools" action={base}>
+      <form className="sbox" action={base} role="search">
         <label className="sr-only" htmlFor="q">Αναζήτηση</label>
+        <Icon n="search" s={18} />
         <input id="q" name="q" type="search" defaultValue={f.q} placeholder="Όνομα, email, τηλέφωνο ή επιχείρηση" />
         {hidden(["q"])}
-        <button className="btn sm crm-apply">Αναζήτηση</button>
+        <button className="sbox-go" aria-label="Αναζήτηση"><Icon n="search" s={18} /><span>Αναζήτηση</span></button>
       </form>
       <div className="chips crm-chips">
         {ROLES.map(([k, l]) => <Link key={k} href={roleHref(k)} className={`chip${role === k ? " on" : ""}`}>{l} <small>{counts[k]}</small></Link>)}

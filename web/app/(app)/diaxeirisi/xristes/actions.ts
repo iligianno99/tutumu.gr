@@ -50,6 +50,20 @@ export async function sendUserMessage(f: FormData) {
   redirect(`${path}?ok=${ok}`);
 }
 
+// One SMS to one user, sent at once (owner 31/12/2026; admin_send_sms checks opt-out, test accounts and the mobile).
+export async function sendUserSms(f: FormData) {
+  await requireRole("admin");
+  const id = s(f, "id", 40);
+  const path = `/diaxeirisi/xristes/${id}`;
+  let link = s(f, "link", 300);
+  if (link && !link.startsWith("/")) link = "/";
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("admin_send_sms", { p_user: id, p_text: s(f, "sms", 300), p_link: link || "/" });
+  if (error || data) redirect(`${path}?error=${encodeURIComponent(data ? String(data) : "Το SMS δεν στάλθηκε. Δοκίμασε ξανά.")}#sms`);
+  revalidatePath(path);
+  redirect(`${path}?ok=sms#sms`);
+}
+
 // Bulk: recomputes the recipients from the same filters the admin saw, checks the daily allowance, then sends.
 export async function sendBulk(f: FormData) {
   await requireRole("admin");
