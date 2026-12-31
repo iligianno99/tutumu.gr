@@ -7,7 +7,7 @@ import { BRANDS } from "@/lib/cars";
 
 const ABC = [...BRANDS].sort((a, b) => a.localeCompare(b, "el"));
 import Icon from "@/components/Icon";
-import AreaInput from "@/components/AreaInput";
+import AddressPick from "@/components/AddressPick";
 import BizTabs from "@/components/BizTabs";
 import { getAreas } from "@/lib/directory";
 import Notice from "@/components/Notice";
@@ -57,10 +57,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         </fieldset>
 
         <h2 id="epikoinonia" className="f-sec"><Icon n="pin" s={20} /> Πού βρίσκεσαι και πώς σε βρίσκουν</h2>
-        <label htmlFor="address"><Icon n="pin" s={17} /> Διεύθυνση</label>
-        <input id="address" name="address" defaultValue={b.address} required maxLength={160} placeholder="π.χ. Αγ. Παρασκευής 112, Χαλάνδρι 152 34" autoComplete="street-address" />
-        <label htmlFor="area"><Icon n="map" s={17} /> Περιοχή <span className="opt">έτσι σε βρίσκουν στην αναζήτηση</span></label>
-        <AreaInput areas={areas} defaultValue={b.area} />
+        <AddressPick areas={areas} address={b.address} area={b.area} lat={b.lat} lng={b.lng} placeholder="π.χ. Αγ. Παρασκευής 112, Χαλάνδρι 152 34" />
         <div className="mob-grp">
           <label htmlFor="mobile"><Icon n="phone" s={17} /> Κινητό</label><input id="mobile" name="mobile" type="tel" inputMode="tel" defaultValue={b.mobile} maxLength={20} placeholder="69…" />
           <p className="mob-q">Απαντάς σε αυτό το κινητό και σε:</p>

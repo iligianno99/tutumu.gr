@@ -27,6 +27,12 @@ function refresh(slug: string) {
   revalidatePath("/epixeiriseis");
 }
 
+// The exact point picked on the map (Greece only); left unchanged when the form sends none.
+function coords(f: FormData): { lat?: number; lng?: number } {
+  const lat = Number(f.get("lat")), lng = Number(f.get("lng"));
+  return String(f.get("lat") ?? "") && lat >= 34 && lat <= 42 && lng >= 19 && lng <= 30 ? { lat, lng } : {};
+}
+
 // ---------- details ----------
 export async function saveDetails(form: FormData) {
   const { supabase, biz } = await myBiz();
@@ -46,6 +52,7 @@ export async function saveDetails(form: FormData) {
     name, types, brands, description: txt(form, "description", 1500), address, area, phone, mobile,
     viber: form.get("viber") === "on", whatsapp: form.get("whatsapp") === "on", email,
     website: txt(form, "website", 200), facebook: txt(form, "facebook", 200), instagram: txt(form, "instagram", 200), tiktok: txt(form, "tiktok", 200),
+    ...coords(form),
   }).eq("id", biz.id);
   if (error) back("Δεν αποθηκεύτηκε. Δοκίμασε ξανά.");
   refresh(biz.slug);

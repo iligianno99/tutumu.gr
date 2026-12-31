@@ -2,7 +2,7 @@ import Link from "next/link";
 import PasswordInput from "@/components/PasswordInput";
 import { signUp } from "@/app/auth/actions";
 import { BUSINESS_TYPES } from "@/lib/auth";
-import AreaInput from "@/components/AreaInput";
+import AddressPick from "@/components/AddressPick";
 import Pending from "@/components/Pending";
 import SignUpSource from "@/components/SignUpSource";
 
@@ -21,10 +21,7 @@ export default function SignUpForm({ business, next, invite, lead, pre, preBiz, 
           <input id="business_name" name="business_name" required defaultValue={preBiz?.name} />
           <label htmlFor="business_type">Τύπος</label>
           <select id="business_type" name="business_type" defaultValue={preBiz?.type && BUSINESS_TYPES.includes(preBiz.type) ? preBiz.type : undefined}>{BUSINESS_TYPES.map((t) => <option key={t}>{t}</option>)}</select>
-          <label htmlFor="address">Διεύθυνση</label>
-          <input id="address" name="address" required placeholder="π.χ. Αγ. Παρασκευής 112, Χαλάνδρι 152 34" defaultValue={preBiz?.address} />
-          <label htmlFor="area">Περιοχή <span className="opt">έτσι σε βρίσκουν στην αναζήτηση</span></label>
-          <AreaInput areas={areas} defaultValue={preBiz?.area ?? ""} />
+          <AddressPick areas={areas} address={preBiz?.address ?? ""} area={preBiz?.area ?? ""} placeholder="π.χ. Αγ. Παρασκευής 112, Χαλάνδρι 152 34" />
         </>
       ) : null}
       <label htmlFor="name">{business ? "Όνομα υπεύθυνου" : "Ονοματεπώνυμο"}</label>
