@@ -450,3 +450,7 @@ select#capacity{max-width:120px}
 .dsoon ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:5px}
 .dsoon li{display:flex;align-items:center;gap:8px;font-size:13.5px;min-width:0}.dsoon li svg{flex:none;color:var(--mut)}
 .dsoon-t{flex:none;font-weight:800;min-width:44px}.dsoon-x{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut)}.dsoon-x b{color:var(--ink)}
+/* Section headers: title, date and right link on one line (owner 31/12/2026) */
+.dcols .ag-h{align-items:center;margin-bottom:10px}.dcols .ag-h h2{margin:0;align-items:baseline;line-height:1.2}
+.dcols .ag-h h2 svg{align-self:center}.dcols .ag-h h2 small{font-size:14px;line-height:1.2}
+.dcols .ag-h h2 .ag-n,.dcols .ag-h h2 .dot-hot{align-self:center}
