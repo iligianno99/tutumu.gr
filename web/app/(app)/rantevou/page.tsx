@@ -81,7 +81,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
                 <a href={googleCalendarUrl({ start: b.starts_at, end: b.ends_at, summary: `${b.services?.name ?? "Ραντεβού"} · ${b.businesses?.name ?? ""}`, description: [b.slot_label && `Ώρα άφιξης: ${b.slot_label}`, b.cars && `${b.cars.brand} ${b.cars.model} · ${b.cars.plate}`, "tutumu.gr/rantevou"].filter(Boolean).join("\n"), location: b.address || b.businesses?.address || undefined })} target="_blank" rel="noopener">Google Calendar</a>
                 <a href={`/api/ics/${b.id}.ics`}>iPhone / Outlook</a>
               </div></details>
-            <Link className="dbk-c" href={`/rantevou?akyrosi=${b.id}`} scroll={false}><Icon n="x" s={16} /> Ακύρωση</Link>
+            <Link className="dbk-c" href={`/rantevou?akyrosi=${b.id}`} scroll={false}><Icon n="x" s={20} /><span>Ακύρωση</span></Link>
           </div>
         )}
       </div>
