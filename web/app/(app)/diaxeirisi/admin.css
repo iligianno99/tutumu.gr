@@ -714,3 +714,4 @@ html:has(.jump){scroll-behavior:smooth}
 .act-g.red h3{color:#e53935}
 .act-help{margin-top:12px}
 @media(max-width:719px){.act-g .ld-qa{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.act-g .ld-qa .btn{font-size:14px;height:42px;padding:0 8px;gap:6px}.act-g .ld-qa .btn svg{width:16px;height:16px}}
+.ld-setnext.ld-skip{grid-template-columns:1fr auto;margin-top:8px}.ld-setnext.ld-skip .btn{grid-column:auto}

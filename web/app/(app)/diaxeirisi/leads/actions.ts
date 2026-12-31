@@ -244,6 +244,18 @@ export async function setNext(f: FormData) {
   redirect("/diaxeirisi/leads?v=simera&ok=next");
 }
 
+/** «Δεν χρειάζεται» επόμενο βήμα (owner 31/12/2026: e.g. frequent chats on Instagram): stores the reason, notes it. */
+export async function skipNext(f: FormData) {
+  await requireRole("admin");
+  const id = s(f, "id", 40), reason = s(f, "reason", 120) || "Δεν χρειάζεται";
+  const back2 = s(f, "back", 200);
+  const supabase = await createClient();
+  await supabase.from("leads").update({ next_at: null, next_action: null, next_skip: reason }).eq("id", id);
+  await supabase.from("lead_events").insert({ lead_id: id, kind: "system", body: `Χωρίς επόμενο βήμα: «${reason}».` });
+  revalidatePath("/diaxeirisi/leads", "layout");
+  redirect(back2.startsWith("/diaxeirisi/leads") ? back2 : "/diaxeirisi/leads?v=simera&ok=next");
+}
+
 /** Archive the next step of a lead without doing it (owner, 30/12/2026): clears it and notes it in the timeline. */
 export async function archiveNext(f: FormData) {
   await requireRole("admin");

@@ -13,7 +13,7 @@ import CopyLink from "@/components/CopyLink";
 import DateInput from "@/components/DateInput";
 import { CONSENT, KINDS, KIND_ICON, KIND_L, LEAD_COLS, SOURCE_ICON, STAGE_ICON, platformsText, LOST_REASONS, RECONTACT, STAGES, STAGE_L, aging, contactLinks, socialLinks, isOpen, isPool, leadLink, pageLink, mapsLink, pitch, socialHandle, socialHandles, CRM_INBOX, stageIx, type Lead } from "@/lib/leads";
 import { fmtDate, today } from "@/lib/cars";
-import { archiveNext, deleteLead, linkBusiness, logContact, quickOutcome, setStage, updateLead } from "../actions";
+import { archiveNext, deleteLead, linkBusiness, logContact, quickOutcome, setStage, skipNext, updateLead } from "../actions";
 import LeadFields from "../LeadFields";
 import { Fact, H } from "../Bits";
 import LeadMessages, { type InboxRow } from "../meta/LeadMessages";
@@ -304,7 +304,13 @@ export default async function Page({ params, searchParams }: { params: Promise<{
                 <form action={archiveNext} className="pd-arch"><Pending /><input type="hidden" name="id" value={l.id} />
                   <button className="btn ghost" title="Το βήμα φεύγει από τις «Ενέργειες» και μένει σημείωση στο ιστορικό"><Icon n="check" s={16} /> Αρχειοθέτηση</button>
                 </form></div>
-            ) : isOpen(l.stage) && !isPool(l) ? <p className="ld-nonext-bar"><Icon n="alert" s={18} /> <b>Χωρίς επόμενο βήμα.</b> Γράψε το στην καταγραφή από πάνω.</p> : <p className="meta">Κανένα προγραμματισμένο βήμα.</p>}
+            ) : l.next_skip && isOpen(l.stage) ? <p className="meta"><Icon n="check" s={16} /> Δεν χρειάζεται επόμενο βήμα: {l.next_skip}</p>
+            : isOpen(l.stage) && !isPool(l) ? <>
+              <p className="ld-nonext-bar"><Icon n="alert" s={18} /> <b>Χωρίς επόμενο βήμα.</b> Γράψε το στην καταγραφή από πάνω.</p>
+              <form action={skipNext} className="ld-setnext ld-skip"><Pending /><input type="hidden" name="id" value={l.id} /><input type="hidden" name="back" value={`/diaxeirisi/leads/${l.id}`} />
+                <input name="reason" aria-label="Γιατί δεν χρειάζεται" defaultValue="Μιλάμε συχνά στα μηνύματα" maxLength={120} />
+                <button className="btn sm ghost"><Icon n="x" s={16} /> Δεν χρειάζεται</button>
+              </form></> : <p className="meta">Κανένα προγραμματισμένο βήμα.</p>}
             {deals.filter((d) => isDealOpen(d.stage) && d.next_at).map((d) => <p key={d.id} className="pd-nx sub"><Icon n="redo" s={16} /> {d.next_action || "Επικοινωνία"} · {dealName(d)} <span>{d.next_at === now ? "σήμερα" : fmtDate(d.next_at!)}</span></p>)}
           </section>
 

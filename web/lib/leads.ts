@@ -42,6 +42,8 @@ export const stageIx = (s: string) => STAGES.findIndex((x) => x.k === s);
 export const isOpen = (s: string) => !["paying", "lost"].includes(s);
 /** A new lead nobody has started on yet (e.g. a bulk import): it needs no next step and never counts as stuck. */
 export const isPool = (l: { stage: string; next_at?: string | null }) => l.stage === "new" && !l.next_at;
+/** An open lead that needs a next step: not a pool row, no date, and not marked «Δεν χρειάζεται» (next_skip, migration 143). */
+export const needsNext = (l: { stage: string; next_at?: string | null; next_skip?: string | null }) => isOpen(l.stage) && !l.next_at && !isPool(l) && !l.next_skip;
 
 export const LOST_REASONS: [string, string][] = [
   ["not_interested", "Δεν ενδιαφέρεται"], ["price", "Τιμή / κόστος"], ["time", "Δεν έχει χρόνο"], ["other_tool", "Έχει άλλο πρόγραμμα"],
@@ -79,6 +81,7 @@ export const platformsText = (l: Pick<Lead, "platforms" | "platforms_other">) =>
 export const SOURCES = ["Google Maps", "Κατάλογος online", "xo.gr", "Σύσταση", "Επίσκεψη", "Τηλέφωνο", "Facebook/Instagram", "Instagram DM", "Αναζήτηση Google", "Φυλλάδιο / QR", "Απευθείας (tutumu.gr)", "Εκδήλωση", "Άλλο"];
 
 export type Lead = {
+  next_skip?: string | null;
   id: string; name: string; type: string | null; area: string | null; address: string | null; contact_name: string | null;
   phone: string | null; email: string | null; website: string | null; source: string | null;
   consent: string; consent_note: string | null; do_not_contact: boolean; stage: Stage; lost_reason: string | null; lost_code: string | null;
@@ -87,7 +90,7 @@ export type Lead = {
   business_id: string | null; token: string; created_at: string; stage_changed_at: string;
   attempt_at: string | null; contacted_at: string | null; demo_at: string | null; signed_at: string | null; active_at: string | null; paying_at: string | null; lost_at: string | null;
 };
-export const LEAD_COLS = "id, name, type, area, address, contact_name, phone, email, website, source, consent, consent_note, do_not_contact, stage, lost_reason, lost_code, next_action, next_at, notes, plan, mrr, renews_at, renew_months, platforms, platforms_other, heat, facebook, instagram, tiktok, profile, business_id, token, created_at, stage_changed_at, attempt_at, contacted_at, demo_at, signed_at, active_at, paying_at, lost_at";
+export const LEAD_COLS = "id, next_skip, name, type, area, address, contact_name, phone, email, website, source, consent, consent_note, do_not_contact, stage, lost_reason, lost_code, next_action, next_at, notes, plan, mrr, renews_at, renew_months, platforms, platforms_other, heat, facebook, instagram, tiktok, profile, business_id, token, created_at, stage_changed_at, attempt_at, contacted_at, demo_at, signed_at, active_at, paying_at, lost_at";
 
 export const leadLink = (token: string) => `${SITE}/eggrafi/epixeirisi?lead=${token}`;
 /** The lead's ready page (preview of its Tutumu page, built from leads.profile), shared in calls and messages. */

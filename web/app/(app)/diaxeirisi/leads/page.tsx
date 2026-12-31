@@ -11,11 +11,12 @@ import {
   LEAD_COLS, LOST, LOST_REASONS, PLATFORMS, SOURCE_ICON, platformsText, STAGES, STAGE_ICON, aging, areaKey, bySource, contactLinks, conversions, isOpen, isPool, heatRank, HEATS, routeLink, stageStats, coverTone, STAGE_L, FUNNEL, funnelKey,
   type Lead, type StageEvent,
   ACT_TYPES, actType,
+  needsNext,
 } from "@/lib/leads";
 import { addDays } from "@/lib/bookings";
 import { fillLeadProfiles } from "@/lib/leadProfileFill";
 import { fmtDate, today } from "@/lib/cars";
-import { quickOutcome, setNext } from "./actions";
+import { quickOutcome, setNext, skipNext } from "./actions";
 import BrevoSync from "./BrevoSync";
 import LeadBoard, { type BoardCard } from "./LeadBoard";
 import DealBoard, { type DealCard } from "./DealBoard";
@@ -63,7 +64,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   const all = (data ?? []) as Lead[];
   const open = all.filter((l) => isOpen(l.stage));
   const due = all.filter((l) => l.next_at && l.next_at <= now && l.stage !== "paying").sort((a, b) => a.next_at!.localeCompare(b.next_at!) || a.created_at.localeCompare(b.created_at));
-  const noNext = open.filter((l) => !l.next_at && !isPool(l));
+  const noNext = open.filter((l) => needsNext(l));
   // Renewal / Upselling deals (renewals open on their own 45 days before the paid period ends) and customer health.
   await Promise.all([supabase.rpc("crm_sync"), fillLeadProfiles(supabase)]);
   const [{ data: dl }, { data: hl }, { data: pd }, { count: metaN }] = await Promise.all([
@@ -91,7 +92,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
 
   const nextText = (l: Lead) => `${l.next_action || "Επόμενη ενέργεια"}${l.next_at ? ` · ${l.next_at === now ? "σήμερα" : fmtDate(l.next_at)}` : ""}`;
   const nextTone = (l: Lead) => (l.next_at && l.next_at < now ? "late" : l.next_at === now ? "today" : "");
-  const Next = ({ l }: { l: Lead }) => isPool(l) ? null : isOpen(l.stage) && !l.next_at ? <span className="ld-nonext">Χωρίς επόμενο βήμα</span>
+  const Next = ({ l }: { l: Lead }) => isPool(l) ? null : needsNext(l) ? <span className="ld-nonext">Χωρίς επόμενο βήμα</span>
     : l.next_at || l.next_action ? <span className={`ld-next ${nextTone(l)}`}><Icon n="cal" s={14} /> {nextText(l)}</span> : null;
   const Age = ({ l }: { l: Lead }) => { if (!isOpen(l.stage)) return null; const a = aging(l, ms); return <span className={`ld-age ${a.tone}`}><Icon n="clock" s={13} /> {a.days ? `${dd(a.days)} εδώ` : "σήμερα εδώ"}</span>; };
   const Facts = ({ l, phone = false }: { l: Lead; phone?: boolean }) => (l.type || l.area || l.contact_name || (phone && l.phone)) ? (
@@ -237,6 +238,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
                     <input name="next_action" aria-label="Επόμενη ενέργεια" placeholder="π.χ. Τηλέφωνο" defaultValue="Τηλέφωνο" />
                     <DateInput id={`nx-${l.id}`} name="next_at" defaultValue={now} min={now} required />
                     <button className="btn sm"><Icon n="check" s={16} /> Αποθήκευση</button>
+                  </form>
+                  <form action={skipNext} className="ld-setnext ld-skip"><Pending /><input type="hidden" name="id" value={l.id} />
+                    <input name="reason" aria-label="Γιατί δεν χρειάζεται" defaultValue="Μιλάμε συχνά στα μηνύματα" maxLength={120} />
+                    <button className="btn sm ghost"><Icon n="x" s={16} /> Δεν χρειάζεται</button>
                   </form>
                 </li>
               ))}
@@ -401,7 +406,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     };
     const match = (l: Lead, skip?: FK) => (skip === "th" || !th || l.heat === th)
       && (skip === "pl" || !pl || (pl === "any" ? l.platforms?.length : l.platforms?.includes(pl)))
-      && (skip === "stadio" || !stage || (stage === "vasi" ? isPool(l) : stage === "new" ? l.stage === "new" && !isPool(l) : stage === "leads" ? !isPool(l) : stage === "open" ? isOpen(l.stage) && !isPool(l) : stage === "nonext" ? isOpen(l.stage) && !l.next_at && !isPool(l) : l.stage === stage))
+      && (skip === "stadio" || !stage || (stage === "vasi" ? isPool(l) : stage === "new" ? l.stage === "new" && !isPool(l) : stage === "leads" ? !isPool(l) : stage === "open" ? isOpen(l.stage) && !isPool(l) : stage === "nonext" ? needsNext(l) : l.stage === stage))
       && (skip === "per" || !per || areaKey(l.area) === per)
       && (skip === "typ" || !typ || (l.type ?? "") === typ)
       && (!ql || [l.name, l.area, l.contact_name, l.phone, l.email, l.type, l.address, l.source].some((x) => x?.toLowerCase().includes(ql)));
@@ -484,7 +489,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     };
     const cards: BoardCard[] = onBoard.filter((l) => l.stage !== "paying").sort((x, y) => heatRank(x.heat) - heatRank(y.heat)).map((l) => {
       const a = aging(l, ms);
-      return { id: l.id, name: l.name, type: l.type ?? "", area: l.area ?? "", comp: platformsText(l), next: nextText(l), nextTone: nextTone(l), days: a.days, ageTone: a.tone, noNext: isOpen(l.stage) && !l.next_at, stage: l.stage, phone: l.phone ?? "", heat: l.heat, contact: l.contact_name ?? "", seen: seenText(l) };
+      return { id: l.id, name: l.name, type: l.type ?? "", area: l.area ?? "", comp: platformsText(l), next: nextText(l), nextTone: nextTone(l), days: a.days, ageTone: a.tone, noNext: needsNext(l), stage: l.stage, phone: l.phone ?? "", heat: l.heat, contact: l.contact_name ?? "", seen: seenText(l) };
     });
     const cols = STAGES.filter((s) => s.k !== "paying").map(({ k, l, max }) => ({ k, l, max }));
     return (
