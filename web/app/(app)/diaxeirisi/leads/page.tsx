@@ -456,7 +456,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
           </div>
           <div className="pl-go">
             <button className="btn sm"><Icon n="funnel" s={16} /> Εφαρμογή</button>
-            {active.length || q ? <Link className="pl-clr" href={vw === "pinakas" ? "/diaxeirisi/leads" : `/diaxeirisi/leads?vw=${vw}`} aria-label="Εκκαθάριση φίλτρων" title="Εκκαθάριση φίλτρων"><Icon n="x" s={20} /></Link> : null}
+            {<Link className={`pl-clr${active.length || q ? "" : " off"}`} href={vw === "pinakas" ? "/diaxeirisi/leads" : `/diaxeirisi/leads?vw=${vw}`} aria-label="Εκκαθάριση φίλτρων" title="Εκκαθάριση φίλτρων"><Icon n="x" s={20} /></Link>}
           </div>
         </form>
         {active.length ? (
@@ -499,7 +499,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     const cols = STAGES.filter((s) => s.k !== "paying").map(({ k, l, max }) => ({ k, l, max }));
     return (
       <>
-        <p className="meta lb-help"><Icon n="info" s={15} /> Σύρε μια κάρτα σε άλλη στήλη ή πάτα το κουμπί με το επόμενο στάδιο. Η ένδειξη «μέρες εδώ» γίνεται πορτοκαλί ή κόκκινη όταν ένα lead κολλάει.{pool ? <> Οι {pool} επιχειρήσεις της βάσης σου (δεν ξεκίνησαν) δεν μπαίνουν στον πίνακα: <Link href={`/diaxeirisi/leads?vw=lista&stadio=vasi${sp.per ? `&per=${encodeURIComponent(sp.per)}` : ""}`}>δες τα στη Λίστα</Link>.</> : null}</p>
+        <p className="meta lb-help"><Icon n="info" s={15} /><span>Σύρε μια κάρτα σε άλλη στήλη ή πάτα το κουμπί με το επόμενο στάδιο. Η ένδειξη «μέρες εδώ» γίνεται πορτοκαλί ή κόκκινη όταν ένα lead κολλάει.</span></p>
+        {pool ? <Link className="lb-pool" href={`/diaxeirisi/leads?vw=lista&stadio=vasi${sp.per ? `&per=${encodeURIComponent(sp.per)}` : ""}`}><Icon n="users" s={18} /><span><b>{pool} επιχειρήσεις στη βάση</b><small>Δεν ξεκίνησαν, γι’ αυτό δεν είναι στον πίνακα</small></span><span className="lb-pool-go">Λίστα <Icon n="chevron" s={14} /></span></Link> : null}
         <LeadBoard cols={[...cols, { k: "paying", l: "Πελάτης", max: 0 }]} cards={cards} />
       </>
     );
