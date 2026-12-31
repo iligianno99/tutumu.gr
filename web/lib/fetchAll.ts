@@ -9,3 +9,10 @@ export async function fetchAll<T>(page: (from: number, to: number) => PromiseLik
   }
   return out;
 }
+
+/** Like fetchAll, but asks for all the pages at once once the row count is known (one round trip instead of one per 1,000 rows). */
+export async function fetchAllPar<T>(count: number, page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>, max = 50000): Promise<T[]> {
+  const n = Math.min(Math.max(count, 0), max), out: Promise<T[]>[] = [];
+  for (let from = 0; from < n || from === 0; from += 1000) out.push(Promise.resolve(page(from, from + 999)).then((r) => (r.error || !r.data ? [] : r.data)));
+  return (await Promise.all(out)).flat();
+}

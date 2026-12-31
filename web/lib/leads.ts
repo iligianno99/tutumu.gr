@@ -93,6 +93,9 @@ export type Lead = {
 export const LEAD_COLS = "id, next_skip, name, type, area, address, contact_name, phone, email, website, source, consent, consent_note, do_not_contact, stage, lost_reason, lost_code, next_action, next_at, notes, plan, mrr, renews_at, renew_months, platforms, platforms_other, heat, facebook, instagram, tiktok, profile, business_id, token, created_at, stage_changed_at, attempt_at, contacted_at, demo_at, signed_at, active_at, paying_at, lost_at";
 
 export const leadLink = (token: string) => `${SITE}/eggrafi/epixeirisi?lead=${token}`;
+/** The CRM lists (board, list, map, actions) need no notes or ready-page profile: about 60% less to load. */
+export const LEAD_LIST_COLS = LEAD_COLS.split(", ").filter((c) => !["notes", "profile", "consent_note"].includes(c)).join(", ");
+
 /** The lead's ready page (preview of its Tutumu page, built from leads.profile), shared in calls and messages. */
 /** With `src` it carries UTM tags (docs/marketing.md): utm_source = the app it is sent with, utm_medium=dm (email: email),
  *  utm_campaign `biz-call` (sent after a call, the phone buttons and copies) or `biz-dm` (a cold message on social). */

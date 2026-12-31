@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { fetchAll } from "@/lib/fetchAll";
+import { fetchAll, fetchAllPar } from "@/lib/fetchAll";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -8,7 +8,7 @@ import Notice from "@/components/Notice";
 import Pending from "@/components/Pending";
 import DateInput from "@/components/DateInput";
 import {
-  LEAD_COLS, LOST, LOST_REASONS, PLATFORMS, SOURCE_ICON, platformsText, STAGES, STAGE_ICON, aging, areaKey, bySource, contactLinks, conversions, isOpen, isPool, heatRank, HEATS, routeLink, stageStats, coverTone, STAGE_L, FUNNEL, funnelKey,
+  LEAD_LIST_COLS, LOST, LOST_REASONS, PLATFORMS, SOURCE_ICON, platformsText, STAGES, STAGE_ICON, aging, areaKey, bySource, contactLinks, conversions, isOpen, isPool, heatRank, HEATS, routeLink, stageStats, coverTone, STAGE_L, FUNNEL, funnelKey,
   type Lead, type StageEvent,
   ACT_TYPES, actType,
   needsNext,
@@ -61,13 +61,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   const view = sp.v === "lista" || sp.v === "perioxes" ? "pipeline" : VIEWS.some(([k]) => k === sp.v) ? sp.v! : "pipeline";
   const vw = sp.v === "lista" ? "lista" : sp.v === "perioxes" ? "xartis" : ["lista", "xartis"].includes(sp.vw ?? "") ? sp.vw! : "pinakas";
   const supabase = await createClient();
-  const { data } = { data: await fetchAll((a, b) => supabase.from("leads").select(LEAD_COLS).order("created_at", { ascending: false }).order("id").range(a, b)) };
-  const all = (data ?? []) as Lead[];
+  // Speed (owner 31/12/2026): the count, crm_sync and the profile fill run together, then every page of leads at once, slim columns.
+  const [{ count: leadN }] = await Promise.all([
+    supabase.from("leads").select("id", { count: "exact", head: true }),
+    supabase.rpc("crm_sync"), fillLeadProfiles(supabase),
+  ]);
+  const all = (await fetchAllPar(leadN ?? 0, (a, b) => supabase.from("leads").select(LEAD_LIST_COLS).order("created_at", { ascending: false }).order("id").range(a, b))) as unknown as Lead[];
   const open = all.filter((l) => isOpen(l.stage));
   const due = all.filter((l) => l.next_at && l.next_at <= now && l.stage !== "paying").sort((a, b) => a.next_at!.localeCompare(b.next_at!) || a.created_at.localeCompare(b.created_at));
   const noNext = open.filter((l) => needsNext(l));
   // Renewal / Upselling deals (renewals open on their own 45 days before the paid period ends) and customer health.
-  await Promise.all([supabase.rpc("crm_sync"), fillLeadProfiles(supabase)]);
   const [{ data: dl }, { data: hl }, { data: pd }, { count: metaN }] = await Promise.all([
     supabase.from("deals").select(DEAL_COLS).or(`closed_at.is.null,closed_at.gte.${addDays(now, -90)}`).order("created_at", { ascending: false }).limit(1000),
     supabase.rpc("admin_business_health"),
