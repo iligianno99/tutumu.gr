@@ -494,3 +494,16 @@ select#capacity{max-width:120px}
 .nd-card>div{flex:1;display:grid;gap:2px;min-width:0}.nd-card b{font-size:15px}.nd-card small{color:var(--mut);font-size:13px;line-height:1.35}
 .nd-card-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .nd-card-a form{display:contents}
+/* «Σήμερα» actions on phones (owner 01/01/2027, «κακό ui»): the main action full width, the rest equal halves, same height, one line */
+@media(max-width:620px){
+  .dt-act{gap:8px}
+  .dt-act>*{flex:1 1 0;min-width:0}
+  .dt-act>:first-child{flex-basis:100%}
+  .dt-act form{display:flex}
+  .dt-act .btn{width:100%;min-height:44px;justify-content:center;white-space:nowrap;padding:0 10px}
+  .dt-act form .btn{flex:1}
+  .dt-act>a.btn:first-child,.dt-act>:first-child{flex:1 1 100%}
+}
+.nd-lead{font-size:17px;color:var(--ink);font-weight:600;margin-bottom:8px}
+.nd-how{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:6px;color:var(--mut);font-size:14px}
+.nd-how li{display:flex;gap:8px;align-items:center}.nd-how svg{flex:none;color:light-dark(var(--i),var(--y))}

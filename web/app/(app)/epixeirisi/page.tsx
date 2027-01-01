@@ -100,7 +100,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const who = (b: Row) => b.invites?.name || b.profiles?.name || "Πελάτης";
   const phone = (b: Row) => b.profiles?.phone || b.invites?.phone || "";
   const car = (b: Row) => b.cars ? `${b.cars.brand} ${b.cars.model} · ${b.cars.plate}` : b.invites ? `${b.invites.brand} ${b.invites.model} · ${b.invites.plate}` : "";
-  const cust = (b: Row) => b.invites ? `/epixeirisi/pelates/i-${b.invites.id}` : b.owner_id ? `/epixeirisi/pelates/${b.owner_id}` : null;
+  const cust = (b: Row) => b.invites ? `/epixeirisi/pelates/i-${b.invites.id}?apo=%2Fepixeirisi` : b.owner_id ? `/epixeirisi/pelates/${b.owner_id}?apo=%2Fepixeirisi` : null;
   const body = (b: Row) => {
     const c = cust(b);
     return (
@@ -212,7 +212,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
                     </div>
                     <div className="dt-act">
                       <Link className="btn sm ok" href={`/epixeirisi/rantevou?katastasi=epomena&oloklirosi=${b.id}`} scroll={false}><Icon n="check" s={16} /> Ολοκλήρωση</Link>
-                      {canReady(b, now) && !b.ready_at && act(b, "ready", <><Icon n="key" s={16} /> Έτοιμο</>, "btn sm ghost bkc-r")}
+                      {canReady(b, now) && !b.ready_at && act(b, "ready", <><Icon n="key" s={16} /> Για παραλαβή</>, "btn sm ghost bkc-r")}
                       {!b.ready_at && b.ends_at < now ? act(b, "no_show", <><Icon n="alert" s={16} /> Δεν ήρθε</>, "btn sm warn") : tel(b)}
                     </div>
                   </li>

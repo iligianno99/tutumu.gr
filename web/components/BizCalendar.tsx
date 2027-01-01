@@ -318,7 +318,7 @@ export default function BizCalendar({ events, hours, today, nowMin, date: d0, vi
               {open.custHref ? <Link className="btn ghost sm" href={open.custHref}><Icon n="user" s={16} /> Πελάτης</Link> : null}
               {open.phone && open.status !== "completed" ? <a className="btn ghost sm" href={`tel:${open.phone}`}><Icon n="phone" s={16} /> Κλήση</a> : null}
               {open.status === "requested" ? act(open, "cancelled", <><Icon n="x" s={16} /> Απόρριψη</>, "btn ghost sm bkc-x") : null}
-              {canReady(open) ? act(open, "ready", <><Icon n="key" s={16} /> Έτοιμο για παραλαβή</>, "btn ghost sm bkc-r") : null}
+              {canReady(open) ? act(open, "ready", <><Icon n="key" s={16} /> Για παραλαβή</>, "btn ghost sm bkc-r") : null}
               {open.status === "approved" && !open.ready_at ? (open.ends_at < new Date().toISOString() ? act(open, "no_show", <><Icon n="alert" s={16} /> Δεν ήρθε</>, "btn ghost sm bkc-w") : act(open, "cancelled", <><Icon n="x" s={16} /> Ακύρωση</>, "btn no sm")) : null}
             </div>
           </div>

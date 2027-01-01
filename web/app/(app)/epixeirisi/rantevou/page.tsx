@@ -64,12 +64,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
   const calRows = cal ? ((await supabase.from("bookings")
     .select("id, owner_id, car_id, starts_at, ends_at, slot_label, status, ready_at, note, address, activities(id), services(name, kind, price), cars(brand, model, plate, year, km), profiles!bookings_owner_id_fkey(name, phone), invites(id, name, phone, email, brand, model, plate)")
     .eq("business_id", data.biz.id).neq("status", "cancelled").gte("starts_at", `${calFrom}T00:00:00Z`).lte("starts_at", `${calTo}T23:59:59Z`).order("starts_at").limit(1500)).data ?? []) as unknown as Row[] : [];
+  const apoQ = `apo=${encodeURIComponent(cal ? `/epixeirisi/rantevou?katastasi=imerologio${calView ? `&vw=${calView}` : ""}${calView === "n" ? `&n=${calN}` : ""}&d=${calDay}` : `/epixeirisi/rantevou?katastasi=${tab}`)}`;
   const calEvents: CalEvent[] = calRows.map((b) => ({
     id: b.id, starts_at: b.starts_at, ends_at: b.ends_at, slot_label: b.slot_label, status: b.status, ready_at: b.ready_at, title: b.services?.name ?? "Ραντεβού",
     cust: b.invites?.name || b.profiles?.name || "Πελάτης", guest: !!b.invites,
     car: b.cars ? `${b.cars.brand} ${b.cars.model} · ${b.cars.plate}` : b.invites ? `${b.invites.brand} ${b.invites.model} · ${b.invites.plate}` : "",
     phone: b.profiles?.phone || b.invites?.phone || "", address: b.address, note: b.note,
-    custHref: b.invites ? `/epixeirisi/pelates/i-${b.invites.id}` : b.owner_id ? `/epixeirisi/pelates/${b.owner_id}` : null,
+    custHref: b.invites ? `/epixeirisi/pelates/i-${b.invites.id}?${apoQ}` : b.owner_id ? `/epixeirisi/pelates/${b.owner_id}?${apoQ}` : null,
   }));
   const nowA = athens(new Date());
   const trust = await getTrust(list.filter((b) => b.status === "requested" || b.status === "approved").map((b) => (b.invites ? null : b.owner_id)));
@@ -109,8 +110,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
       {cal ? <BizCalendar events={calEvents} hours={data.biz} today={nowA.ymd} nowMin={nowA.min} date={calDay} view={calView} n={calN} from={calFrom} to={calTo} canAdd={data.biz.status === "active" && data.biz.booking_mode !== "none"} /> : list.length ? (
         <ul className="bk-list">{list.map((b) => {
           const past = b.ends_at < now;
-          const cust = b.invites ? `/epixeirisi/pelates/i-${b.invites.id}` : b.owner_id ? `/epixeirisi/pelates/${b.owner_id}` : null;
-          const carHref = cust && b.car_id && !b.invites ? `${cust}?oxima=${b.car_id}` : cust;
+          const cust0 = b.invites ? `/epixeirisi/pelates/i-${b.invites.id}` : b.owner_id ? `/epixeirisi/pelates/${b.owner_id}` : null;
+          const cust = cust0 && `${cust0}?${apoQ}`;
+          const carHref = cust0 && b.car_id && !b.invites ? `${cust0}?oxima=${b.car_id}&${apoQ}` : cust;
           const jobId = jobOf(b);
           return (
             <li key={b.id} className={`bk bkc bk-${statusOf(b).tone}`}>
@@ -127,7 +129,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
                     return car ? <li><Icon n="car" s={16} />{carHref ? <Link href={carHref}>{car}{km && <small> · {km}</small>}</Link> : <span>{car}{km && <small> · {km}</small>}</span>}</li> : null;
                   })()}
                   {b.invites ? (
-                    <li><Icon n="user" s={16} /><Link href={`/epixeirisi/pelates/i-${b.invites.id}`}>{b.invites.name}</Link><span className="tag-inv">χωρίς λογαριασμό</span></li>
+                    <li><Icon n="user" s={16} /><Link href={`/epixeirisi/pelates/i-${b.invites.id}?${apoQ}`}>{b.invites.name}</Link><span className="tag-inv">χωρίς λογαριασμό</span></li>
                   ) : <li><Icon n="user" s={16} />{cust ? <Link href={cust}>{b.profiles?.name || "Πελάτης"}</Link> : <span>{b.profiles?.name}</span>}</li>}
                   {(b.profiles?.phone || b.invites?.phone) && <li><Icon n="phone" s={16} /><a href={`tel:${b.profiles?.phone || b.invites?.phone}`}>{b.profiles?.phone || b.invites?.phone}</a></li>}
                   {b.address && <li><Icon n="pin" s={16} /><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.address)}`} target="_blank" rel="noopener">Στον χώρο του πελάτη: {b.address}</a></li>}
@@ -143,7 +145,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
                   {cust && <Link className="btn ghost sm" href={cust}><Icon n="user" s={16} /> Πελάτης</Link>}
                   {(b.profiles?.phone || b.invites?.phone) && b.status !== "completed" && <a className="btn ghost sm" href={`tel:${b.profiles?.phone || b.invites?.phone}`}><Icon n="phone" s={16} /> Κλήση</a>}
                   {b.status === "requested" && act(b, "cancelled", <><Icon n="x" s={16} /> Απόρριψη</>, "btn ghost sm bkc-x")}
-                  {canReady(b, now) && act(b, "ready", <><Icon n="key" s={16} /> Έτοιμο για παραλαβή</>, "btn ghost sm bkc-r")}
+                  {canReady(b, now) && act(b, "ready", <><Icon n="key" s={16} /> Για παραλαβή</>, "btn ghost sm bkc-r")}
                   {b.status === "approved" && !b.ready_at && (past ? act(b, "no_show", <><Icon n="alert" s={16} /> Δεν ήρθε</>, "btn ghost sm bkc-w") : act(b, "cancelled", <><Icon n="x" s={16} /> Ακύρωση</>, "btn no sm"))}
                 </div>
               </div>

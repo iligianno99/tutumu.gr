@@ -32,13 +32,16 @@ async function siteUrl() {
   return process.env.NEXT_PUBLIC_SITE_URL ?? `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
 }
 
-export default async function Page({ params, searchParams }: { params: Promise<{ customer: string }>; searchParams: Promise<{ ok?: string; nea?: string; oxima?: string; ergasia?: string; axiologisi?: string; error?: string }> }) {
+export default async function Page({ params, searchParams }: { params: Promise<{ customer: string }>; searchParams: Promise<{ ok?: string; nea?: string; oxima?: string; ergasia?: string; axiologisi?: string; error?: string; apo?: string }> }) {
   const me = await requireRole("business");
   const [data, { customer: key }, sp] = await Promise.all([getMyBusiness(me.id), params, searchParams]);
   if (!data) redirect("/epixeirisi");
   const c = await getCustomer(data.biz.id, key);
   if (!c) notFound();
   const here = `/epixeirisi/pelates/${key}`;
+  // Back to where the customer was opened from (a booking on the dashboard or in Ραντεβού), else the customers list.
+  const apo = sp.apo && /^\/epixeirisi(\/rantevou)?(\?[\w=&-]*)?$/.test(sp.apo) ? sp.apo : null;
+  const backTo = apo ?? "/epixeirisi/pelates", backLabel = !apo ? "Πελάτες" : apo.startsWith("/epixeirisi/rantevou") ? "Ραντεβού" : "Πίνακας";
   const trust = c.kind === "driver" ? (await getTrust([key]))[key] : undefined;
   const name = c.profile?.name || c.invite?.name || "Οδηγός";
   const phone = c.profile?.phone || c.invite?.phone || "";
@@ -66,7 +69,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
   return (
     <>
-      <p><Link href="/epixeirisi/pelates" className="meta">← Πελάτες</Link></p>
+      <p><Link href={backTo} className="meta">← {backLabel}</Link></p>
       {sp.ok && OK[sp.ok] && <p className="toast-msg">{OK[sp.ok]}</p>}
       {!rating && <Notice error={sp.error} />}
       <div className="cust-head">

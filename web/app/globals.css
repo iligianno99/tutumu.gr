@@ -409,3 +409,10 @@ footer{border-top:1px solid var(--line);padding:18px max(4vw,16px);color:var(--m
 @media(max-width:1100px){.top nav.desk a>svg{display:none}}
 @media(max-width:1100px){.who .biz-cta svg{display:none}.top nav.desk a{padding:8px 7px;font-size:15px}}
 @media(max-width:1000px){.who .biz-cta{display:none}.top nav.desk a{padding:8px 6px;font-size:14px}.top{gap:8px 10px}}
+/* Booking card secondary actions on phones (owner 01/01/2027): two equal columns, same height; an odd last one takes the whole row */
+@media(max-width:560px){
+  .bkc-more{display:grid;grid-template-columns:1fr 1fr}
+  .bkc-more>*{min-width:0}
+  .bkc-more>:last-child:nth-child(odd){grid-column:1/-1}
+  .bkc-more .btn{min-height:44px}
+}

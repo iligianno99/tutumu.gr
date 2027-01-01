@@ -21,7 +21,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
     <div className="nd-page">
       <p className="meta"><Link href="/epixeirisi"><Icon n="back" s={15} /> Πίνακας</Link></p>
       <h1>Οι ανάγκες σου</h1>
-      <p className="nd-lead">Όσο καλύτερα ξέρουμε τι σε δυσκολεύει στη δουλειά σου, τόσο περισσότερο μπορούμε να σε βοηθήσουμε: με ό,τι φτιάχνουμε στο Tutumu και με τις συμβουλές μας. Γράψε όσο θέλεις, με δικά σου λόγια· όποια ερώτηση δεν σου λέει κάτι, άφησέ την κενή. Τις απαντήσεις τις διαβάζει μόνο η ομάδα του Tutumu.</p>
+      <p className="nd-lead">Πες μας τι σε δυσκολεύει, για να σε βοηθήσουμε περισσότερο.</p>
+      <ul className="nd-how">
+        <li><Icon n="edit" s={16} /> Γράψε με δικά σου λόγια.</li>
+        <li><Icon n="check" s={16} /> Άφησε κενή όποια ερώτηση θέλεις.</li>
+        <li><Icon n="shield" s={16} /> Τις απαντήσεις τις βλέπει μόνο η ομάδα του Tutumu.</li>
+      </ul>
       {sp.ok ? <p className="ok nd-done" role="status"><Icon n="check" s={18} /> Ευχαριστούμε πολύ! Τις διαβάζουμε όλες. Μπορείς να γυρίσεις και να τις αλλάξεις όποτε θες.</p> : null}
       <Notice error={sp.error} />
       <form action={saveNeeds} className="nd-form"><Pending />
