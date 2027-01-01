@@ -15,6 +15,10 @@ import "../admin.css";
 
 export const metadata: Metadata = { title: "Χρήσιμα · Διαχείριση" };
 
+/** «Στείλε στους οδηγούς»: the bulk message form prefilled for drivers (owner 01/01/2027: email per new guide, sent by the admin). */
+const sendLink = (g: { slug: string; title: string; desc: string }) => `/diaxeirisi/xristes/mazika?${new URLSearchParams({ rolos: "owner", thema: `Νέο στα Χρήσιμα: ${g.title}`,
+  keimeno: `${g.desc}\n\nΤο διαβάζεις σε λίγα λεπτά στο Tutumu.`, syndesmos: `/chrisima/${g.slug}?utm_source=email&utm_medium=email&utm_campaign=guide-${g.slug}` })}`;
+
 type Row = { path: string; views: number; visitors: number; landings: number; signups: number; channels: Record<string, number> };
 const PRESETS: [string, string][] = [["7", "7 ημέρες"], ["", "30 ημέρες"], ["90", "90 ημέρες"], ["all", "Όλα"]];
 const DAYS = ["Κυριακή", "Δευτέρα", "Τρίτη", "Τετάρτη", "Πέμπτη", "Παρασκευή", "Σάββατο"];
@@ -90,6 +94,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
                 <div className="gda-t">
                   <Link href={`/chrisima/${g.slug}`}>{g.title}</Link>
                   <small>{g.category} · δημοσιεύτηκε {dayName(g.published)} {fmtDate(g.published)}{g.updated > g.published ? ` · ενημέρωση ${fmtDate(g.updated)}` : ""}</small>
+                  <Link className="gda-send" href={sendLink(g)}><Icon n="mail" s={14} /> Στείλε στους οδηγούς</Link>
                   {ch.length ? <span className="gda-ch">{ch.map(([k, n]) => <span key={k} title={channelLabel(k)}><SourceIcon channel={k} s={14} /> {channelLabel(k)} {n}</span>)}</span> : null}
                 </div>
                 <dl className="gda-n">

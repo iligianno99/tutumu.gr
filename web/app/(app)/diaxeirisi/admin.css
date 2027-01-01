@@ -879,3 +879,4 @@ html:has(.jump){scroll-behavior:smooth}
 .nd-need{display:grid;gap:8px;margin-top:10px}
 .nd-need div{border-top:1px solid var(--line);padding-top:6px}.nd-need small{color:var(--mut);display:block}.nd-need p{margin:2px 0 0;white-space:pre-line}
 .nd-need-w{margin-top:10px}.nd-need-w summary{cursor:pointer}
+.gda-send{display:inline-flex;align-items:center;gap:5px;width:max-content;margin:4px 0 2px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--ink);text-decoration:none}.gda-send svg{color:light-dark(var(--i),var(--y))}

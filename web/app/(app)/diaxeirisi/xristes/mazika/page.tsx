@@ -30,7 +30,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const rows = applyFilter((data ?? []) as AdminUser[], f);
   const withEmail = rows.filter((u) => u.email && !u.news_opt_out).length;
   const optedOut = rows.filter((u) => u.news_opt_out).length;
-  const links = MSG_LINKS[f.role] ?? MSG_LINKS[""];
+  // Prefill from «Στείλε στους οδηγούς» on /diaxeirisi/chrisima (owner 01/01/2027): nothing is sent until the admin presses Αποστολή.
+  const pre = { subject: (sp.thema ?? "").slice(0, 200), body: (sp.keimeno ?? "").slice(0, 4000), link: sp.syndesmos?.startsWith("/") ? sp.syndesmos.slice(0, 300) : "" };
+  const links0 = MSG_LINKS[f.role] ?? MSG_LINKS[""];
+  const links: [string, string][] = pre.link && !links0.some(([v]) => v === pre.link) ? [[pre.link, "Το άρθρο"], ...links0] : links0;
   const back = `/diaxeirisi/xristes${filterQuery(f)}`;
   const ok = sp.ok ? `Στάλθηκε σε ${sp.n ?? 0} ${sp.n === "1" ? "χρήστη" : "χρήστες"}${sp.e ? ` · email: ${sp.e} επιτυχία${sp.f && sp.f !== "0" ? `, ${sp.f} αποτυχία` : ""}` : ""}.` : undefined;
 
@@ -69,11 +72,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
               <label className="chip"><input type="checkbox" name="email" defaultChecked={withEmail > 0} disabled={!withEmail} /> Email ({withEmail})</label>
             </fieldset>
             <label htmlFor="subject">Θέμα</label>
-            <input id="subject" name="subject" required maxLength={200} placeholder="π.χ. Νέο: κλείσε ραντεβού online" />
+            <input id="subject" name="subject" required maxLength={200} defaultValue={pre.subject} placeholder="π.χ. Νέο: κλείσε ραντεβού online" />
             <label htmlFor="mbody">Μήνυμα</label>
-            <textarea id="mbody" name="body" required rows={7} maxLength={4000} placeholder={"Γράψε το μήνυμα. Αφήνε κενή γραμμή για νέα παράγραφο.\nΤο «👋 Γεια {όνομα}» μπαίνει αυτόματα στο email."} />
+            <textarea id="mbody" name="body" required rows={7} maxLength={4000} defaultValue={pre.body} placeholder={"Γράψε το μήνυμα. Αφήνε κενή γραμμή για νέα παράγραφο.\nΤο «👋 Γεια {όνομα}» μπαίνει αυτόματα στο email."} />
             <label htmlFor="link">Σύνδεσμος στο μήνυμα</label>
-            <select id="link" name="link">{links.map(([v, l]) => <option key={v} value={v}>{l}{v ? ` (${v})` : ""}</option>)}</select>
+            <select id="link" name="link" defaultValue={pre.link}>{links.map(([v, l]) => <option key={v} value={v}>{l}{v ? ` (${v})` : ""}</option>)}</select>
             <p className="meta">Κάθε email έχει στο τέλος «Δεν θέλω τέτοια email». Όποιος το πατήσει δεν παίρνει ξανά μαζικά email, μόνο ειδοποιήσεις στην εφαρμογή.</p>
             <label className="check um-confirm"><input type="checkbox" name="confirm" required data-err="Επιβεβαίωσε την αποστολή." /> <span>Επιβεβαιώνω την αποστολή σε <b>{rows.length}</b> {rows.length === 1 ? "χρήστη" : "χρήστες"}</span></label>
             <button className="btn" style={{ marginTop: 12 }}>Αποστολή</button>
