@@ -402,3 +402,8 @@ footer{border-top:1px solid var(--line);padding:18px max(4vw,16px);color:var(--m
 .skel .sk-card{height:180px}.skel .sk-card.short{height:110px}
 @keyframes sk{from{background-position:200% 0}to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){.skel i{animation:none}}
+/* Header nav never shows a scrollbar; on narrower desktops it drops its icons and tightens (visitor header overflowed, owner 01/01/2027). */
+.top nav.desk{scrollbar-width:none;min-width:0}.top nav.desk::-webkit-scrollbar{display:none}
+.top nav.desk a{padding:8px 10px}.top nav.desk a>svg{display:none}.who .biz-cta{margin-right:2px;padding:0 12px}
+@media(max-width:1100px){.who .biz-cta svg{display:none}.top nav.desk a{padding:8px 7px;font-size:15px}}
+@media(max-width:1000px){.who .biz-cta{display:none}.top nav.desk a{padding:8px 6px;font-size:14px}.top{gap:8px 10px}}

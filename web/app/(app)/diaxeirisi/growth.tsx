@@ -21,7 +21,7 @@ export function NorthStar({ g }: { g: Growth }) {
   return (
     <section className="panel ns">
       <div className="ns-top">
-        <span className="ns-ic"><Icon n="bell" s={22} /></span>
+        <span className="ns-ic"><Icon n="star" s={22} /></span>
         <div><small>North Star</small><h2>Οδηγοί που παίρνουν υπενθυμίσεις</h2></div>
       </div>
       <p className="ns-n"><b>{g.north_star}</b><span>από {g.drivers} οδηγούς · {pct(g.north_star, g.drivers)}%</span>
