@@ -52,6 +52,7 @@ export const TPL_WHEN: Record<string, { g: string; when: string; timed?: boolean
   parking_ending: { g: "parking", when: "~15 λεπτά πριν λήξει η στάθμευση", timed: true },
   bizwelcome_page: { g: "welcome", when: "2 μέρες μετά την εγγραφή", timed: true },
   bizwelcome_organize: { g: "welcome", when: "5 μέρες μετά την εγγραφή", timed: true },
+  bizwelcome_needs: { g: "welcome", when: "7 μέρες μετά την εγγραφή", timed: true },
   bizwelcome_back: { g: "welcome", when: "10 μέρες μετά την εγγραφή", timed: true },
   business_approved: { g: "page", when: NOW },
   business_rejected: { g: "page", when: NOW },
