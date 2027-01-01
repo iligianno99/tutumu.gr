@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Icon from "@/components/Icon";
 import { fmtDate } from "@/lib/cars";
 import { loadSocial, type SocialData, type SocialPost, type SocialErr } from "@/lib/metaSocial";
@@ -24,9 +25,9 @@ function hint(e: SocialErr) {
   return "";
 }
 
-function Setup({ has }: { has: "insights" | "page" | null }) {
+function Setup({ has, open, children }: { has: "insights" | "page" | null; open?: boolean; children?: ReactNode }) {
   return (
-    <details className="ads-tech" open={!has}>
+    <details className="ads-tech" open={!has || open}>
       <summary><Icon n="wrench" s={16} /> Τεχνικές ρυθμίσεις <small>{has === "insights" ? "token: META_INSIGHTS_TOKEN" : has === "page" ? "token: META_PAGE_TOKEN" : "δεν έχει στηθεί"}</small></summary>
       <ol className="soc-steps">
         <li>Στο <b>business.facebook.com/settings</b> → Χρήστες → <b>Χρήστες συστήματος</b> → «Προσθήκη»: όνομα «Tutumu Insights», ρόλος Υπάλληλος.</li>
@@ -35,13 +36,14 @@ function Setup({ has }: { has: "insights" | "page" | null }) {
         <li>Στο Vercel → Settings → Environment Variables: νέα μεταβλητή <code>META_INSIGHTS_TOKEN</code> (Production) με το token, μετά <b>Redeploy</b>.</li>
       </ol>
       <p className="meta">Μόνο ανάγνωση: το site δεν δημοσιεύει και δεν αλλάζει τίποτα στη Meta. Τα νούμερα ανανεώνονται κάθε 30 λεπτά. Τα stories δεν φαίνονται: η Meta τα δίνει μόνο για 24 ώρες.</p>
+      {children}
     </details>
   );
 }
 
 function TikTokSetup({ tt, ttMsg }: { tt: TikTokData; ttMsg?: string | null }) {
   return (
-    <details className="ads-tech" open={!tt.connected || !!ttMsg}>
+    <details className="ads-tech soc-tt" open={!tt.connected || !!ttMsg}>
       <summary><Icon n="tiktok" s={16} /> Σύνδεση TikTok <small>{tt.connected ? "συνδεδεμένο" : tt.configured ? "δεν έχει συνδεθεί" : "λείπουν τα κλειδιά"}</small></summary>
       {ttMsg ? <p className={`soc-err-1${ttMsg === "ok" ? " ok" : ""}`}><Icon n={ttMsg === "ok" ? "check" : "alert"} s={16} /> {ttMsg === "ok" ? "Το TikTok συνδέθηκε." : ttMsg === "keys" ? "Λείπουν τα TIKTOK_CLIENT_KEY / TIKTOK_CLIENT_SECRET στο Vercel." : `Η σύνδεση TikTok δεν ολοκληρώθηκε: ${ttMsg === "state" ? "άνοιξε σε άλλο παράθυρο ή έληξε. Πάτα «Σύνδεση TikTok» ξανά από αυτόν τον browser." : ttMsg === "save" ? "δεν αποθηκεύτηκε (δοκίμασε ξανά)." : ttMsg}`}</p> : null}
       {!tt.configured ? (
@@ -50,7 +52,7 @@ function TikTokSetup({ tt, ttMsg }: { tt: TikTokData; ttMsg?: string | null }) {
           <li>Στο Vercel (Production): <code>TIKTOK_CLIENT_KEY</code> και <code>TIKTOK_CLIENT_SECRET</code>, μετά <b>Redeploy</b>.</li>
         </ol>
       ) : tt.connected ? (
-        <form action={disconnectTikTok} className="soc-tt-f"><p className="meta">Συνδεδεμένος λογαριασμός: <b>{tt.user?.name ?? "TikTok"}</b>. Η σύνδεση ανανεώνεται μόνη της για έναν χρόνο.</p><button className="btn no sm">Αποσύνδεση TikTok</button></form>
+        <form action={disconnectTikTok} className="soc-tt-f"><p className="meta">Συνδεδεμένος λογαριασμός: <b>{tt.user?.name ?? "TikTok"}</b>. Η σύνδεση ανανεώνεται μόνη της· αν λήξει, θα σου γράψει εδώ να ξανασυνδεθείς.</p><button className="btn no sm">Αποσύνδεση TikTok</button></form>
       ) : (
         <div className="soc-tt-f"><p className="meta">Συνδέσου μία φορά με τον λογαριασμό <b>@tutumu.gr</b>. Όσο η εφαρμογή είναι στο Sandbox, μόνο οι target users του TikTok μπορούν να συνδεθούν. Καλύτερα από υπολογιστή: στο κινητό το TikTok μπορεί να γυρίσει σε άλλον browser, χωρίς τη σύνδεσή σου στο Tutumu.</p><a className="btn sm" href="/api/tiktok/start"><Icon n="tiktok" s={16} /> Σύνδεση TikTok</a></div>
       )}
@@ -121,8 +123,7 @@ export function SocialView({ d: meta, tt, camp, ttMsg }: { d: SocialData; tt: Ti
           <h3 className="soc-h"><Icon n="list" s={16} /> Αναρτήσεις</h3>
           {d.posts.length ? <>{list(d.posts.slice(0, 3))}{d.posts.length > 3 ? <details className="ads-tech soc-more"><summary><Icon n="chevron" s={16} /> Όλες οι αναρτήσεις <small>άλλες {d.posts.length - 3}</small></summary>{list(d.posts.slice(3))}</details> : null}</> : <p className="meta">Δεν βρέθηκαν αναρτήσεις.</p>}
         </>) : null}
-        <Setup has={d.token} />
-        <TikTokSetup tt={tt} ttMsg={ttMsg} />
+        <Setup has={d.token} open={!!ttMsg || !tt.connected}><TikTokSetup tt={tt} ttMsg={ttMsg} /></Setup>
       </>
     </section>
   );

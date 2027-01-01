@@ -856,3 +856,4 @@ html:has(.jump){scroll-behavior:smooth}
 .soc-tt-f{display:grid;gap:8px;justify-items:start;margin:8px 0}
 .soc-err-1{display:flex;gap:6px;align-items:center;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--ys);color:var(--ink)}
 .soc-err-1.ok{background:var(--card)}
+.soc-tt{margin-top:12px}
