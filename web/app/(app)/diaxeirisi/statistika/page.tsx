@@ -149,7 +149,7 @@ function Funnel({ phases }: { phases: Phase[] }) {
 const PRESETS: [string, string][] = [["1", "Σήμερα"], ["7", "7 ημέρες"], ["30", "30 ημέρες"], ["90", "90 ημέρες"], ["", "Όλα"]];
 const isYmd = (v?: string) => !!v && /^\d{4}-\d{2}-\d{2}$/.test(v);
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ p?: string; apo?: string; eos?: string; m?: string; adserr?: string; adsok?: string; adsmsg?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ p?: string; apo?: string; eos?: string; m?: string; adserr?: string; adsok?: string; adsmsg?: string; ttok?: string; tterr?: string }> }) {
   await requireRole("admin");
   const sp = await searchParams;
   const now = today();
@@ -343,7 +343,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
       {series ? <div id="grafima" className="jump-t"><AdminChart data={series} nowHour={nowHour} /></div> : null}
       {ch ? <div id="piges" className="jump-t"><Sources c={ch} /></div> : null}
       <div id="social" className="jump-t"><Suspense fallback={<section className="panel"><h2>Social</h2><p className="meta">Φόρτωση από τη Meta…</p></section>}>
-        <Social camp={Object.fromEntries((ch?.campaigns ?? []).reduce((m, [name, , n, conv]) => m.set(name, { n: (m.get(name)?.n ?? 0) + n, conv: (m.get(name)?.conv ?? 0) + conv }), new Map<string, { n: number; conv: number }>()))} />
+        <Social camp={Object.fromEntries((ch?.campaigns ?? []).reduce((m, [name, , n, conv]) => m.set(name, { n: (m.get(name)?.n ?? 0) + n, conv: (m.get(name)?.conv ?? 0) + conv }), new Map<string, { n: number; conv: number }>()))} ttMsg={sp.ttok ? "ok" : sp.tterr ?? null} />
       </Suspense></div>
       {ads ? <div id="diafimiseis" className="jump-t"><Ads d={ads} capiOn={metaCapiOn()} err={sp.adserr} ok={sp.adsok} msg={sp.adsmsg} today={now} /></div> : null}
       <h2 className="grp jump-t" id="g-odigoi"><Icon n="car" s={20} /> Οδηγοί <small>χρήση, υπενθυμίσεις και επιστροφή</small></h2>

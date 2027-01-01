@@ -42,3 +42,12 @@ export async function testMeta(form: FormData) {
   const r = await sendMetaTest(code);
   back(r.ok ? `adsok=3&adsmsg=${encodeURIComponent(r.msg)}` : `adserr=${encodeURIComponent(r.msg)}`);
 }
+
+// Στατιστικά → Social → «Αποσύνδεση TikTok»: forgets the stored tokens.
+export async function disconnectTikTok() {
+  await requireRole("admin");
+  const supabase = await createClient();
+  await supabase.rpc("tiktok_auth_clear");
+  revalidatePath("/diaxeirisi/statistika");
+  redirect("/diaxeirisi/statistika#social");
+}

@@ -9,7 +9,7 @@ const GRAPH = "https://graph.facebook.com/v21.0";
 const TTL = 1800;
 
 export type SocialPost = {
-  id: string; net: "fb" | "ig"; at: string; text: string; url: string | null; img: string | null; kind: string;
+  id: string; net: "fb" | "ig" | "tt"; at: string; text: string; url: string | null; img: string | null; kind: string;
   reach: number | null; views: number | null; clicks: number | null; likes: number; comments: number; shares: number; saved: number | null;
   campaign: string | null;
 };

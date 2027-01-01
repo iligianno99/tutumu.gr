@@ -852,3 +852,7 @@ html:has(.jump){scroll-behavior:smooth}
 .soc-best{display:flex;gap:6px;align-items:flex-start}.soc-best svg{flex:none;margin-top:2px}
 .soc-kv small,.soc-f small{display:flex;gap:3px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:10px;color:var(--mut)}
 .soc-kc,.soc-t a{display:inline-flex;gap:3px;align-items:center}
+@media(min-width:700px){.soc-sum{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.soc-tt-f{display:grid;gap:8px;justify-items:start;margin:8px 0}
+.soc-err-1{display:flex;gap:6px;align-items:center;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--ys);color:var(--ink)}
+.soc-err-1.ok{background:var(--card)}
