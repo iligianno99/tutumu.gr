@@ -119,9 +119,9 @@
 .gd-kit li em{font-style:normal;font-weight:800;font-size:15px;white-space:nowrap}
 
 /* «Επίσημες πηγές» at the end of a guide */
-.gd-src { margin: 28px 0 8px; padding: 14px 16px; border-radius: 14px; background: var(--soft, #f4f3fb); }
+.gd-src { margin: 28px 0 8px; padding: 14px 16px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
 .gd-src h2 { margin-top: 0; font-size: 1.1rem; }
 .gd-src p { margin: 0 0 6px; }
 .gd-src ul { margin: 0; padding-left: 18px; }
 .gd-src li { margin: 4px 0; }
-.gd-src small { color: var(--muted, #667); }
+.gd-src small { color: var(--mut); }
