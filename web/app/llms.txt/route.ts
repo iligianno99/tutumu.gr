@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { BIZ_TYPES } from "@/lib/biz";
+import { BIZ_TYPES, validArea } from "@/lib/biz";
 import { SITE, SOCIAL } from "@/lib/site";
 import { liveGuides } from "@/lib/guides";
 import { BIZ_FAQ, HOME_FAQ } from "@/lib/faq";
@@ -38,7 +38,7 @@ ${liveGuides().map((g) => `- [${g.title}](${SITE}/chrisima/${g.slug}): ${g.desc}
 ## Κατάλογος ανά είδος
 
 ${BIZ_TYPES.map((t) => `- [${t.plural}](${SITE}/epixeiriseis/${t.slug})`).join("\n")}
-${biz.length ? `\n## Επιχειρήσεις στον κατάλογο\n\n${biz.map((b) => `- [${b.name}](${SITE}/epixeiriseis/${b.slug}): ${b.types.join(", ")}${b.area ? `, ${b.area}` : ""}`).join("\n")}\n` : ""}
+${biz.length ? `\n## Επιχειρήσεις στον κατάλογο\n\n${biz.map((b) => `- [${b.name}](${SITE}/epixeiriseis/${b.slug}): ${b.types.join(", ")}${b.area && validArea(b.area) ? `, ${b.area}` : ""}`).join("\n")}\n` : ""}
 ## Συχνές ερωτήσεις οδηγών
 
 ${faq(HOME_FAQ)}

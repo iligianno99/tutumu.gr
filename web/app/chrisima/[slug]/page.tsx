@@ -3,12 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProfile } from "@/lib/auth";
 import { crumbs, ldJson, SITE } from "@/lib/site";
-import { coverOf, guide, isLive } from "@/lib/guides";
+import { coverOf, guide, isLive, ARTICLE_BY, SOURCES } from "@/lib/guides";
 import { annual, comparison, COST, PRICES_AS_OF, type Car } from "@/lib/comparisons";
 import GuideSticky from "@/components/GuideSticky";
 import Icon from "@/components/Icon";
 import { fmtDate } from "@/lib/cars";
-import { GuideHead, Related, Toc } from "../parts";
+import { GuideHead, Related, Toc, Sources } from "../parts";
 import "../chrisima.css";
 
 // Car comparisons («Συγκρίσεις»). The guides with their own folder (taxidi-giortes, …) are served by those pages;
@@ -64,7 +64,7 @@ export default async function Page({ params }: P) {
   const toc: [string, string][] = [["pinakas", "Με μια ματιά"], ...c.sections.map((s) => [s.id, s.h] as [string, string]), ["poio", "Ποιο σου ταιριάζει"], ["erotiseis", "Συχνές ερωτήσεις"]];
   const ld = [
     crumbs([["Tutumu", "/"], ["Χρήσιμα", "/chrisima"], [`${c.a.short} ή ${c.b.short}`, path]]),
-    { "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.desc, inLanguage: "el", url: `${SITE}${path}`, image: `${SITE}${coverOf(g)}`, datePublished: g.published, dateModified: g.updated, publisher: { "@type": "Organization", name: "Tutumu", url: SITE } },
+    { "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.desc, inLanguage: "el", url: `${SITE}${path}`, image: `${SITE}${coverOf(g)}`, datePublished: g.published, dateModified: g.updated, ...ARTICLE_BY, ...(SOURCES[g.slug] ? { citation: SOURCES[g.slug].map(([, u]) => u) } : {}) },
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: c.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
   ];
 
@@ -125,6 +125,7 @@ export default async function Page({ params }: P) {
       <h2 id="erotiseis">Συχνές ερωτήσεις</h2>
       <div className="faq">{c.faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
 
+      <Sources slug={g.slug} />
       <Related g={g} />
       {!p && <GuideSticky />}
       <p className="gd-upd">Τιμές και στοιχεία {PRICES_AS_OF}. Τα ποσά των τελών κυκλοφορίας είναι με την κλίμακα WLTP που ισχύει σήμερα και μπορεί να αλλάξουν.</p>

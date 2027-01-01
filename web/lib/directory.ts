@@ -41,6 +41,9 @@ export async function listBusinesses(f: { type?: string; area?: string; brand?: 
 }
 
 // Areas that have at least one active business (optionally of a type), for filters and SEO pages.
+/** A type/area page is indexed (and in the sitemap) only from this many businesses; with fewer it is thin. */
+export const AREA_MIN = 2;
+
 export async function listAreas(typeSlug?: string) {
   const list = await listBusinesses({ type: typeSlug });
   const m = new Map<string, { slug: string; name: string; n: number }>();

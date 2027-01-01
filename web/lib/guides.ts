@@ -36,7 +36,7 @@ export const GUIDES: Guide[] = [
   { slug: "citroen-e-c3-vs-dacia-spring", title: "Citroën ë-C3 ή Dacia Spring: τα φθηνότερα ηλεκτρικά", desc: "Τιμή, επιδότηση, κόστος φόρτισης, αυτονομία και χώρος στα δύο πιο φθηνά ηλεκτρικά αυτοκίνητα.", icon: "car", category: "Συγκρίσεις", published: "2027-02-11", updated: "2027-02-11", minutes: 5 },
   { slug: "farmakeio-aftokinitou-2027", title: "Φαρμακείο αυτοκινήτου 2027: τι πρέπει να έχει", desc: "Υποχρεωτικό από 1/1/2027: τα 16 είδη, τι κουτί χρειάζεσαι, κάθε πότε το ανανεώνεις και το πρόστιμο.", icon: "medkit", category: "Προθεσμίες", published: "2026-12-23", updated: "2026-12-23", minutes: 4 },
   { slug: "taxidi-giortes", title: "Ταξίδι για τις γιορτές: τι ελέγχεις στο αυτοκίνητο", desc: "Χαρτιά, λάστιχα, αλυσίδες, μπαταρία και πορτμπαγκάζ. Τι ελέγχεις σε 15 λεπτά πριν φύγεις και τι πρόστιμα γλιτώνεις.", icon: "car", category: "Συντήρηση", published: "2026-12-13", updated: "2026-12-13", minutes: 4 },
-  { slug: "teli-kykloforias-2027", title: "Τέλη κυκλοφορίας 2027", desc: "Πόσα πληρώνεις, μέχρι πότε, πώς πληρώνεις και τι πρόστιμα έχει η καθυστέρηση. Με υπολογιστή.", icon: "receipt", category: "Προθεσμίες", published: "2026-12-09", updated: "2026-12-09", minutes: 5 },
+  { slug: "teli-kykloforias-2027", title: "Τέλη κυκλοφορίας 2027", desc: "Η προθεσμία έληξε στις 31/12/2026: πόσα πληρώνεις τώρα με την προσαύξηση, πώς πληρώνεις από το myCAR. Με υπολογιστή.", icon: "receipt", category: "Προθεσμίες", published: "2026-12-09", updated: "2027-01-01", minutes: 5 },
 ];
 
 /** Topics not written yet. Remove a topic when its guide is added to GUIDES. */
@@ -64,3 +64,37 @@ export const guide = (slug: string) => GUIDES.find((g) => g.slug === slug)!;
 export const coverOf = (g: Guide) => `/chrisima/${g.slug}.jpg`;
 /** Other guides, same category first. */
 export const related = (g: Guide, n = 3) => liveGuides().filter((x) => x.slug !== g.slug).sort((a, b) => Number(b.category === g.category) - Number(a.category === g.category)).slice(0, n);
+
+/** Official sources per guide (shown as «Επίσημες πηγές» at the end and as `citation` in the Article JSON-LD; helps search and AI answers).
+ *  Only official home pages we know exist (deep links of aade.gr / gov.gr change often). Add one with every new guide that has them. */
+const O = {
+  aade: ["ΑΑΔΕ: myCAR, τέλη κυκλοφορίας και έλεγχος ανασφάλιστων", "https://www.aade.gr"],
+  gov: ["gov.gr: οι υπηρεσίες για οχήματα και οδηγούς", "https://www.gov.gr"],
+  yme: ["Υπουργείο Υποδομών και Μεταφορών: ΚΤΕΟ, ΚΟΚ, άδειες", "https://www.yme.gov.gr"],
+  ypen: ["Υπουργείο Περιβάλλοντος και Ενέργειας: κάρτα καυσαερίων, ηλεκτροκίνηση", "https://www.ypen.gov.gr"],
+  bog: ["Τράπεζα της Ελλάδος: εποπτεία ασφαλιστικών εταιρειών", "https://www.bankofgreece.gr"],
+  eaee: ["Ένωση Ασφαλιστικών Εταιριών Ελλάδος: φιλικός διακανονισμός", "https://www.eaee.gr"],
+  naodos: ["Νέα Αττική Οδός: e-PASS και τιμοκατάλογος", "https://www.naodos.gr"],
+  aodos: ["Αττική Οδός", "https://www.aodos.gr"],
+} satisfies Record<string, [string, string]>;
+export const SOURCES: Record<string, [string, string][]> = {
+  "teli-kykloforias-2027": [O.aade, O.gov],
+  kteo: [O.yme, O.gov],
+  "karta-kafsaerion": [O.ypen, O.yme],
+  "ananeosi-asfaleias": [O.bog, O.eaee, O.aade],
+  "troxaio-filiki-dilosi": [O.eaee, O.bog],
+  "metavivasi-aftokinitou": [O.gov, O.aade, O.yme],
+  "e-pass-attiki-odos": [O.naodos, O.aodos],
+  "farmakeio-aftokinitou-2027": [O.yme, O.gov],
+  "taxidi-giortes": [O.yme, O.gov],
+  "lastixa-xeimona": [O.yme],
+  "agora-metaxeirismenou": [O.gov, O.aade],
+  "fortisi-ilektrikou-spiti": [O.ypen],
+  "toyota-yaris-cross-vs-dacia-duster": [["Toyota Ελλάς: τιμοκατάλογος και εγγύηση", "https://www.toyota.gr"], ["Dacia Ελλάς: τιμοκατάλογος και εγγύηση", "https://www.dacia.gr"], O.aade],
+  "kia-sportage-vs-hyundai-tucson": [["Kia Ελλάς: τιμοκατάλογος και εγγύηση", "https://www.kia.com/gr"], O.aade],
+};
+/** Author and publisher for the Article JSON-LD of every guide. */
+export const ARTICLE_BY = {
+  author: { "@type": "Organization", name: "Ομάδα Tutumu", url: "https://tutumu.gr/chrisima" },
+  publisher: { "@type": "Organization", name: "Tutumu", url: "https://tutumu.gr", logo: { "@type": "ImageObject", url: "https://tutumu.gr/icon.png" } },
+};

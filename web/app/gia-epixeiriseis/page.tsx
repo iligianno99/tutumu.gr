@@ -10,7 +10,7 @@ import "../landing.css";
 const TITLE = "Tutumu για επιχειρήσεις: δωρεάν σελίδα, ραντεβού online και πελάτες";
 const DESC = "Για συνεργεία, ελαστικά, ηλεκτρολογεία, πλυντήρια, φανοποιεία, ηχοσυστήματα και detailing: δωρεάν σελίδα στον κατάλογο, ραντεβού online, κριτικές από πραγματικούς πελάτες και CRM πελατών.";
 export const metadata: Metadata = {
-  title: TITLE, description: DESC, alternates: { canonical: "/gia-epixeiriseis" },
+  title: { absolute: TITLE }, description: DESC, alternates: { canonical: "/gia-epixeiriseis" },
   openGraph: { title: TITLE, description: DESC, url: "/gia-epixeiriseis", images: [{ url: "/og-epixeiriseis.png", width: 1200, height: 630, alt: "Tutumu για επιχειρήσεις: δωρεάν σελίδα, ραντεβού online και πελάτες" }] },
   twitter: { card: "summary_large_image", title: TITLE, description: DESC, images: ["/og-epixeiriseis.png"] },
 };

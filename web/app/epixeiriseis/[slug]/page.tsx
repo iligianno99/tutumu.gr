@@ -15,7 +15,7 @@ import { CRITERIA, avg, stars1 } from "@/lib/bookings";
 import { listAreas, listBusinesses } from "@/lib/directory";
 import { BIZ_TYPES, DAYS, WEEK, bizImg, dayRanges, durText, hoursText, intl, mapsUrl, openNow, typeBySlug, withHttp } from "@/lib/biz";
 import { JOB_ICON, eur, fmtDate, today } from "@/lib/cars";
-import { SITE, crumbs, ldJson } from "@/lib/site";
+import { SITE, crumbs, itemList, ldJson } from "@/lib/site";
 import "../../(app)/garage.css";
 import "../dir.css";
 
@@ -48,6 +48,7 @@ export default async function Page({ params, searchParams }: P & SP) {
     return (
       <main className="wrap">
         <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(crumbs([["Αρχική", "/"], ["Επιχειρήσεις", "/epixeiriseis"], [t.plural, `/epixeiriseis/${slug}`]]))} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(itemList(t.plural, list))} />
         <Directory list={list} areas={areas} f={{ type: slug }} title={t.plural} intro={`${t.plural} με τιμές, ωράριο και φωτογραφίες.`} />
         {areas.length > 0 && (
           <section className="dir-areas"><h2>{t.plural} ανά περιοχή</h2>
@@ -87,6 +88,7 @@ export default async function Page({ params, searchParams }: P & SP) {
     telephone: mob ? `+${intl(mob)}` : undefined, email: b.email || undefined, image: b.cover_path ? bizImg(b.cover_path) : undefined,
     logo: b.logo_path ? bizImg(b.logo_path) : undefined,
     address: { "@type": "PostalAddress", streetAddress: b.address, addressLocality: b.area, addressCountry: "GR" },
+    ...(b.lat != null && b.lng != null ? { geo: { "@type": "GeoCoordinates", latitude: b.lat, longitude: b.lng }, hasMap: `https://www.google.com/maps/search/?api=1&query=${b.lat},${b.lng}` } : {}),
     openingHoursSpecification: WEEK.flatMap((x) => dayRanges(b, x).map(([o, c]) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][x], opens: o, closes: c }))),
     sameAs: [b.facebook && withHttp(b.facebook), ig, tt].filter(Boolean),
     aggregateRating: b.review_count ? { "@type": "AggregateRating", ratingValue: Number(b.rating), reviewCount: b.review_count, bestRating: 5, worstRating: 1 } : undefined,

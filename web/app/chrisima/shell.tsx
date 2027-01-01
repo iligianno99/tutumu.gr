@@ -4,11 +4,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProfile } from "@/lib/auth";
 import { crumbs, ldJson, SITE } from "@/lib/site";
-import { coverOf, isLive, type Guide } from "@/lib/guides";
+import { coverOf, isLive, type Guide, ARTICLE_BY, SOURCES } from "@/lib/guides";
 import { fmtDate } from "@/lib/cars";
 import GuideSticky from "@/components/GuideSticky";
 import Icon from "@/components/Icon";
-import { EndCta, GuideHead, Related, Toc } from "./parts";
+import { EndCta, GuideHead, Related, Sources, Toc } from "./parts";
 import "./chrisima.css";
 
 // Shell of a written guide (own folder under app/chrisima): metadata, scheduling gate, JSON-LD, head, key facts,
@@ -31,7 +31,7 @@ export async function GuideShell({ g, crumb, headline, desc, lead, keys, toc, fa
   const path = `/chrisima/${g.slug}`;
   const ld = [
     crumbs([["Tutumu", "/"], ["Χρήσιμα", "/chrisima"], [crumb, path]]),
-    { "@context": "https://schema.org", "@type": "Article", headline, description: desc, inLanguage: "el", url: `${SITE}${path}`, image: `${SITE}${coverOf(g)}`, datePublished: g.published, dateModified: g.updated, publisher: { "@type": "Organization", name: "Tutumu", url: SITE } },
+    { "@context": "https://schema.org", "@type": "Article", headline, description: desc, inLanguage: "el", url: `${SITE}${path}`, image: `${SITE}${coverOf(g)}`, datePublished: g.published, dateModified: g.updated, ...ARTICLE_BY, ...(SOURCES[g.slug] ? { citation: SOURCES[g.slug].map(([, u]) => u) } : {}) },
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
   ];
   return (
@@ -42,6 +42,7 @@ export async function GuideShell({ g, crumb, headline, desc, lead, keys, toc, fa
       <div className="gd-keys">{keys.map(([b, s]) => <div key={b}><b>{b}</b><span>{s}</span></div>)}</div>
       <Toc items={[...toc, ["erotiseis", "Συχνές ερωτήσεις"]]} />
       {children}
+      <Sources slug={g.slug} />
       <h2 id="erotiseis">Συχνές ερωτήσεις</h2>
       <div className="faq">{faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
       <EndCta signedIn={!!p} />

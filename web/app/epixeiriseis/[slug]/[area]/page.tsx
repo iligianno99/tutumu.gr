@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Directory from "@/components/Directory";
-import { listAreas, listBusinesses } from "@/lib/directory";
+import { AREA_MIN, listAreas, listBusinesses } from "@/lib/directory";
 import { typeBySlug } from "@/lib/biz";
-import { crumbs, ldJson } from "@/lib/site";
+import { crumbs, itemList, ldJson } from "@/lib/site";
 import "../../../(app)/garage.css";
 import "../../dir.css";
 
@@ -26,8 +26,11 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   if (!d) return { title: "Δεν βρέθηκε" };
   return {
     title: `${d.t.plural} ${d.a.name}: τιμές και ωράριο`,
-    description: `${d.a.n === 1 ? "1 επιχείρηση" : `${d.a.n} επιχειρήσεις`} (${d.t.plural.toLowerCase()}) στο ${d.a.name}, με τιμές υπηρεσιών, ωράριο, φωτογραφίες και τηλέφωνο.`,
+    // No article before the area name: «στο/στην/στα» depends on the place, so it is left out.
+    description: `${d.t.plural} περιοχή ${d.a.name}: ${d.a.n === 1 ? "1 επιχείρηση" : `${d.a.n} επιχειρήσεις`} με τιμές υπηρεσιών, ωράριο, φωτογραφίες, τηλέφωνο και ραντεβού online.`,
     alternates: { canonical: `/epixeiriseis/${slug}/${area}` },
+    // Thin with fewer than AREA_MIN businesses: kept for visitors, out of the index until the area grows.
+    robots: d.a.n < AREA_MIN ? { index: false, follow: true } : undefined,
   };
 }
 
@@ -38,7 +41,9 @@ export default async function Page({ params }: P) {
   return (
     <main className="wrap">
       <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(crumbs([["Αρχική", "/"], ["Επιχειρήσεις", "/epixeiriseis"], [d.t.plural, `/epixeiriseis/${slug}`], [`${d.t.plural} ${d.a.name}`, `/epixeiriseis/${slug}/${area}`]]))} />
-      <Directory list={d.list} areas={d.areas} f={{ type: slug, area }} title={`${d.t.plural} ${d.a.name}`} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(itemList(`${d.t.plural} ${d.a.name}`, d.list))} />
+      <Directory list={d.list} areas={d.areas} f={{ type: slug, area }} title={`${d.t.plural} ${d.a.name}`}
+        intro={`${d.t.plural} στην περιοχή ${d.a.name} με τις τιμές των υπηρεσιών τους, ωράριο, φωτογραφίες και κριτικές από πελάτες που έκαναν πραγματικά εργασία. Κλείνεις ραντεβού online ή καλείς με ένα πάτημα.`} />
       <p className="meta"><Link href={`/epixeiriseis/${slug}`}>Όλα: {d.t.plural}</Link></p>
     </main>
   );

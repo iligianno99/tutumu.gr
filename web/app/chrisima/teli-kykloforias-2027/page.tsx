@@ -3,18 +3,19 @@ import RoadTaxCalc from "@/components/RoadTaxCalc";
 import { getProfile } from "@/lib/auth";
 import { CC_TABLE, NEDC, WLTP } from "@/lib/roadTax";
 import { crumbs, ldJson, SITE } from "@/lib/site";
-import { coverOf, guide } from "@/lib/guides";
+import { coverOf, guide, ARTICLE_BY, SOURCES } from "@/lib/guides";
 import GuideSticky from "@/components/GuideSticky";
-import { EndCta, GuideHead, Related, Toc } from "../parts";
+import { EndCta, GuideHead, Related, Sources, Toc } from "../parts";
+import { fmtDate } from "@/lib/cars";
 import "../chrisima.css";
 
 const G = guide("teli-kykloforias-2027");
 const PATH = `/chrisima/${G.slug}`;
-const TITLE = "Τέλη κυκλοφορίας 2027: ποσά, προθεσμία, πληρωμή και υπολογιστής";
-const DESC = "Πόσα είναι τα τέλη κυκλοφορίας 2027 για το αυτοκίνητό σου, μέχρι πότε πληρώνονται (31/12/2026), πώς τα πληρώνεις από το myCAR και τι πρόστιμα έχει η καθυστέρηση.";
+const TITLE = "Τέλη κυκλοφορίας 2027: ποσά, πρόστιμο καθυστέρησης και υπολογιστής";
+const DESC = "Η προθεσμία για τα τέλη κυκλοφορίας 2027 έληξε στις 31/12/2026. Πόσα πληρώνεις τώρα με την προσαύξηση, πώς τα πληρώνεις από το myCAR και υπολογιστής για το αυτοκίνητό σου.";
 
 export const metadata: Metadata = {
-  title: "Τέλη κυκλοφορίας 2027: ποσά, προθεσμία και υπολογιστής",
+  title: "Τέλη κυκλοφορίας 2027: ποσά, πρόστιμο καθυστέρησης και υπολογιστής",
   description: DESC,
   alternates: { canonical: PATH },
   openGraph: { title: TITLE, description: DESC, url: PATH, type: "article", publishedTime: G.published, modifiedTime: G.updated, images: [{ url: coverOf(G), width: 1200, height: 630, alt: G.title }] },
@@ -22,49 +23,59 @@ export const metadata: Metadata = {
 };
 
 const FAQ: [string, string][] = [
-  ["Μέχρι πότε πληρώνω τα τέλη κυκλοφορίας 2027;", "Μέχρι τις 31 Δεκεμβρίου 2026. Από 1 Ιανουαρίου 2027 ισχύουν προσαυξήσεις."],
+  ["Μέχρι πότε πληρώνω τα τέλη κυκλοφορίας 2027;", "Η προθεσμία έληξε στις 31 Δεκεμβρίου 2026. Μπορείς να τα πληρώσεις ακόμα από το myCAR, με προσαύξηση: +25% τον Ιανουάριο 2027, +50% τον Φεβρουάριο και +100% (διπλάσιο) από 1 Μαρτίου 2027."],
+  ["Δεν πλήρωσα ως τις 31/12. Τι κάνω τώρα;", "Πλήρωσε όσο πιο γρήγορα γίνεται: η προσαύξηση ανεβαίνει κάθε μήνα μέχρι τον Μάρτιο. Το νέο ποσό με την προσαύξηση το βλέπεις στο ειδοποιητήριο του myCAR."],
   ["Πού βρίσκω το ειδοποιητήριο;", "Στην πλατφόρμα myCAR της ΑΑΔΕ (μέσω gov.gr), με τους κωδικούς Taxisnet. Εκεί βλέπεις το ποσό και τον κωδικό πληρωμής RF για κάθε όχημα."],
   ["Πώς πληρώνω;", "Με τον κωδικό RF από e-banking, σε ATM ή στο ταμείο τράπεζας, ή με κάρτα. Η πληρωμή φαίνεται στο myCAR μέσα σε λίγες εργάσιμες."],
   ["Χρειάζεται να βάλω σήμα στο παρμπρίζ;", "Όχι. Δεν υπάρχει πια σήμα: ο έλεγχος γίνεται ηλεκτρονικά από τον αριθμό κυκλοφορίας."],
-  ["Τι γίνεται αν δεν κυκλοφορώ το αυτοκίνητο;", "Μπορείς να δηλώσεις ακινησία και να καταθέσεις τις πινακίδες μέχρι τις 31/12/2026, ώστε να μην πληρώσεις τέλη για το 2027. Όσο είναι σε ακινησία, το όχημα δεν επιτρέπεται να κυκλοφορήσει."],
+  ["Τι γίνεται αν δεν κυκλοφορώ το αυτοκίνητο;", "Για να μην πληρώσεις τέλη για το 2027 έπρεπε να δηλώσεις ακινησία μέχρι τις 31/12/2026. Για το 2028 η προθεσμία είναι η 31/12/2027. Όσο είναι σε ακινησία, το όχημα δεν επιτρέπεται να κυκλοφορήσει."],
   ["Τα ηλεκτρικά πληρώνουν τέλη κυκλοφορίας;", "Όχι. Τα αμιγώς ηλεκτρικά και τα υδρογόνου έχουν μηδενικά τέλη."],
   ["Τι είναι η «πρώτη ταξινόμηση»;", "Η ημερομηνία που το αυτοκίνητο πήρε για πρώτη φορά πινακίδες κυκλοφορίας. Τη γράφει η άδεια κυκλοφορίας στο πεδίο Β. Δεν είναι το έτος κατασκευής ούτε η ημερομηνία που το αγόρασες εσύ."],
   ["Πώς βρίσκω τις εκπομπές CO₂;", "Στην άδεια κυκλοφορίας, στο πεδίο V.7 (g/km). Για αυτοκίνητα από το 2021 μετράει η τιμή WLTP."],
 ];
 
-const TOC: [string, string][] = [["prothesmia", "Μέχρι πότε πληρώνονται"], ["pliromi", "Πώς πληρώνεις"], ["ypologismos", "Πώς υπολογίζονται"], ["akinisia", "Αν δεν κυκλοφορείς"], ["erotiseis", "Συχνές ερωτήσεις"]];
+const TOC: [string, string][] = [["prothesmia", "Η προθεσμία έληξε: τι ισχύει τώρα"], ["pliromi", "Πώς πληρώνεις"], ["ypologismos", "Πώς υπολογίζονται"], ["akinisia", "Αν δεν κυκλοφορείς"], ["erotiseis", "Συχνές ερωτήσεις"]];
 
 const n = (x: number) => x.toLocaleString("el-GR");
 const range = (t: [number, number][], i: number) => `${i ? n(t[i - 1][0] + 1) : 0}${t[i][0] === Infinity ? "+" : `–${n(t[i][0])}`}`;
 
+// Late surcharge by the Athens month of 2027 (the page is rendered per request, so it always shows today's).
+function surcharge() {
+  const [y, m] = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Athens", year: "numeric", month: "2-digit" }).format(new Date()).split("-").map(Number);
+  if (y < 2027) return null;
+  return y > 2027 || m >= 3 ? { pct: 100, when: "από 1 Μαρτίου 2027" } : m === 2 ? { pct: 50, when: "τον Φεβρουάριο 2027" } : { pct: 25, when: "τον Ιανουάριο 2027" };
+}
+
 export default async function Page() {
   const p = await getProfile();
+  const late = surcharge();
   const ld = [
     crumbs([["Tutumu", "/"], ["Χρήσιμα", "/chrisima"], ["Τέλη κυκλοφορίας 2027", PATH]]),
-    { "@context": "https://schema.org", "@type": "Article", headline: TITLE, description: DESC, inLanguage: "el", url: `${SITE}${PATH}`, image: `${SITE}${coverOf(G)}`, datePublished: G.published, dateModified: G.updated, publisher: { "@type": "Organization", name: "Tutumu", url: SITE } },
+    { "@context": "https://schema.org", "@type": "Article", headline: TITLE, description: DESC, inLanguage: "el", url: `${SITE}${PATH}`, image: `${SITE}${coverOf(G)}`, datePublished: G.published, dateModified: G.updated, ...ARTICLE_BY, ...(SOURCES[G.slug] ? { citation: SOURCES[G.slug].map(([, u]) => u) } : {}) },
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
   ];
   return (
     <main className="wrap gd">
       <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(ld)} />
-      <GuideHead g={G} lead="Πόσα πληρώνεις, μέχρι πότε και πώς. Βάλε τα στοιχεία του αυτοκινήτου σου και δες το ποσό." />
+      <GuideHead g={G} lead={late ? `Η προθεσμία έληξε στις 31/12/2026. Αν δεν τα πλήρωσες, τα πληρώνεις ακόμα από το myCAR με προσαύξηση ${late.pct}% ${late.when}. Βάλε τα στοιχεία του αυτοκινήτου σου και δες το βασικό ποσό.` : "Πόσα πληρώνεις, μέχρι πότε και πώς. Βάλε τα στοιχεία του αυτοκινήτου σου και δες το ποσό."} />
       <div className="gd-keys">
-        <div><b>31/12/2026</b><span>προθεσμία πληρωμής</span></div>
+        <div><b>31/12/2026</b><span>η προθεσμία έληξε</span></div>
         <div><b>myCAR</b><span>ειδοποιητήριο και κωδικός RF</span></div>
-        <div><b>+25% έως +100%</b><span>προσαύξηση αν αργήσεις</span></div>
+        <div><b>{late ? `+${late.pct}%` : "+25% έως +100%"}</b><span>{late ? `προσαύξηση ${late.when}` : "προσαύξηση αν αργήσεις"}</span></div>
       </div>
 
       <RoadTaxCalc signedIn={!!p} />
 
       <Toc items={TOC} />
 
-      <h2 id="prothesmia">Μέχρι πότε πληρώνονται</h2>
-      <p>Τα τέλη κυκλοφορίας για το 2027 πληρώνονται <b>μέχρι τις 31 Δεκεμβρίου 2026</b>. Τα ειδοποιητήρια έχουν ήδη αναρτηθεί στο myCAR. Αν αργήσεις, το ποσό αυξάνεται:</p>
+      <h2 id="prothesmia">Η προθεσμία έληξε: τι ισχύει τώρα</h2>
+      <p>Τα τέλη κυκλοφορίας για το 2027 πληρώνονταν <b>μέχρι τις 31 Δεκεμβρίου 2026</b>. Αν δεν τα πλήρωσες, το ειδοποιητήριο μένει στο myCAR και τα πληρώνεις ακόμα, με προσαύξηση που ανεβαίνει κάθε μήνα:</p>
       <ul>
         <li><b>Ιανουάριος 2027:</b> +25%</li>
         <li><b>Φεβρουάριος 2027:</b> +50%</li>
         <li><b>Από 1 Μαρτίου 2027:</b> +100% (διπλάσιο)</li>
       </ul>
+      <p>Για ένα αυτοκίνητο με τέλη 150 € αυτό σημαίνει 187,50 € τον Ιανουάριο, 225 € τον Φεβρουάριο και 300 € από τον Μάρτιο. Όσο πιο γρήγορα πληρώσεις, τόσο λιγότερα δίνεις. Το ακριβές ποσό με την προσαύξηση το γράφει το ειδοποιητήριο.</p>
 
       <h2 id="pliromi">Πώς πληρώνεις</h2>
       <ol>
@@ -95,7 +106,7 @@ export default async function Page() {
       <p>Ηλεκτρικά και υδρογόνου: 0 €.</p>
 
       <h2 id="akinisia">Αν δεν κυκλοφορείς το αυτοκίνητο</h2>
-      <p>Αν δεν θα το χρησιμοποιήσεις το 2027, δήλωσε <b>ακινησία</b> και κατάθεσε τις πινακίδες <b>μέχρι τις 31/12/2026</b>. Έτσι δεν πληρώνεις τέλη για όσο διάστημα μένει σε ακινησία.</p>
+      <p>Για να μην πληρώσεις τέλη για το 2027, η <b>ακινησία</b> έπρεπε να δηλωθεί με κατάθεση πινακίδων <b>μέχρι τις 31/12/2026</b>. Αν δεν θα χρησιμοποιήσεις το αυτοκίνητο το 2028, η προθεσμία είναι η <b>31/12/2027</b>.</p>
 
       <EndCta signedIn={!!p} />
 
@@ -104,7 +115,8 @@ export default async function Page() {
 
       <Related g={G} />
       {!p && <GuideSticky />}
-      <p className="gd-upd">Ενημερώθηκε 09/12/2026. Τα ποσά προκύπτουν από τους δημοσιευμένους πίνακες· το ποσό που ισχύει είναι αυτό στο ειδοποιητήριο του myCAR.</p>
+      <Sources slug={G.slug} />
+      <p className="gd-upd">Ενημερώθηκε {fmtDate(G.updated)}. Τα ποσά προκύπτουν από τους δημοσιευμένους πίνακες· το ποσό που ισχύει είναι αυτό στο ειδοποιητήριο του myCAR.</p>
     </main>
   );
 }

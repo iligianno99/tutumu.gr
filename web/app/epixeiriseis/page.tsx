@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Directory from "@/components/Directory";
 import { listAreas, listBusinesses } from "@/lib/directory";
 import { typeBySlug } from "@/lib/biz";
+import { itemList, ldJson } from "@/lib/site";
 import "../(app)/garage.css";
 import "./dir.css";
 
@@ -22,5 +23,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   const sp = await searchParams;
   const f = { q: sp.q?.slice(0, 80), type: typeBySlug(sp.typos ?? "") ? sp.typos : undefined, area: sp.perioxi?.slice(0, 60), brand: sp.marka?.slice(0, 40) };
   const [list, areas] = await Promise.all([listBusinesses(f), listAreas()]);
-  return <main className="wrap"><Directory list={list} areas={areas} f={f} title="Επιχειρήσεις αυτοκινήτου" intro="Συνεργεία, ελαστικά, ηλεκτρολογεία, φανοποιεία, πλυντήρια, ηχοσυστήματα, detailing και ενοικιάσεις αυτοκινήτων κοντά σου, με τιμές και ωράριο." /></main>;
+  const filtered = !!(f.q || f.type || f.area || f.brand);
+  return <main className="wrap">{filtered ? null : <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(itemList("Επιχειρήσεις αυτοκινήτου στο Tutumu", list))} />}<Directory list={list} areas={areas} f={f} title="Επιχειρήσεις αυτοκινήτου" intro="Συνεργεία, ελαστικά, ηλεκτρολογεία, φανοποιεία, πλυντήρια, ηχοσυστήματα, detailing και ενοικιάσεις αυτοκινήτων κοντά σου, με τιμές και ωράριο." /></main>;
 }

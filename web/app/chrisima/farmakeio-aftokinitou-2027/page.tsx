@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getProfile } from "@/lib/auth";
 import { crumbs, ldJson, SITE } from "@/lib/site";
-import { coverOf, guide } from "@/lib/guides";
+import { coverOf, guide, ARTICLE_BY, SOURCES } from "@/lib/guides";
 import GuideSticky from "@/components/GuideSticky";
-import { GuideHead, Related, Toc } from "../parts";
+import { GuideHead, Related, Toc, Sources } from "../parts";
 import "../chrisima.css";
 
 // Source: ΥΑ Δ30/45652/2026 (ΦΕΚ Β΄ 1804/01.04.2026), read from the published ΦΕΚ; start moved to 1/1/2027 by a later decision (April 2026).
@@ -56,7 +56,7 @@ export default async function Page() {
   const go = p ? "/garage" : "/eggrafi";
   const ld = [
     crumbs([["Tutumu", "/"], ["Χρήσιμα", "/chrisima"], ["Φαρμακείο αυτοκινήτου 2027", PATH]]),
-    { "@context": "https://schema.org", "@type": "Article", headline: TITLE, description: DESC, inLanguage: "el", url: `${SITE}${PATH}`, image: `${SITE}${coverOf(G)}`, datePublished: G.published, dateModified: G.updated, publisher: { "@type": "Organization", name: "Tutumu", url: SITE } },
+    { "@context": "https://schema.org", "@type": "Article", headline: TITLE, description: DESC, inLanguage: "el", url: `${SITE}${PATH}`, image: `${SITE}${coverOf(G)}`, datePublished: G.published, dateModified: G.updated, ...ARTICLE_BY, ...(SOURCES[G.slug] ? { citation: SOURCES[G.slug].map(([, u]) => u) } : {}) },
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
   ];
   return (
@@ -121,6 +121,7 @@ export default async function Page() {
       <h2 id="erotiseis">Συχνές ερωτήσεις</h2>
       <div className="faq">{FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
 
+      <Sources slug={G.slug} />
       <Related g={G} />
       {!p && <GuideSticky />}
       <p className="gd-upd">Ενημερώθηκε 23/12/2026. Πηγή: υπουργική απόφαση Δ30/45652/2026 (ΦΕΚ Β΄ 1804/01.04.2026). Τα πρόστιμα είναι αυτά που προβλέπει η νομοθεσία κατά την ενημέρωση και μπορεί να αλλάξουν.</p>
