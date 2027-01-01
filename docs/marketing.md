@@ -60,3 +60,7 @@ tutumu logo top left; yellow pill for deadlines and tags.
 | 25/01/2027 | Ανανέωση ασφάλειας | `asfaleia` |
 | 01/02/2027 | Κόστος service | `service` |
 | 08/02/2027 | Κάρτα καυσαερίων | `kek` |
+| 15/02/2027 | Πομποδέκτης διοδίων (e-pass) | `epass` |
+| 22/02/2027 | Λάδι κινητήρα | `ladi` |
+| 01/03/2027 | Υγρό υαλοκαθαριστήρων | `ygro` |
+| 08/03/2027 | Gadgets αυτοκινήτου | `gadgets` |

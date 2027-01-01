@@ -10,6 +10,10 @@ export type Guide = {
 
 export const GUIDES: Guide[] = [
   // Written guides, one every Monday (owner 01/01/2027), scheduled by `published`.
+  { slug: "gadgets-aftokinitou", title: "Χρήσιμα gadgets για το αυτοκίνητο: τι αξίζει να έχεις", desc: "Βάση κινητού, φορτιστής, τρόμπα, booster μπαταρίας, μετρητής πίεσης, dashcam, OBD-II: τι βοηθάει πραγματικά και τι να προσέξεις.", icon: "spark", category: "Συντήρηση", published: "2027-03-08", updated: "2027-03-08", minutes: 4 },
+  { slug: "ygro-ialokatharistiron", title: "Υγρό υαλοκαθαριστήρων: τι βάζεις χειμώνα και καλοκαίρι", desc: "Γιατί όχι σκέτο νερό, αντιπαγωτικό τον χειμώνα, υγρό για έντομα το καλοκαίρι, πώς το συμπληρώνεις και πότε αλλάζεις μάκτρα.", icon: "wiper", category: "Συντήρηση", published: "2027-03-01", updated: "2027-03-01", minutes: 3 },
+  { slug: "ladi-kinitira", title: "Πώς ελέγχεις και πότε αλλάζεις λάδι", desc: "Έλεγχος με τον δείκτη σε 2 λεπτά, τι σημαίνει το χρώμα, κάθε πότε αλλάζει, τι είναι το 5W-30 και τι κάνεις αν ανάψει η λυχνία.", icon: "oil", category: "Συντήρηση", published: "2027-02-22", updated: "2027-02-22", minutes: 4 },
+  { slug: "diodia-pompodektis", title: "Ηλεκτρονικό διόδιο (πομποδέκτης): πώς το βγάζεις και τι συμφέρει", desc: "Τι είναι το e-pass, πού ισχύει, πώς το βγάζεις και το τοποθετείς, και πότε σε συμφέρει με τις εκπτώσεις κάθε αυτοκινητόδρομου.", icon: "euro", category: "Κόστη", published: "2027-02-15", updated: "2027-02-15", minutes: 4 },
   { slug: "karta-kafsaerion", title: "Κάρτα καυσαερίων 2027: πότε τη θέλεις και πόσο κοστίζει", desc: "Τι άλλαξε με τον νόμο του 2026, πότε σε καλύπτει το ΚΤΕΟ, πού τη βγάζεις, πόσο κοστίζει και τα πρόστιμα.", icon: "smoke", category: "Κόστη", published: "2027-02-08", updated: "2027-02-08", minutes: 4 },
   { slug: "kostos-service", title: "Πόσο κοστίζει ένα service: μικρό, μεγάλο και τα έξτρα", desc: "Ενδεικτικές τιμές για μικρό και μεγάλο service, τι περιλαμβάνει το καθένα, τι χρεώνεται έξτρα και πώς δεν πληρώνεις παραπάνω.", icon: "euro", category: "Κόστη", published: "2027-02-01", updated: "2027-02-01", minutes: 5 },
   { slug: "ananeosi-asfaleias", title: "Ανανέωση ασφάλειας αυτοκινήτου: τι κοιτάς πριν πληρώσεις", desc: "Καλύψεις, απαλλαγή, οδική βοήθεια, bonus-malus και προθεσμίες. Τι συγκρίνεις για να μην πληρώνεις για κάτι που δεν χρειάζεσαι.", icon: "shield", category: "Προθεσμίες", published: "2027-01-25", updated: "2027-01-25", minutes: 5 },
@@ -31,9 +35,9 @@ export const GUIDES: Guide[] = [
 
 /** Topics not written yet. Remove a topic when its guide is added to GUIDES. */
 export const UPCOMING: { title: string; category: Guide["category"]; icon: IconName }[] = [
-  { title: "Υγρό υαλοκαθαριστήρων: τι βάζεις χειμώνα και καλοκαίρι", category: "Συντήρηση", icon: "wiper" },
-  { title: "Πώς ελέγχεις και πότε αλλάζεις λάδι", category: "Συντήρηση", icon: "oil" },
-  { title: "Ηλεκτρονικό διόδιο (πομποδέκτης): πώς το βγάζεις και τι συμφέρει", category: "Κόστη", icon: "euro" },
+  { title: "Μπαταρία τον χειμώνα: σημάδια ότι τελειώνει", category: "Συντήρηση", icon: "battery" },
+  { title: "Τροχαίο: τι κάνεις και πώς συμπληρώνεις τη φιλική δήλωση", category: "Προθεσμίες", icon: "alert" },
+  { title: "Μεταβίβαση αυτοκινήτου: χαρτιά και κόστος", category: "Κόστη", icon: "key" },
 ];
 
 /** «Σύντομα» on the index: written guides scheduled for later (title only, no link), then the topics above. Call at request time. */
