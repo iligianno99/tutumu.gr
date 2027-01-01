@@ -804,7 +804,7 @@ html:has(.jump){scroll-behavior:smooth}
 .ads-n small,.ads-sp small{color:var(--mut);font-weight:400;font-size:12px;display:block}
 .ads-f{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .ads-f span{display:grid;font-size:11px;color:var(--mut);text-align:center}.ads-f b{font-size:15px;color:var(--fg)}
-.ads-capi{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);margin:6px 0 12px;overflow-wrap:anywhere}
+.ads-capi{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);margin:6px 0 12px;overflow-wrap:anywhere}.ads-capi code{white-space:nowrap}
 .ads-capi.on{border-color:#16a34a55}.ads-capi svg{flex:none;margin-top:2px}
 .ads-add summary{cursor:pointer;font-weight:700;display:flex;gap:6px;align-items:center;padding:8px 0}
 .ads-form{display:grid;gap:10px;margin:8px 0}
