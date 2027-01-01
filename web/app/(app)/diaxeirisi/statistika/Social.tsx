@@ -39,10 +39,11 @@ function Setup({ has }: { has: "insights" | "page" | null }) {
   );
 }
 
-function TikTokSetup({ tt }: { tt: TikTokData }) {
+function TikTokSetup({ tt, ttMsg }: { tt: TikTokData; ttMsg?: string | null }) {
   return (
-    <details className="ads-tech" open={!tt.connected}>
+    <details className="ads-tech" open={!tt.connected || !!ttMsg}>
       <summary><Icon n="tiktok" s={16} /> Σύνδεση TikTok <small>{tt.connected ? "συνδεδεμένο" : tt.configured ? "δεν έχει συνδεθεί" : "λείπουν τα κλειδιά"}</small></summary>
+      {ttMsg ? <p className={`soc-err-1${ttMsg === "ok" ? " ok" : ""}`}><Icon n={ttMsg === "ok" ? "check" : "alert"} s={16} /> {ttMsg === "ok" ? "Το TikTok συνδέθηκε." : ttMsg === "keys" ? "Λείπουν τα TIKTOK_CLIENT_KEY / TIKTOK_CLIENT_SECRET στο Vercel." : `Η σύνδεση TikTok δεν ολοκληρώθηκε: ${ttMsg === "state" ? "άνοιξε σε άλλο παράθυρο ή έληξε. Πάτα «Σύνδεση TikTok» ξανά από αυτόν τον browser." : ttMsg === "save" ? "δεν αποθηκεύτηκε (δοκίμασε ξανά)." : ttMsg}`}</p> : null}
       {!tt.configured ? (
         <ol className="soc-steps">
           <li>Στο <b>developers.tiktok.com</b>: εφαρμογή «Tutumu» → <b>Sandbox</b>, Login Kit με Redirect URI <code>https://tutumu.gr/api/tiktok/callback</code>, scopes <code>user.info.basic</code>, <code>user.info.stats</code>, <code>video.list</code>, target user ο λογαριασμός @tutumu.gr.</li>
@@ -51,7 +52,7 @@ function TikTokSetup({ tt }: { tt: TikTokData }) {
       ) : tt.connected ? (
         <form action={disconnectTikTok} className="soc-tt-f"><p className="meta">Συνδεδεμένος λογαριασμός: <b>{tt.user?.name ?? "TikTok"}</b>. Η σύνδεση ανανεώνεται μόνη της για έναν χρόνο.</p><button className="btn no sm">Αποσύνδεση TikTok</button></form>
       ) : (
-        <div className="soc-tt-f"><p className="meta">Συνδέσου μία φορά με τον λογαριασμό <b>@tutumu.gr</b>. Όσο η εφαρμογή είναι στο Sandbox, μόνο οι target users του TikTok μπορούν να συνδεθούν.</p><a className="btn sm" href="/api/tiktok/start"><Icon n="tiktok" s={16} /> Σύνδεση TikTok</a></div>
+        <div className="soc-tt-f"><p className="meta">Συνδέσου μία φορά με τον λογαριασμό <b>@tutumu.gr</b>. Όσο η εφαρμογή είναι στο Sandbox, μόνο οι target users του TikTok μπορούν να συνδεθούν. Καλύτερα από υπολογιστή: στο κινητό το TikTok μπορεί να γυρίσει σε άλλον browser, χωρίς τη σύνδεσή σου στο Tutumu.</p><a className="btn sm" href="/api/tiktok/start"><Icon n="tiktok" s={16} /> Σύνδεση TikTok</a></div>
       )}
       <p className="meta">Μόνο ανάγνωση: ακόλουθοι, likes και, για κάθε βίντεο, προβολές, likes, σχόλια και κοινοποιήσεις. Το TikTok δεν δίνει προσέγγιση ούτε αποθηκεύσεις.</p>
     </details>
@@ -95,7 +96,6 @@ export function SocialView({ d: meta, tt, camp, ttMsg }: { d: SocialData; tt: Ti
     <section className="panel soc">
       <h2>Social</h2>
       <p className="meta">Οι τελευταίες 20 αναρτήσεις ανά δίκτυο (Σελίδα Facebook, Instagram, TikTok), με προβολές και αντιδράσεις από τη Meta και το TikTok, και δίπλα τι έφερε η καθεμία στο site (επισκέψεις και εγγραφές της καμπάνιας του link της, στην περίοδο που διάλεξες).</p>
-      {ttMsg ? <p className={`soc-err-1${ttMsg === "ok" ? " ok" : ""}`}><Icon n={ttMsg === "ok" ? "check" : "alert"} s={16} /> {ttMsg === "ok" ? "Το TikTok συνδέθηκε." : ttMsg === "keys" ? "Λείπουν τα TIKTOK_CLIENT_KEY / TIKTOK_CLIENT_SECRET στο Vercel." : `Η σύνδεση TikTok δεν ολοκληρώθηκε: ${ttMsg}`}</p> : null}
       <>
         {d.errors.length ? <ul className="soc-err">{d.errors.map((e) => <li key={e.part}><Icon n="alert" s={16} /><span><b>{e.part}:</b> {hint(e) || e.msg}<small>{e.msg}</small></span></li>)}</ul> : null}
         {d.page || tt.connected ? (<>
@@ -122,7 +122,7 @@ export function SocialView({ d: meta, tt, camp, ttMsg }: { d: SocialData; tt: Ti
           {d.posts.length ? <>{list(d.posts.slice(0, 3))}{d.posts.length > 3 ? <details className="ads-tech soc-more"><summary><Icon n="chevron" s={16} /> Όλες οι αναρτήσεις <small>άλλες {d.posts.length - 3}</small></summary>{list(d.posts.slice(3))}</details> : null}</> : <p className="meta">Δεν βρέθηκαν αναρτήσεις.</p>}
         </>) : null}
         <Setup has={d.token} />
-        <TikTokSetup tt={tt} />
+        <TikTokSetup tt={tt} ttMsg={ttMsg} />
       </>
     </section>
   );

@@ -6,7 +6,7 @@ import { ttRedirect, ttToken } from "@/lib/tiktok";
 // TikTok sends the admin back here with ?code&state: check the state, swap the code for tokens and keep them.
 export async function GET(req: NextRequest) {
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://tutumu.gr";
-  const back = (q: string) => { const r = NextResponse.redirect(`${site}/diaxeirisi/statistika?${q}#social`); r.cookies.delete({ name: "tt_oauth", path: "/api/tiktok" }); return r; };
+  const back = (q: string) => { if (!q.startsWith("ttok")) console.error("tiktok callback:", decodeURIComponent(q)); const r = NextResponse.redirect(`${site}/diaxeirisi/statistika?${q}#social`); r.cookies.delete({ name: "tt_oauth", path: "/api/tiktok" }); return r; };
   const p = await getProfile();
   if (p?.role !== "admin") return NextResponse.redirect(`${site}/eisodos`);
   const u = req.nextUrl.searchParams;
