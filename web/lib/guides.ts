@@ -10,6 +10,7 @@ export type Guide = {
 
 export const GUIDES: Guide[] = [
   // Written guides, one every Monday (owner 01/01/2027), scheduled by `published`.
+  { slug: "lampakia-tablo", title: "Λαμπάκια στο ταμπλό: τι σημαίνουν και ποια σε σταματάνε", desc: "Κόκκινο σταματάς, κίτρινο κλείνεις ραντεβού, πράσινο ή μπλε απλή ένδειξη. Τα πιο συχνά λαμπάκια με το σχήμα τους και τι κάνεις σε καθένα, και πότε το check engine θέλει να σταματήσεις.", icon: "alert", category: "Συντήρηση", published: "2027-01-01", updated: "2027-01-01", minutes: 4 },
   { slug: "fortisi-ilektrikou-spiti", title: "Φόρτιση ηλεκτρικού στο σπίτι: κόστος και wallbox", desc: "Πρίζα ή wallbox, κόστος εγκατάστασης, πόσο πληρώνεις ανά 100 χλμ., τι ισχύει στην πολυκατοικία και πώς φορτίζεις πιο φθηνά.", icon: "plug", category: "Κόστη", published: "2027-04-19", updated: "2027-04-19", minutes: 5 },
   { slug: "klimatismos-aftokinitou", title: "Κλιματισμός: πότε θέλει φρέον και service", desc: "Σημάδια ότι θέλει έλεγχο, τι περιλαμβάνει το service, φίλτρο καμπίνας, γιατί μυρίζει και πώς τον χρησιμοποιείς σωστά.", icon: "snow", category: "Συντήρηση", published: "2027-04-12", updated: "2027-04-12", minutes: 4 },
   { slug: "agora-metaxeirismenou", title: "Αγορά μεταχειρισμένου: τι ελέγχεις πριν πληρώσεις", desc: "Χαρτιά, ιστορικό, εξωτερικό, κινητήρας, δοκιμή και έλεγχος σε συνεργείο: η λίστα για μεταχειρισμένο χωρίς εκπλήξεις.", icon: "search", category: "Κόστη", published: "2027-04-05", updated: "2027-04-05", minutes: 5 },
