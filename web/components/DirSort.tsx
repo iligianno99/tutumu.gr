@@ -10,7 +10,7 @@ const km = (a: [number, number], b: [number, number]) => {
 };
 
 /** Directory order: suggested, nearest (device location, used only in the browser) or best reviewed (owner 31/12/2026). */
-export default function DirSort({ items }: { items: Item[] }) {
+export default function DirSort({ items, head }: { items: Item[]; head?: ReactNode }) {
   const [mode, setMode] = useState<"rec" | "near" | "rev">("rec");
   const [me, setMe] = useState<[number, number] | null>(null);
   const [msg, setMsg] = useState("");
@@ -29,12 +29,15 @@ export default function DirSort({ items }: { items: Item[] }) {
     : items;
   return (
     <>
-      <div className="dsort" role="group" aria-label="Ταξινόμηση">
-        <span className="dsort-l"><Icon n="list" s={15} /> Ταξινόμηση ανά</span>
-        <button type="button" className={mode === "rec" ? "on" : undefined} aria-pressed={mode === "rec"} onClick={() => setMode("rec")}><Icon n="spark" s={15} /> Προτεινόμενες</button>
-        <button type="button" className={mode === "near" ? "on" : undefined} aria-pressed={mode === "near"} onClick={near}><Icon n="pin" s={15} /> Απόσταση</button>
-        <button type="button" className={mode === "rev" ? "on" : undefined} aria-pressed={mode === "rev"} onClick={() => setMode("rev")}><Icon n="star" s={15} /> Κριτικές</button>
-      </div>
+      <div className="dsort-row">{head}
+      <label className="dsort">
+        <Icon n="list" s={16} /><span>Ταξινόμηση</span>
+        <select value={mode} onChange={(e) => { const v = e.target.value as typeof mode; if (v === "near") near(); else setMode(v); }} aria-label="Ταξινόμηση">
+          <option value="rec">Προτεινόμενες</option>
+          <option value="near">Πιο κοντά μου</option>
+          <option value="rev">Καλύτερες κριτικές</option>
+        </select>
+      </label></div>
       {msg && <p className="meta dsort-msg">{msg}</p>}
       <div className="bgrid">{list.map((it) => (
         <div key={it.id} className="dsort-i">

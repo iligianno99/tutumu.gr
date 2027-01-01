@@ -30,9 +30,9 @@ export default function Directory({ list, areas, f, title, intro }: {
       <nav className="dir-types" aria-label="Τύποι επιχειρήσεων">
         {BIZ_TYPES.map((t) => <Link key={t.slug} href={`/epixeiriseis/${t.slug}`} className={f.type === t.slug ? "on" : undefined}><Icon n={t.icon as "store"} s={16} /> {t.plural}</Link>)}
       </nav>
-      <p className="meta">{list.length === 1 ? "1 επιχείρηση" : `${list.length} επιχειρήσεις`}{any && <> · <Link className="clr-f" href="/epixeiriseis"><Icon n="x" s={14} /> Καθαρισμός φίλτρων</Link></>}</p>
+      {!list.length && <p className="meta">0 επιχειρήσεις{any && <> · <Link className="clr-f" href="/epixeiriseis"><Icon n="x" s={14} /> Καθαρισμός φίλτρων</Link></>}</p>}
       {list.length ? (
-        <DirSort items={list.map((b) => ({ id: b.id, node: <BizCard b={b} />, at: b.lat != null && b.lng != null ? [b.lat, b.lng] as [number, number] : areaCoords(b.area), rating: Number(b.rating ?? 0), reviews: b.review_count ?? 0 }))} />
+        <DirSort head={<p className="meta">{list.length === 1 ? "1 επιχείρηση" : `${list.length} επιχειρήσεις`}{any && <> · <Link className="clr-f" href="/epixeiriseis"><Icon n="x" s={14} /> Καθαρισμός φίλτρων</Link></>}</p>} items={list.map((b) => ({ id: b.id, node: <BizCard b={b} />, at: b.lat != null && b.lng != null ? [b.lat, b.lng] as [number, number] : areaCoords(b.area), rating: Number(b.rating ?? 0), reviews: b.review_count ?? 0 }))} />
       ) : (
         <div className="empty-b"><Icon n="search" s={30} />
           <p><b>{any ? "Δεν βρήκαμε επιχείρηση με αυτά τα φίλτρα." : "Ο κατάλογος μόλις ξεκινά."}</b> {any ? "Δοκίμασε άλλη περιοχή ή βγάλε κάποιο φίλτρο." : "Οι πρώτες επιχειρήσεις μπαίνουν αυτές τις μέρες."} Έχεις επιχείρηση; <Link href="/eggrafi/epixeirisi">Βάλ’ την δωρεάν</Link>.</p></div>

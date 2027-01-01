@@ -105,3 +105,11 @@
 .bp-mine .back{margin:0}
 .bp-mine p{margin:0;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 12px;border-radius:99px;background:var(--ys);color:var(--ink);font-size:14px;font-weight:600}
 .bp-mine p a{color:inherit}
+/* Sort as a compact dropdown (owner 01/01/2027) */
+.dsort{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:0 0 12px;font-size:14px;font-weight:600;color:var(--mut)}
+.dsort svg{color:light-dark(var(--i),var(--y))}
+.dsort select{width:auto;min-height:38px;padding:6px 30px 6px 12px;border-radius:99px;font-size:14px;font-weight:700;color:var(--ink)}
+.dsort-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.dsort-row>p{margin:0}.dsort-row .dsort{margin:0 0 0 auto}
+.dsort-row{flex-wrap:nowrap}.dsort select{max-width:190px}
+@media(max-width:480px){.dsort>span{display:none}}
