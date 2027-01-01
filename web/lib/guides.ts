@@ -9,6 +9,12 @@ export type Guide = {
 };
 
 export const GUIDES: Guide[] = [
+  // Written guides, one every Monday (owner 01/01/2027), scheduled by `published`.
+  { slug: "karta-kafsaerion", title: "Κάρτα καυσαερίων 2027: πότε τη θέλεις και πόσο κοστίζει", desc: "Τι άλλαξε με τον νόμο του 2026, πότε σε καλύπτει το ΚΤΕΟ, πού τη βγάζεις, πόσο κοστίζει και τα πρόστιμα.", icon: "smoke", category: "Κόστη", published: "2027-02-08", updated: "2027-02-08", minutes: 4 },
+  { slug: "kostos-service", title: "Πόσο κοστίζει ένα service: μικρό, μεγάλο και τα έξτρα", desc: "Ενδεικτικές τιμές για μικρό και μεγάλο service, τι περιλαμβάνει το καθένα, τι χρεώνεται έξτρα και πώς δεν πληρώνεις παραπάνω.", icon: "euro", category: "Κόστη", published: "2027-02-01", updated: "2027-02-01", minutes: 5 },
+  { slug: "ananeosi-asfaleias", title: "Ανανέωση ασφάλειας αυτοκινήτου: τι κοιτάς πριν πληρώσεις", desc: "Καλύψεις, απαλλαγή, οδική βοήθεια, bonus-malus και προθεσμίες. Τι συγκρίνεις για να μην πληρώνεις για κάτι που δεν χρειάζεσαι.", icon: "shield", category: "Προθεσμίες", published: "2027-01-25", updated: "2027-01-25", minutes: 5 },
+  { slug: "kteo", title: "ΚΤΕΟ: πότε λήγει, τι ελέγχεται και πόσο κοστίζει", desc: "Κάθε πότε περνάς ΚΤΕΟ, πώς βλέπεις πότε λήγει, τι ελέγχουν, τα συνηθισμένα «κοψίματα», το κόστος και τα πρόστιμα του νέου ΚΟΚ.", icon: "badge", category: "Προθεσμίες", published: "2027-01-18", updated: "2027-01-18", minutes: 6 },
+  { slug: "lastixa-xeimona", title: "Λάστιχα τον χειμώνα: πίεση, φθορά και πότε αλλάζουν", desc: "Πώς μετράς πέλμα και πίεση, πώς διαβάζεις την ηλικία, τι σημαίνουν τα σήματα χειμερινού και πότε αξίζει η αλλαγή.", icon: "tyre", category: "Συντήρηση", published: "2027-01-11", updated: "2027-01-11", minutes: 5 },
   // Car comparisons (lib/comparisons.ts): one every Thursday, scheduled by `published`.
   { slug: "toyota-yaris-cross-vs-dacia-duster", title: "Toyota Yaris Cross ή Dacia Duster: ποιο σου κοστίζει λιγότερο;", desc: "Τα δύο υβριδικά μικρά SUV δίπλα δίπλα: τιμή, καύσιμα, τέλη κυκλοφορίας, χώρος και εγγύηση. Και ποιο ταιριάζει σε σένα.", icon: "car", category: "Συγκρίσεις", published: "2026-12-24", updated: "2026-12-24", minutes: 5 },
   { slug: "kia-sportage-vs-hyundai-tucson", title: "Kia Sportage ή Hyundai Tucson: ίδιος κινητήρας, τι αλλάζει;", desc: "Ίδιο υβριδικό, ίδιο μέγεθος. Η διαφορά είναι στην εγγύηση, στον χώρο και στην τιμή. Δες ποιο σου βγαίνει φθηνότερο.", icon: "car", category: "Συγκρίσεις", published: "2026-12-31", updated: "2026-12-31", minutes: 5 },
@@ -23,13 +29,17 @@ export const GUIDES: Guide[] = [
   { slug: "teli-kykloforias-2027", title: "Τέλη κυκλοφορίας 2027", desc: "Πόσα πληρώνεις, μέχρι πότε, πώς πληρώνεις και τι πρόστιμα έχει η καθυστέρηση. Με υπολογιστή.", icon: "receipt", category: "Προθεσμίες", published: "2026-12-09", updated: "2026-12-09", minutes: 5 },
 ];
 
-/** Topics coming next (shown as «Σύντομα» on the index). Move a topic into GUIDES when its page is published. */
+/** Topics not written yet. Remove a topic when its guide is added to GUIDES. */
 export const UPCOMING: { title: string; category: Guide["category"]; icon: IconName }[] = [
-  { title: "Πότε λήγει το ΚΤΕΟ και τι ελέγχεται", category: "Προθεσμίες", icon: "badge" },
-  { title: "Ανανέωση ασφάλειας: τι κοιτάς πριν πληρώσεις", category: "Προθεσμίες", icon: "shield" },
-  { title: "Πόσο κοστίζει ένα service ανά κατηγορία αυτοκινήτου", category: "Κόστη", icon: "euro" },
-  { title: "Κάρτα καυσαερίων: πότε και πόσο", category: "Κόστη", icon: "smoke" },
-  { title: "Λάστιχα χειμώνα: πίεση, φθορά και πότε αλλάζουν", category: "Συντήρηση", icon: "tyre" },
+  { title: "Υγρό υαλοκαθαριστήρων: τι βάζεις χειμώνα και καλοκαίρι", category: "Συντήρηση", icon: "wiper" },
+  { title: "Πώς ελέγχεις και πότε αλλάζεις λάδι", category: "Συντήρηση", icon: "oil" },
+  { title: "Ηλεκτρονικό διόδιο (πομποδέκτης): πώς το βγάζεις και τι συμφέρει", category: "Κόστη", icon: "euro" },
+];
+
+/** «Σύντομα» on the index: written guides scheduled for later (title only, no link), then the topics above. Call at request time. */
+export const comingSoon = () => [
+  ...GUIDES.filter((g) => !isLive(g) && g.category !== "Συγκρίσεις").sort((a, b) => a.published.localeCompare(b.published)).map((g) => ({ title: g.title, category: g.category, icon: g.icon })),
+  ...UPCOMING,
 ];
 
 /** Today in Athens as YYYY-MM-DD. A guide with a later `published` date is scheduled: hidden everywhere until that day. */

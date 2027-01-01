@@ -7,7 +7,7 @@ channel, source and campaign show on `/diaxeirisi/statistika` → «Από πο�
 - **The Instagram bio link is always `https://tutumu.gr`.** Never change it and never suggest changing it, not even for a campaign. Instagram content says «link in bio» and the home page leads to the week's guide.
 
 ## Weekly cadence
-- **Wednesday:** one new guide on the site under `/chrisima/<slug>`:
+- **Monday** (was Wednesday until 01/2027): one new guide, written ahead and scheduled by `published` (page built with `app/chrisima/shell.tsx`) on the site under `/chrisima/<slug>`:
   1. Add an entry to `web/lib/guides.ts`: slug, title, desc, icon, category (Προθεσμίες / Κόστη / Συντήρηση), dates, minutes.
   2. Make the cover with `node web/scripts/guide-cover.cjs <slug> "<title>" "<pill>" "<subtitle>"`. It writes `web/public/chrisima/<slug>.jpg` (1200x630); the same image is the share image.
   3. Add the page under `web/app/chrisima/<slug>/page.tsx`. Use `GuideHead`, `Toc`, `EndCta`, `Related` from `app/chrisima/parts.tsx` and `GuideSticky`; add FAQPage and Article JSON-LD and give each h2 an id.
@@ -55,3 +55,8 @@ tutumu logo top left; yellow pill for deadlines and tags.
 | 09/12/2026 | Τέλη κυκλοφορίας 2027 | `teli2027` |
 | 13/12/2026 | Ταξίδι για τις γιορτές | `taxidi-giortes` |
 | 23/12/2026 | Φαρμακείο αυτοκινήτου 2027 | `farmakeio` |
+| 11/01/2027 | Λάστιχα τον χειμώνα | `lastixa` |
+| 18/01/2027 | ΚΤΕΟ | `kteo` |
+| 25/01/2027 | Ανανέωση ασφάλειας | `asfaleia` |
+| 01/02/2027 | Κόστος service | `service` |
+| 08/02/2027 | Κάρτα καυσαερίων | `kek` |

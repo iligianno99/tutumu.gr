@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { liveGuides, CATEGORIES, UPCOMING, coverOf } from "@/lib/guides";
+import { liveGuides, CATEGORIES, comingSoon, coverOf } from "@/lib/guides";
 import { crumbs, ldJson, SITE } from "@/lib/site";
 import { getProfile } from "@/lib/auth";
 import { fmtDate } from "@/lib/cars";
@@ -89,7 +89,7 @@ export default async function Page() {
 
       <div className="gx-cols">
         {CATEGORIES.map((c) => {
-          const list = GUIDES.filter((g) => g.category === c), soon = UPCOMING.filter((u) => u.category === c);
+          const list = GUIDES.filter((g) => g.category === c), soon = comingSoon().filter((u) => u.category === c);
           return (
             <section key={c} id={c} className="gx-col">
               <h2><span className="gx-ic"><Icon n={CAT_ICON[c]} s={18} /></span> {c}</h2>
