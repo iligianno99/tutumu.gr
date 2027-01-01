@@ -14,3 +14,12 @@
 .dbk-menu{position:absolute;z-index:5;right:0;top:calc(100% + 6px);min-width:190px;display:grid;padding:6px;border-radius:14px;border:1px solid var(--line);background:light-dark(#fff,#1b1450);box-shadow:0 12px 30px rgba(0,0,0,.35)}
 .dbk-menu a{padding:11px 12px;border-radius:10px;color:inherit;text-decoration:none;font-weight:600;text-align:left}.dbk-menu a:hover{background:light-dark(#f1efff,rgba(255,255,255,.08))}
 .bk-trail{display:flex;align-items:center;gap:6px;margin:8px 0 0;font-size:13px}.bk-trail svg{flex:none}
+/* Phones (owner 01/01/2027, «κακό ui»): the actions use the card's full width (not indented under the logo), four equal tiles, labels never overflow */
+@media(max-width:699px){
+  .bk .dbk-act{margin-left:-56px}
+  .bk .bk-b>.bp-add{margin:12px 0 0 -56px;max-width:none}.bk .bk-b>.bp-add summary{display:flex;width:100%}
+  .dbk-act{gap:6px}
+  .dbk-act .dbk-t,.dbk-act a.dbk-c{flex:1 1 auto;min-width:0;padding-inline:4px;font-size:13px}
+  .dbk-act .dbk-t span,.dbk-act a.dbk-c span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dbk-cal summary{padding-inline:2px}
+}
