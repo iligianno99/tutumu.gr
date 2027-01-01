@@ -52,7 +52,7 @@ export function SocialView({ d, camp }: { d: SocialData; camp: Camp }) {
                   <p className="soc-x">{p.text.split("\n")[0].slice(0, 110) || "Χωρίς κείμενο"}</p>
                 </div>
                 <div className="ads-f soc-f">
-                  <span><b>{num(p.reach)}</b><small><Icon n="eye" s={12} /> προσέγγιση</small></span>
+                  <span><b>{num(p.views ?? p.reach)}</b><small><Icon n="eye" s={12} /> προβολές</small></span>
                   <span><b>{num(eng(p))}</b><small><Icon n="star" s={12} /> αντιδράσεις</small></span>
                   <span><b>{p.net === "fb" ? num(p.clicks) : num(p.saved)}</b><small><Icon n={p.net === "fb" ? "arrow" : "book"} s={12} /> {p.net === "fb" ? "κλικ" : "αποθηκεύσεις"}</small></span>
                   <span><b>{c ? num(c.n) : "—"}</b><small><Icon n="globe" s={12} /> επισκέψεις</small></span>
