@@ -17,6 +17,19 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const [sp, { data }] = await Promise.all([searchParams, (await createClient()).rpc("my_biz_needs")]);
   const me = data as { answers: Record<string, string>; answered_at: string | null } | null;
   const a = me?.answers ?? {};
+  if (sp.ok) return (
+    <div className="nd-page">
+      <section className="nd-thanks" role="status">
+        <span className="nd-heart"><Icon n="heart" s={34} /></span>
+        <h1>Σε ευχαριστούμε από καρδιάς!</h1>
+        <p>Αφιέρωσες χρόνο από τη δουλειά σου για να μας πεις τι σε δυσκολεύει, και αυτό σημαίνει πολλά για εμάς.</p>
+        <p>Θα διαβάσουμε προσεκτικά κάθε λέξη. Με τις απαντήσεις σου θα φτιάξουμε το Tutumu να δουλεύει καλύτερα για σένα και την επιχείρησή σου.</p>
+        <p className="nd-sign">Η ομάδα του Tutumu 💛</p>
+        <Link className="btn nd-full" href="/epixeirisi"><Icon n="back" s={18} /> Πίσω στον Πίνακα</Link>
+        <Link className="nd-edit" href="/epixeirisi/anagkes">Δες ή άλλαξε τις απαντήσεις σου</Link>
+      </section>
+    </div>
+  );
   return (
     <div className="nd-page">
       <p className="meta"><Link href="/epixeirisi"><Icon n="back" s={15} /> Πίνακας</Link></p>
@@ -27,7 +40,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         <li><Icon n="check" s={16} /> Άφησε κενή όποια ερώτηση θέλεις.</li>
         <li><Icon n="shield" s={16} /> Τις απαντήσεις τις βλέπει μόνο η ομάδα του Tutumu.</li>
       </ul>
-      {sp.ok ? <p className="ok nd-done" role="status"><Icon n="check" s={18} /> Ευχαριστούμε πολύ! Τις διαβάζουμε όλες. Μπορείς να γυρίσεις και να τις αλλάξεις όποτε θες.</p> : null}
       <Notice error={sp.error} />
       <form action={saveNeeds} className="nd-form"><Pending />
         {NEEDS_Q.map((x, i) => (
@@ -37,7 +49,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
             <textarea name={x.k} rows={3} maxLength={1500} defaultValue={a[x.k] ?? ""} />
           </label>
         ))}
-        <button className="btn"><Icon n="check" s={18} /> {me?.answered_at ? "Αποθήκευση αλλαγών" : "Αποστολή"}</button>
+        <button className="btn nd-full"><Icon n="check" s={18} /> {me?.answered_at ? "Αποθήκευση αλλαγών" : "Αποστολή"}</button>
       </form>
     </div>
   );

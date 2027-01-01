@@ -513,3 +513,12 @@ select#capacity{max-width:120px}
 .biz-links a:hover{color:var(--ink)}.biz-links svg{color:light-dark(var(--i),var(--y))}
 .biz-new-full{width:100%;min-height:50px;justify-content:center;font-size:16px;margin:12px 0 4px}
 @media(min-width:700px){.biz-new-full{width:auto;padding:0 22px}}
+/* Full-width send and the thank-you screen (owner 01/01/2027) */
+.nd-form .btn.nd-full,.nd-full{justify-self:stretch;width:100%;min-height:50px;justify-content:center;font-size:16px}
+.nd-thanks{display:grid;justify-items:center;text-align:center;gap:10px;margin:18px 0;padding:28px 20px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+.nd-thanks h1{margin:6px 0 0;font-size:clamp(24px,6vw,32px)}
+.nd-thanks p{margin:0;max-width:34em;color:var(--ink);font-size:16px;line-height:1.55}
+.nd-heart{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:var(--y);color:#170a96}
+.nd-sign{font-weight:700;margin-top:4px!important}
+.nd-thanks .nd-full{margin-top:10px}
+.nd-edit{font-size:14px;color:var(--mut)}
