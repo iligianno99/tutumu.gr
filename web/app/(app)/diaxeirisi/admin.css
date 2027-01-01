@@ -793,3 +793,22 @@ html:has(.jump){scroll-behavior:smooth}
 .ws-m .re-l { color: var(--mut); } .ws-m strong { color: var(--ink); } .ws-m small { color: var(--mut); }
 /* No admin section may widen the page: wide content scrolls inside its own panel */
 .panel { min-width: 0; max-width: 100%; }
+/* Στατιστικά → Διαφημίσεις (Ads.tsx) */
+.ads-sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 14px}
+@media (min-width:700px){.ads-sum{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ads-sum div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:2px;min-width:0}
+.ads-sum b{font-size:22px;line-height:1.1}.ads-sum small{color:var(--mut);font-size:12px}
+.ads-list,.ads-sp{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
+.ads-list li{display:grid;gap:8px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);min-width:0}
+.ads-n{display:flex;align-items:center;gap:8px;min-width:0}.ads-n>span{display:grid;min-width:0;overflow-wrap:anywhere;font-weight:700}
+.ads-n small,.ads-sp small{color:var(--mut);font-weight:400;font-size:12px;display:block}
+.ads-f{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ads-f span{display:grid;font-size:11px;color:var(--mut);text-align:center}.ads-f b{font-size:15px;color:var(--fg)}
+.ads-capi{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);margin:6px 0 12px;overflow-wrap:anywhere}
+.ads-capi.on{border-color:#16a34a55}.ads-capi svg{flex:none;margin-top:2px}
+.ads-add summary{cursor:pointer;font-weight:700;display:flex;gap:6px;align-items:center;padding:8px 0}
+.ads-form{display:grid;gap:10px;margin:8px 0}
+@media (min-width:700px){.ads-form{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}}
+.ads-form>div{display:grid;gap:4px;min-width:0}
+.ads-sp li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;border:1px solid var(--line)}
+.ads-sp li>span{min-width:0;overflow-wrap:anywhere}

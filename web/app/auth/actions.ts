@@ -1,4 +1,5 @@
 "use server";
+import { reportMetaSignup } from "@/lib/metaCapi";
 import { validArea } from "@/lib/biz";
 import { visitFp } from "@/lib/visits";
 import { cookies, headers } from "next/headers";
@@ -34,11 +35,12 @@ export async function signIn(form: FormData) {
 
 // The sign-up form's `src` field (lib/touch.ts), reduced to known keys and short strings.
 function touchFrom(raw: string) {
-  if (!raw || raw.length > 600) return null;
+  if (!raw || raw.length > 1500) return null;
   try {
     const j = JSON.parse(raw);
     const cut = (v: unknown, n: number) => (typeof v === "string" ? v.slice(0, n) : null);
-    return { c: cut(j.c, 20) ?? "direct", s: cut(j.s, 60), m: cut(j.m, 80), l: cut(j.l, 200), t: typeof j.t === "number" ? j.t : null };
+    return { c: cut(j.c, 20) ?? "direct", s: cut(j.s, 60), m: cut(j.m, 80), l: cut(j.l, 200), t: typeof j.t === "number" ? j.t : null,
+      ...(typeof j.f === "string" && /^[A-Za-z0-9_-]{10,500}$/.test(j.f) && typeof j.ft === "number" ? { f: j.f, ft: Math.round(j.ft) } : {}) };
   } catch { return null; }
 }
 
@@ -72,6 +74,7 @@ export async function signUp(form: FormData) {
   if (error) back(path, greek(error.message));
   const fp = await visitFp();
   if (fp && !/^test-.*@tutumu\.gr$/i.test(str(form, "email"))) await supabase.rpc("visit_converted", { p_fp: fp }); // the visit chart's "became users"
+  if (data.session && data.user) await reportMetaSignup(supabase, data.user.id); // no email confirmation: report the sign-up to Meta now
   if (!data.session) redirect(`/eisodos?info=${encodeURIComponent("Σου στείλαμε email. Πάτα τον σύνδεσμο για να ενεργοποιηθεί ο λογαριασμός.")}${invite ? `&next=/prosklisi/${invite}` : ""}`);
   if (invite) {
     const { data: car } = await supabase.rpc("claim_invite", { p_token: invite });

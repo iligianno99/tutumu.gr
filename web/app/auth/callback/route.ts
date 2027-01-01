@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/auth";
 import { visitFp } from "@/lib/visits";
+import { reportMetaSignup } from "@/lib/metaCapi";
 
 // Links in Supabase emails (confirm sign-up, reset password) and «Συνέχεια με Google» come back here with a one-time code.
 export async function GET(request: NextRequest) {
@@ -20,6 +21,8 @@ export async function GET(request: NextRequest) {
         const fp = await visitFp();
         if (fp) await supabase.rpc("visit_converted", { p_fp: fp });
       }
+      // First session of an account from a Meta ad click (email confirmed or Google): report the sign-up to Meta once.
+      if (me && Date.now() - new Date(me.created_at).getTime() < 7 * 864e5) await reportMetaSignup(supabase, me.id);
       if (next !== "/garage") return NextResponse.redirect(origin + next);
       const { data: p } = await supabase.from("profiles").select("role").eq("id", me!.id).single();
       let home = p?.role === "business" ? "/epixeirisi" : p?.role === "admin" ? "/diaxeirisi" : "/garage";

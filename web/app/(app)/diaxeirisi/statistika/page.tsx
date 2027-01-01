@@ -16,6 +16,8 @@ import { NEEDS } from "@/lib/needs";
 import { revenueStreams, type Readiness } from "@/lib/revenue";
 import "../../garage.css";
 import "../../epixeirisi/biz.css";
+import Ads, { type AdsData } from "./Ads";
+import { metaCapiOn } from "@/lib/metaCapi";
 import "../admin.css";
 
 export const metadata: Metadata = { title: "Στατιστικά" };
@@ -145,7 +147,7 @@ function Funnel({ phases }: { phases: Phase[] }) {
 const PRESETS: [string, string][] = [["1", "Σήμερα"], ["7", "7 ημέρες"], ["30", "30 ημέρες"], ["90", "90 ημέρες"], ["", "Όλα"]];
 const isYmd = (v?: string) => !!v && /^\d{4}-\d{2}-\d{2}$/.test(v);
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ p?: string; apo?: string; eos?: string; m?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ p?: string; apo?: string; eos?: string; m?: string; adserr?: string; adsok?: string }> }) {
   await requireRole("admin");
   const sp = await searchParams;
   const now = today();
@@ -184,7 +186,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
     supabase.rpc("admin_drivers_dated", { p_from: from, p_to: to }),
   ]);
   // Do due reminders lead to action (migration 144): within 14 days a date of that car, a booking or a job.
-  const eff = ((await supabase.rpc("admin_reminder_effect", { p_from: from, p_to: to })).data ?? null) as Effect | null;
+  const [{ data: effD }, { data: adsD }] = await Promise.all([
+    supabase.rpc("admin_reminder_effect", { p_from: from, p_to: to }),
+    supabase.rpc("admin_ads", { p_from: from, p_to: to }), // paid campaigns, spend and Meta CAPI (migration 145)
+  ]);
+  const eff = (effD ?? null) as Effect | null;
+  const ads = (adsD ?? null) as AdsData | null;
   const dated = (dt ?? { with_car: 0, dated: 0 }) as { with_car: number; dated: number };
   // Business usage to date (migration 92): sign-up → first job/booking, active in 7/30 days, customers with an account vs invitations.
   const use = (bu ?? null) as null | (Record<"n" | "used" | "used_7d" | "waiting_7d" | "active_7" | "active_30" | "work_7" | "cust_app" | "cust_inv" | "inv_claimed" | "with_customers", number> & { days_median: number | null; days_avg: number | null });
@@ -333,6 +340,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
       <h2 className="grp jump-t" id="g-anaptyxi"><Icon n="chart" s={20} /> Ανάλυση επισκεψιμότητας <small>επισκέψεις, εγγραφές και από πού ήρθαν</small></h2>
       {series ? <div id="grafima" className="jump-t"><AdminChart data={series} nowHour={nowHour} /></div> : null}
       {ch ? <div id="piges" className="jump-t"><Sources c={ch} /></div> : null}
+      {ads ? <div id="diafimiseis" className="jump-t"><Ads d={ads} capiOn={metaCapiOn()} err={sp.adserr} ok={sp.adsok} today={now} /></div> : null}
       <h2 className="grp jump-t" id="g-odigoi"><Icon n="car" s={20} /> Οδηγοί <small>χρήση, υπενθυμίσεις και επιστροφή</small></h2>
       {g ? <div id="north-star" className="jump-t"><NorthStar g={g} /></div> : null}
       {ac ? <div id="energoi" className="jump-t"><ActiveDrivers a={ac as Activity} /></div> : null}
