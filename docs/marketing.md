@@ -21,6 +21,7 @@ channel, source and campaign show on `/diaxeirisi/statistika` → «Από πο�
   2. Cover with `scripts/guide-cover.cjs`, story with `node web/scripts/story-image.cjs` (1080×1920 in `public/chrisima/social/<slug>-story.jpg`).
   3. Friday: story on FB + IG at 11:00 (link sticker, `utm_medium=story`) and a Facebook post at 19:30 (image + link, `utm_medium=social`), `utm_campaign` = the comparison's `campaign`. Prices are «ενδεικτικές» with the month (`PRICES_AS_OF`); check them before each one goes live.
 - All of the week's pieces go to the owner once for approval, then they are scheduled in Meta Business Suite.
+- The TikTok bio link (owner 01/01/2027) is `https://tutumu.gr/?utm_source=tiktok&utm_medium=social&utm_campaign=bio` (channel Social / tiktok, campaign `bio`). TikTok shows the Website field only on a Business account (or from 1,000 followers); until then write «tutumu.gr» in the bio text.
 - The Instagram bio link is `https://tutumu.gr` and never changes (no utm: bio visits show as Social / instagram when the app sends the referrer, otherwise as Απευθείας). «Link in bio» posts lead there; the home page shows the newest guide (card under the KTEO box, the newest of `liveGuides()`).
 
 ## Reels (Μύθος ή αλήθεια)

@@ -29,7 +29,7 @@ function Setup({ has, open, children }: { has: "insights" | "page" | null; open?
   return (
     <details className="ads-tech" open={!has || open}>
       <summary><Icon n="wrench" s={16} /> Τεχνικές ρυθμίσεις <small>Meta · TikTok</small></summary>
-      <details className="ads-tech soc-tt" open={!has}>
+      <details className="ads-tech soc-sub" open={!has}>
       <summary><Icon n="facebook" s={16} /> Σύνδεση Meta <small>{has === "insights" ? "συνδεδεμένο" : has === "page" ? "συνδεδεμένο (Page token)" : "δεν έχει στηθεί"}</small></summary>
       <ol className="soc-steps">
         <li>Στο <b>business.facebook.com/settings</b> → Χρήστες → <b>Χρήστες συστήματος</b> → «Προσθήκη»: όνομα «Tutumu Insights», ρόλος Υπάλληλος.</li>
@@ -46,7 +46,7 @@ function Setup({ has, open, children }: { has: "insights" | "page" | null; open?
 
 function TikTokSetup({ tt, ttMsg }: { tt: TikTokData; ttMsg?: string | null }) {
   return (
-    <details className="ads-tech soc-tt" open={!tt.connected || !!ttMsg}>
+    <details className="ads-tech soc-sub" open={!tt.connected || !!ttMsg}>
       <summary><Icon n="tiktok" s={16} /> Σύνδεση TikTok <small>{tt.connected ? "συνδεδεμένο" : tt.configured ? "δεν έχει συνδεθεί" : "λείπουν τα κλειδιά"}</small></summary>
       {ttMsg ? <p className={`soc-err-1${ttMsg === "ok" ? " ok" : ""}`}><Icon n={ttMsg === "ok" ? "check" : "alert"} s={16} /> {ttMsg === "ok" ? "Το TikTok συνδέθηκε." : ttMsg === "keys" ? "Λείπουν τα TIKTOK_CLIENT_KEY / TIKTOK_CLIENT_SECRET στο Vercel." : `Η σύνδεση TikTok δεν ολοκληρώθηκε: ${ttMsg === "state" ? "άνοιξε σε άλλο παράθυρο ή έληξε. Πάτα «Σύνδεση TikTok» ξανά από αυτόν τον browser." : ttMsg === "save" ? "δεν αποθηκεύτηκε (δοκίμασε ξανά)." : ttMsg}`}</p> : null}
       {!tt.configured ? (
@@ -117,8 +117,8 @@ export function SocialView({ d: meta, tt, camp, ttMsg }: { d: SocialData; tt: Ti
             <h3 className="soc-h"><Icon n="chart" s={16} /> Ποιο μέσο πάει καλύτερα</h3>
             <ul className="soc-kinds">{kinds.map((k) => (
               <li key={`${k.net}${k.k}`}>
-                <b className={`soc-pill soc-${k.net}`}><Icon n={NI[k.net]} s={14} /> {NN[k.net]} · {k.k}</b>
-                <small className="soc-kc"><Icon n="note" s={12} /> {k.ps.length} {k.ps.length === 1 ? "ανάρτηση" : "αναρτήσεις"}</small>
+                <b className={`soc-pill soc-${k.net}`}><Icon n={NI[k.net]} s={14} /> {NN[k.net]}</b>
+                <small className="soc-kc"><b>{k.k}</b> · {k.ps.length} {k.ps.length === 1 ? "ανάρτηση" : "αναρτήσεις"}</small>
                 <div className="soc-kv"><span><b>{num(k.reach)}</b><small><Icon n="eye" s={12} /> {k.net === "tt" ? "μέσες προβολές" : "μέση προσέγγιση"}</small></span><span><b>{num(k.eng)}</b><small><Icon n="star" s={12} /> μέσες αντιδράσεις</small></span></div>
               </li>))}
             </ul>
