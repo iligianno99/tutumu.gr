@@ -44,7 +44,7 @@ type Welcome = {
 function WelcomeSeries({ w }: { w: Welcome }) {
   const cell = (v: number, of: number) => of ? <><b>{pct(v, of)}%</b> <small>{v}/{of}</small></> : <span className="meta">—</span>;
   return (
-    <section className="panel jump-t" id="kalosorisma">
+    <section className="panel jump-t re-c" id="kalosorisma">
       <h2>Σειρά email νέων οδηγών</h2>
       <p className="meta">Τα 5 email των πρώτων 3 εβδομάδων (Μηνύματα → Κείμενα, «Νέος οδηγός»). Κάθε email φεύγει μόνο αν λείπει αυτό που ζητάει. «Έκαναν το βήμα»: έβαλαν μέσα σε 3 μέρες αυτό που ζητούσε το email (π.χ. ΚΤΕΟ ή ασφάλεια, εργασία). Το βήμα και η επιστροφή μετράνε μόνο για email που στάλθηκαν πριν από 3+ μέρες.</p>
       {w.drivers ? (<>
@@ -52,18 +52,18 @@ function WelcomeSeries({ w }: { w: Welcome }) {
           <div><b>{w.drivers}</b><small>οδηγοί πήραν email{w.since ? ` από ${fmtDate(w.since.slice(0, 10))}` : ""}</small></div>
           <div><b>{w.drivers_ripe ? `${pct(w.drivers_did, w.drivers_ripe)}%` : "—"}</b><small>έκαναν τουλάχιστον ένα βήμα ({w.drivers_did}/{w.drivers_ripe})</small></div>
         </div>
-        <table className="adm-coh">
-          <thead><tr><th>Email</th><th>Στάλθηκαν</th><th>Πάτησαν το κουμπί</th><th>Έκαναν το βήμα σε 3 μέρες</th><th>Ξαναμπήκαν σε 3 μέρες</th></tr></thead>
-          <tbody>{w.rows.map((r) => (
-            <tr key={r.tpl}>
-              <td>{r.emoji} {r.label.replace(/^Νέος οδηγός\s*/, "")}</td>
-              <td><b>{r.sent}</b>{r.sent !== r.emailed ? <small> ({r.emailed} με email)</small> : null}</td>
-              <td>{cell(r.clicked, r.emailed)}</td>
-              <td>{cell(r.did, r.ripe)}</td>
-              <td>{cell(r.back, r.ripe)}</td>
-            </tr>
-          ))}</tbody>
-        </table>
+        <ul className="re-kinds ws-cards">{w.rows.map((r) => (
+          <li key={r.tpl}>
+            <div className="re-k-t"><b>{r.emoji} {r.label.replace(/^Νέος οδηγός\s*/, "")}</b><span>{r.sent} {r.sent === 1 ? "στάλθηκε" : "στάλθηκαν"}{r.sent !== r.emailed ? ` · ${r.emailed} με email` : ""}</span></div>
+            {([["link", "Πάτησαν το κουμπί", r.clicked, r.emailed], ["check", "Έκαναν το βήμα σε 3 μέρες", r.did, r.ripe], ["redo", "Ξαναμπήκαν σε 3 μέρες", r.back, r.ripe]] as [IconName, string, number, number][]).map(([ic, l, v, of]) => (
+              <div key={l} className="ws-m">
+                <span className="re-l"><Icon n={ic} s={14} /> {l}</span>
+                <span>{of ? <><strong>{pct(v, of)}%</strong> <small>{v}/{of}</small></> : <small>{r.sent ? "μετράει σε 3 μέρες" : "—"}</small>}</span>
+                <span className="re-bar" aria-hidden><i style={{ width: `${of ? Math.max(pct(v, of), v ? 4 : 0) : 0}%` }} /></span>
+              </div>
+            ))}
+          </li>
+        ))}</ul>
       </>) : <p className="meta">Δεν έχει σταλεί ακόμα κανένα email της σειράς. Το πρώτο φεύγει στις 31/12, 10:10.</p>}
     </section>
   );
@@ -367,10 +367,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
       </section>
       <section className="panel jump-t" id="anagkes">
         <h2>Ανάγκες οδηγών (στόχευση)</h2>
-        <p className="meta">Πραγματικοί οδηγοί σήμερα, ανά ανάγκη: ημερομηνία μέσα στον μήνα ή έως 3 μήνες εκπρόθεσμη, ή 2+ detailing/πλυσίματα σε 6 μήνες. «Δέχονται προσφορές» = όσοι θα λάβουν το μελλοντικό «Email σε οδηγούς» (ανοίγει από 50+ ανά περιοχή).</p>
-        <div className="kp">{NEEDS.map((n) => { const r = needs.find((x) => x.tag === n.k); return (
-          <Kpi key={n.k} icon={n.icon} tone="s" label={n.short} value={r?.drivers ?? 0} sub={`${r?.opt_in ?? 0} δέχονται προσφορές · ${r?.cars ?? 0} αυτοκίνητα`} />
-        ); })}</div>
+        <p className="meta">Πραγματικοί οδηγοί σήμερα. «Δέχονται προσφορές»: όσοι θα λάβουν το μελλοντικό «Email σε οδηγούς» (ανοίγει από 50+ οδηγούς ανά περιοχή).</p>
+        <ul className="nd">{NEEDS.map((n) => { const r = needs.find((x) => x.tag === n.k); const d = r?.drivers ?? 0; const [t, when] = NEED_ADMIN[n.k] ?? [n.short, ""]; return (
+          <li key={n.k} className={d ? "" : "zero"}>
+            <span className="nd-ic" aria-hidden><Icon n={n.icon} s={20} /></span>
+            <div className="nd-t"><b>{t}</b><small>{when}</small></div>
+            <div className="nd-n"><strong>{d}</strong><small>{d === 1 ? "οδηγός" : "οδηγοί"}</small></div>
+            <div className="nd-m"><span><Icon n="car" s={14} /> {r?.cars ?? 0} {(r?.cars ?? 0) === 1 ? "αυτοκίνητο" : "αυτοκίνητα"}</span><span><Icon n="mail" s={14} /> {r?.opt_in ?? 0} δέχονται προσφορές</span></div>
+          </li>
+        ); })}</ul>
       </section>
       <section className="panel jump-t" id="markes">
         <h2>Αυτοκίνητα ανά μάρκα</h2>
@@ -430,7 +435,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
         <h2>Συστάσεις ανά επιχείρηση</h2>
         <p className="meta">Οδηγοί (με αυτοκίνητο και νέα πινακίδα) και επιχειρήσεις (εγκεκριμένες) που έφερε κάθε επιχείρηση με το link, το QR ή τις προσκλήσεις της. Όλες τις εποχές, όχι μόνο την περίοδο. Βάση για τις εκπτώσεις όταν μπουν συνδρομές.</p>
         {refByBiz.length ? (
-          <table className="adm-coh">
+          <div className="adm-coh-w"><table className="adm-coh">
             <thead><tr><th>Επιχείρηση</th><th>Οδηγοί</th><th>Επιχειρήσεις</th><th>Δεν μετράνε</th></tr></thead>
             <tbody>{refByBiz.map((x) => (
               <tr key={x.id}><td><Link href={`/epixeiriseis/${x.slug}`}>{x.name}</Link>
@@ -439,7 +444,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
                 ))}</ul></details></td>
                 <td>{x.d}</td><td>{x.b}</td><td>{x.no}</td></tr>
             ))}</tbody>
-          </table>
+          </table></div>
         ) : <p className="meta">Καμία εγγραφή από σύσταση επιχείρησης ακόμα.</p>}
       </section>
       <h2 className="grp jump-t" id="g-business"><Icon n="euro" s={20} /> Business Validation <small>στόχοι επικύρωσης και έσοδα</small></h2>
@@ -504,35 +509,56 @@ function RevenueGates({ r }: { r: Readiness }) {
   );
 }
 
+// Admin wording of the need tags (need_rows(): date within a month or up to 3 months late; 2+ detailing/washes in 6 months).
+const NEED_ADMIN: Record<string, [string, string]> = {
+  service: ["Service", "στις επόμενες 30 μέρες ή εκπρόθεσμο (ή σε 1.000 km)"],
+  kteo: ["ΚΤΕΟ", "στις επόμενες 30 μέρες ή εκπρόθεσμο"],
+  tyres: ["Έλεγχος ελαστικών", "στις επόμενες 30 μέρες ή εκπρόθεσμος"],
+  detailing: ["Τακτικό detailing", "2+ detailing ή πλυσίματα τους τελευταίους 6 μήνες"],
+};
+
 type Effect = { sent: number; clicked: number; acted: number; dated: number; booked: number; job: number; pending: number; since: string | null; by_kind: { kind: string; label: string; sent: number; clicked: number; acted: number }[] };
 
 // «Δουλεύουν οι υπενθυμίσεις;»: due reminders sent in the period that led to action within 14 days
 // (the driver set a date of that car, booked for it or wrote a job), from admin_reminder_effect().
+// Mobile first: a ring with the share, bars per action and per reminder kind (no wide table).
 function ReminderEffect({ e }: { e: Effect }) {
   const p = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
+  const share = p(e.acted, e.sent);
+  const acts: [IconName, string, number][] = ([["cal", "Νέα ημερομηνία", e.dated], ["wrench", "Εργασία", e.job], ["clock", "Ραντεβού", e.booked]] as [IconName, string, number][]).sort((a, b) => b[2] - a[2]);
   return (
     <section className="panel jump-t" id="apotelesma">
       <h2>Δουλεύουν οι υπενθυμίσεις;</h2>
-      <p className="meta">Email λήξης (ΚΤΕΟ, ασφάλεια, τέλη, service…) που στάλθηκαν στην περίοδο και μέσα σε 14 μέρες ο οδηγός έκανε κάτι για εκείνο το αυτοκίνητο: έγραψε νέα ημερομηνία, έκλεισε ραντεβού ή πέρασε εργασία. Χωρίς δοκιμαστικούς λογαριασμούς.{e.pending ? ` ${e.pending} στάλθηκαν πριν από λιγότερο από 14 μέρες και μπορεί ακόμα να μετρήσουν.` : ""}</p>
+      <p className="meta">Email λήξης που στάλθηκαν στην περίοδο και μέσα σε 14 μέρες ο οδηγός έκανε κάτι για εκείνο το αυτοκίνητο. Χωρίς δοκιμαστικούς λογαριασμούς.</p>
       {e.sent ? <>
-        <div className="re-top">
-          <div className="re-big"><strong>{p(e.acted, e.sent)}%</strong><span>οδήγησαν σε ενέργεια</span><small>{e.acted} από {e.sent} υπενθυμίσεις</small></div>
-          <ul className="re-acts">
-            <li><Icon n="cal" s={16} /> Νέα ημερομηνία <b>{e.dated}</b></li>
-            <li><Icon n="clock" s={16} /> Ραντεβού <b>{e.booked}</b></li>
-            <li><Icon n="wrench" s={16} /> Εργασία <b>{e.job}</b></li>
-            <li><Icon n="link" s={16} /> Πάτησαν το κουμπί <b>{e.clicked}</b></li>
-          </ul>
+        <div className="re-hero" style={{ ["--p" as string]: `${share}%` }}>
+          <div className="re-ring" role="img" aria-label={`${share}% οδήγησαν σε ενέργεια`}><span>{share}%</span></div>
+          <div className="re-hero-t">
+            <b>{e.acted} από {e.sent} υπενθυμίσεις</b>
+            <span>οδήγησαν σε ενέργεια</span>
+            {e.pending ? <small><Icon n="clock" s={13} /> {e.pending} είναι νεότερες από 14 μέρες και μπορεί ακόμα να μετρήσουν</small> : null}
+          </div>
         </div>
-        <div className="adm-coh-w">
-          <table className="adm-coh">
-            <thead><tr><th>Υπενθύμιση</th><th className="n">Στάλθηκαν</th><th className="n">Πάτησαν</th><th className="n">Ενέργεια</th></tr></thead>
-            <tbody>{e.by_kind.map((k) => (
-              <tr key={k.kind}><td>{k.label}</td><td className="n">{k.sent}</td><td className="n">{k.clicked}</td><td className="n">{k.acted} <small>({p(k.acted, k.sent)}%)</small></td></tr>
-            ))}</tbody>
-          </table>
-        </div>
-        <p className="meta">Μετράει κάθε ενέργεια μία φορά ανά υπενθύμιση, ακόμα κι αν ο οδηγός έκανε και τα τρία. Μπορεί να έγινε και χωρίς το email· δείχνει όμως αν η υπενθύμιση πέφτει τη σωστή στιγμή.</p>
+
+        <h3 className="re-h">Τι έκαναν</h3>
+        <ul className="re-bars">
+          {acts.map(([ic, l, n]) => (
+            <li key={l}><span className="re-l"><Icon n={ic} s={16} /> {l}</span><b>{n}</b><span className="re-bar" aria-hidden><i style={{ width: `${Math.max(p(n, e.sent), n ? 4 : 0)}%` }} /></span></li>
+          ))}
+          <li className="re-click"><span className="re-l"><Icon n="link" s={16} /> Πάτησαν το κουμπί του email</span><b>{e.clicked}</b><span className="re-bar" aria-hidden><i style={{ width: `${Math.max(p(e.clicked, e.sent), e.clicked ? 4 : 0)}%` }} /></span></li>
+        </ul>
+
+        <h3 className="re-h">Ανά υπενθύμιση</h3>
+        <ul className="re-kinds">
+          {e.by_kind.map((k) => (
+            <li key={k.kind} className={k.acted ? "" : "zero"}>
+              <div className="re-k-t"><b>{k.label}</b><span>{k.acted}/{k.sent} · <strong>{p(k.acted, k.sent)}%</strong></span></div>
+              <span className="re-bar" aria-hidden><i style={{ width: `${Math.max(p(k.acted, k.sent), k.acted ? 4 : 0)}%` }} /></span>
+              {k.clicked ? <small>{k.clicked} πάτησαν το κουμπί</small> : null}
+            </li>
+          ))}
+        </ul>
+        <p className="meta">Κάθε υπενθύμιση μετράει μία φορά, ακόμα κι αν ο οδηγός έκανε και τα τρία. Η ενέργεια μπορεί να έγινε και χωρίς το email, αλλά δείχνει αν η υπενθύμιση πέφτει τη σωστή στιγμή.</p>
       </> : <p className="meta">Καμία υπενθύμιση στην περίοδο{e.since ? ` (καταγραφή από ${e.since.split("-").reverse().join("/")})` : ""}.</p>}
     </section>
   );

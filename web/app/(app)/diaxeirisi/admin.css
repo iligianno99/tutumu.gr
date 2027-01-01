@@ -727,16 +727,24 @@ html:has(.jump){scroll-behavior:smooth}
 .lb-pool-go{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-weight:700;color:light-dark(var(--i),var(--y));white-space:nowrap}
 .pl-filters.busy .pl-go>.btn{opacity:.7;pointer-events:none}
 
-/* «Δουλεύουν οι υπενθυμίσεις;» (Στατιστικά → Οδηγοί) */
-.re-top { display: grid; gap: 12px; margin: 10px 0 14px; }
-@media (min-width: 700px) { .re-top { grid-template-columns: minmax(180px, 1fr) 2fr; align-items: center; } }
-.re-big { display: flex; flex-direction: column; padding: 14px 16px; border-radius: 14px; background: var(--soft, #f3f2fb); }
-.re-big strong { font-size: 2.2rem; line-height: 1; color: var(--brand, #170a96); }
-.re-big span { font-weight: 600; margin-top: 4px; }
-.re-big small { color: var(--muted, #667); }
-.re-acts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.re-acts li { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border: 1px solid var(--line, #e3e3ee); border-radius: 12px; }
-.re-acts li b { margin-left: auto; font-size: 1.1rem; }
+/* «Δουλεύουν οι υπενθυμίσεις;» (Στατιστικά → Οδηγοί): ring, bars per action and per kind; colours follow the theme */
+#apotelesma{--c:light-dark(#170a96,#8f86ff)}
+.re-hero{display:flex;align-items:center;gap:16px;margin:12px 0 6px;padding:14px;border-radius:14px;background:color-mix(in srgb,var(--c) 9%,var(--card));border-left:4px solid var(--c)}
+.re-ring{flex:none;width:88px;height:88px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) var(--p),color-mix(in srgb,var(--c) 18%,var(--card)) 0)}
+.re-ring span{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--ink);font-size:22px;font-weight:800}
+.re-hero-t{display:grid;gap:2px;min-width:0}.re-hero-t b{font-size:17px;color:var(--ink)}.re-hero-t span{color:var(--ink)}
+.re-hero-t small{color:var(--mut);font-size:13px;display:flex;gap:5px;align-items:flex-start;margin-top:4px}
+.re-h{font-size:15px;margin:16px 0 6px;color:var(--mut);font-weight:700}
+.re-bars,.re-kinds{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.re-bars li{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;margin:0}
+.re-l{display:flex;align-items:center;gap:7px;min-width:0}.re-bars b{font-size:17px}
+.re-bar{grid-column:1/-1;display:block;height:8px;border-radius:99px;background:color-mix(in srgb,var(--c) 15%,var(--card));overflow:hidden}
+.re-bar i{display:block;height:100%;border-radius:99px;background:var(--c)}
+.re-bars .re-click{padding-top:10px;border-top:1px solid var(--line)}.re-click .re-l{color:var(--mut)}
+.re-kinds li{display:grid;gap:5px;margin:0;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.re-k-t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.re-k-t span{color:var(--mut);white-space:nowrap}.re-k-t strong{color:var(--ink)}
+.re-kinds li.zero .re-k-t strong{color:var(--mut)}.re-kinds small{color:var(--mut)}
+@media(min-width:700px){.re-kinds{grid-template-columns:1fr 1fr}}
 
 /* Suggested lead interest and duplicates (migration 144) */
 .ld-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--line, #d8d8e6); margin: 8px 0; }
@@ -755,3 +763,33 @@ html:has(.jump){scroll-behavior:smooth}
 .dp-side dd { margin: 0; word-break: break-word; }
 .dp-side .btn { margin-top: 8px; align-self: flex-start; }
 .dp-foot { margin-top: 10px; }
+
+/* Admin tables on phones (owner 01/01/2027: the right column was cut off): tighter cells, headers and the first column wrap,
+   so most tables fit the screen; wider ones still scroll sideways inside .adm-coh-w. */
+@media (max-width: 600px) {
+  .adm-coh { font-size: 13px; border-spacing: 1px; }
+  .adm-coh th, .adm-coh td { padding: 5px 4px; }
+  .adm-coh th { white-space: normal; line-height: 1.2; }
+  .adm-coh td:first-child { white-space: normal; min-width: 6.5em; }
+  .adm-coh td small { display: block; font-size: 11px; }
+}
+.adm-coh-w { -webkit-overflow-scrolling: touch; max-width: 100%; }
+
+/* «Ανάγκες οδηγών» (Στατιστικά → Οδηγοί): one card per need, number on the right, cars and opt-ins under it */
+.nd { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+@media (min-width: 760px) { .nd { grid-template-columns: 1fr 1fr; } }
+.nd li { --c: light-dark(#170a96, #8f86ff); margin: 0; display: grid; grid-template-columns: 42px 1fr auto; gap: 4px 12px; align-items: center; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--c) 8%, var(--card)); border-left: 4px solid var(--c); }
+.nd li.zero { --c: var(--mut); opacity: .75; }
+.nd-ic { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 18%, var(--card)); color: var(--c); }
+.nd-t { display: grid; gap: 1px; min-width: 0; } .nd-t b { font-size: 16px; color: var(--ink); } .nd-t small { color: var(--mut); font-size: 13px; line-height: 1.25; }
+.nd-n { display: grid; justify-items: end; line-height: 1; } .nd-n strong { font-size: 28px; color: var(--ink); } .nd-n small { color: var(--mut); font-size: 12px; margin-top: 2px; }
+.nd-m { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--mut); font-size: 13px; padding-top: 6px; border-top: 1px solid var(--line); margin-top: 4px; }
+.nd-m span { display: inline-flex; align-items: center; gap: 5px; }
+
+/* «Σειρά email νέων οδηγών» as cards (the table pushed the whole page sideways on phones) */
+.re-c { --c: light-dark(#170a96, #8f86ff); }
+.ws-cards li { gap: 8px; }
+.ws-m { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; align-items: center; font-size: 14px; }
+.ws-m .re-l { color: var(--mut); } .ws-m strong { color: var(--ink); } .ws-m small { color: var(--mut); }
+/* No admin section may widen the page: wide content scrolls inside its own panel */
+.panel { min-width: 0; max-width: 100%; }
