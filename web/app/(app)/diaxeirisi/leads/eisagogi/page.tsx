@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import BackLink from "@/components/BackLink";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import Icon from "@/components/Icon";
@@ -13,7 +14,7 @@ export default async function Page() {
   await requireRole("admin");
   return (
     <div className="narrow-m fi-page">
-      <Link href="/diaxeirisi/leads" className="back"><Icon n="back" s={18} /> CRM</Link>
+      <BackLink href="/diaxeirisi/leads" label="CRM" />
       <h1>Εισαγωγή από Excel</h1>
       <p className="meta">Ανέβασε ένα αρχείο με επιχειρήσεις. Αντιστοιχίζεις τις στήλες, βλέπεις ποια υπάρχουν ήδη και τα νέα μπαίνουν με τις πρώτες επαφές μοιρασμένες στις επόμενες εργάσιμες.</p>
       <section className="panel"><FileImport /></section>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import BackLink from "@/components/BackLink";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
@@ -28,7 +29,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   }
   return (
     <div className="narrow-f">
-      <Link href={`/garage?car=${car.id}`} className="back"><Icon n="back" s={18} /> Γκαράζ</Link>
+      <BackLink href={`/garage?car=${car.id}`} label="Γκαράζ" />
       <h1>Πού πάρκαρα</h1>
       {cars.length > 1 && (
         <nav className="gh-sw" aria-label="Τα αυτοκίνητά σου">

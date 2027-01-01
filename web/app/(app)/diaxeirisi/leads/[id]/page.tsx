@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import BackLink from "@/components/BackLink";
 import ConfirmSubmit from "@/components/ConfirmSubmit";
 import type { ReactNode } from "react";
 import { BIZ_TYPES } from "@/lib/biz";
@@ -221,7 +222,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
   return (
     <div className="ld-d pd">
-      <Link href="/diaxeirisi/leads" className="back"><Icon n="back" s={18} /> CRM</Link>
+      <BackLink href="/diaxeirisi/leads" label="CRM" />
       <header className="pd-head">
         <div className="pd-title">
           <h1>{l.name}</h1>

@@ -5,6 +5,7 @@ import { SITE } from "@/lib/site";
 import { Suspense } from "react";
 import Header from "@/components/Header";
 import NavLoader from "@/components/NavLoader";
+import NavHistory from "@/components/NavHistory";
 import FormHints from "@/components/FormHints";
 import VisitTracker from "@/components/VisitTracker";
 import { Analytics } from "@vercel/analytics/next";
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         {children}
         <Suspense fallback={null}><NavLoader /></Suspense>
+        <Suspense fallback={null}><NavHistory /></Suspense>
         <FormHints />
         <Analytics />
         <VisitTracker />

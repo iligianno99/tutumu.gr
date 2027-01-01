@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import BackLink from "@/components/BackLink";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -60,7 +61,7 @@ export default async function Dups({ searchParams }: { searchParams: Promise<{ e
 
   return (
     <div className="pd">
-      <Link href="/diaxeirisi/leads?v=simera" className="back"><Icon n="back" s={18} /> CRM</Link>
+      <BackLink href="/diaxeirisi/leads?v=simera" label="CRM" />
       <h1>Διπλοεγγραφές</h1>
       <Notice error={sp.error} info={sp.ok === "merged" ? "Ενώθηκαν. Το ιστορικό πέρασε στο lead που κράτησες." : undefined} />
       <p className="meta">Leads με ίδιο τηλέφωνο, email, Instagram ή ίδιο όνομα στην ίδια περιοχή. Διάλεξε ποιο κρατάς· το άλλο ενώνεται μέσα του. Πρώτο δείχνεται αυτό με το περισσότερο ιστορικό.</p>

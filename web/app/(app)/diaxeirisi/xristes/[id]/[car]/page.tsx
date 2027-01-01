@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import BackLink from "@/components/BackLink";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
@@ -36,7 +37,7 @@ export default async function Page({ params }: { params: Promise<{ id: string; c
 
   return (
     <>
-      <Link href={`/diaxeirisi/xristes/${id}#aftokinita`} className="back"><Icon n="back" s={18} /> Χρήστης</Link>
+      <BackLink href={`/diaxeirisi/xristes/${id}#aftokinita`} label="Χρήστης" />
       <p className="meta">Προβολή διαχειριστή: μόνο ανάγνωση. Καταχωρήθηκε {fmtDate(car.created_at.slice(0, 10))}.</p>
 
       <section className="c-hero">

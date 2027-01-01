@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import BackLink from "@/components/BackLink";
 import ConfirmSubmit from "@/components/ConfirmSubmit";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -23,7 +24,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const { car } = c;
   return (
     <div className="narrow-f">
-      <Link href={`/garage/${car.id}`} className="back"><Icon n="back" s={18} /> {car.brand} {car.model}</Link>
+      <BackLink href={`/garage/${car.id}`} label={`${car.brand} ${car.model ?? ""}`.trim()} />
       <h1>Βασικά στοιχεία</h1>
       <p className="meta">Λάδι, ελαστικά, κυβικά και ίπποι αλλάζουν από τα <Link href={`/garage/${car.id}/stoixeia`}>Επιπλέον στοιχεία</Link>.</p>
       <Notice error={error} />

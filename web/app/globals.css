@@ -416,3 +416,9 @@ footer{border-top:1px solid var(--line);padding:18px max(4vw,16px);color:var(--m
   .bkc-more>:last-child:nth-child(odd){grid-column:1/-1}
   .bkc-more .btn{min-height:44px}
 }
+/* «Πίσω» (components/BackLink, owner 01/01/2027): a soft pill with the arrow in a circle */
+.back{display:inline-flex;align-items:center;gap:8px;min-height:40px;margin:0 0 14px;padding:4px 14px 4px 4px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:700;text-decoration:none;max-width:100%;transition:background .15s,border-color .15s}
+.back:hover{border-color:color-mix(in srgb,var(--ink) 30%,var(--line))}
+.back:active{transform:scale(.98)}
+.back-i{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:light-dark(color-mix(in srgb,var(--i) 10%,transparent),color-mix(in srgb,var(--y) 16%,transparent));color:light-dark(var(--i),var(--y))}
+.back-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

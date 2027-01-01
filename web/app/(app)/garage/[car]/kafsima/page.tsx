@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import BackLink from "@/components/BackLink";
 import AmountChips from "@/components/AmountChips";
 import ConfirmSubmit from "@/components/ConfirmSubmit";
 import Link from "next/link";
@@ -32,7 +33,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const e = energy(car.fuel);
   return (
     <div className="narrow-f">
-      <Link href={`/garage/${car.id}`} className="back"><Icon n="back" s={18} /> {car.brand} {car.model}</Link>
+      <BackLink href={`/garage/${car.id}`} label={`${car.brand} ${car.model ?? ""}`.trim()} />
       <h1>{e.title}</h1>
       {sp.ok === "1" && <p className="toast-msg" role="status"><Icon n="check" s={16} /> {e.done}</p>}
       {sp.ok === "del" && <p className="toast-msg" role="status">Διαγράφηκε.</p>}

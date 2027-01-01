@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import BackLink from "@/components/BackLink";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
@@ -19,7 +20,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const { car } = c;
   return (
     <div className="narrow-f">
-      <Link href={`/garage/${car.id}#stoixeia`} className="back"><Icon n="back" s={18} /> {car.brand} {car.model}</Link>
+      <BackLink href={`/garage/${car.id}#stoixeia`} label={`${car.brand} ${car.model ?? ""}`.trim()} />
       <h1>Επιπλέον στοιχεία</h1>
       <p className="meta">Για να τα έχεις πρόχειρα στο συνεργείο ή στο βενζινάδικο. Τα γράφει το βιβλιαράκι και η άδεια κυκλοφορίας. Όλα προαιρετικά.</p>
       <Notice error={error} />

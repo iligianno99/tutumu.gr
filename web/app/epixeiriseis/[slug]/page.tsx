@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import BackLink from "@/components/BackLink";
 import Gallery from "@/components/Gallery";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -106,10 +107,10 @@ export default async function Page({ params, searchParams }: P & SP) {
       <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(crumbs([["Αρχική", "/"], ["Επιχειρήσεις", "/epixeiriseis"], ...(typeOf ? [[typeOf.plural, `/epixeiriseis/${typeOf.slug}`] as [string, string]] : []), [b.name, `/epixeiriseis/${b.slug}`]]))} />
       {mine ? (
         <div className="bp-mine">
-          <Link href="/epixeirisi" className="back"><Icon n="back" s={18} /> Πίνακας</Link>
+          <BackLink href="/epixeirisi" label="Πίνακας" />
           <p><Icon n="eye" s={16} /> Έτσι βλέπουν οι οδηγοί τη σελίδα σου. <Link href="/epixeirisi/stoixeia">Επεξεργασία</Link></p>
         </div>
-      ) : <Link href="/epixeiriseis" className="back"><Icon n="back" s={18} /> Κατάλογος</Link>}
+      ) : <BackLink href="/epixeiriseis" label="Κατάλογος" />}
 
       <section className="bp-hero">
         <div className="bp-cover" style={{ background: b.color }}>

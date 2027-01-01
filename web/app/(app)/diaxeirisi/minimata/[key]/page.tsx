@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import BackLink from "@/components/BackLink";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
@@ -24,7 +25,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const changed = t.emoji !== t.def_emoji || t.subject !== t.def_subject || t.body !== t.def_body || t.button !== t.def_button || t.sms !== t.def_sms;
   return (
     <>
-      <p className="meta" style={{ marginBottom: 0 }}><Link href="/diaxeirisi/minimata">← Όλα τα μηνύματα</Link> · {AUDIENCES.find(([a]) => a === t.audience)?.[1]}</p>
+      <BackLink href="/diaxeirisi/minimata" label="Όλα τα μηνύματα" />
+      <p className="meta" style={{ marginBottom: 0 }}>{AUDIENCES.find(([a]) => a === t.audience)?.[1]}</p>
       <h1 style={{ marginTop: 4 }}>{t.label}</h1>
       <p className="meta">{t.about}</p>
       <Notice error={sp.error} info={sp.ok ? OK[sp.ok] : undefined} />

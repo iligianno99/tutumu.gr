@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import BackLink from "@/components/BackLink";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -39,7 +40,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
 
   return (
     <>
-      <Link href={back} className="back"><Icon n="back" s={18} /> Χρήστες</Link>
+      <BackLink href={back} label="Χρήστες" />
       <h1>Μαζικό μήνυμα</h1>
       <Notice error={sp.error} info={ok} />
 

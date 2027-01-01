@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import BackLink from "@/components/BackLink";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
@@ -71,7 +72,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     <>
       {sp.first && sp.ok === "job" && <Confetti />}
       {toast && <p className="toast-msg">{sp.first ? "+10 πόντοι! " : ""}{toast}</p>}
-      <Link href="/garage" className="back"><Icon n="back" s={18} /> Γκαράζ</Link>
+      <BackLink href="/garage" label="Γκαράζ" />
 
       <section className="c-hero">
         <div className="c-pic">

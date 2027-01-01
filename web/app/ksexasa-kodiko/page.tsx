@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BackLink from "@/components/BackLink";
 import type { Metadata } from "next";
 import { forgotPassword } from "@/app/auth/actions";
 import Notice from "@/components/Notice";
@@ -18,7 +19,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
         <input id="email" name="email" type="email" autoComplete="email" required />
         <button className="btn full">Αποστολή συνδέσμου</button>
       </form>
-      <p className="meta" style={{ marginTop: 16 }}><Link href="/eisodos">← Πίσω στην είσοδο</Link></p>
+      <BackLink href="/eisodos" label="Είσοδος" />
     </main>
   );
 }

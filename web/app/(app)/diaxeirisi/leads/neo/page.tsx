@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import BackLink from "@/components/BackLink";
 import { fetchAll } from "@/lib/fetchAll";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
@@ -26,7 +27,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   const areas = [...new Set((data ?? []).map((r) => r.area as string))].sort((a, b) => a.localeCompare(b, "el"));
   return (
     <div className="narrow-m">
-      <Link href="/diaxeirisi/leads" className="back"><Icon n="back" s={18} /> CRM</Link>
+      <BackLink href="/diaxeirisi/leads" label="CRM" />
       <h1>Νέο lead</h1>
       <p className="meta">{mi ? <>Από το μήνυμα στο {mi.platform === "instagram" ? "Instagram" : "Messenger"}: διόρθωσε την επωνυμία αν χρειάζεται. Μετά την αποθήκευση το μήνυμα και όσα έρθουν γράφονται στο ιστορικό του lead.</> : "Τα βασικά σε 20 δευτερόλεπτα, ακόμα κι έξω από το συνεργείο. Τα υπόλοιπα συμπληρώνονται και μετά."}</p>
       <Notice error={error} />

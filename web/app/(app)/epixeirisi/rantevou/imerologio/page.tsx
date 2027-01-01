@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import BackLink from "@/components/BackLink";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
@@ -30,7 +31,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
 
   return (
     <>
-      <p className="meta"><Link href="/epixeirisi/rantevou?katastasi=imerologio"><Icon n="back" s={16} /> Ραντεβού</Link></p>
+      <BackLink href="/epixeirisi/rantevou?katastasi=imerologio" label="Ραντεβού" />
       <h1>Σύνδεση με το ημερολόγιό σου</h1>
       <p className="lead">Τα ραντεβού του Tutumu εμφανίζονται μόνα τους στο ημερολόγιο του κινητού σου, στο Google Calendar, στο ημερολόγιο του iPhone ή στο Outlook. Το στήνεις μία φορά.</p>
       {sp.ok === "neo" && <p className="toast-msg">Έφτιαξες νέο σύνδεσμο. Ο παλιός δεν δουλεύει πια: πρόσθεσε τον νέο στο ημερολόγιό σου.</p>}

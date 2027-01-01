@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import BackLink from "@/components/BackLink";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -32,7 +33,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   );
   return (
     <div className="nd-page">
-      <p className="meta"><Link href="/epixeirisi"><Icon n="back" s={15} /> Πίνακας</Link></p>
+      <BackLink href="/epixeirisi" label="Πίνακας" />
       <h1>Οι ανάγκες σου</h1>
       <p className="nd-lead">Πες μας τι σε δυσκολεύει, για να σε βοηθήσουμε περισσότερο.</p>
       <ul className="nd-how">

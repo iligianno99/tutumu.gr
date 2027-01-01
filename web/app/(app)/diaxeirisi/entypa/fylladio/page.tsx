@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- print page: plain images print at their real size */
 import type { Metadata } from "next";
+import BackLink from "@/components/BackLink";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { qrSvg, FLYER_LINK } from "@/lib/qr";
@@ -33,7 +34,7 @@ export default async function Page() {
     <div className="pr-root">
       <style>{"@page{size:148mm 210mm;margin:0}"}</style>
       <div className="pr-bar">
-        <Link href="/diaxeirisi" className="back"><Icon n="back" s={18} /> Πίνακας</Link>
+        <BackLink href="/diaxeirisi" label="Πίνακας" />
         <h1>Φυλλάδιο για επιχειρήσεις (A5)</h1>
         <p className="meta">Δύο όψεις. Πάτα «Εκτύπωση / PDF», διάλεξε «Αποθήκευση ως PDF», μέγεθος A5 και χωρίς περιθώρια, και στείλε το αρχείο στο τυπογραφείο. Το QR ανοίγει τη σελίδα «Για επιχειρήσεις» και μετράει στο κανάλι «Έντυπα / QR» (πηγή flyer).</p>
         <PrintButton />

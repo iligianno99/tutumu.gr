@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import BackLink from "@/components/BackLink";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
@@ -31,7 +32,7 @@ export default async function Page() {
 
   return (
     <>
-      <p className="meta"><Link href="/epixeirisi"><Icon n="back" s={16} /> Πίνακας</Link></p>
+      <BackLink href="/epixeirisi" label="Πίνακας" />
       <h1>Συστάσεις</h1>
       <p className="lead">Στείλε το link σου με WhatsApp ή Viber, ή βάλε το QR στον πάγκο. Μοιράσου το Tutumu με τους πελάτες σου και με άλλες επιχειρήσεις. Μετράμε όσους έρχονται από εσένα. Όταν ξεκινήσουν οι συνδρομές, γίνονται έκπτωση στο ετήσιο Pro.</p>
 

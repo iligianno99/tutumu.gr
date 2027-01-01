@@ -3,7 +3,7 @@ textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .link-btn{background:none;border:0;padding:10px 4px;font:inherit;color:var(--mut);text-decoration:underline;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
 .link-btn.danger{color:var(--r)}
-.back{display:inline-flex;align-items:center;gap:4px;color:var(--mut);text-decoration:none;font-weight:600;margin-bottom:12px}
+
 .narrow-f{max-width:640px;margin:0 auto}
 .muted{color:var(--mut)}
 .rw{display:inline-block;margin-left:10px;background:var(--y);color:#170a96;border-radius:99px;padding:2px 9px;font-size:14px;font-weight:800;font-style:normal}

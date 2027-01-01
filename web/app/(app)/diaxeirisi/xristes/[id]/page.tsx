@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import BackLink from "@/components/BackLink";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
@@ -40,7 +41,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
   return (
     <>
-      <p className="meta"><Link href="/diaxeirisi/xristes">← Χρήστες</Link></p>
+      <BackLink href="/diaxeirisi/xristes" label="Χρήστες" />
       <h1>{u.name || "Χωρίς όνομα"}</h1>
       <Notice error={sp.error} info={sp.ok ? OKS[sp.ok] : undefined} />
 

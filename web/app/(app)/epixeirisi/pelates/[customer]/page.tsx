@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import BackLink from "@/components/BackLink";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
@@ -69,7 +70,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
   return (
     <>
-      <p><Link href={backTo} className="meta">← {backLabel}</Link></p>
+      <BackLink href={backTo} label={backLabel} />
       {sp.ok && OK[sp.ok] && <p className="toast-msg">{OK[sp.ok]}</p>}
       {!rating && <Notice error={sp.error} />}
       <div className="cust-head">

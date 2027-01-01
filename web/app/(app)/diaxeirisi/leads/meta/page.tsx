@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import BackLink from "@/components/BackLink";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -29,7 +30,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const token = !!process.env.META_PAGE_TOKEN;
   return (
     <div className="ld-d">
-      <Link href="/diaxeirisi/leads" className="back"><Icon n="back" s={18} /> CRM</Link>
+      <BackLink href="/diaxeirisi/leads" label="CRM" />
       <h1>Μηνύματα Instagram & Messenger</h1>
       <p className="lead">Μηνύματα στο Instagram/Messenger του Tutumu από λογαριασμούς που δεν είναι ακόμα σε lead. Σύνδεσε τον καθένα μία φορά με το lead του (εδώ ή από τη σελίδα του lead) και μετά γράφονται μόνα τους στο ιστορικό. Αν το username ταιριάζει με το Instagram ενός lead, συνδέεται αυτόματα.</p>
       <Notice error={sp.error} info={sp.ok ? "Συνδέθηκε με το lead." : undefined} />
