@@ -12,7 +12,7 @@ export default async function BizNeeds() {
   return (
     <section className="panel jump-t" id="anagkes-epix">
       <h2>Ανάγκες επιχειρήσεων</h2>
-      <p className="meta">Απαντήσεις στο «Οι ανάγκες σου» (κάρτα στον Πίνακα των ενεργών επιχειρήσεων, σελίδα /epixeirisi/anagkes). Απάντησαν <b>{d.rows.length}</b> από {d.active} ενεργές{d.dismissed ? ` · ${d.dismissed} πάτησαν «Όχι τώρα» (η κάρτα ξαναβγαίνει σε 14 μέρες)` : ""}. Όλες τις εποχές, χωρίς τις «(Test)».</p>
+      <p className="meta">Απαντήσεις στο «Οι ανάγκες σου» (κάρτα στον Πίνακα των ενεργών επιχειρήσεων από τη 2η μέρα σύνδεσης ως να απαντήσουν, σελίδα /epixeirisi/anagkes). Απάντησαν <b>{d.rows.length}</b> από {d.active} ενεργές{d.dismissed ? ` · ${d.dismissed} πάτησαν «Όχι τώρα» χωρίς να απαντήσουν (η κάρτα ξαναβγαίνει την επόμενη μέρα)` : ""}. Όλες τις εποχές, χωρίς τις «(Test)».</p>
       {d.rows.length ? (
         <div className="nd-adm">
           {NEEDS_Q.map((q, i) => {
