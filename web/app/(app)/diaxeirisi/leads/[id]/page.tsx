@@ -29,6 +29,7 @@ import Payments from "../Payments";
 import "../../../garage.css";
 import "../../../epixeirisi/biz.css";
 import "../../admin.css";
+import { NEEDS_Q, type BizNeedsRow } from "@/lib/bizNeeds";
 
 export const metadata: Metadata = { title: "Lead" };
 
@@ -81,6 +82,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const { data: taken } = l.business_id ? { data: [] } : await supabase.from("leads").select("business_id").not("business_id", "is", null);
   const takenIds = new Set((taken ?? []).map((t) => t.business_id));
   const freeBiz = (free ?? []).filter((b) => !takenIds.has(b.id));
+  const needsAll = biz ? ((await supabase.rpc("admin_biz_needs")).data as { rows: BizNeedsRow[] } | null)?.rows ?? [] : [];
+  const needs = needsAll.find((r) => r.business_id === biz?.id);
   const bookings = biz ? (await supabase.from("bookings").select("id", { count: "exact", head: true }).eq("business_id", biz.id).neq("status", "cancelled")).count ?? 0 : 0;
   const [{ data: dl }, { data: hl }, { data: si }, { data: pl }, { data: mi }, { data: soc }] = await Promise.all([
     supabase.from("deals").select(DEAL_COLS).eq("lead_id", id).order("created_at", { ascending: false }),
@@ -367,6 +370,11 @@ export default async function Page({ params, searchParams }: { params: Promise<{
                   <p className="hl-act"><Icon n="arrow" s={15} /> <b>{healthAction(health)}</b></p>
                 </div>
               </div>
+            ) : null}
+            {needs ? (
+              <details className="nd-need-w"><summary><Icon n="chat" s={15} /> <b>Οι ανάγκες της</b> <span className="meta">· απάντησε {fmtDate(needs.answered_at.slice(0, 10))}</span></summary>
+                <div className="nd-need">{NEEDS_Q.filter((q) => needs.answers[q.k]).map((q) => <div key={q.k}><small>{q.q}</small><p>«{needs.answers[q.k]}»</p></div>)}</div>
+              </details>
             ) : null}
             {biz.status === "pending" ? <p className="meta"><Link href="/diaxeirisi/epixeiriseis?k=pending">Έγκριση της σελίδας</Link>: το lead γίνεται «Ενεργή» αυτόματα.</p> : null}
           </>

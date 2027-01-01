@@ -476,3 +476,21 @@ select#capacity{max-width:120px}
 .bm-ok svg,.bm-no svg{flex:none;margin-top:2px}.bm-no a{color:inherit;text-decoration:underline}
 .bm-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.bm-act .btn{flex:1 1 160px;justify-content:center}
 .dprog-left{display:inline-flex;align-items:center;gap:5px;margin:6px 0 4px;padding:3px 10px;border-radius:99px;background:var(--y);color:#170a96;font-size:13px;font-weight:800;white-space:nowrap}.dprog-t b{display:block}
+
+/* «Οι ανάγκες σου» (owner 01/01/2027) */
+.nd-page{max-width:720px}
+.nd-lead{color:var(--mut);line-height:1.5}
+.nd-done{display:flex;gap:8px;align-items:center}
+.nd-form{display:grid;gap:14px;margin-top:12px}
+.nd-form .nd-q{margin:0;color:var(--ink)}
+.nd-q{display:grid;gap:6px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.nd-qh{display:flex;gap:10px;align-items:flex-start}
+.nd-qh i{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--ys);color:var(--ink);font-style:normal}
+.nd-qh b{font-size:15px;line-height:1.35;padding-top:5px}.nd-qh small{color:var(--mut);font-weight:600}
+.nd-q textarea{width:100%;resize:vertical;min-height:76px}
+.nd-form .btn{justify-self:start}
+.nd-card{display:flex;align-items:flex-start;gap:10px;padding:12px;margin:10px 0;border-radius:14px;border:1.5px solid var(--line);background:var(--card)}
+.nd-card>i{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--y);color:#170a96;font-style:normal}
+.nd-card>div{flex:1;display:grid;gap:2px;min-width:0}.nd-card b{font-size:15px}.nd-card small{color:var(--mut);font-size:13px;line-height:1.35}
+.nd-card-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.nd-card-a form{display:contents}

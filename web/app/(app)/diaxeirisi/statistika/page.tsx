@@ -18,6 +18,7 @@ import "../../garage.css";
 import "../../epixeirisi/biz.css";
 import Ads, { type AdsData } from "./Ads";
 import Social from "./Social";
+import BizNeeds from "./BizNeeds";
 import { Suspense } from "react";
 import { metaCapiOn } from "@/lib/metaCapi";
 import "../admin.css";
@@ -444,6 +445,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
         ]} />
         <p className="meta">Δεν ήρθαν: {b.no_show} · ραντεβού που πέρασαν οι ίδιες οι επιχειρήσεις: {b.bookings - b.bookings_driver} (μετράνε στα «Ολοκληρώθηκαν») · «Γράφτηκε εργασία»: εργασίες από ραντεβού · «Πήρε κριτική»: από όλες τις εργασίες επιχειρήσεων ({jobs?.by_business ?? 0}, οι {jobs?.business_no_booking ?? 0} χωρίς ραντεβού)</p>
       </section>
+      <Suspense fallback={<section className="panel"><h2>Ανάγκες επιχειρήσεων</h2><p className="meta">Φόρτωση…</p></section>}><BizNeeds /></Suspense>
       <section className="panel jump-t" id="systaseis">
         <h2>Συστάσεις ανά επιχείρηση</h2>
         <p className="meta">Οδηγοί (με αυτοκίνητο και νέα πινακίδα) και επιχειρήσεις (εγκεκριμένες) που έφερε κάθε επιχείρηση με το link, το QR ή τις προσκλήσεις της. Όλες τις εποχές, όχι μόνο την περίοδο. Βάση για τις εκπτώσεις όταν μπουν συνδρομές.</p>

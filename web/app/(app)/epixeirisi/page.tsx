@@ -32,6 +32,7 @@ import { loadBookingPhotos } from "@/lib/bookingPhotos";
 import BookingPhotos from "@/components/BookingPhotos";
 import "../garage.css";
 import "./biz.css";
+import { dismissNeeds } from "./anagkes/actions";
 
 export const metadata: Metadata = { title: "Πίνακας επιχείρησης" };
 
@@ -67,6 +68,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
     .order("starts_at").limit(200);
   const all = (rows ?? []) as unknown as Row[];
   const refs = (await supabase.rpc("my_referrals")).data as Referrals | null;
+  const needs = (await supabase.rpc("my_biz_needs")).data as { show: boolean } | null;
   const requests = all.filter((b) => b.status === "requested" && b.ends_at >= now);
   const approved = all.filter((b) => b.status === "approved");
   const todays = approved.filter((b) => athens(b.starts_at).ymd === t);
@@ -133,6 +135,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         {live && <NewEntryPop className="btn sm biz-new" />}
       </div>
       <NewsCard latest={latestNews("business")} text={newsFor("business").filter((n) => n.d === latestNews("business")).map((n) => n.t).join(", ")} />
+      {needs?.show && (
+        <section className="nd-card">
+          <i><Icon n="chat" s={20} /></i>
+          <div><b>Πες μας τι σε δυσκολεύει, για να σε βοηθήσουμε</b><small>Αν ξέρουμε τι σε δυσκολεύει, μπορούμε να σε βοηθήσουμε περισσότερο. 7 σύντομες ερωτήσεις, απαντάς με δικά σου λόγια.</small>
+            <div className="nd-card-a"><Link className="btn sm" href="/epixeirisi/anagkes"><Icon n="edit" s={15} /> Απάντησε</Link><form action={dismissNeeds}><Pending /><button className="btn ghost sm">Όχι τώρα</button></form></div>
+          </div>
+        </section>
+      )}
 
       {pct < 100 && (
         <section className="dprog">
