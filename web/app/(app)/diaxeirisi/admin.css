@@ -847,3 +847,8 @@ html:has(.jump){scroll-behavior:smooth}
 .soc-kv b,.soc-f b{font-size:15px;color:var(--ink)}
 .soc-kv span,.soc-list .soc-f span{font-size:10px;overflow-wrap:normal;word-break:keep-all;padding:6px 2px}
 .soc-kinds .soc-pill{border-radius:10px}
+.soc-list .soc-f{grid-template-columns:repeat(3,minmax(0,1fr))}@media(min-width:700px){.soc-list .soc-f{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.soc-h{display:flex;gap:6px;align-items:center}
+.soc-best{display:flex;gap:6px;align-items:flex-start}.soc-best svg{flex:none;margin-top:2px}
+.soc-kv small,.soc-f small{display:flex;gap:3px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:10px;color:var(--mut)}
+.soc-kc,.soc-t a{display:inline-flex;gap:3px;align-items:center}

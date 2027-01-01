@@ -48,14 +48,15 @@ export function SocialView({ d, camp }: { d: SocialData; camp: Camp }) {
               <li key={p.id}>
                 {p.img ? <img src={p.img} alt="" loading="lazy" referrerPolicy="no-referrer" className="soc-img" /> : <span className="soc-img soc-noimg"><Icon n={p.net === "fb" ? "facebook" : "instagram"} s={22} /></span>}
                 <div className="soc-b">
-                  <div className="soc-t"><b className={`soc-pill soc-${p.net}`}><Icon n={p.net === "fb" ? "facebook" : "instagram"} s={14} /> {p.net === "fb" ? "Facebook" : "Instagram"} · {p.kind === "Reel" ? "Reel" : "Post"}</b> <span>{fmtDate(athens(p.at))}{p.kind !== "Reel" ? ` · ${p.kind}` : ""}</span>{p.url ? <a href={p.url} target="_blank" rel="noopener noreferrer">Άνοιγμα</a> : null}</div>
+                  <div className="soc-t"><b className={`soc-pill soc-${p.net}`}><Icon n={p.net === "fb" ? "facebook" : "instagram"} s={14} /> {p.net === "fb" ? "Facebook" : "Instagram"} · {p.kind === "Reel" ? "Reel" : "Post"}</b> <span>{fmtDate(athens(p.at))}{p.kind !== "Reel" ? ` · ${p.kind}` : ""}</span>{p.url ? <a href={p.url} target="_blank" rel="noopener noreferrer"><Icon n="link" s={12} /> Άνοιγμα</a> : null}</div>
                   <p className="soc-x">{p.text.split("\n")[0].slice(0, 110) || "Χωρίς κείμενο"}</p>
                 </div>
                 <div className="ads-f soc-f">
-                  <span><b>{num(p.reach)}</b>άτομα</span>
-                  <span><b>{num(eng(p))}</b>αντιδράσεις</span>
-                  <span><b>{p.net === "fb" ? num(p.clicks) : num(p.saved)}</b>{p.net === "fb" ? "κλικ" : "σώθηκε"}</span>
-                  <span><b>{c ? `${c.n}${c.conv ? ` · ${c.conv}` : ""}` : "—"}</b>{c?.conv ? "στο site · εγγρ." : "στο site"}</span>
+                  <span><b>{num(p.reach)}</b><small><Icon n="eye" s={12} /> προσέγγιση</small></span>
+                  <span><b>{num(eng(p))}</b><small><Icon n="star" s={12} /> αντιδράσεις</small></span>
+                  <span><b>{p.net === "fb" ? num(p.clicks) : num(p.saved)}</b><small><Icon n={p.net === "fb" ? "arrow" : "book"} s={12} /> {p.net === "fb" ? "κλικ" : "αποθηκεύσεις"}</small></span>
+                  <span><b>{c ? num(c.n) : "—"}</b><small><Icon n="globe" s={12} /> επισκέψεις</small></span>
+                  <span><b>{c ? num(c.conv) : "—"}</b><small><Icon n="userplus" s={12} /> εγγραφές</small></span>
                 </div>
                 {p.campaign ? <small className="soc-c">utm_campaign: {p.campaign}</small> : null}
               </li>);
@@ -70,24 +71,24 @@ export function SocialView({ d, camp }: { d: SocialData; camp: Camp }) {
         {d.errors.length ? <ul className="soc-err">{d.errors.map((e) => <li key={e.part}><Icon n="alert" s={16} /><span><b>{e.part}:</b> {hint(e) || e.msg}<small>{e.msg}</small></span></li>)}</ul> : null}
         {d.page ? (<>
           <div className="ads-sum soc-sum">
-            <div><b>{num(d.page.followers)}</b><small><Icon n="facebook" s={12} /> ακόλουθοι Facebook</small></div>
-            <div><b>{d.ig ? num(d.ig.followers) : "—"}</b><small><Icon n="instagram" s={12} /> ακόλουθοι Instagram</small></div>
-            <div><b>{num(avg(fb.map((p) => p.reach)))}</b><small>μέση προσέγγιση post Facebook</small></div>
-            <div><b>{num(avg(ig.map((p) => p.reach)))}</b><small>μέση προσέγγιση Instagram</small></div>
+            <div><b>{num(d.page.followers)}</b><small><Icon n="facebook" s={14} /> ακόλουθοι Facebook</small></div>
+            <div><b>{d.ig ? num(d.ig.followers) : "—"}</b><small><Icon n="instagram" s={14} /> ακόλουθοι Instagram</small></div>
+            <div><b>{num(avg(fb.map((p) => p.reach)))}</b><small><Icon n="eye" s={14} /> μέση προσέγγιση Facebook</small></div>
+            <div><b>{num(avg(ig.map((p) => p.reach)))}</b><small><Icon n="eye" s={14} /> μέση προσέγγιση Instagram</small></div>
           </div>
-          {best ? <p className="meta">Καλύτερη ανάρτηση: <b>{best.text.split("\n")[0].slice(0, 70) || best.kind}</b> ({best.net === "fb" ? "Facebook" : "Instagram"}, {num(best.reach)} άτομα).</p> : null}
+          {best ? <p className="meta soc-best"><Icon n="trophy" s={16} /><span>Καλύτερη ανάρτηση: <b>{best.text.split("\n")[0].slice(0, 70) || best.kind}</b> ({best.net === "fb" ? "Facebook" : "Instagram"}, προσέγγιση {num(best.reach)}).</span></p> : null}
           {kinds.length ? (<>
-            <h3 className="soc-h">Ποιο μέσο πάει καλύτερα</h3>
+            <h3 className="soc-h"><Icon n="chart" s={16} /> Ποιο μέσο πάει καλύτερα</h3>
             <ul className="soc-kinds">{kinds.map((k) => (
               <li key={`${k.net}${k.k}`}>
                 <b className={`soc-pill soc-${k.net}`}><Icon n={k.net === "fb" ? "facebook" : "instagram"} s={14} /> {k.net === "fb" ? "Facebook" : "Instagram"} · {k.k}</b>
-                <small className="soc-kc">{k.ps.length} {k.ps.length === 1 ? "ανάρτηση" : "αναρτήσεις"}</small>
-                <div className="soc-kv"><span><b>{num(k.reach)}</b>άτομα</span><span><b>{num(k.eng)}</b>αντιδράσεις</span></div>
+                <small className="soc-kc"><Icon n="note" s={12} /> {k.ps.length} {k.ps.length === 1 ? "ανάρτηση" : "αναρτήσεις"}</small>
+                <div className="soc-kv"><span><b>{num(k.reach)}</b><small><Icon n="eye" s={12} /> μέση προσέγγιση</small></span><span><b>{num(k.eng)}</b><small><Icon n="star" s={12} /> μέσες αντιδράσεις</small></span></div>
               </li>))}
             </ul>
           </>) : null}
-          <h3 className="soc-h">Αναρτήσεις</h3>
-          {d.posts.length ? <>{list(d.posts.slice(0, 3))}{d.posts.length > 3 ? <details className="ads-tech soc-more"><summary>Όλες οι αναρτήσεις <small>άλλες {d.posts.length - 3}</small></summary>{list(d.posts.slice(3))}</details> : null}</> : <p className="meta">Δεν βρέθηκαν αναρτήσεις.</p>}
+          <h3 className="soc-h"><Icon n="list" s={16} /> Αναρτήσεις</h3>
+          {d.posts.length ? <>{list(d.posts.slice(0, 3))}{d.posts.length > 3 ? <details className="ads-tech soc-more"><summary><Icon n="chevron" s={16} /> Όλες οι αναρτήσεις <small>άλλες {d.posts.length - 3}</small></summary>{list(d.posts.slice(3))}</details> : null}</> : <p className="meta">Δεν βρέθηκαν αναρτήσεις.</p>}
         </>) : null}
         <Setup has={d.token} />
       </>)}
