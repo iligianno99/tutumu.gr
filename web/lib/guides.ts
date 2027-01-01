@@ -10,6 +10,7 @@ export type Guide = {
 
 export const GUIDES: Guide[] = [
   // Written guides, one every Monday (owner 01/01/2027), scheduled by `published`.
+  { slug: "fortistes-pliromi-karta", title: "Ταχυφορτιστές: πληρώνεις με κάρτα από 1/1/2027", desc: "Οι δημόσιοι φορτιστές 50 kW και πάνω στους μεγάλους δρόμους δέχονται πλέον τραπεζική κάρτα, χωρίς εφαρμογή. Ποιους αφορά, πώς πληρώνεις και τι τιμή βλέπεις.", icon: "plug", category: "Κόστη", published: "2027-01-01", updated: "2027-01-01", minutes: 4 },
   { slug: "lampakia-tablo", title: "Λαμπάκια στο ταμπλό: τι σημαίνουν και ποια σε σταματάνε", desc: "Κόκκινο σταματάς, κίτρινο κλείνεις ραντεβού, πράσινο ή μπλε απλή ένδειξη. Τα πιο συχνά λαμπάκια με το σχήμα τους και τι κάνεις σε καθένα, και πότε το check engine θέλει να σταματήσεις.", icon: "alert", category: "Συντήρηση", published: "2027-01-01", updated: "2027-01-01", minutes: 4 },
   { slug: "fortisi-ilektrikou-spiti", title: "Φόρτιση ηλεκτρικού στο σπίτι: κόστος και wallbox", desc: "Πρίζα ή wallbox, κόστος εγκατάστασης, πόσο πληρώνεις ανά 100 χλμ., τι ισχύει στην πολυκατοικία και πώς φορτίζεις πιο φθηνά.", icon: "plug", category: "Κόστη", published: "2027-04-19", updated: "2027-04-19", minutes: 5 },
   { slug: "klimatismos-aftokinitou", title: "Κλιματισμός: πότε θέλει φρέον και service", desc: "Σημάδια ότι θέλει έλεγχο, τι περιλαμβάνει το service, φίλτρο καμπίνας, γιατί μυρίζει και πώς τον χρησιμοποιείς σωστά.", icon: "snow", category: "Συντήρηση", published: "2027-04-12", updated: "2027-04-12", minutes: 4 },
@@ -77,6 +78,7 @@ const O = {
   eaee: ["Ένωση Ασφαλιστικών Εταιριών Ελλάδος: φιλικός διακανονισμός", "https://www.eaee.gr"],
   naodos: ["Νέα Αττική Οδός: e-PASS και τιμοκατάλογος", "https://www.naodos.gr"],
   aodos: ["Αττική Οδός", "https://www.aodos.gr"],
+  eurlex: ["EUR-Lex: Κανονισμός (ΕΕ) 2023/1804 για τις υποδομές εναλλακτικών καυσίμων (AFIR)", "https://eur-lex.europa.eu"],
 } satisfies Record<string, [string, string]>;
 export const SOURCES: Record<string, [string, string][]> = {
   "teli-kykloforias-2027": [O.aade, O.gov],
@@ -91,6 +93,7 @@ export const SOURCES: Record<string, [string, string][]> = {
   "lastixa-xeimona": [O.yme],
   "agora-metaxeirismenou": [O.gov, O.aade],
   "fortisi-ilektrikou-spiti": [O.ypen],
+  "fortistes-pliromi-karta": [O.eurlex, O.ypen],
   "toyota-yaris-cross-vs-dacia-duster": [["Toyota Ελλάς: τιμοκατάλογος και εγγύηση", "https://www.toyota.gr"], ["Dacia Ελλάς: τιμοκατάλογος και εγγύηση", "https://www.dacia.gr"], O.aade],
   "kia-sportage-vs-hyundai-tucson": [["Kia Ελλάς: τιμοκατάλογος και εγγύηση", "https://www.kia.com/gr"], O.aade],
 };
