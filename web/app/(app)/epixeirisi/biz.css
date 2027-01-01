@@ -507,3 +507,9 @@ select#capacity{max-width:120px}
 .nd-lead{font-size:17px;color:var(--ink);font-weight:600;margin-bottom:8px}
 .nd-how{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:6px;color:var(--mut);font-size:14px}
 .nd-how li{display:flex;gap:8px;align-items:center}.nd-how svg{flex:none;color:light-dark(var(--i),var(--y))}
+/* Dashboard header (owner 01/01/2027): «Νέα καταχώριση» is the main action, page edit/view are small links */
+.biz-links{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 0!important;font-size:14px}
+.biz-links a{display:inline-flex;align-items:center;gap:5px;color:var(--mut);font-weight:600;text-decoration:none}
+.biz-links a:hover{color:var(--ink)}.biz-links svg{color:light-dark(var(--i),var(--y))}
+.biz-new-full{width:100%;min-height:50px;justify-content:center;font-size:16px;margin:12px 0 4px}
+@media(min-width:700px){.biz-new-full{width:auto;padding:0 22px}}

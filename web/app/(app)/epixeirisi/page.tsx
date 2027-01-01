@@ -131,9 +131,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
           // eslint-disable-next-line @next/next/no-img-element -- public storage URL
           <img className="biz-logo" src={bizImg(biz.logo_path)} alt="" />
         ) : <span className="biz-logo empty"><Icon n="store" s={26} /></span>}
-        <div><div className="biz-ttl"><h1>{biz.name}</h1><Link className="btn ghost sm biz-edit" href="/epixeirisi/stoixeia"><Icon n="edit" s={15} /> Επεξεργασία σελίδας</Link>{live && <Link className="btn ghost sm biz-edit" href={`/epixeiriseis/${biz.slug}`} target="_blank"><Icon n="eye" s={15} /> Προβολή</Link>}</div><p className="meta">{biz.types.join(", ")}{biz.area ? ` · ${biz.area}` : ""}</p></div>
-        {live && <NewEntryPop className="btn sm biz-new" />}
+        <div><h1>{biz.name}</h1><p className="meta">{biz.types.join(", ")}{biz.area ? ` · ${biz.area}` : ""}</p>
+          <p className="biz-links"><Link href="/epixeirisi/stoixeia"><Icon n="edit" s={14} /> Επεξεργασία σελίδας</Link>{live && <Link href={`/epixeiriseis/${biz.slug}`}><Icon n="eye" s={14} /> Προβολή</Link>}</p></div>
       </div>
+      {live && <NewEntryPop className="btn biz-new-full" />}
       <NewsCard latest={latestNews("business")} text={newsFor("business").filter((n) => n.d === latestNews("business")).map((n) => n.t).join(", ")} />
       {needs?.show && (
         <section className="nd-card">

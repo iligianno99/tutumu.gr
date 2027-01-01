@@ -100,3 +100,8 @@
 .bp-act .bp-book{margin:0;font-size:16px;padding:10px 26px;min-height:46px;box-shadow:0 6px 18px rgba(255,204,13,.25)}
 @media(max-width:719px){.bp-act .bp-book{flex-basis:100%}}
 .dsort{align-items:center}.dsort-l{display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:600;color:var(--mut);margin-right:4px}
+/* The business viewing its own public page: back to its dashboard, not the directory (owner 01/01/2027) */
+.bp-mine{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:10px}
+.bp-mine .back{margin:0}
+.bp-mine p{margin:0;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 12px;border-radius:99px;background:var(--ys);color:var(--ink);font-size:14px;font-weight:600}
+.bp-mine p a{color:inherit}

@@ -67,6 +67,7 @@ export default async function Page({ params, searchParams }: P & SP) {
   const wins = b.booking_mode === "windows" ? b.booking_windows ?? [] : [];
   const booking = canBook && !!sp.rantevou && me?.role === "owner" ? await getBookingData(b.id, me.id) : null;
   const here = `/epixeiriseis/${b.slug}`;
+  const mine = !!me && me.id === b.owner_id; // the business looking at its own page (owner 01/01/2027)
   const crit = CRITERIA.map(([k, l]) => [l, reviews.length ? reviews.reduce((x, r) => x + r[k], 0) / reviews.length : 0] as const);
   const open = openNow(b);
   const mob = b.mobile || b.phone;
@@ -103,7 +104,12 @@ export default async function Page({ params, searchParams }: P & SP) {
       )}
       <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(ld)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(crumbs([["Αρχική", "/"], ["Επιχειρήσεις", "/epixeiriseis"], ...(typeOf ? [[typeOf.plural, `/epixeiriseis/${typeOf.slug}`] as [string, string]] : []), [b.name, `/epixeiriseis/${b.slug}`]]))} />
-      <Link href="/epixeiriseis" className="back"><Icon n="back" s={18} /> Κατάλογος</Link>
+      {mine ? (
+        <div className="bp-mine">
+          <Link href="/epixeirisi" className="back"><Icon n="back" s={18} /> Πίνακας</Link>
+          <p><Icon n="eye" s={16} /> Έτσι βλέπουν οι οδηγοί τη σελίδα σου. <Link href="/epixeirisi/stoixeia">Επεξεργασία</Link></p>
+        </div>
+      ) : <Link href="/epixeiriseis" className="back"><Icon n="back" s={18} /> Κατάλογος</Link>}
 
       <section className="bp-hero">
         <div className="bp-cover" style={{ background: b.color }}>
