@@ -201,7 +201,7 @@
 .wh-h b{font-size:15px}
 .wh-sw{display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;font-weight:700;font-size:14px}
 .wh-sw input{width:20px;height:20px;accent-color:var(--i);margin:0}
-.wh-day.off .wh-sw span{color:var(--muted,#667)}
+.wh-day.off .wh-sw span{color:var(--mut)}
 .wh-r{display:flex;align-items:center;gap:6px;margin-top:8px}
 .wh-r select{flex:1;min-width:0;min-height:44px;margin:0}
 .wh-r .ibtn{flex:none}
