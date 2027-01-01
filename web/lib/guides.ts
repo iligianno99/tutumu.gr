@@ -10,13 +10,16 @@ export type Guide = {
 
 export const GUIDES: Guide[] = [
   // Written guides, one every Monday (owner 01/01/2027), scheduled by `published`.
+  { slug: "fortisi-ilektrikou-spiti", title: "Φόρτιση ηλεκτρικού στο σπίτι: κόστος και wallbox", desc: "Πρίζα ή wallbox, κόστος εγκατάστασης, πόσο πληρώνεις ανά 100 χλμ., τι ισχύει στην πολυκατοικία και πώς φορτίζεις πιο φθηνά.", icon: "plug", category: "Κόστη", published: "2027-04-19", updated: "2027-04-19", minutes: 5 },
+  { slug: "klimatismos-aftokinitou", title: "Κλιματισμός: πότε θέλει φρέον και service", desc: "Σημάδια ότι θέλει έλεγχο, τι περιλαμβάνει το service, φίλτρο καμπίνας, γιατί μυρίζει και πώς τον χρησιμοποιείς σωστά.", icon: "snow", category: "Συντήρηση", published: "2027-04-12", updated: "2027-04-12", minutes: 4 },
+  { slug: "agora-metaxeirismenou", title: "Αγορά μεταχειρισμένου: τι ελέγχεις πριν πληρώσεις", desc: "Χαρτιά, ιστορικό, εξωτερικό, κινητήρας, δοκιμή και έλεγχος σε συνεργείο: η λίστα για μεταχειρισμένο χωρίς εκπλήξεις.", icon: "search", category: "Κόστη", published: "2027-04-05", updated: "2027-04-05", minutes: 5 },
   { slug: "metavivasi-aftokinitou", title: "Μεταβίβαση αυτοκινήτου: χαρτιά και κόστος", desc: "Πώς γίνεται online στο gov.gr, τι χρειάζεται πριν ξεκινήσεις, τι πληρώνεις, τι γίνεται με την ασφάλεια και τι ελέγχεις αν αγοράζεις.", icon: "key", category: "Κόστη", published: "2027-03-29", updated: "2027-03-29", minutes: 4 },
   { slug: "troxaio-filiki-dilosi", title: "Τροχαίο: τι κάνεις και πώς συμπληρώνεις τη φιλική δήλωση", desc: "Τα πρώτα λεπτά, πότε καλείς την Τροχαία, τι στοιχεία παίρνεις, πώς συμπληρώνεις τη φιλική δήλωση και πώς δηλώνεις τη ζημιά.", icon: "alert", category: "Προθεσμίες", published: "2027-03-22", updated: "2027-03-22", minutes: 5 },
   { slug: "mpataria-xeimona", title: "Μπαταρία τον χειμώνα: σημάδια ότι τελειώνει", desc: "Τα σημάδια ότι τελειώνει, γιατί το κρύο την κουράζει, πόσο κρατάει, μπρος με καλώδια χωρίς λάθη και τι θέλει το start-stop.", icon: "battery", category: "Συντήρηση", published: "2027-03-15", updated: "2027-03-15", minutes: 4 },
   { slug: "gadgets-aftokinitou", title: "Χρήσιμα gadgets για το αυτοκίνητο: τι αξίζει να έχεις", desc: "Βάση κινητού, φορτιστής, τρόμπα, booster μπαταρίας, μετρητής πίεσης, dashcam, OBD-II: τι βοηθάει πραγματικά και τι να προσέξεις.", icon: "spark", category: "Συντήρηση", published: "2027-03-08", updated: "2027-03-08", minutes: 4 },
   { slug: "ygro-ialokatharistiron", title: "Υγρό υαλοκαθαριστήρων: τι βάζεις χειμώνα και καλοκαίρι", desc: "Γιατί όχι σκέτο νερό, αντιπαγωτικό τον χειμώνα, υγρό για έντομα το καλοκαίρι, πώς το συμπληρώνεις και πότε αλλάζεις μάκτρα.", icon: "wiper", category: "Συντήρηση", published: "2027-03-01", updated: "2027-03-01", minutes: 3 },
   { slug: "ladi-kinitira", title: "Πώς ελέγχεις και πότε αλλάζεις λάδι", desc: "Έλεγχος με τον δείκτη σε 2 λεπτά, τι σημαίνει το χρώμα, κάθε πότε αλλάζει, τι είναι το 5W-30 και τι κάνεις αν ανάψει η λυχνία.", icon: "oil", category: "Συντήρηση", published: "2027-02-22", updated: "2027-02-22", minutes: 4 },
-  { slug: "diodia-pompodektis", title: "Ηλεκτρονικό διόδιο (πομποδέκτης): πώς το βγάζεις και τι συμφέρει", desc: "Τι είναι το e-pass, πού ισχύει, πώς το βγάζεις και το τοποθετείς, και πότε σε συμφέρει με τις εκπτώσεις κάθε αυτοκινητόδρομου.", icon: "euro", category: "Κόστη", published: "2027-02-15", updated: "2027-02-15", minutes: 4 },
+  { slug: "e-pass-attiki-odos", title: "E-pass Αττικής Οδού: πώς το βγάζεις και πόσα γλιτώνεις", desc: "Πώς βγάζεις e-pass για την Αττική Οδό, τι χαρτιά θέλεις, ποιο πρόγραμμα σου ταιριάζει, πώς το τοποθετείς και αν ισχύει σε άλλους δρόμους.", icon: "euro", category: "Κόστη", published: "2027-02-15", updated: "2027-02-15", minutes: 4 },
   { slug: "karta-kafsaerion", title: "Κάρτα καυσαερίων 2027: πότε τη θέλεις και πόσο κοστίζει", desc: "Τι άλλαξε με τον νόμο του 2026, πότε σε καλύπτει το ΚΤΕΟ, πού τη βγάζεις, πόσο κοστίζει και τα πρόστιμα.", icon: "smoke", category: "Κόστη", published: "2027-02-08", updated: "2027-02-08", minutes: 4 },
   { slug: "kostos-service", title: "Πόσο κοστίζει ένα service: μικρό, μεγάλο και τα έξτρα", desc: "Ενδεικτικές τιμές για μικρό και μεγάλο service, τι περιλαμβάνει το καθένα, τι χρεώνεται έξτρα και πώς δεν πληρώνεις παραπάνω.", icon: "euro", category: "Κόστη", published: "2027-02-01", updated: "2027-02-01", minutes: 5 },
   { slug: "ananeosi-asfaleias", title: "Ανανέωση ασφάλειας αυτοκινήτου: τι κοιτάς πριν πληρώσεις", desc: "Καλύψεις, απαλλαγή, οδική βοήθεια, bonus-malus και προθεσμίες. Τι συγκρίνεις για να μην πληρώνεις για κάτι που δεν χρειάζεσαι.", icon: "shield", category: "Προθεσμίες", published: "2027-01-25", updated: "2027-01-25", minutes: 5 },
@@ -38,9 +41,9 @@ export const GUIDES: Guide[] = [
 
 /** Topics not written yet. Remove a topic when its guide is added to GUIDES. */
 export const UPCOMING: { title: string; category: Guide["category"]; icon: IconName }[] = [
-  { title: "Αγορά μεταχειρισμένου: τι ελέγχεις πριν πληρώσεις", category: "Κόστη", icon: "search" },
-  { title: "Κλιματισμός: πότε θέλει φρέον και service", category: "Συντήρηση", icon: "snow" },
-  { title: "Φόρτιση ηλεκτρικού στο σπίτι: κόστος και wallbox", category: "Κόστη", icon: "plug" },
+  { title: "Νέος ΚΟΚ: τα πρόστιμα που πρέπει να ξέρεις", category: "Κόστη", icon: "receipt" },
+  { title: "Ταξίδι με παιδιά: παιδικά καθίσματα και κανόνες", category: "Προθεσμίες", icon: "users" },
+  { title: "Πλύσιμο και κέρωμα: κάθε πότε και πώς", category: "Συντήρηση", icon: "drop" },
 ];
 
 /** «Σύντομα» on the index: written guides scheduled for later (title only, no link), then the topics above. Call at request time. */
