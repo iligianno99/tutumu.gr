@@ -726,3 +726,32 @@ html:has(.jump){scroll-behavior:smooth}
 .lb-pool>svg{flex:none;color:var(--mut)}.lb-pool>span:nth-child(2){display:grid;min-width:0}.lb-pool small{color:var(--mut);font-size:13px}
 .lb-pool-go{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-weight:700;color:light-dark(var(--i),var(--y));white-space:nowrap}
 .pl-filters.busy .pl-go>.btn{opacity:.7;pointer-events:none}
+
+/* «Δουλεύουν οι υπενθυμίσεις;» (Στατιστικά → Οδηγοί) */
+.re-top { display: grid; gap: 12px; margin: 10px 0 14px; }
+@media (min-width: 700px) { .re-top { grid-template-columns: minmax(180px, 1fr) 2fr; align-items: center; } }
+.re-big { display: flex; flex-direction: column; padding: 14px 16px; border-radius: 14px; background: var(--soft, #f3f2fb); }
+.re-big strong { font-size: 2.2rem; line-height: 1; color: var(--brand, #170a96); }
+.re-big span { font-weight: 600; margin-top: 4px; }
+.re-big small { color: var(--muted, #667); }
+.re-acts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.re-acts li { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border: 1px solid var(--line, #e3e3ee); border-radius: 12px; }
+.re-acts li b { margin-left: auto; font-size: 1.1rem; }
+
+/* Suggested lead interest and duplicates (migration 144) */
+.ld-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--line, #d8d8e6); margin: 8px 0; }
+.ld-hint.h-hot { border-color: #f2a65a; background: #fff6ec; }
+.ld-hint.h-cold { border-color: #9cc3e8; background: #f1f7fd; }
+.ld-hint-t { flex: 1 1 240px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.ld-hint-why { flex-basis: 100%; color: var(--muted, #667); }
+.dp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.dp-pair { border: 1px solid var(--line, #e3e3ee); border-radius: 14px; padding: 12px; }
+.dp-why { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.dp-cols { display: grid; gap: 10px; }
+@media (min-width: 760px) { .dp-cols { grid-template-columns: 1fr 1fr; } }
+.dp-side { border-radius: 12px; background: var(--soft, #f6f6fb); padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.dp-side dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: .92rem; }
+.dp-side dt { color: var(--muted, #667); }
+.dp-side dd { margin: 0; word-break: break-word; }
+.dp-side .btn { margin-top: 8px; align-self: flex-start; }
+.dp-foot { margin-top: 10px; }

@@ -24,6 +24,7 @@ import { dealOutcome, healthNext, healthUpsell } from "./dealActions";
 import { PAY_COLS, PAY_STATE, payName, payState, type Payment } from "@/lib/payments";
 import { DEAL_COLS, DEAL_PRODUCTS, DEAL_STAGES, HEALTH, PIPES, dealAmount, net, perL, yearly, type SubItem, dealName, dealStageL, healthAction, isDealOpen, type Deal, type Health, type Pipe } from "@/lib/deals";
 import Playbooks from "./Playbooks";
+import HeatHint, { type HeatSuggestion } from "./HeatHint";
 import AreaMap from "./AreaMap";
 import GetForm from "@/components/GetForm";
 import IconSelect, { type IconOpt } from "./IconSelect";
@@ -86,6 +87,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   const openDeals = deals.filter((d) => isDealOpen(d.stage));
   const dealsDue = openDeals.filter((d) => d.next_at && d.next_at <= now).sort((a, b) => a.next_at!.localeCompare(b.next_at!));
   const risk = health.filter((h) => h.level === "risk");
+  // «Ενέργειες»: suggested interest (replies, page views, silence) and possible duplicates (migration 144)
+  const [{ data: hsd }, { data: dpd }] = view === "simera" ? await Promise.all([supabase.rpc("admin_heat_suggestions"), supabase.rpc("admin_lead_dups")]) : [{ data: [] }, { data: [] }];
+  const heatSug = ((hsd ?? []) as HeatSuggestion[]).filter((x) => x.suggest !== x.heat && leadById.has(x.lead_id)).sort((x, y) => Math.abs(y.score) - Math.abs(x.score));
+  const dupPairs = ((dpd ?? []) as unknown[]).length;
   const pipe: Pipe = PIPES.some(([k]) => k === sp.pipe) ? sp.pipe as Pipe : "sales";
   // Map: coordinates per area name (migration 87) and the areas of businesses already on Tutumu
   const [{ data: gd }, { data: bd }] = view === "pipeline" && pipe === "sales" && vw === "xartis"
@@ -221,6 +226,18 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
                 </li>
               );
             })}</ul>
+          </section>
+        ) : null}
+
+        {dupPairs ? (
+          <p className="ld-hint"><span className="ld-hint-t"><Icon n="users" s={16} /> <b>{dupPairs}</b> {dupPairs === 1 ? "πιθανή διπλοεγγραφή" : "πιθανές διπλοεγγραφές"} (ίδιο τηλέφωνο, email, Instagram ή όνομα και περιοχή).</span><Link className="btn sm" href="/diaxeirisi/leads/dipla">Δες και ένωσε</Link></p>
+        ) : null}
+
+        {heatSug.length ? (
+          <section className="panel">
+            <H i="thermo" n={heatSug.length}>Πρόταση ενδιαφέροντος</H>
+            <p className="meta">Από τις απαντήσεις στα μηνύματα, τις επισκέψεις στην έτοιμη σελίδα τους και το πόσο καιρό μένουν στο ίδιο στάδιο χωρίς απάντηση. Αλλάζει μόνο όταν πατήσεις.</p>
+            {heatSug.slice(0, 12).map((x) => <HeatHint key={x.lead_id} s={x} back="/diaxeirisi/leads?v=simera" name={leadById.get(x.lead_id)!.name} />)}
           </section>
         ) : null}
 

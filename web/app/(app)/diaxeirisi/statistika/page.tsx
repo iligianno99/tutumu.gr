@@ -183,6 +183,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
     supabase.rpc("admin_biz_usage"),
     supabase.rpc("admin_drivers_dated", { p_from: from, p_to: to }),
   ]);
+  // Do due reminders lead to action (migration 144): within 14 days a date of that car, a booking or a job.
+  const eff = ((await supabase.rpc("admin_reminder_effect", { p_from: from, p_to: to })).data ?? null) as Effect | null;
   const dated = (dt ?? { with_car: 0, dated: 0 }) as { with_car: number; dated: number };
   // Business usage to date (migration 92): sign-up → first job/booking, active in 7/30 days, customers with an account vs invitations.
   const use = (bu ?? null) as null | (Record<"n" | "used" | "used_7d" | "waiting_7d" | "active_7" | "active_30" | "work_7" | "cust_app" | "cust_inv" | "inv_claimed" | "with_customers", number> & { days_median: number | null; days_avg: number | null });
@@ -353,6 +355,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
           </div>
         ) : null}
       </section> : null}
+      {eff ? <ReminderEffect e={eff} /> : null}
       <section className="panel jump-t" id="odigoi">
         <h2>Πορεία οδηγών</h2>
         <p className="meta">Οι οδηγοί που γράφτηκαν στην περίοδο· η πρόοδός τους μετριέται μέχρι σήμερα.</p>
@@ -497,6 +500,40 @@ function RevenueGates({ r }: { r: Readiness }) {
           );
         })}
       </ul>
+    </section>
+  );
+}
+
+type Effect = { sent: number; clicked: number; acted: number; dated: number; booked: number; job: number; pending: number; since: string | null; by_kind: { kind: string; label: string; sent: number; clicked: number; acted: number }[] };
+
+// «Δουλεύουν οι υπενθυμίσεις;»: due reminders sent in the period that led to action within 14 days
+// (the driver set a date of that car, booked for it or wrote a job), from admin_reminder_effect().
+function ReminderEffect({ e }: { e: Effect }) {
+  const p = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
+  return (
+    <section className="panel jump-t" id="apotelesma">
+      <h2>Δουλεύουν οι υπενθυμίσεις;</h2>
+      <p className="meta">Email λήξης (ΚΤΕΟ, ασφάλεια, τέλη, service…) που στάλθηκαν στην περίοδο και μέσα σε 14 μέρες ο οδηγός έκανε κάτι για εκείνο το αυτοκίνητο: έγραψε νέα ημερομηνία, έκλεισε ραντεβού ή πέρασε εργασία. Χωρίς δοκιμαστικούς λογαριασμούς.{e.pending ? ` ${e.pending} στάλθηκαν πριν από λιγότερο από 14 μέρες και μπορεί ακόμα να μετρήσουν.` : ""}</p>
+      {e.sent ? <>
+        <div className="re-top">
+          <div className="re-big"><strong>{p(e.acted, e.sent)}%</strong><span>οδήγησαν σε ενέργεια</span><small>{e.acted} από {e.sent} υπενθυμίσεις</small></div>
+          <ul className="re-acts">
+            <li><Icon n="cal" s={16} /> Νέα ημερομηνία <b>{e.dated}</b></li>
+            <li><Icon n="clock" s={16} /> Ραντεβού <b>{e.booked}</b></li>
+            <li><Icon n="wrench" s={16} /> Εργασία <b>{e.job}</b></li>
+            <li><Icon n="link" s={16} /> Πάτησαν το κουμπί <b>{e.clicked}</b></li>
+          </ul>
+        </div>
+        <div className="adm-coh-w">
+          <table className="adm-coh">
+            <thead><tr><th>Υπενθύμιση</th><th className="n">Στάλθηκαν</th><th className="n">Πάτησαν</th><th className="n">Ενέργεια</th></tr></thead>
+            <tbody>{e.by_kind.map((k) => (
+              <tr key={k.kind}><td>{k.label}</td><td className="n">{k.sent}</td><td className="n">{k.clicked}</td><td className="n">{k.acted} <small>({p(k.acted, k.sent)}%)</small></td></tr>
+            ))}</tbody>
+          </table>
+        </div>
+        <p className="meta">Μετράει κάθε ενέργεια μία φορά ανά υπενθύμιση, ακόμα κι αν ο οδηγός έκανε και τα τρία. Μπορεί να έγινε και χωρίς το email· δείχνει όμως αν η υπενθύμιση πέφτει τη σωστή στιγμή.</p>
+      </> : <p className="meta">Καμία υπενθύμιση στην περίοδο{e.since ? ` (καταγραφή από ${e.since.split("-").reverse().join("/")})` : ""}.</p>}
     </section>
   );
 }

@@ -18,6 +18,7 @@ import LeadFields from "../LeadFields";
 import { Fact, H } from "../Bits";
 import LeadMessages, { type InboxRow } from "../meta/LeadMessages";
 import HeatPick from "../HeatPick";
+import HeatHint, { type HeatSuggestion } from "../HeatHint";
 import SocialMsg from "../SocialMsg";
 import Playbooks from "../Playbooks";
 import { createDeal, updateDeal } from "../dealActions";
@@ -32,7 +33,7 @@ import "../../admin.css";
 export const metadata: Metadata = { title: "Lead" };
 
 type SP = { ok?: string; error?: string; edit?: string; xathike?: string; neapliromi?: string; plirothike?: string; doseis?: string; allagi?: string; plironei?: string; deal?: string; neadeal?: string; h?: string };
-const OKS: Record<string, string> = { pay_new: "Η πληρωμή αποθηκεύτηκε.", pay_paid: "Σημειώθηκε ως πληρωμένη.", pay_undo: "Η πληρωμή άνοιξε ξανά.", pay_split: "Χωρίστηκε σε δόσεις.", pay_saved: "Αποθηκεύτηκε.", pay_deleted: "Η πληρωμή διαγράφηκε.", new: "Το lead αποθηκεύτηκε. Στείλε του τον σύνδεσμο εγγραφής.", saved: "Αποθηκεύτηκε.", stage: "Το στάδιο άλλαξε.", log: "Η επαφή καταγράφηκε.", archived: "Το βήμα αρχειοθετήθηκε.", meta: "Συνδέθηκε: τα μηνύματα αυτού του λογαριασμού γράφονται πλέον εδώ.", link: "Συνδέθηκε.", deal_new: "Η ευκαιρία αποθηκεύτηκε.", deal_saved: "Η ευκαιρία αποθηκεύτηκε.", deal_won: "Κερδήθηκε· ο πελάτης ενημερώθηκε.", deal_lost: "Σημειώθηκε ως χαμένη.", tomorrow: "Μετατέθηκε για αύριο.", week: "Μετατέθηκε για μία εβδομάδα από σήμερα.", noanswer: "Καταγράφηκε: δεν σήκωσε. Ξανά την επόμενη εργάσιμη." };
+const OKS: Record<string, string> = { pay_new: "Η πληρωμή αποθηκεύτηκε.", pay_paid: "Σημειώθηκε ως πληρωμένη.", pay_undo: "Η πληρωμή άνοιξε ξανά.", pay_split: "Χωρίστηκε σε δόσεις.", pay_saved: "Αποθηκεύτηκε.", pay_deleted: "Η πληρωμή διαγράφηκε.", new: "Το lead αποθηκεύτηκε. Στείλε του τον σύνδεσμο εγγραφής.", saved: "Αποθηκεύτηκε.", stage: "Το στάδιο άλλαξε.", log: "Η επαφή καταγράφηκε.", archived: "Το βήμα αρχειοθετήθηκε.", meta: "Συνδέθηκε: τα μηνύματα αυτού του λογαριασμού γράφονται πλέον εδώ.", link: "Συνδέθηκε.", deal_new: "Η ευκαιρία αποθηκεύτηκε.", deal_saved: "Η ευκαιρία αποθηκεύτηκε.", deal_won: "Κερδήθηκε· ο πελάτης ενημερώθηκε.", deal_lost: "Σημειώθηκε ως χαμένη.", tomorrow: "Μετατέθηκε για αύριο.", week: "Μετατέθηκε για μία εβδομάδα από σήμερα.", noanswer: "Καταγράφηκε: δεν σήκωσε. Ξανά την επόμενη εργάσιμη.", merged: "Ενώθηκαν. Το ιστορικό πέρασε εδώ." };
 const ST_L: Record<string, string> = { active: "ενεργή", pending: "προς έγκριση", rejected: "απορρίφθηκε" };
 /** Upsell pricing: yearly or once, discount, and (yearly) what it costs until the next renewal. */
 function UpsellPricing({ id, d }: { id: string; d?: Deal }) {
@@ -66,6 +67,10 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const supabase = await createClient();
   const { data } = await supabase.from("leads").select(LEAD_COLS).eq("id", id).maybeSingle();
+  // Suggested interest and possible duplicates of this lead (migration 144)
+  const [{ data: hs }, { data: dp }] = await Promise.all([supabase.rpc("admin_heat_suggestions", { p_lead: id }), supabase.rpc("admin_lead_dups")]);
+  const heatHint = ((hs ?? []) as HeatSuggestion[])[0];
+  const dupN = ((dp ?? []) as { a: string; b: string }[]).filter((x) => x.a === id || x.b === id).length;
   if (!data) notFound();
   const l = data as Lead;
   const [{ data: events }, { data: biz }, { data: free }] = await Promise.all([
@@ -225,6 +230,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         </div>
       </header>
 
+      {heatHint ? <HeatHint s={heatHint} back={`/diaxeirisi/leads/${id}`} /> : null}
+      {dupN ? <p className="ld-hint"><span className="ld-hint-t"><Icon n="users" s={16} /> Μοιάζει με {dupN === 1 ? "ένα άλλο lead" : `${dupN} άλλα leads`} (ίδιο τηλέφωνο, email, Instagram ή όνομα και περιοχή).</span><Link className="btn sm" href="/diaxeirisi/leads/dipla">Δες και ένωσε</Link></p> : null}
       <ol className={`pd-pipe${l.stage === "lost" ? " lost" : ""}`} aria-label="Στάδιο">
         {STAGES.map((s, i) => {
           const done = l.stage !== "lost" && i <= cur;

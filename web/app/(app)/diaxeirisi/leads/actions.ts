@@ -354,3 +354,37 @@ export async function brevoCampaigns() {
   await requireRole("admin");
   return listSentCampaigns();
 }
+
+/** Apply the suggested interest (admin_heat_suggestions, migration 144) from a form. */
+export async function applyHeat(f: FormData) {
+  await requireRole("admin");
+  const id = s(f, "id", 40), heat = s(f, "heat", 10), to = s(f, "back", 200) || `/diaxeirisi/leads/${id}`;
+  if (!(heat in HEAT_L)) back(to, "Άγνωστη τιμή ενδιαφέροντος.");
+  const supabase = await createClient();
+  const { error } = await supabase.from("leads").update({ heat }).eq("id", id);
+  if (error) back(to, "Δεν αποθηκεύτηκε. Δοκίμασε ξανά.");
+  revalidatePath("/diaxeirisi/leads", "layout");
+  redirect(to);
+}
+
+/** Merge a duplicate lead into the one kept (admin_merge_leads): history, deals and payments move, then the duplicate is deleted. */
+export async function mergeLeads(f: FormData) {
+  await requireRole("admin");
+  const keep = s(f, "keep", 40), drop = s(f, "drop", 40), to = s(f, "back", 200) || "/diaxeirisi/leads/dipla";
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_merge_leads", { p_keep: keep, p_drop: drop });
+  if (error) back(to, error.message || "Δεν έγινε η ένωση.");
+  revalidatePath("/diaxeirisi/leads", "layout");
+  redirect(`${to}${to.includes("?") ? "&" : "?"}ok=merged`);
+}
+
+/** «Δεν είναι διπλό»: hide this pair from the duplicates list for good. */
+export async function ignoreDup(f: FormData) {
+  await requireRole("admin");
+  const a = s(f, "a", 40), b = s(f, "b", 40), to = s(f, "back", 200) || "/diaxeirisi/leads/dipla";
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_lead_dup_ignore", { p_a: a, p_b: b });
+  if (error) back(to, "Δεν αποθηκεύτηκε. Δοκίμασε ξανά.");
+  revalidatePath("/diaxeirisi/leads", "layout");
+  redirect(to);
+}
