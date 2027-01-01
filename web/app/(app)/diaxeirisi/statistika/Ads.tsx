@@ -40,7 +40,9 @@ export default function Ads({ d, capiOn, err, ok, msg, today }: { d: AdsData; ca
         </ul>
       ) : <p className="meta">Καμία καμπάνια ακόμα σε αυτό το διάστημα.</p>}
 
-      <h3><Icon n="link" s={16} /> Σύνδεση με τη Meta (Conversions API)</h3>
+      <details className="ads-tech">
+        <summary><Icon n="wrench" s={16} /> Τεχνικές ρυθμίσεις <small>{capiOn ? "Meta: ενεργή" : "Meta: δεν έχει στηθεί"}</small></summary>
+        <h3><Icon n="link" s={16} /> Σύνδεση με τη Meta (Conversions API)</h3>
       {capiOn ? (
         <p className="ads-capi on"><Icon n="check" s={16} /><span>Ενεργή. Από κλικ σε διαφήμιση Meta ήρθαν <b>{d.meta.click}</b> εγγραφές· στάλθηκαν στη Meta <b>{d.meta.sent}</b>{d.meta.failed ? <>, απέτυχαν <b>{d.meta.failed}</b></> : null}.{d.meta.last ? ` Τελευταία αποστολή ${fmtDate(d.meta.last.slice(0, 10))}.` : ""} Μία εγγραφή στέλνεται όταν επιβεβαιωθεί ο λογαριασμός.</span></p>
       ) : null}
@@ -56,6 +58,7 @@ export default function Ads({ d, capiOn, err, ok, msg, today }: { d: AdsData; ca
       ) : (
         <p className="ads-capi"><Icon n="info" s={16} /><span>Δεν έχει στηθεί. Στο Vercel χρειάζονται <code>META_PIXEL_ID</code> και <code>META_CAPI_TOKEN</code> (Events Manager → Dataset → Settings → Conversions API → Generate access token). Μέχρι τότε οι εγγραφές μετράνε μόνο εδώ.{d.meta.click ? ` Περιμένουν ${d.meta.click} εγγραφές από κλικ διαφήμισης.` : ""}</span></p>
       )}
+      </details>
 
       <details className="ads-add" open={Boolean(err)}>
         <summary><Icon n="plus" s={16} /> Πρόσθεσε ποσό που ξόδεψες</summary>
