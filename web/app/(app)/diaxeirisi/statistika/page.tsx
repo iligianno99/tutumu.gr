@@ -147,7 +147,7 @@ function Funnel({ phases }: { phases: Phase[] }) {
 const PRESETS: [string, string][] = [["1", "Σήμερα"], ["7", "7 ημέρες"], ["30", "30 ημέρες"], ["90", "90 ημέρες"], ["", "Όλα"]];
 const isYmd = (v?: string) => !!v && /^\d{4}-\d{2}-\d{2}$/.test(v);
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ p?: string; apo?: string; eos?: string; m?: string; adserr?: string; adsok?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ p?: string; apo?: string; eos?: string; m?: string; adserr?: string; adsok?: string; adsmsg?: string }> }) {
   await requireRole("admin");
   const sp = await searchParams;
   const now = today();
@@ -340,7 +340,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
       <h2 className="grp jump-t" id="g-anaptyxi"><Icon n="chart" s={20} /> Ανάλυση επισκεψιμότητας <small>επισκέψεις, εγγραφές και από πού ήρθαν</small></h2>
       {series ? <div id="grafima" className="jump-t"><AdminChart data={series} nowHour={nowHour} /></div> : null}
       {ch ? <div id="piges" className="jump-t"><Sources c={ch} /></div> : null}
-      {ads ? <div id="diafimiseis" className="jump-t"><Ads d={ads} capiOn={metaCapiOn()} err={sp.adserr} ok={sp.adsok} today={now} /></div> : null}
+      {ads ? <div id="diafimiseis" className="jump-t"><Ads d={ads} capiOn={metaCapiOn()} err={sp.adserr} ok={sp.adsok} msg={sp.adsmsg} today={now} /></div> : null}
       <h2 className="grp jump-t" id="g-odigoi"><Icon n="car" s={20} /> Οδηγοί <small>χρήση, υπενθυμίσεις και επιστροφή</small></h2>
       {g ? <div id="north-star" className="jump-t"><NorthStar g={g} /></div> : null}
       {ac ? <div id="energoi" className="jump-t"><ActiveDrivers a={ac as Activity} /></div> : null}

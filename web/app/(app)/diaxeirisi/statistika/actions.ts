@@ -32,3 +32,13 @@ export async function deleteSpend(form: FormData) {
   revalidatePath(BACK);
   back("adsok=2");
 }
+
+// Test events: sends one driver and one business CompleteRegistration to Meta's «Test events» tab only.
+export async function testMeta(form: FormData) {
+  await requireRole("admin");
+  const code = String(form.get("code") ?? "").trim();
+  if (!/^TEST[A-Za-z0-9]{1,20}$/.test(code)) back(`adserr=${encodeURIComponent("Βάλε τον κωδικό από το Test events, π.χ. TEST12345.")}`);
+  const { sendMetaTest } = await import("@/lib/metaCapi");
+  const r = await sendMetaTest(code);
+  back(r.ok ? `adsok=3&adsmsg=${encodeURIComponent(r.msg)}` : `adserr=${encodeURIComponent(r.msg)}`);
+}
