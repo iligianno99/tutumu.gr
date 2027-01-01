@@ -10,6 +10,9 @@ export type Guide = {
 
 export const GUIDES: Guide[] = [
   // Written guides, one every Monday (owner 01/01/2027), scheduled by `published`.
+  { slug: "metavivasi-aftokinitou", title: "Μεταβίβαση αυτοκινήτου: χαρτιά και κόστος", desc: "Πώς γίνεται online στο gov.gr, τι χρειάζεται πριν ξεκινήσεις, τι πληρώνεις, τι γίνεται με την ασφάλεια και τι ελέγχεις αν αγοράζεις.", icon: "key", category: "Κόστη", published: "2027-03-29", updated: "2027-03-29", minutes: 4 },
+  { slug: "troxaio-filiki-dilosi", title: "Τροχαίο: τι κάνεις και πώς συμπληρώνεις τη φιλική δήλωση", desc: "Τα πρώτα λεπτά, πότε καλείς την Τροχαία, τι στοιχεία παίρνεις, πώς συμπληρώνεις τη φιλική δήλωση και πώς δηλώνεις τη ζημιά.", icon: "alert", category: "Προθεσμίες", published: "2027-03-22", updated: "2027-03-22", minutes: 5 },
+  { slug: "mpataria-xeimona", title: "Μπαταρία τον χειμώνα: σημάδια ότι τελειώνει", desc: "Τα σημάδια ότι τελειώνει, γιατί το κρύο την κουράζει, πόσο κρατάει, μπρος με καλώδια χωρίς λάθη και τι θέλει το start-stop.", icon: "battery", category: "Συντήρηση", published: "2027-03-15", updated: "2027-03-15", minutes: 4 },
   { slug: "gadgets-aftokinitou", title: "Χρήσιμα gadgets για το αυτοκίνητο: τι αξίζει να έχεις", desc: "Βάση κινητού, φορτιστής, τρόμπα, booster μπαταρίας, μετρητής πίεσης, dashcam, OBD-II: τι βοηθάει πραγματικά και τι να προσέξεις.", icon: "spark", category: "Συντήρηση", published: "2027-03-08", updated: "2027-03-08", minutes: 4 },
   { slug: "ygro-ialokatharistiron", title: "Υγρό υαλοκαθαριστήρων: τι βάζεις χειμώνα και καλοκαίρι", desc: "Γιατί όχι σκέτο νερό, αντιπαγωτικό τον χειμώνα, υγρό για έντομα το καλοκαίρι, πώς το συμπληρώνεις και πότε αλλάζεις μάκτρα.", icon: "wiper", category: "Συντήρηση", published: "2027-03-01", updated: "2027-03-01", minutes: 3 },
   { slug: "ladi-kinitira", title: "Πώς ελέγχεις και πότε αλλάζεις λάδι", desc: "Έλεγχος με τον δείκτη σε 2 λεπτά, τι σημαίνει το χρώμα, κάθε πότε αλλάζει, τι είναι το 5W-30 και τι κάνεις αν ανάψει η λυχνία.", icon: "oil", category: "Συντήρηση", published: "2027-02-22", updated: "2027-02-22", minutes: 4 },
@@ -35,9 +38,9 @@ export const GUIDES: Guide[] = [
 
 /** Topics not written yet. Remove a topic when its guide is added to GUIDES. */
 export const UPCOMING: { title: string; category: Guide["category"]; icon: IconName }[] = [
-  { title: "Μπαταρία τον χειμώνα: σημάδια ότι τελειώνει", category: "Συντήρηση", icon: "battery" },
-  { title: "Τροχαίο: τι κάνεις και πώς συμπληρώνεις τη φιλική δήλωση", category: "Προθεσμίες", icon: "alert" },
-  { title: "Μεταβίβαση αυτοκινήτου: χαρτιά και κόστος", category: "Κόστη", icon: "key" },
+  { title: "Αγορά μεταχειρισμένου: τι ελέγχεις πριν πληρώσεις", category: "Κόστη", icon: "search" },
+  { title: "Κλιματισμός: πότε θέλει φρέον και service", category: "Συντήρηση", icon: "snow" },
+  { title: "Φόρτιση ηλεκτρικού στο σπίτι: κόστος και wallbox", category: "Κόστη", icon: "plug" },
 ];
 
 /** «Σύντομα» on the index: written guides scheduled for later (title only, no link), then the topics above. Call at request time. */
