@@ -28,7 +28,9 @@ function hint(e: SocialErr) {
 function Setup({ has, open, children }: { has: "insights" | "page" | null; open?: boolean; children?: ReactNode }) {
   return (
     <details className="ads-tech" open={!has || open}>
-      <summary><Icon n="wrench" s={16} /> Τεχνικές ρυθμίσεις <small>{has === "insights" ? "token: META_INSIGHTS_TOKEN" : has === "page" ? "token: META_PAGE_TOKEN" : "δεν έχει στηθεί"}</small></summary>
+      <summary><Icon n="wrench" s={16} /> Τεχνικές ρυθμίσεις <small>Meta · TikTok</small></summary>
+      <details className="ads-tech soc-tt" open={!has}>
+      <summary><Icon n="facebook" s={16} /> Σύνδεση Meta <small>{has === "insights" ? "συνδεδεμένο" : has === "page" ? "συνδεδεμένο (Page token)" : "δεν έχει στηθεί"}</small></summary>
       <ol className="soc-steps">
         <li>Στο <b>business.facebook.com/settings</b> → Χρήστες → <b>Χρήστες συστήματος</b> → «Προσθήκη»: όνομα «Tutumu Insights», ρόλος Υπάλληλος.</li>
         <li>«Ανάθεση στοιχείων»: η <b>Σελίδα Tutumu.gr</b> (δικαίωμα Insights / Περιεχόμενο), ο λογαριασμός <b>Instagram tutumu.gr</b> και η <b>εφαρμογή tutumu.gr</b>.</li>
@@ -36,6 +38,7 @@ function Setup({ has, open, children }: { has: "insights" | "page" | null; open?
         <li>Στο Vercel → Settings → Environment Variables: νέα μεταβλητή <code>META_INSIGHTS_TOKEN</code> (Production) με το token, μετά <b>Redeploy</b>.</li>
       </ol>
       <p className="meta">Μόνο ανάγνωση: το site δεν δημοσιεύει και δεν αλλάζει τίποτα στη Meta. Τα νούμερα ανανεώνονται κάθε 30 λεπτά. Τα stories δεν φαίνονται: η Meta τα δίνει μόνο για 24 ώρες.</p>
+      </details>
       {children}
     </details>
   );
