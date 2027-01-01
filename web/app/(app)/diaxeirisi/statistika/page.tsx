@@ -196,12 +196,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   const bizU = ((au ?? []) as AdminUser[]).filter((u) => u.role === "business" && !u.test && !/\(test\)/i.test(u.business ?? "") && u.business_status !== "rejected");
   const onb = { n: bizU.length, full: bizU.filter((u) => u.biz_complete >= 100).length, avg: bizU.length ? Math.round(bizU.reduce((a, u) => a + Number(u.biz_complete || 0), 0) / bizU.length) : 0 };
   const series = ser as Series | null;
-  // «Σύσταση φίλου»: the source is a ref code; show who shared the link.
+  // «Σύσταση φίλου»: the source is a ref code; show only the name of who shared the link (owner 01/01/2027: no codes).
   const ch = chs as Channels | null;
   if (ch) await Promise.all(ch.sources.map(async (x) => {
     if (x[1] !== "friend" || !x[0]) return;
     const { data: who } = await supabase.rpc("ref_owner", { p_code: x[0] });
-    if (who) x[0] = `${who} (${x[0]})`;
+    if (who) x[0] = String(who);
   }));
   const nowHour = series?.grain === "hour" && series.to === now
     ? Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Athens", hour: "2-digit", hourCycle: "h23" }).format(new Date())) : null;
