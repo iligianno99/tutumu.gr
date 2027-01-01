@@ -17,6 +17,8 @@ import { revenueStreams, type Readiness } from "@/lib/revenue";
 import "../../garage.css";
 import "../../epixeirisi/biz.css";
 import Ads, { type AdsData } from "./Ads";
+import Social from "./Social";
+import { Suspense } from "react";
 import { metaCapiOn } from "@/lib/metaCapi";
 import "../admin.css";
 
@@ -279,7 +281,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
       <p className="meta">Περίοδος: <b>{rangeL}</b> · Ζωντανά, χωρίς δοκιμαστικούς λογαριασμούς και χωρίς τις επισκέψεις της ομάδας · ενημέρωση {s.at}{s.visits_since ? ` · επισκέψεις από ${s.visits_since.slice(0, 10)}` : ""}</p>
 
       <nav className="jump" aria-label="Μετάβαση σε ενότητα">
-        {([["synopsi", "Σύνοψη", "gauge"], ["g-anaptyxi", "Επισκεψιμότητα", "chart"], ["diafimiseis", "Διαφημίσεις", "megaphone"], ["g-odigoi", "Οδηγοί", "car"], ["g-epix", "Επιχειρήσεις", "store"], ["g-business", "Business Validation", "euro"]] as const)
+        {([["synopsi", "Σύνοψη", "gauge"], ["g-anaptyxi", "Επισκεψιμότητα", "chart"], ["diafimiseis", "Διαφημίσεις", "megaphone"], ["social", "Social", "share"], ["g-odigoi", "Οδηγοί", "car"], ["g-epix", "Επιχειρήσεις", "store"], ["g-business", "Business Validation", "euro"]] as const)
           .map(([id, l, ic]) => <a key={id} href={`#${id}`}><Icon n={ic} s={16} /> {l}</a>)}
       </nav>
 
@@ -341,6 +343,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
       {series ? <div id="grafima" className="jump-t"><AdminChart data={series} nowHour={nowHour} /></div> : null}
       {ch ? <div id="piges" className="jump-t"><Sources c={ch} /></div> : null}
       {ads ? <div id="diafimiseis" className="jump-t"><Ads d={ads} capiOn={metaCapiOn()} err={sp.adserr} ok={sp.adsok} msg={sp.adsmsg} today={now} /></div> : null}
+      <div id="social" className="jump-t"><Suspense fallback={<section className="panel"><h2>Social</h2><p className="meta">Φόρτωση από τη Meta…</p></section>}>
+        <Social camp={Object.fromEntries((ch?.campaigns ?? []).reduce((m, [name, , n, conv]) => m.set(name, { n: (m.get(name)?.n ?? 0) + n, conv: (m.get(name)?.conv ?? 0) + conv }), new Map<string, { n: number; conv: number }>()))} />
+      </Suspense></div>
       <h2 className="grp jump-t" id="g-odigoi"><Icon n="car" s={20} /> Οδηγοί <small>χρήση, υπενθυμίσεις και επιστροφή</small></h2>
       {g ? <div id="north-star" className="jump-t"><NorthStar g={g} /></div> : null}
       {ac ? <div id="energoi" className="jump-t"><ActiveDrivers a={ac as Activity} /></div> : null}

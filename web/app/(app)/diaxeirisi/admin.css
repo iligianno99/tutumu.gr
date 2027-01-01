@@ -816,3 +816,24 @@ html:has(.jump){scroll-behavior:smooth}
 .ads-tech>summary{cursor:pointer;font-weight:700;display:flex;gap:8px;align-items:center}
 .ads-tech>summary small{font-weight:400;color:var(--mut);margin-left:auto}
 .ads-tech[open]>summary{margin-bottom:6px}
+/* Social (statistika/Social.tsx) */
+.soc-h{font-size:15px;margin:14px 0 8px}
+.soc-err{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.soc-err li{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);overflow-wrap:anywhere}
+.soc-err li svg{flex:none;margin-top:2px;color:var(--r)}.soc-err small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.soc-sum small{display:flex;gap:4px;align-items:center}
+.soc-kinds{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
+.soc-kinds li{display:grid;grid-template-columns:minmax(0,1fr) 88px 88px;gap:6px;align-items:center;padding:8px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.soc-kinds li>span{display:grid;text-align:center;font-size:11px;color:var(--mut)}.soc-kinds b{font-size:15px;color:var(--ink)}
+.soc-kinds .soc-kn{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;text-align:left;font-size:14px;font-weight:700;color:var(--ink)}.soc-kn small{flex-basis:100%;font-weight:400;font-size:12px;color:var(--mut)}
+.soc-list{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.soc-list li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:10px;border-radius:12px;background:var(--bg);border:1px solid var(--line);min-width:0}
+.soc-img{width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--card)}
+.soc-noimg{display:grid;place-items:center;color:var(--mut)}
+.soc-b{display:grid;gap:6px;min-width:0}
+.soc-t{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mut)}.soc-t a{margin-left:auto;font-weight:700;color:inherit}
+.soc-x{margin:0;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.soc-c{color:var(--mut);font-size:11px;overflow-wrap:anywhere}
+.soc-steps{margin:6px 0 8px;padding-left:20px;display:grid;gap:6px;font-size:14px;overflow-wrap:anywhere}
+@media(min-width:700px){.soc-sum{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.soc-list .soc-f,.soc-list .soc-c{grid-column:1/-1}.soc-f span{overflow-wrap:anywhere}
