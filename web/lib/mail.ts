@@ -1,6 +1,6 @@
 import "server-only";
 import { SITE } from "@/lib/site";
-import { emailSubject, esc } from "@/lib/emailTemplates";
+import { emailSubject, esc, btnText, emailDoc, GMAIL_DARK_CSS } from "@/lib/emailTemplates";
 
 // Email through Brevo (transactional API). Key in BREVO_API_KEY (Vercel).
 // Sender: MAIL_FROM ("Όνομα <email>") or else the first active sender in Brevo, preferring one @tutumu.gr.
@@ -30,8 +30,8 @@ async function sender(): Promise<Sender> {
 export function letter(o: { name?: string | null; body: string; cta?: { label: string; href: string } | null; footer?: string; unsub?: string }) {
   const paras = o.body.trim().split(/\n\s*\n/).map((p) => `<p style="margin:0 0 14px">${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
   const hi = o.name ? `<p style="margin:0 0 14px">👋 Γεια ${esc(o.name.split(" ")[0])},</p>` : "";
-  const cta = o.cta ? `<p style="margin:22px 0;text-align:center"><a href="${esc(o.cta.href)}" style="background:#170a96;background-image:linear-gradient(#170a96,#170a96);color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:700;display:inline-block">${esc(o.cta.label)}</a></p>` : "";
-  return `<!doctype html><html lang="el"><body style="margin:0;background:#f4f4f8;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1a1a2e">
+  const cta = o.cta ? `<p style="margin:22px 0;text-align:center"><a href="${esc(o.cta.href)}" style="background:#170a96;background-image:linear-gradient(#170a96,#170a96);color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:700;display:inline-block">${btnText(esc(o.cta.label))}</a></p>` : "";
+  return `<!doctype html><html lang="el"><head><meta charset="utf-8"><style>${GMAIL_DARK_CSS}</style></head><body class="body" style="margin:0;background:#f4f4f8;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1a1a2e">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:16px;overflow:hidden">
 <tr><td align="center" style="background:#170a96;background-image:linear-gradient(#170a96,#170a96);padding:18px 24px;text-align:center"><img src="${SITE}/email-logo.png" width="147" height="33" alt="tutumu" style="display:inline-block;border:0;color:#fff;font-size:22px;font-weight:800"></td></tr>
@@ -50,7 +50,7 @@ export async function sendEmail(o: { to: string; toName?: string | null; subject
       body: JSON.stringify({
         sender: from, replyTo: { email: from.email, name: from.name },
         to: [{ email: o.to, ...(o.toName ? { name: o.toName } : {}) }],
-        subject: emailSubject(o.subject), htmlContent: o.html, textContent: o.text, tags: o.tags,
+        subject: emailSubject(o.subject), htmlContent: emailDoc(o.html), textContent: o.text, tags: o.tags,
         headers: {
           // Brevo reads the sandbox switch from the message headers, not the HTTP request.
           ...(process.env.BREVO_SANDBOX === "1" ? { "X-Sib-Sandbox": "drop" } : {}),

@@ -31,6 +31,13 @@ export const unknownVars = (t: string, vars: string[]) => [...new Set([...t.matc
 // The one HTML escape for emails (also used by lib/mail.ts): text and attribute values, quotes included.
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 export const emailSubject = (s: string, emoji = "") => (emoji ? `${emoji} ` : "") + (/tutumu\.gr\s*$/i.test(s) ? s : `${s} - tutumu.gr`);
+// Gmail on iPhone/Android in dark mode turns white button text dark. Its app puts <u></u> before our <body class="body">,
+// so only there the two blend-mode wrappers apply and keep the text white (Rémi Parmentier's fix). Owner 02/01/2027.
+export const GMAIL_DARK_CSS = "u + .body .gmail-screen{background:#000;mix-blend-mode:screen}u + .body .gmail-difference{background:#000;mix-blend-mode:difference}";
+export const btnText = (html: string) => `<span class="gmail-screen"><span class="gmail-difference">${html}</span></span>`;
+/** A whole email document around a fragment (head style for the Gmail fix); a full document is left alone. */
+export const emailDoc = (html: string) => /^\s*<!doctype/i.test(html) ? html
+  : `<!DOCTYPE html><html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${GMAIL_DARK_CSS}</style></head><body class="body" style="margin:0">${html}</body></html>`;
 export function emailHtml(o: { subject: string; body: string; button: string; href: string; footer: string; site: string }) {
   return '<div style="font-family:system-ui,sans-serif;max-width:560px;margin:auto;padding:24px;color:#15132b">'
     + '<div style="background:#170a96;background-image:linear-gradient(#170a96,#170a96);border-radius:14px 14px 0 0;padding:16px 20px;text-align:center">'
@@ -38,7 +45,7 @@ export function emailHtml(o: { subject: string; body: string; button: string; hr
     + '</div><div style="border:1px solid #e4e2f0;border-top:0;border-radius:0 0 14px 14px;padding:20px;background:#fff">'
     + `<h2 style="margin:0 0 10px;font-size:20px">${esc(o.subject)}</h2>`
     + `<p style="margin:0 0 18px;line-height:1.5;white-space:pre-line">${esc(o.body)}</p>`
-    + `<div style="text-align:center"><a href="${esc(o.href)}" style="display:inline-block;background:#170a96;background-image:linear-gradient(#170a96,#170a96);color:#ffffff;font-weight:700;text-decoration:none;padding:12px 18px;border-radius:12px;border:2px solid #ffcc0d">${esc(o.button || "Άνοιξε το Tutumu")}</a></div>`
+    + `<div style="text-align:center"><a href="${esc(o.href)}" style="display:inline-block;background:#170a96;background-image:linear-gradient(#170a96,#170a96);color:#ffffff;font-weight:700;text-decoration:none;padding:12px 18px;border-radius:12px;border:2px solid #ffcc0d">${btnText(esc(o.button || "Άνοιξε το Tutumu"))}</a></div>`
     + `</div><p style="color:#5f5c78;font-size:12px;margin-top:14px;text-align:center">${esc(o.footer)}</p></div>`;
 }
 export const footerOf = (t: Pick<Tpl, "audience">, v: Record<string, string>) => t.audience === "customer"
