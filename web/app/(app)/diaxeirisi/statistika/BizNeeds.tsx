@@ -2,7 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { NEEDS_Q, type BizNeedsRow } from "@/lib/bizNeeds";
 import { fmtDate } from "@/lib/cars";
-import Icon from "@/components/Icon";
+import Icon, { type IconName } from "@/components/Icon";
 
 /** «Ανάγκες επιχειρήσεων»: answers to /epixeirisi/anagkes, grouped by question (owner 01/01/2027). */
 export default async function BizNeeds() {
@@ -12,7 +12,16 @@ export default async function BizNeeds() {
   return (
     <section className="panel jump-t" id="anagkes-epix">
       <h2>Ανάγκες επιχειρήσεων</h2>
-      <p className="meta">Απαντήσεις στο «Οι ανάγκες σου» (κάρτα στον Πίνακα των ενεργών επιχειρήσεων από τη 2η μέρα σύνδεσης ως να απαντήσουν, σελίδα /epixeirisi/anagkes). Απάντησαν <b>{d.rows.length}</b> από {d.active} ενεργές{d.dismissed ? ` · ${d.dismissed} πάτησαν «Όχι τώρα» χωρίς να απαντήσουν (η κάρτα ξαναβγαίνει την επόμενη μέρα)` : ""}{d.skipped ? ` · ${d.skipped} πάτησαν «Παράλειψη» (ξαναβγαίνει σε 30 μέρες)` : ""}. Μετά από 3 «Όχι τώρα» η κάρτα δείχνει και «Παράλειψη». Όλες τις εποχές, χωρίς τις «(Test)».</p>
+      {(() => {
+        const pct = d.active ? Math.round((d.rows.length / d.active) * 100) : 0;
+        const left = Math.max(0, d.active - d.rows.length);
+        const tiles: [IconName, number, string, string][] = [["check", d.rows.length, "Απάντησαν", "ok"], ["clock", left, "Δεν απάντησαν", "wait"], ["redo", d.dismissed, "«Όχι τώρα»", "no"], ["arrow", d.skipped ?? 0, "«Παράλειψη»", "skip"]];
+        return (<>
+          <div className="bnd-bar" aria-label={`${pct}% απάντησαν`}><i style={{ width: `${pct}%` }} /><span><b>{d.rows.length}/{d.active}</b> ενεργές · {pct}%</span></div>
+          <div className="bnd-tiles">{tiles.map(([ic, n, l, t]) => <div key={l} className={`bnd-t bnd-${t}`}><Icon n={ic} s={16} /><b>{n}</b><small>{l}</small></div>)}</div>
+          <p className="bnd-rule"><span><Icon n="cal" s={13} /> από 2η μέρα</span><span><Icon n="redo" s={13} /> «Όχι τώρα» → αύριο</span><span><Icon n="arrow" s={13} /> 3× → «Παράλειψη» 30 μέρες</span></p>
+        </>);
+      })()}
       {d.rows.length ? (
         <div className="nd-adm">
           {NEEDS_Q.map((q, i) => {
@@ -25,7 +34,7 @@ export default async function BizNeeds() {
             );
           })}
         </div>
-      ) : <p className="meta">Καμία απάντηση ακόμα.</p>}
+      ) : <p className="bnd-empty"><Icon n="chat" s={18} /> Καμία απάντηση ακόμα</p>}
     </section>
   );
 }
