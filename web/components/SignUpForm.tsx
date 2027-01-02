@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MOBILE_PATTERN, MOBILE_ERR } from "@/lib/phone";
 import PasswordInput from "@/components/PasswordInput";
 import { signUp } from "@/app/auth/actions";
 import { BUSINESS_TYPES } from "@/lib/auth";
@@ -27,7 +28,7 @@ export default function SignUpForm({ business, next, invite, lead, pre, preBiz, 
       <label htmlFor="name">{business ? "Όνομα υπεύθυνου" : "Ονοματεπώνυμο"}</label>
       <input id="name" name="name" autoComplete="name" required defaultValue={pre?.name} />
       <label htmlFor="phone">Κινητό</label>
-      <input id="phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" required defaultValue={pre?.phone} />
+      <input id="phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" required pattern={MOBILE_PATTERN} data-err={MOBILE_ERR} placeholder="69…" maxLength={20} defaultValue={pre?.phone} />
       <label htmlFor="email">Email</label>
       <input id="email" name="email" type="email" autoComplete="email" required defaultValue={pre?.email} />
       <label htmlFor="password">Κωδικός (τουλάχιστον 8 χαρακτήρες)</label>

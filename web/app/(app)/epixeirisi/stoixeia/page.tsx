@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MOBILE_PATTERN, MOBILE_ERR } from "@/lib/phone";
 import BrandSync from "@/components/BrandSync";
 import { requireRole } from "@/lib/auth";
 import { getMyBusiness } from "@/lib/business";
@@ -59,7 +60,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         <h2 id="epikoinonia" className="f-sec"><Icon n="pin" s={20} /> Πού βρίσκεσαι και πώς σε βρίσκουν</h2>
         <AddressPick save={saveLocation} areas={areas} address={b.address} area={b.area} lat={b.lat} lng={b.lng} placeholder="π.χ. Αγ. Παρασκευής 112, Χαλάνδρι 152 34" />
         <div className="mob-grp">
-          <label htmlFor="mobile"><Icon n="phone" s={17} /> Κινητό</label><input id="mobile" name="mobile" type="tel" inputMode="tel" defaultValue={b.mobile} maxLength={20} placeholder="69…" />
+          <label htmlFor="mobile"><Icon n="phone" s={17} /> Κινητό</label><input id="mobile" name="mobile" type="tel" inputMode="tel" defaultValue={b.mobile} maxLength={20} placeholder="69…" pattern={MOBILE_PATTERN} data-err={MOBILE_ERR} />
           <p className="mob-q">Απαντάς σε αυτό το κινητό και σε:</p>
           <div className="chk-grid mob-apps">
           <label className="chk"><input type="checkbox" name="viber" defaultChecked={b.viber} /><span><span className="b-ic b-viber"><Icon n="viber" s={18} /></span> Viber</span></label>

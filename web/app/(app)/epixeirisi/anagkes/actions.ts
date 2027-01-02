@@ -16,9 +16,10 @@ export async function saveNeeds(form: FormData) {
   redirect("/epixeirisi/anagkes?ok=1");
 }
 
-export async function dismissNeeds() {
+/** «Όχι τώρα» (hides the card for the day) or, after 3 of them, «Παράλειψη» (hides it for 30 days; owner 02/01/2027). */
+export async function dismissNeeds(form: FormData) {
   await requireRole("business");
-  await (await createClient()).rpc("dismiss_biz_needs");
+  await (await createClient()).rpc("dismiss_biz_needs", { p_skip: form.get("skip") === "1" });
   revalidatePath("/epixeirisi");
   redirect("/epixeirisi");
 }

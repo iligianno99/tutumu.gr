@@ -522,3 +522,4 @@ select#capacity{max-width:120px}
 .nd-sign{font-weight:700;margin-top:4px!important}
 .nd-thanks .nd-full{margin-top:10px}
 .nd-edit{font-size:14px;color:var(--mut)}
+.nd-card .nd-card-a .btn.ghost.nd-skip{border:1px solid transparent;box-shadow:none;background:none;color:var(--mut);text-decoration:underline;padding-inline:6px}

@@ -1,6 +1,7 @@
 "use server";
 
 import { validArea } from "@/lib/biz";
+import { isGrMobile, MOBILE_ERR } from "@/lib/phone";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
@@ -59,6 +60,7 @@ export async function saveDetails(form: FormData) {
   if (!address || !area) back("Γράψε διεύθυνση και περιοχή, για να σε βρίσκουν οι οδηγοί της περιοχής σου.");
   if (!validArea(area)) back("Στην «Περιοχή» γράψε μόνο το όνομα της περιοχής, π.χ. Χαλάνδρι. Όχι email ή τηλέφωνο.");
   if (!mobile && !phone) back("Γράψε τουλάχιστον ένα τηλέφωνο.");
+  if (mobile && !isGrMobile(mobile)) back(MOBILE_ERR);
   const email = txt(form, "email", 120);
   if (email && !/^\S+@\S+\.\S+$/.test(email)) back("Το email δεν είναι σωστό.");
   const { error } = await supabase.from("businesses").update({

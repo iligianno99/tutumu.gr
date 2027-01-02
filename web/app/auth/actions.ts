@@ -1,5 +1,6 @@
 "use server";
 import { reportMetaSignup } from "@/lib/metaCapi";
+import { isGrMobile, MOBILE_ERR } from "@/lib/phone";
 import { validArea } from "@/lib/biz";
 import { visitFp } from "@/lib/visits";
 import { cookies, headers } from "next/headers";
@@ -52,6 +53,7 @@ export async function signUp(form: FormData) {
   const password = String(form.get("password") ?? "");
   if (password.length < 8) back(path, "Ο κωδικός θέλει τουλάχιστον 8 χαρακτήρες.");
   if (!form.get("terms")) back(path, "Χρειάζεται να αποδεχτείς τους όρους χρήσης.");
+  if (!isGrMobile(str(form, "phone"))) back(path, MOBILE_ERR);
   const meta: Record<string, string | boolean | object> = { role: business ? "business" : "owner", name: str(form, "name"), phone: str(form, "phone") };
   const src = touchFrom(String(form.get("src") ?? ""));
   if (src) meta.src = src; // first touch for the channels report (capture_signup_source trigger)
