@@ -19,7 +19,7 @@ const kind = (s: string) => AI.test(s) ? "ai" : MAIL.test(s) ? "email" : VIDEO.t
 const NAMES: [RegExp, string][] = [
   [/^mail\.google\.|com\.google\.android\.gm$/, "gmail"], [/^gemini\.google\./, "gemini"], [/(^|\.)google\.[a-z.]+$|googlequicksearchbox$/, "google"],
   [/(^|\.)(facebook\.com|fb\.com|fb\.me)$|facebook\.katana$/, "facebook"], [/(^|\.)instagram\.com$|instagram\.android$/, "instagram"],
-  [/(^|\.)(t\.co|twitter\.com|x\.com)$/, "x"], [/(^|\.)(chatgpt\.com|chat\.openai\.com)$/, "chatgpt"], [/(^|\.)bing\.com$/, "bing"], [/(^|\.)(youtube\.com|youtu\.be)$/, "youtube"],
+  [/(^|\.)(t\.co|twitter\.com|x\.com)$/, "x"], [/(^|\.)(chatgpt\.com|chat\.openai\.com)$/, "chatgpt"], [/(^|\.)copilot\.microsoft\.com$/, "copilot"], [/(^|\.)perplexity\.ai$/, "perplexity"], [/(^|\.)claude\.ai$/, "claude"], [/(^|\.)deepseek\.com$/, "deepseek"], [/(^|\.)grok\.com$/, "grok"], [/(^|\.)bing\.com$/, "bing"], [/(^|\.)(youtube\.com|youtu\.be)$/, "youtube"],
 ];
 const short = (h: string) => NAMES.find(([re]) => re.test(h))?.[1] ?? h.replace(/^(www|m|l|lm|mobile)\./, "");
 
@@ -38,7 +38,7 @@ export function classify(referrer: string, query: string): { channel: Channel; s
   host = host.toLowerCase();
   if (OWN.test(host)) host = "";
   // Instagram adds utm_source=ig to links shared from its app (Facebook sometimes fb): one name per network.
-  const src = ((v: string) => ({ ig: "instagram", fb: "facebook" } as Record<string, string>)[v] ?? v)((q.get("utm_source") ?? "").toLowerCase().trim());
+  const src = ((v: string) => ({ ig: "instagram", fb: "facebook" } as Record<string, string>)[v] ?? (v.includes(".") ? short(v) : v))((q.get("utm_source") ?? "").toLowerCase().trim());
   const med = (q.get("utm_medium") ?? "").toLowerCase().trim();
   // Keep only the slug: when a link is pasted, apps sometimes glue the next word to it (fb-omadesΕίναι).
   const campaign = cleanCampaign(q.get("utm_campaign"));
